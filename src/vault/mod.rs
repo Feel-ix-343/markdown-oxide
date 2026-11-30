@@ -610,6 +610,18 @@ pub trait Rangeable {
                     && self_range.end.character >= other_range.end.character))
     }
 
+    fn intersects(&self, other: &impl Rangeable) -> bool {
+        let self_range = self.range();
+        let other_range = other.range();
+
+        (self_range.start.line < other_range.end.line
+            || (self_range.start.line == other_range.end.line
+                && self_range.start.character < other_range.end.character))
+            && (other_range.start.line < self_range.end.line
+                || (other_range.start.line == self_range.end.line
+                    && other_range.start.character < self_range.end.character))
+    }
+
     fn includes_position(&self, position: Position) -> bool {
         let range = self.range();
         (range.start.line < position.line
@@ -682,7 +694,7 @@ impl MDFile {
                 references_in_codeblocks: false,
                 ..
             } => Reference::new(text, file_name)
-                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
+                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.intersects(it)))
                 .collect_vec(),
             _ => Reference::new(text, file_name).collect_vec(),
         };
@@ -1814,8 +1826,8 @@ mod vault_tests {
 
     use super::Reference::*;
     use super::{
-        MDFile, MDFootnote, MDHeading, MDIndexedBlock, MDTag, Reference, Referenceable, Vault,
-        MAX_INDEXED_LINES,
+        MDFile, MDFootnote, MDHeading, MDIndexedBlock, MDTag, Rangeable, Reference, Referenceable,
+        Vault, MAX_INDEXED_LINES,
     };
 
     fn test_settings() -> Settings {
@@ -2742,6 +2754,22 @@ Another paragraph.";
                 infile_ref: "^12345".to_string().into()
             })
         )
+    }
+
+    #[test]
+    fn test_no_reference_between_separate_code_spans() {
+        // Regression test for #269: `[[` and `]]` inside two separate inline
+        // code spans must not be parsed as a wikilink reference.
+        let text = "* DO NOT use the square bracket `[[` and `]]` markers";
+        let code_blocks = crate::vault::parsing::MDCodeBlock::new(text).collect_vec();
+        let parsed = Reference::new(text, "test.md")
+            .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.intersects(it)))
+            .collect_vec();
+        assert!(
+            parsed.is_empty(),
+            "expected no references, got {:?}",
+            parsed
+        );
     }
 
     #[test]
