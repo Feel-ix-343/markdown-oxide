@@ -610,6 +610,25 @@ pub trait Rangeable {
                     && self_range.end.character >= other_range.end.character))
     }
 
+    /// Returns true if the two ranges share at least one position.
+    ///
+    /// Unlike [`Rangeable::includes`], this does not require full containment.
+    /// It is used to drop references (e.g. a `[[link]]`) whose `[[` and `]]`
+    /// markers fall inside *separate* inline code spans (`` `[[` `` and `` `]]` ``)
+    /// and therefore are not contained in any single code block but still overlap
+    /// one. See issue #269.
+    fn overlaps(&self, other: &impl Rangeable) -> bool {
+        let self_range = self.range();
+        let other_range = other.range();
+
+        (self_range.start.line < other_range.end.line
+            || (self_range.start.line == other_range.end.line
+                && self_range.start.character < other_range.end.character))
+            && (other_range.start.line < self_range.end.line
+                || (other_range.start.line == self_range.end.line
+                    && other_range.start.character < self_range.end.character))
+    }
+
     fn includes_position(&self, position: Position) -> bool {
         let range = self.range();
         (range.start.line < position.line
@@ -683,6 +702,7 @@ impl MDFile {
                 ..
             } => Reference::new(text, file_name)
                 .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
+                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.overlaps(it)))
                 .collect_vec(),
             _ => Reference::new(text, file_name).collect_vec(),
         };
@@ -3339,6 +3359,36 @@ Some content here";
         let tags = MDTag::from_frontmatter(text, &metadata);
 
         assert!(tags.is_empty());
+    }
+
+    #[test]
+    fn mdfile_ignores_wikilink_markers_split_across_code_spans() {
+        // Issue #269: `[[` and `]]` inside *separate* inline code spans must not
+        // be treated as an unresolved wikilink reference.
+        let text = "* DO NOT use the square bracket `[[` and `]]` markers\n";
+
+        let parsed = MDFile::new(&test_settings(), &text, PathBuf::from("test.md"));
+
+        assert!(
+            parsed.references.is_empty(),
+            "expected no references for split code-span markers, got {:?}",
+            parsed.references
+        );
+    }
+
+    #[test]
+    fn mdfile_still_indexes_real_wikilink_next_to_code_span() {
+        // A genuine link on the same line as an inline code span is preserved.
+        let text = "Use `[[` then a real [[target]] link\n";
+
+        let parsed = MDFile::new(&test_settings(), &text, PathBuf::from("test.md"));
+
+        assert!(parsed.references.iter().any(|reference| {
+            matches!(
+                reference,
+                WikiFileLink(data) if data.reference_text == "target"
+            )
+        }));
     }
 
     #[test]
