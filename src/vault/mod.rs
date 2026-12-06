@@ -610,6 +610,18 @@ pub trait Rangeable {
                     && self_range.end.character >= other_range.end.character))
     }
 
+    fn intersects(&self, other: &impl Rangeable) -> bool {
+        let self_range = self.range();
+        let other_range = other.range();
+
+        let self_start = (self_range.start.line, self_range.start.character);
+        let self_end = (self_range.end.line, self_range.end.character);
+        let other_start = (other_range.start.line, other_range.start.character);
+        let other_end = (other_range.end.line, other_range.end.character);
+
+        self_start < other_end && other_start < self_end
+    }
+
     fn includes_position(&self, position: Position) -> bool {
         let range = self.range();
         (range.start.line < position.line
@@ -682,7 +694,7 @@ impl MDFile {
                 references_in_codeblocks: false,
                 ..
             } => Reference::new(text, file_name)
-                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
+                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.intersects(it)))
                 .collect_vec(),
             _ => Reference::new(text, file_name).collect_vec(),
         };
@@ -3379,6 +3391,31 @@ Some content here";
                 WikiFileLink(data) if data.reference_text == "outside cap"
             )
         }));
+    }
+
+    #[test]
+    fn mdfile_no_reference_from_brackets_split_across_code_spans() {
+        // Regression test for the "Unresolved reference when using `[[` and `]]`" issue:
+        // the opening and closing brackets live in two separate inline code spans,
+        // so no wiki link exists here at all.
+        let text = "* DO NOT use the square bracket `[[` and `]]` markers";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("test.md"));
+
+        assert!(parsed.references.is_empty());
+    }
+
+    #[test]
+    fn mdfile_reference_outside_code_spans_still_parsed() {
+        let text = "See [[real link]] and the `[[` and `]]` markers";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("test.md"));
+
+        assert_eq!(parsed.references.len(), 1);
+        assert!(matches!(
+            &parsed.references[0],
+            WikiFileLink(data) if data.reference_text == "real link"
+        ));
     }
 
     #[test]
