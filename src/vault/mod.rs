@@ -15,7 +15,7 @@ use itertools::Itertools;
 use once_cell::sync::Lazy;
 use pathdiff::diff_paths;
 use rayon::prelude::*;
-use regex::{Captures, Match, Regex};
+use regex::{Match, Regex};
 use ropey::Rope;
 use serde::{Deserialize, Serialize};
 use tower_lsp::lsp_types::{Location, Position, SymbolInformation, SymbolKind, Url};
@@ -866,9 +866,18 @@ impl Reference {
 
     pub fn new<'a>(text: &'a str, file_name: &'a str) -> impl Iterator<Item = Reference> + 'a {
         static WIKI_LINK_RE: Lazy<Regex> = Lazy::new(|| {
-            Regex::new(r"\[\[(?<filepath>[^\[\]\|\#]+?)?(?<ending>\.md)?(\#(?<infileref>[^\[\]\|]+))?(\|(?<display>[^\[\]\|]+))?\]\]")
-
-                .unwrap()
+            Regex::new(r"(?x)
+                # Ensure the [[ is not preceded by a backtick on the same line
+                # (Simple heuristic to avoid some backtick escapes, though not perfect for all cases)
+                (?P<prefix> (?: ^ | [^`] ) )
+                \[\[
+                (?P<filepath> [^\[\]\|\#]+? )?
+                (?P<ending> \.md )?
+                ( \# (?P<infileref> [^\[\]\|]+ ) )?
+                ( \| (?P<display> [^\[\]\|]+ ) )?
+                \]\]
+            ")
+            .unwrap()
         }); // A [[link]] that does not have any [ or ] in it
 
         let wiki_links = WIKI_LINK_RE
@@ -879,9 +888,20 @@ impl Reference {
                     Some(".md") | None
                 )
             })
-            .flat_map(RegexTuple::new)
-            .flat_map(|regextuple| {
-                generic_link_constructor::<WikiReferenceConstructor>(text, file_name, regextuple)
+            .flat_map(|captures| {
+                let full_match = captures.get(0).unwrap();
+                let prefix_match = captures.name("prefix").unwrap();
+                let adjusted_range = (full_match.start() + prefix_match.as_str().len())..full_match.end();
+                
+                let tuple = RegexTuple {
+                    range: MatchProxy { range: adjusted_range },
+                    file_path: captures.name("filepath"),
+                    infile_ref: captures.name("infileref"),
+                    display_text: captures.name("display"),
+                    has_md_ending: captures.name("ending").is_some(),
+                };
+                
+                generic_link_constructor::<WikiReferenceConstructor>(text, file_name, tuple)
             });
 
         static MD_LINK_RE: Lazy<Regex> = Lazy::new(|| {
@@ -897,9 +917,17 @@ impl Reference {
                     Some(".md") | None
                 )
             })
-            .flat_map(RegexTuple::new)
-            .flat_map(|regextuple| {
-                generic_link_constructor::<MDReferenceConstructor>(text, file_name, regextuple)
+            .flat_map(|captures| {
+                let full_match = captures.get(0).unwrap();
+                let tuple = RegexTuple {
+                    range: MatchProxy { range: full_match.range() },
+                    file_path: captures.name("filepath"),
+                    infile_ref: captures.name("infileref"),
+                    display_text: captures.name("display"),
+                    has_md_ending: captures.name("ending").is_some(),
+                };
+                
+                generic_link_constructor::<MDReferenceConstructor>(text, file_name, tuple)
             });
 
         let tags = MDTag::new(text).map(|tag| {
@@ -1083,31 +1111,21 @@ impl Reference {
 }
 
 struct RegexTuple<'a> {
-    range: Match<'a>,
+    range: MatchProxy,
     file_path: Option<Match<'a>>,
     infile_ref: Option<Match<'a>>,
     display_text: Option<Match<'a>>,
     has_md_ending: bool,
 }
 
-impl RegexTuple<'_> {
-    fn new(capture: Captures) -> Option<RegexTuple> {
-        let has_md_ending = capture.name("ending").is_some();
-        match (
-            capture.get(0),
-            capture.name("filepath"),
-            capture.name("infileref"),
-            capture.name("display"),
-        ) {
-            (Some(range), file_path, infile_ref, display_text) => Some(RegexTuple {
-                range,
-                file_path,
-                infile_ref,
-                display_text,
-                has_md_ending,
-            }),
-            _ => None,
-        }
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct MatchProxy {
+    range: Range<usize>,
+}
+
+impl MatchProxy {
+    fn range(&self) -> Range<usize> {
+        self.range.clone()
     }
 }
 
