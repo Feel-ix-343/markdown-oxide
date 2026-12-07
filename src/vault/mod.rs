@@ -610,6 +610,18 @@ pub trait Rangeable {
                     && self_range.end.character >= other_range.end.character))
     }
 
+    fn overlaps(&self, other: &impl Rangeable) -> bool {
+        let self_range = self.range();
+        let other_range = other.range();
+
+        (self_range.start.line < other_range.end.line
+            || (self_range.start.line == other_range.end.line
+                && self_range.start.character < other_range.end.character))
+            && (other_range.start.line < self_range.end.line
+                || (other_range.start.line == self_range.end.line
+                    && other_range.start.character < self_range.end.character))
+    }
+
     fn includes_position(&self, position: Position) -> bool {
         let range = self.range();
         (range.start.line < position.line
@@ -682,7 +694,7 @@ impl MDFile {
                 references_in_codeblocks: false,
                 ..
             } => Reference::new(text, file_name)
-                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
+                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.overlaps(it)))
                 .collect_vec(),
             _ => Reference::new(text, file_name).collect_vec(),
         };
@@ -3379,6 +3391,52 @@ Some content here";
                 WikiFileLink(data) if data.reference_text == "outside cap"
             )
         }));
+    }
+
+    #[test]
+    fn mdfile_no_reference_from_brackets_in_separate_code_spans() {
+        // Issue #269: the `[[` and `]]` markers are literal text inside two
+        // separate inline code spans, so they must not form a reference.
+        let text = "* DO NOT use the square bracket `[[` and `]]` markers";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("test.md"));
+
+        assert!(parsed.references.is_empty());
+    }
+
+    #[test]
+    fn mdfile_real_link_beside_code_spans_still_a_reference() {
+        let text = "The `[[` and `]]` markers, and a real [[note]] link";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("test.md"));
+
+        assert_eq!(parsed.references.len(), 1);
+        assert!(matches!(
+            &parsed.references[0],
+            WikiFileLink(data) if data.reference_text == "note"
+        ));
+    }
+
+    #[test]
+    fn mdfile_link_fully_inside_one_code_span_not_a_reference() {
+        let text = "Type `[[note]]` to link to a note";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("test.md"));
+
+        assert!(parsed.references.is_empty());
+    }
+
+    #[test]
+    fn mdfile_link_adjacent_to_code_span_still_a_reference() {
+        let text = "`code`[[note]]\n[[note]]`code`";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("test.md"));
+
+        assert_eq!(parsed.references.len(), 2);
+        assert!(parsed.references.iter().all(|reference| matches!(
+            reference,
+            WikiFileLink(data) if data.reference_text == "note"
+        )));
     }
 
     #[test]
