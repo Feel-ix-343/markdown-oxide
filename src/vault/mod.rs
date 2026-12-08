@@ -866,17 +866,19 @@ impl Reference {
 
     pub fn new<'a>(text: &'a str, file_name: &'a str) -> impl Iterator<Item = Reference> + 'a {
         static WIKI_LINK_RE: Lazy<Regex> = Lazy::new(|| {
-            Regex::new(r"(?x)
-                # Ensure the [[ is not preceded by a backtick on the same line
-                # (Simple heuristic to avoid some backtick escapes, though not perfect for all cases)
-                (?P<prefix> (?: ^ | [^`] ) )
+            // No prefix group: a consuming `(?: ^ | [^`] )` prefix steals the `]` of a
+            // preceding link, so `[[a]][[b]]` would only ever yield the first one.
+            // The backtick check is a zero-width filter below instead.
+            Regex::new(
+                r"(?x)
                 \[\[
                 (?P<filepath> [^\[\]\|\#]+? )?
                 (?P<ending> \.md )?
                 ( \# (?P<infileref> [^\[\]\|]+ ) )?
                 ( \| (?P<display> [^\[\]\|]+ ) )?
                 \]\]
-            ")
+            ",
+            )
             .unwrap()
         }); // A [[link]] that does not have any [ or ] in it
 
@@ -888,19 +890,18 @@ impl Reference {
                     Some(".md") | None
                 )
             })
+            .filter(|captures| !is_in_code_span(text, captures.get(0).unwrap().start()))
             .flat_map(|captures| {
                 let full_match = captures.get(0).unwrap();
-                let prefix_match = captures.name("prefix").unwrap();
-                let adjusted_range = (full_match.start() + prefix_match.as_str().len())..full_match.end();
-                
                 let tuple = RegexTuple {
-                    range: MatchProxy { range: adjusted_range },
+                    range: MatchProxy {
+                        range: full_match.start()..full_match.end(),
+                    },
                     file_path: captures.name("filepath"),
                     infile_ref: captures.name("infileref"),
                     display_text: captures.name("display"),
                     has_md_ending: captures.name("ending").is_some(),
                 };
-                
                 generic_link_constructor::<WikiReferenceConstructor>(text, file_name, tuple)
             });
 
@@ -920,13 +921,15 @@ impl Reference {
             .flat_map(|captures| {
                 let full_match = captures.get(0).unwrap();
                 let tuple = RegexTuple {
-                    range: MatchProxy { range: full_match.range() },
+                    range: MatchProxy {
+                        range: full_match.range(),
+                    },
                     file_path: captures.name("filepath"),
                     infile_ref: captures.name("infileref"),
                     display_text: captures.name("display"),
                     has_md_ending: captures.name("ending").is_some(),
                 };
-                
+
                 generic_link_constructor::<MDReferenceConstructor>(text, file_name, tuple)
             });
 
@@ -1127,6 +1130,30 @@ impl MatchProxy {
     fn range(&self) -> Range<usize> {
         self.range.clone()
     }
+}
+
+/// Whether `index` falls inside a backtick code span on its own line.
+///
+/// A `[[link]]` inside `` `inline code` `` is literal text, not a link. Only
+/// single-backtick spans are considered: that is the only form whose content
+/// cannot contain the other span delimiters people actually write in notes, and
+/// scanning the line is cheap enough to run per candidate.
+fn is_in_code_span(text: &str, index: usize) -> bool {
+    let line_start = text[..index].rfind('\n').map_or(0, |newline| newline + 1);
+    let line_end = text[index..]
+        .find('\n')
+        .map_or(text.len(), |newline| index + newline);
+    let mut inside = false;
+    for byte in text.as_bytes()[line_start..index].iter() {
+        if *byte == b'`' {
+            inside = !inside;
+        }
+    }
+    // A span opened on this line and not yet closed is not a code span.
+    if inside {
+        return text.as_bytes()[index..line_end].iter().any(|b| *b == b'`');
+    }
+    false
 }
 
 trait ParseableReferenceConstructor {
@@ -1894,6 +1921,27 @@ mod vault_tests {
         ];
 
         assert_eq!(parsed, expected)
+    }
+
+    #[test]
+    fn adjacent_wiki_links_all_parse() {
+        // A consuming prefix such as `(?: ^ | [^`] )` swallows the `]` that ends the
+        // previous link, so `[[a]][[b]]` used to yield only `[[a]]`.
+        let text = "[[one]][[two]] and [[three]]";
+        let parsed = Reference::new(text, "test").collect_vec();
+        let texts: Vec<&str> = parsed
+            .iter()
+            .map(|reference| reference.data().reference_text.as_str())
+            .collect();
+        assert_eq!(texts, vec!["one", "two", "three"]);
+    }
+
+    #[test]
+    fn wiki_link_inside_code_span_is_not_a_link() {
+        let text = "Literal `[[not-a-link]]` here, real [[link]] there";
+        let parsed = Reference::new(text, "test").collect_vec();
+        assert_eq!(parsed.len(), 1);
+        assert_eq!(parsed[0].data().reference_text, "link");
     }
 
     #[test]
