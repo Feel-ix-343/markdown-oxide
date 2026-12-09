@@ -467,20 +467,31 @@ impl Vault {
             _ => &[],
         };
 
-        std::iter::once(vault_name)
-            .chain(alias_names.iter().map(|a| Some(a.to_string())))
-            .flatten()
-            .map(|name| SymbolInformation {
-                name,
-                kind,
-                location: Location {
-                    uri: uri.clone(),
-                    range,
-                },
-                container_name: None,
-                tags: None,
-                deprecated: None,
-            })
+        let symbol = |name: String, container_name: Option<String>| SymbolInformation {
+            name,
+            kind,
+            location: Location {
+                uri: uri.clone(),
+                range,
+            },
+            container_name,
+            tags: None,
+            deprecated: None,
+        };
+
+        // Alias symbols carry the file's name as their container, so a symbol
+        // picker shows which note an alias points to.
+        vault_name
+            .clone()
+            .map(|name| symbol(name, None))
+            .into_iter()
+            .chain(
+                alias_names
+                    .iter()
+                    .filter(|alias| Some(alias.as_str()) != vault_name.as_deref())
+                    .unique()
+                    .map(|alias| symbol(alias.to_string(), vault_name.clone())),
+            )
             .collect()
     }
 }
@@ -3329,6 +3340,71 @@ Some content here";
         // "tag" should be on line 2 (the `- tag` line), NOT line 1 (the `tags:` key line)
         assert_eq!(tags[0].range.start.line, 2);
         assert_eq!(tags[1].range.start.line, 3);
+    }
+
+    fn alias_test_vault(name: &str, files: &[(&str, &str)]) -> (PathBuf, Vault) {
+        let root =
+            std::env::temp_dir().join(format!("markdown-oxide-{}-{}", name, std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        for (file, text) in files {
+            std::fs::write(root.join(file), text).unwrap();
+        }
+        let vault = Vault::construct_vault(&test_settings(), &root).unwrap();
+        (root, vault)
+    }
+
+    fn file_symbols(vault: &Vault, root: &Path, file: &str) -> Vec<(String, Option<String>)> {
+        let path = root.join(file);
+        vault
+            .select_referenceable_nodes(Some(&path))
+            .into_iter()
+            .filter(|it| matches!(it, Referenceable::File(..)))
+            .flat_map(|it| vault.to_symbol_informations(&it))
+            .map(|symbol| (symbol.name, symbol.container_name))
+            .collect()
+    }
+
+    #[test]
+    fn workspace_symbols_include_aliases_with_file_container() {
+        let (root, vault) = alias_test_vault(
+            "alias-symbols",
+            &[(
+                "Project Plan.md",
+                "---\naliases: [Roadmap, plan]\n---\n\n# Plan\n",
+            )],
+        );
+
+        let symbols = file_symbols(&vault, &root, "Project Plan.md");
+        let _ = std::fs::remove_dir_all(&root);
+
+        assert_eq!(
+            symbols,
+            vec![
+                ("Project Plan".to_string(), None),
+                ("Roadmap".to_string(), Some("Project Plan".to_string())),
+                ("plan".to_string(), Some("Project Plan".to_string())),
+            ]
+        );
+    }
+
+    #[test]
+    fn workspace_symbols_skip_duplicate_aliases() {
+        let (root, vault) = alias_test_vault(
+            "alias-dupes",
+            &[("Note.md", "---\naliases: [Note, Other, Other]\n---\n")],
+        );
+
+        let symbols = file_symbols(&vault, &root, "Note.md");
+        let _ = std::fs::remove_dir_all(&root);
+
+        assert_eq!(
+            symbols,
+            vec![
+                ("Note".to_string(), None),
+                ("Other".to_string(), Some("Note".to_string())),
+            ]
+        );
     }
 
     #[test]
