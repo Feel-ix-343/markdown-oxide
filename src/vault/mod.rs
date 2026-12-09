@@ -610,6 +610,27 @@ pub trait Rangeable {
                     && self_range.end.character >= other_range.end.character))
     }
 
+    /// True when the two ranges share at least one character. Ranges that only
+    /// touch (one ends exactly where the other starts) do not overlap.
+    fn overlaps(&self, other: &impl Rangeable) -> bool {
+        let self_range = self.range();
+        let other_range = other.range();
+        let before = |a: Position, b: Position| {
+            a.line < b.line || (a.line == b.line && a.character < b.character)
+        };
+
+        before(self_range.start, other_range.end) && before(other_range.start, self_range.end)
+    }
+
+    /// True when the ranges overlap but neither fully contains the other, i.e.
+    /// one of them crosses a boundary of the other.
+    fn straddles(&self, other: &impl Rangeable) -> bool
+    where
+        Self: Sized,
+    {
+        self.overlaps(other) && !self.includes(other) && !other.includes(self)
+    }
+
     fn includes_position(&self, position: Position) -> bool {
         let range = self.range();
         (range.start.line < position.line
@@ -682,7 +703,13 @@ impl MDFile {
                 references_in_codeblocks: false,
                 ..
             } => Reference::new(text, file_name)
-                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
+                .filter(|it| {
+                    // Drop links inside a code block, and also "links" whose
+                    // brackets come from code spans, e.g. `[[` and `]]` (#269).
+                    !code_blocks
+                        .iter()
+                        .any(|codeblock| codeblock.includes(it) || codeblock.straddles(it))
+                })
                 .collect_vec(),
             _ => Reference::new(text, file_name).collect_vec(),
         };
@@ -3339,6 +3366,47 @@ Some content here";
         let tags = MDTag::from_frontmatter(text, &metadata);
 
         assert!(tags.is_empty());
+    }
+
+    #[test]
+    fn mdfile_brackets_in_separate_code_spans_are_not_a_reference() {
+        let text = "* DO NOT use the square bracket `[[` and `]]` markers\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("note.md"));
+
+        assert!(parsed.references.is_empty(), "{:?}", parsed.references);
+    }
+
+    #[test]
+    fn mdfile_real_link_next_to_bracket_code_spans_is_kept() {
+        let text = "Use [[real note]] but not `[[` and `]]`, see [[other]]`code`\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("note.md"));
+
+        let names = parsed
+            .references
+            .iter()
+            .map(|reference| reference.data().reference_text.clone())
+            .collect_vec();
+        assert_eq!(names, vec!["real note".to_string(), "other".to_string()]);
+    }
+
+    #[test]
+    fn mdfile_link_inside_code_span_is_still_ignored() {
+        let text = "inline `[[not a link]]` here\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("note.md"));
+
+        assert!(parsed.references.is_empty());
+    }
+
+    #[test]
+    fn mdfile_markdown_link_with_code_in_display_text_is_kept() {
+        let text = "[see `code` docs](other.md)\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("note.md"));
+
+        assert_eq!(parsed.references.len(), 1, "{:?}", parsed.references);
     }
 
     #[test]
