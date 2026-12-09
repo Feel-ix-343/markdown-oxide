@@ -1022,7 +1022,12 @@ impl Reference {
                 | WikiFileLink(ReferenceData {
                     reference_text: file_ref_text,
                     ..
-                }) => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+                }) => matches_path_or_file(
+                    root_dir,
+                    file_path,
+                    file_ref_text,
+                    referenceable.get_refname(root_dir),
+                ),
                 Tag(_) => false,
                 WikiHeadingLink(_, _, _) => false,
                 WikiIndexedBlockLink(_, _, _) => false,
@@ -1050,9 +1055,13 @@ impl Reference {
                 | WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
                 | MDHeadingLink(.., file_ref_text, link_infile_ref)
                 | MDIndexedBlockLink(.., file_ref_text, link_infile_ref) => {
-                    matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
-                        && heading_to_slug(&link_infile_ref.to_lowercase())
-                            == heading_to_slug(&infile_ref.to_lowercase())
+                    matches_path_or_file(
+                        root_dir,
+                        file_path,
+                        file_ref_text,
+                        referenceable.get_refname(root_dir),
+                    ) && heading_to_slug(&link_infile_ref.to_lowercase())
+                        == heading_to_slug(&infile_ref.to_lowercase())
                 }
                 Tag(_) => false,
                 WikiFileLink(_) => false,
@@ -1725,9 +1734,12 @@ impl Referenceable<'_> {
                     ..
                 })
                 | MDHeadingLink(.., file_ref_text, _)
-                | MDIndexedBlockLink(.., file_ref_text, _) => {
-                    matches_path_or_file(file_ref_text, self.get_refname(root_dir))
-                }
+                | MDIndexedBlockLink(.., file_ref_text, _) => matches_path_or_file(
+                    root_dir,
+                    reference_path,
+                    file_ref_text,
+                    self.get_refname(root_dir),
+                ),
                 Tag(_) => false,
                 Footnote(_) => false,
                 LinkRef(_) => false,
@@ -1775,24 +1787,71 @@ impl Referenceable<'_> {
     }
 }
 
-fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
+/// Normalizes a `/`-separated link path: drops `.` segments and empty
+/// segments and applies `..`. Returns `None` if `..` climbs above the start.
+fn normalize_link_path<'a>(segments: impl Iterator<Item = &'a str>) -> Option<String> {
+    let mut out: Vec<&str> = Vec::new();
+    for segment in segments {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                out.pop()?;
+            }
+            other => out.push(other),
+        }
+    }
+    Some(out.join("/"))
+}
+
+/// The directory of the linking file, relative to the vault root, as `/`-separated segments.
+fn link_source_dir(root_dir: &Path, reference_path: &Path) -> Vec<String> {
+    reference_path
+        .parent()
+        .and_then(|parent| diff_paths(parent, root_dir))
+        .map(|dir| {
+            dir.components()
+                .filter_map(|component| component.as_os_str().to_str().map(String::from))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn matches_path_or_file(
+    root_dir: &Path,
+    reference_path: &Path,
+    file_ref_text: &str,
+    refname: Option<Refname>,
+) -> bool {
     (|| {
         let refname = refname?;
         let refname_path = refname.path.clone()?; // this function should not be used for tags, ... only for heading, files, indexed blocks
+                                                  // Refnames come from file system paths, so on Windows they use `\`. Links use `/`.
+        let refname_path = refname_path.replace('\\', "/");
 
         if file_ref_text.contains('/') {
             let file_ref_text = file_ref_text.replace(r"%20", " ");
             let file_ref_text = file_ref_text.replace(r"\ ", " ");
 
-            let chars: Vec<char> = file_ref_text.chars().collect();
-            match chars.as_slice() {
-                &['.', '/', ref path @ ..] | &['/', ref path @ ..] => {
-                    Some(String::from_iter(path) == refname_path)
-                }
-                path => Some(String::from_iter(path) == refname_path),
+            // Vault-root relative: `sub/file`, `/sub/file`, `./sub/file` (existing behavior)
+            let root_relative = normalize_link_path(file_ref_text.split('/'));
+            if root_relative.as_deref() == Some(refname_path.as_str()) {
+                return Some(true);
             }
+
+            // Relative to the linking file, as in standard markdown: `./file`, `../other/file`, `sub/file`
+            if file_ref_text.starts_with('/') {
+                return Some(false);
+            }
+            let source_dir = link_source_dir(root_dir, reference_path);
+            let file_relative = normalize_link_path(
+                source_dir
+                    .iter()
+                    .map(String::as_str)
+                    .chain(file_ref_text.split('/')),
+            );
+            Some(file_relative.as_deref() == Some(refname_path.as_str()))
         } else {
-            let last_segment = refname.link_file_key()?;
+            let last_segment = refname_path.rsplit('/').next()?.to_string();
 
             Some(file_ref_text.to_lowercase() == last_segment.to_lowercase())
         }
@@ -3329,6 +3388,93 @@ Some content here";
         // "tag" should be on line 2 (the `- tag` line), NOT line 1 (the `tags:` key line)
         assert_eq!(tags[0].range.start.line, 2);
         assert_eq!(tags[1].range.start.line, 3);
+    }
+
+    /// Builds a vault on disk, then resolves every link in `from` and returns
+    /// the vault-relative names of the files each link points to.
+    fn resolve_links(name: &str, files: &[(&str, &str)], from: &str) -> Vec<Vec<String>> {
+        let root =
+            std::env::temp_dir().join(format!("markdown-oxide-{}-{}", name, std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        for (file, text) in files {
+            let path = root.join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        let vault = Vault::construct_vault(&test_settings(), &root).unwrap();
+        let from_path = root.join(from);
+
+        let resolved = vault
+            .select_references(Some(&from_path))
+            .unwrap()
+            .into_iter()
+            .map(|(path, reference)| {
+                vault
+                    .select_referenceables_for_reference(reference, path)
+                    .into_iter()
+                    .filter(|it| matches!(it, Referenceable::File(..)))
+                    .filter_map(|it| it.get_refname(vault.root_dir()))
+                    .map(|refname| refname.to_string().replace('\\', "/"))
+                    .collect_vec()
+            })
+            .collect_vec();
+        let _ = std::fs::remove_dir_all(&root);
+        resolved
+    }
+
+    #[test]
+    fn links_from_root_to_subfolder_resolve() {
+        let resolved = resolve_links(
+            "subfolder-root",
+            &[
+                (
+                    "index.md",
+                    "[a](sub/inner.md) [b](./sub/inner.md) [c](/sub/inner) [[sub/inner]] [[inner]]",
+                ),
+                ("sub/inner.md", "# Inner"),
+            ],
+            "index.md",
+        );
+
+        assert_eq!(resolved, vec![vec!["sub/inner".to_string()]; 5]);
+    }
+
+    #[test]
+    fn links_relative_to_file_in_subfolder_resolve() {
+        let resolved = resolve_links(
+            "subfolder-relative",
+            &[
+                ("index.md", "# Index"),
+                (
+                    "sub/inner.md",
+                    "[a](./sibling.md) [b](../index.md) [c](deeper/leaf.md) [d](sub/sibling.md)",
+                ),
+                ("sub/sibling.md", "# Sibling"),
+                ("sub/deeper/leaf.md", "# Leaf"),
+            ],
+            "sub/inner.md",
+        );
+
+        assert_eq!(
+            resolved,
+            vec![
+                vec!["sub/sibling".to_string()],
+                vec!["index".to_string()],
+                vec!["sub/deeper/leaf".to_string()],
+                vec!["sub/sibling".to_string()],
+            ]
+        );
+    }
+
+    #[test]
+    fn link_climbing_above_vault_root_does_not_resolve() {
+        let resolved = resolve_links(
+            "subfolder-escape",
+            &[("index.md", "[a](../index.md)"), ("other.md", "")],
+            "index.md",
+        );
+
+        assert_eq!(resolved, vec![Vec::<String>::new()]);
     }
 
     #[test]
