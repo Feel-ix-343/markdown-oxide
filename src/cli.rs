@@ -9,6 +9,7 @@ use clap::{Parser, Subcommand};
 use fuzzydate::parse;
 
 use crate::config::Settings;
+use crate::vault::append_md_extension;
 
 #[derive(Parser)]
 #[command(name = "markdown-oxide")]
@@ -67,7 +68,7 @@ fn parse_relative_directive(input: &str) -> Option<i64> {
 
 fn date_to_path(date: NaiveDate, dailynote_format: &str, daily_notes_folder: &Path) -> PathBuf {
     let filename = date.format(dailynote_format).to_string();
-    daily_notes_folder.join(filename).with_extension("md")
+    append_md_extension(&daily_notes_folder.join(filename))
 }
 
 fn resolve_date(date_str: &str) -> Result<NaiveDate> {
