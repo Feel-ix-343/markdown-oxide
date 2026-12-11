@@ -123,7 +123,10 @@ export async function activate(context: ExtensionContext) {
 	// );
 	
 
-	let findReferencesCmd = vscode.commands.registerCommand(`${extId}.findReferences`, findReferencesCmdImpl);
+	// `moxide.findReferences` is not registered here. The server advertises it in
+	// executeCommandProvider, and vscode-languageclient registers every advertised
+	// command itself, so a second registration throws and stops the client (#569).
+	// The middleware below runs it client-side instead, to keep the peek view.
 	
 	// Register semantic jump command
 	let semanticJumpCmd = vscode.commands.registerCommand('markdown-oxide.semanticJump', async () => {
@@ -185,6 +188,14 @@ export async function activate(context: ExtensionContext) {
 		documentSelector: [{ scheme: 'file', language: 'markdown' }],
 		synchronize: {
 			fileEvents: workspace.createFileSystemWatcher('**/*.md')
+		},
+		middleware: {
+			executeCommand: (command, args, next) => {
+				if (command === `${extId}.findReferences`) {
+					return findReferencesCmdImpl(args[0] as FindReferencesData);
+				}
+				return next(command, args);
+			}
 		}
 	};
 
@@ -200,7 +211,7 @@ export async function activate(context: ExtensionContext) {
 	client.start();
 	
 	// 将命令处理器添加到订阅中
-	context.subscriptions.push(findReferencesCmd, semanticJumpCmd);
+	context.subscriptions.push(semanticJumpCmd);
 }
 
 export function deactivate(): Thenable<void> | undefined {
