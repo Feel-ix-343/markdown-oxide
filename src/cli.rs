@@ -47,6 +47,38 @@ fn get_editor() -> String {
         })
 }
 
+/// Builds the command that opens `path` in the user's editor.
+///
+/// `$EDITOR` often carries arguments, such as `zed -w` or `code --wait`, so it is run
+/// through the shell the way git does, rather than as a single program name.
+fn editor_command(editor: &str, path: &Path) -> Command {
+    if cfg!(target_os = "windows") {
+        let mut parts = editor.split_whitespace();
+        let mut command = Command::new(parts.next().unwrap_or("notepad"));
+        command.args(parts).arg(path);
+        command
+    } else {
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(format!("{editor} \"$@\""))
+            .arg(editor)
+            .arg(path);
+        command
+    }
+}
+
+fn open_in_editor(path: &Path) -> Result<()> {
+    let editor = get_editor();
+    let status = editor_command(&editor, path).status()?;
+
+    if !status.success() {
+        return Err(anyhow!("Editor '{}' exited with error", editor));
+    }
+
+    Ok(())
+}
+
 fn parse_relative_directive(input: &str) -> Option<i64> {
     let trimmed = input.trim();
 
@@ -109,14 +141,7 @@ pub fn run_daily(date_args: Vec<String>, root_dir: &Path) -> Result<()> {
         File::create(&path)?;
     }
 
-    let editor = get_editor();
-    let status = Command::new(&editor).arg(&path).status()?;
-
-    if !status.success() {
-        return Err(anyhow!("Editor '{}' exited with error", editor));
-    }
-
-    Ok(())
+    open_in_editor(&path)
 }
 
 pub fn run_config(root_dir: &Path) -> Result<()> {
@@ -136,18 +161,24 @@ pub fn run_config(root_dir: &Path) -> Result<()> {
         global_config_path
     };
 
-    let editor = get_editor();
-    let status = Command::new(&editor).arg(&config_path).status()?;
-
-    if !status.success() {
-        return Err(anyhow!("Editor '{}' exited with error", editor));
-    }
+    open_in_editor(&config_path)?;
 
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
+
+    #[cfg(unix)]
+    #[test]
+    fn editor_with_arguments_is_run_through_the_shell() {
+        let path = std::path::Path::new("/tmp/a note.md");
+        let output = super::editor_command("printf %s", path).output().unwrap();
+
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "/tmp/a note.md");
+    }
+
     use super::*;
     use chrono::NaiveDate;
 
