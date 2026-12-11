@@ -674,8 +674,7 @@ impl MDFile {
         let code_blocks = MDCodeBlock::new(text).collect_vec();
         let file_name = path
             .file_stem()
-            .expect("file should have file stem")
-            .to_str()
+            .and_then(|stem| stem.to_str())
             .unwrap_or_default();
         let links = match context {
             Settings {
@@ -3407,6 +3406,18 @@ Some content here";
                 reference,
                 WikiFileLink(data) if data.reference_text == "outside cap"
             )));
+    }
+
+    #[test]
+    fn mdfile_without_file_stem_does_not_panic() {
+        // An unnamed editor buffer arrives as `file://`, whose path has no file stem.
+        let parsed = MDFile::new(
+            &test_settings(),
+            "# Heading\n[[link]]\n",
+            PathBuf::from("/"),
+        );
+
+        assert_eq!(parsed.headings.len(), 1);
     }
 
     #[test]
