@@ -116,6 +116,18 @@ impl Backend {
             return;
         };
 
+        // A document with no file behind it (for example an unnamed buffer, whose
+        // URI is just `file://`) cannot be placed in the vault, so it is not indexed.
+        if path.file_stem().is_none() {
+            self.client
+                .log_message(
+                    MessageType::LOG,
+                    format!("Skipping document with no file name: {}", params.uri),
+                )
+                .await;
+            return;
+        }
+
         let Ok(settings) = self.bind_settings(|settings| Ok(settings.clone())).await else {
             return;
         };
