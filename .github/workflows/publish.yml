@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "docs/Markdown Oxide Docs/**"
+      - ".github/workflows/publish.yml"
+      - ".github/scripts/publish.mjs"
   workflow_dispatch: # Allow manual triggering
 
 jobs:
@@ -20,7 +22,7 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Sync changed files to Obsidian Publish
+      - name: Sync changed and deleted files to Obsidian Publish
         env:
           OBSIDIAN_PUBLISH_TOKEN: ${{ secrets.OBSIDIAN_PUBLISH_TOKEN }}
           VAULT_ROOT: "docs/Markdown Oxide Docs"

@@ -7,10 +7,11 @@
  * 1. Fetching the list of currently published files from the API
  * 2. Comparing local file hashes with remote hashes
  * 3. Uploading any files that have changed
+ * 4. Unpublishing any files that were deleted from the repo
  *
- * This only updates files that are ALREADY published -- it does not
- * add new files or remove existing ones. Publishing/unpublishing
- * should be managed through the Obsidian app.
+ * It does not publish new files; adding a page to the site is still
+ * done through the Obsidian app. Deleting a page from the repo does
+ * take it off the site.
  *
  * Required environment variables:
  *   OBSIDIAN_PUBLISH_TOKEN - API token for Obsidian Publish
@@ -84,6 +85,14 @@ async function uploadFile(host, siteId, token, filePath) {
   return { hash, status: res.status };
 }
 
+async function removeFile(host, siteId, token, filePath) {
+  await apiRequest(host, "/remove", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: siteId, token, path: filePath }),
+  });
+}
+
 function hashFile(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
 }
@@ -114,7 +123,7 @@ async function main() {
   // Compare hashes and upload changed files
   let updated = 0;
   let skipped = 0;
-  let missing = 0;
+  const missing = [];
   const errors = [];
 
   for (const filePath of publishedPaths) {
@@ -123,8 +132,7 @@ async function main() {
     try {
       buffer = await readFile(fullPath);
     } catch {
-      console.log(`  MISSING: ${filePath} (not found locally, skipping)`);
-      missing++;
+      missing.push(filePath);
       continue;
     }
 
@@ -149,15 +157,37 @@ async function main() {
     }
   }
 
+  // Unpublish files that no longer exist in the repo. If every published
+  // file is missing, the vault path is probably wrong, so remove nothing.
+  let removed = 0;
+  if (missing.length > 0 && missing.length === publishedPaths.length) {
+    console.error(
+      `\nAll ${missing.length} published file(s) are missing locally; ` +
+        "refusing to unpublish everything. Check VAULT_ROOT."
+    );
+    process.exit(1);
+  }
+  for (const filePath of missing) {
+    console.log(`  REMOVING: ${filePath} (deleted from repo)`);
+    try {
+      await removeFile(apiHost, siteId, token, filePath);
+      removed++;
+      console.log(`    done`);
+    } catch (err) {
+      errors.push({ filePath, error: err.message });
+      console.error(`    failed: ${err.message}`);
+    }
+  }
+
   // Summary
   console.log("\n--- Summary ---");
   console.log(`Updated:  ${updated}`);
   console.log(`Skipped:  ${skipped} (unchanged)`);
-  console.log(`Missing:  ${missing} (not in repo)`);
+  console.log(`Removed:  ${removed} (deleted from repo)`);
   console.log(`Errors:   ${errors.length}`);
 
   if (errors.length > 0) {
-    console.error("\nFailed uploads:");
+    console.error("\nFailed:");
     for (const { filePath, error } of errors) {
       console.error(`  ${filePath}: ${error}`);
     }
