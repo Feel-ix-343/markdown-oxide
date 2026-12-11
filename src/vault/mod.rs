@@ -1112,6 +1112,10 @@ impl RegexTuple<'_> {
 }
 
 trait ParseableReferenceConstructor {
+    /// Whether the in-file part (`#heading` / `#^block`) is URL-encoded, as in Markdown links.
+    const URL_ENCODED_INFILE: bool;
+    /// Cleans up the file path or in-file part of a link after any decoding.
+    fn clean_link_part(part: &str) -> String;
     fn new_heading(data: ReferenceData, path: &str, heading: &str) -> Reference;
     fn new_file_link(data: ReferenceData) -> Reference;
     fn new_indexed_block_link(data: ReferenceData, path: &str, index: &str) -> Reference;
@@ -1121,6 +1125,13 @@ struct WikiReferenceConstructor;
 struct MDReferenceConstructor;
 
 impl ParseableReferenceConstructor for WikiReferenceConstructor {
+    const URL_ENCODED_INFILE: bool = false;
+
+    /// Obsidian ignores spaces around the parts of a wikilink, and inside a table the
+    /// display text separator is written as `\|`, which leaves a trailing `\` here.
+    fn clean_link_part(part: &str) -> String {
+        part.trim().trim_end_matches('\\').trim_end().to_string()
+    }
     fn new_heading(data: ReferenceData, path: &str, heading: &str) -> Reference {
         Reference::WikiHeadingLink(data, path.into(), heading.into())
     }
@@ -1133,6 +1144,12 @@ impl ParseableReferenceConstructor for WikiReferenceConstructor {
 }
 
 impl ParseableReferenceConstructor for MDReferenceConstructor {
+    /// Markdown link destinations are URL-encoded, e.g. `[x](note.md#Some%20Heading)`.
+    const URL_ENCODED_INFILE: bool = true;
+
+    fn clean_link_part(part: &str) -> String {
+        part.to_string()
+    }
     fn new_heading(data: ReferenceData, path: &str, heading: &str) -> Reference {
         Reference::MDHeadingLink(data, path.into(), heading.into())
     }
@@ -1183,36 +1200,55 @@ fn generic_link_constructor<T: ParseableReferenceConstructor>(
     let decoded_filepath = file_path
         .map(|file_path| {
             let file_path = file_path.as_str();
-            urlencoding::decode(file_path).map_or_else(|_| file_path.to_string(), |d| d.to_string())
+            let decoded = urlencoding::decode(file_path)
+                .map_or_else(|_| file_path.to_string(), |d| d.to_string());
+            T::clean_link_part(&decoded)
         })
+        .filter(|file_path| !file_path.is_empty())
         .unwrap_or_else(|| file_name.to_string());
 
-    match (range, decoded_filepath.as_str(), infile_ref, display_text) {
+    let infile_ref = infile_ref.map(|infile| {
+        let infile = infile.as_str();
+        if T::URL_ENCODED_INFILE {
+            let decoded =
+                urlencoding::decode(infile).map_or_else(|_| infile.to_string(), |d| d.to_string());
+            T::clean_link_part(&decoded)
+        } else {
+            T::clean_link_part(infile)
+        }
+    });
+
+    match (
+        range,
+        decoded_filepath.as_str(),
+        infile_ref.as_deref(),
+        display_text,
+    ) {
         // Pure file reference as there is no infileref such as #... for headings or #^... for indexed blocks
         (full, filepath, None, display) => Some(T::new_file_link(ReferenceData {
             reference_text: filepath.into(),
             range: MyRange::from_range(&Rope::from_str(text), full.range()),
             display_text: display.map(|d| d.as_str().into()),
         })),
-        (full, filepath, Some(infile), display) if infile.as_str().get(0..1) == Some("^") => {
+        (full, filepath, Some(infile), display) if infile.get(0..1) == Some("^") => {
             Some(T::new_indexed_block_link(
                 ReferenceData {
-                    reference_text: format!("{}#{}", filepath, infile.as_str()),
+                    reference_text: format!("{}#{}", filepath, infile),
                     range: MyRange::from_range(&Rope::from_str(text), full.range()),
                     display_text: display.map(|d| d.as_str().into()),
                 },
                 filepath,
-                &infile.as_str()[1..], // drop the ^ for the index
+                &infile[1..], // drop the ^ for the index
             ))
         }
         (full, filepath, Some(infile), display) => Some(T::new_heading(
             ReferenceData {
-                reference_text: format!("{}#{}", filepath, infile.as_str()),
+                reference_text: format!("{}#{}", filepath, infile),
                 range: MyRange::from_range(&Rope::from_str(text), full.range()),
                 display_text: display.map(|d| d.as_str().into()),
             },
             filepath,
-            infile.as_str(),
+            infile,
         )),
     }
 }
@@ -3407,6 +3443,38 @@ Some content here";
                 reference,
                 WikiFileLink(data) if data.reference_text == "outside cap"
             )));
+    }
+
+    #[test]
+    fn md_heading_link_is_url_decoded() {
+        let parsed = Reference::new("[x](note.md#Some%20Heading)", "test").collect_vec();
+
+        assert!(matches!(
+            parsed.as_slice(),
+            [MDHeadingLink(_, file, heading)] if file == "note" && heading == "Some Heading"
+        ));
+    }
+
+    #[test]
+    fn wikilink_with_escaped_pipe_in_table() {
+        let parsed =
+            Reference::new("| [[note\\|Custom]] | [[note#Head\\|C]] |", "test").collect_vec();
+
+        assert!(matches!(
+            parsed.as_slice(),
+            [WikiFileLink(file_data), WikiHeadingLink(_, file, heading)]
+                if file_data.reference_text == "note" && file == "note" && heading == "Head"
+        ));
+    }
+
+    #[test]
+    fn wikilink_parts_are_trimmed() {
+        let parsed = Reference::new("[[ note | Custom ]]", "test").collect_vec();
+
+        assert!(matches!(
+            parsed.as_slice(),
+            [WikiFileLink(data)] if data.reference_text == "note"
+        ));
     }
 
     #[test]
