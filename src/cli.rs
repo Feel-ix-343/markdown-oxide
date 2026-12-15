@@ -36,9 +36,13 @@ pub enum Commands {
 }
 
 fn get_editor() -> String {
-    std::env::var("EDITOR")
-        .or_else(|_| std::env::var("VISUAL"))
-        .unwrap_or_else(|_| {
+    // An empty or blank value counts as unset: run through `sh -c`, it would otherwise
+    // try to execute the note itself.
+    let non_blank = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
+
+    non_blank("EDITOR")
+        .or_else(|| non_blank("VISUAL"))
+        .unwrap_or_else(|| {
             if cfg!(target_os = "windows") {
                 "notepad".to_string()
             } else {
