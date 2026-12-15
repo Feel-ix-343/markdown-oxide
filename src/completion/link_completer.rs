@@ -927,7 +927,7 @@ impl MDDailyNote<'_> {
                 let dailynote_format = &completer.settings().dailynote;
                 let (date, filename) = filename.and_then(|filename| {
                     let filename = filename.to_str()?;
-                    let filename = filename.replace(".md", "");
+                    let filename = crate::vault::strip_md_extension(filename).to_string();
                     Some((
                         chrono::NaiveDate::parse_from_str(&filename, dailynote_format).ok(),
                         filename,
