@@ -788,10 +788,11 @@ impl MDFile {
     /// so the whole file is never re-scanned per match.
     fn with_rope(context: &Settings, text: &str, rope: &Rope, path: PathBuf) -> MDFile {
         let text = indexed_text(text, context.max_indexed_lines);
+        // Paths come from `document::document_path` or the vault walk, so they
+        // have a file stem; never panic if one slips through (issue #536).
         let file_name = path
             .file_stem()
-            .expect("file should have file stem")
-            .to_str()
+            .and_then(|stem| stem.to_str())
             .unwrap_or_default();
 
         // Each sub-parser is an independent regex pass over the whole text, so

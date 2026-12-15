@@ -30,9 +30,9 @@ mod completion;
 mod config;
 mod daily;
 mod diagnostics;
+mod document;
 mod gotodef;
 mod hover;
-mod macros;
 mod references;
 mod rename;
 mod symbol;
@@ -104,17 +104,28 @@ impl Backend {
         });
     }
 
+    /// The vault path for a document, or `None` (with a log message) for a
+    /// document that cannot be part of the vault, such as an unnamed buffer.
+    async fn document_path(&self, uri: &Url) -> Option<PathBuf> {
+        match document::document_path(uri) {
+            Ok(path) => Some(path),
+            Err(e) => {
+                self.client
+                    .log_message(MessageType::LOG, format!("Ignoring document {uri}: {e}"))
+                    .await;
+                None
+            }
+        }
+    }
+
     async fn update_vault(&self, params: TextDocumentItem) {
+        let Some(path) = self.document_path(&params.uri).await else {
+            return;
+        };
+
         self.client
             .log_message(MessageType::LOG, "Update Vault Started")
             .await;
-
-        let Ok(path) = params.uri.to_file_path() else {
-            self.client
-                .log_message(MessageType::ERROR, "Failed to parse URI path")
-                .await;
-            return;
-        };
 
         let Ok(settings) = self.bind_settings(|settings| Ok(settings.clone())).await else {
             return;
@@ -508,7 +519,9 @@ impl LanguageServer for Backend {
     }
 
     async fn code_lens(&self, params: CodeLensParams) -> Result<Option<Vec<CodeLens>>> {
-        let path = params_path!(params)?;
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
 
         self.bind_vault(|vault| Ok(codelens::code_lens(vault, &path, &params)))
             .await
@@ -585,15 +598,17 @@ impl LanguageServer for Backend {
     }
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return;
+        };
+
         {
             let _new_files = self
                 .bind_opened_files_mut(|files| {
                     // diagnostics will only be published for the files that are opened; We must track which files are opened
-                    let path = params_path!(params)?;
+                    files.insert(path.clone());
 
-                    files.insert(path);
-
-                    Ok(files.clone())
+                    Ok(())
                 })
                 .await;
 
@@ -612,12 +627,12 @@ impl LanguageServer for Backend {
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {
-        let removed_file = self
-            .bind_opened_files_mut(|files| {
-                let path = params_path!(params)?;
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return;
+        };
 
-                Ok(files.take(&path))
-            })
+        let removed_file = self
+            .bind_opened_files_mut(|files| Ok(files.take(&path)))
             .await;
 
         if let Ok(Some(file)) = removed_file {
@@ -628,9 +643,14 @@ impl LanguageServer for Backend {
     }
 
     async fn did_change(&self, mut params: DidChangeTextDocumentParams) {
+        // Full sync: the last change holds the whole document.
+        let Some(change) = params.content_changes.pop() else {
+            return;
+        };
+
         self.update_vault(TextDocumentItem {
             uri: params.text_document.uri,
-            text: params.content_changes.remove(0).text,
+            text: change.text,
         })
         .await;
     }
@@ -643,8 +663,14 @@ impl LanguageServer for Backend {
         &self,
         params: GotoDefinitionParams,
     ) -> Result<Option<GotoDefinitionResponse>> {
+        let Some(path) = self
+            .document_path(&params.text_document_position_params.text_document.uri)
+            .await
+        else {
+            return Ok(None);
+        };
+
         self.bind_vault(|vault| {
-            let path = params_path!(params.text_document_position_params)?;
             Ok(
                 goto_definition(vault, params.text_document_position_params.position, &path)
                     .map(GotoDefinitionResponse::Array),
@@ -654,8 +680,14 @@ impl LanguageServer for Backend {
     }
 
     async fn references(&self, params: ReferenceParams) -> Result<Option<Vec<Location>>> {
+        let Some(path) = self
+            .document_path(&params.text_document_position.text_document.uri)
+            .await
+        else {
+            return Ok(None);
+        };
+
         self.bind_vault(|vault| {
-            let path = params_position_path!(params)?;
             Ok(references(
                 vault,
                 params.text_document_position.position,
@@ -672,7 +704,12 @@ impl LanguageServer for Backend {
 
         let timer = std::time::Instant::now();
 
-        let path = params_position_path!(params)?;
+        let Some(path) = self
+            .document_path(&params.text_document_position.text_document.uri)
+            .await
+        else {
+            return Ok(None);
+        };
         let files = self
             .bind_opened_files(|files| Ok(files.clone().into_iter().collect::<Box<[_]>>()))
             .await?;
@@ -812,23 +849,27 @@ impl LanguageServer for Backend {
     }
 
     async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
+        let Some(path) = self
+            .document_path(&params.text_document_position_params.text_document.uri)
+            .await
+        else {
+            return Ok(None);
+        };
         let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
-        self.bind_vault(|vault| {
-            let path = params_path!(params.text_document_position_params)?;
-            Ok(hover::hover(vault, &params, &path, &settings))
-        })
-        .await
+        self.bind_vault(|vault| Ok(hover::hover(vault, &params, &path, &settings)))
+            .await
     }
 
     async fn document_symbol(
         &self,
         params: DocumentSymbolParams,
     ) -> Result<Option<DocumentSymbolResponse>> {
-        self.bind_vault(|vault| {
-            let path = params_path!(params)?;
-            Ok(document_symbol(vault, &params, &path))
-        })
-        .await
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+
+        self.bind_vault(|vault| Ok(document_symbol(vault, &params, &path)))
+            .await
     }
 
     async fn symbol(
@@ -840,21 +881,25 @@ impl LanguageServer for Backend {
     }
 
     async fn rename(&self, params: RenameParams) -> Result<Option<WorkspaceEdit>> {
-        self.bind_vault(|vault| {
-            let path = params_position_path!(params)?;
-            Ok(rename::rename(vault, &params, &path))
-        })
-        .await
+        let Some(path) = self
+            .document_path(&params.text_document_position.text_document.uri)
+            .await
+        else {
+            return Ok(None);
+        };
+
+        self.bind_vault(|vault| Ok(rename::rename(vault, &params, &path)))
+            .await
     }
 
     async fn code_action(&self, params: CodeActionParams) -> Result<Option<CodeActionResponse>> {
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
         let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
 
-        self.bind_vault(|vault| {
-            let path = params_path!(params)?;
-            Ok(codeactions::code_actions(vault, &params, &path, &settings))
-        })
-        .await
+        self.bind_vault(|vault| Ok(codeactions::code_actions(vault, &params, &path, &settings)))
+            .await
     }
 
     async fn semantic_tokens_full(
@@ -865,7 +910,9 @@ impl LanguageServer for Backend {
 
         let timer = std::time::Instant::now();
 
-        let path = params_path!(params)?;
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
         let res = self
             .bind_vault(|vault| {
                 Ok(tokens::semantic_tokens_full(
@@ -892,13 +939,16 @@ impl LanguageServer for Backend {
             return Ok(None);
         }
 
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+
         let hints = self
             .bind_vault(|vault| {
                 if !settings.block_transclusion {
                     return Ok(None);
                 }
 
-                let path = params_path!(params)?;
                 let Some(references) = vault.select_references(Some(&path)) else {
                     return Ok(None);
                 };
