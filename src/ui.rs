@@ -5,7 +5,11 @@ use tower_lsp::lsp_types::{MarkupContent, MarkupKind};
 
 use crate::vault::{get_obsidian_ref_path, Preview, Reference, Referenceable, Vault};
 
-fn referenceable_string(vault: &Vault, referenceables: &[Referenceable]) -> Option<String> {
+fn referenceable_string(
+    vault: &Vault,
+    referenceables: &[Referenceable],
+    exclude: Option<(&Path, &Reference)>,
+) -> Option<String> {
     let referenceable = referenceables.first()?;
 
     let preview = vault.select_referenceable_preview(referenceable);
@@ -22,26 +26,48 @@ fn referenceable_string(vault: &Vault, referenceables: &[Referenceable]) -> Opti
         None => "No Preview".into(),
     };
 
-    let backlinks_preview = match referenceables
+    let references = referenceables
         .iter()
         .flat_map(|i| vault.select_references_for_referenceable(i))
         .flatten()
-        .collect_vec()
-    {
-        references if !references.is_empty() => references
+        // don't list the reference being hovered as its own backlink
+        .filter(|(path, reference)| match exclude {
+            Some((ex_path, ex_ref)) => {
+                !(*path == ex_path && reference.data().range == ex_ref.data().range)
+            }
+            None => true,
+        })
+        .take(20)
+        .collect_vec();
+
+    let backlinks_preview = if references.is_empty() {
+        "No Backlinks".to_string()
+    } else {
+        references
             .into_iter()
-            .take(20)
             .flat_map(|(path, reference)| {
                 let line = String::from_iter(
                     vault.select_line(path, reference.data().range.start.line as isize)?,
                 );
-
-                let path = get_obsidian_ref_path(vault.root_dir(), path)?;
-
-                Some(format!("- `{}`: `{}`", path, line)) // and select indented list
+                let title = get_obsidian_ref_path(vault.root_dir(), path)?;
+                Some((title, line))
             })
-            .join("\n"),
-        _ => "No Backlinks".to_string(),
+            .chunk_by(|(title, _)| title.clone())
+            .into_iter()
+            .map(|(title, lines)| {
+                let items = lines
+                    .map(|(_, line)| {
+                        let line = line.trim();
+                        let line = ["- ", "* ", "+ "]
+                            .iter()
+                            .find_map(|m| line.strip_prefix(m))
+                            .unwrap_or(line);
+                        format!("- {}", line)
+                    })
+                    .join("\n");
+                format!("### {}\n\n{}", title, items)
+            })
+            .join("\n\n")
     };
 
     Some(format!(
@@ -54,7 +80,7 @@ pub fn preview_referenceable(
     vault: &Vault,
     referenceable: &Referenceable,
 ) -> Option<MarkupContent> {
-    let display = referenceable_string(vault, &[referenceable.clone()])?;
+    let display = referenceable_string(vault, &[referenceable.clone()], None)?;
 
     Some(MarkupContent {
         kind: MarkupKind::Markdown,
@@ -81,7 +107,11 @@ pub fn preview_reference(
             let referenceables_for_reference =
                 vault.select_referenceables_for_reference(reference, reference_path);
 
-            let display = referenceable_string(vault, &referenceables_for_reference)?;
+            let display = referenceable_string(
+                vault,
+                &referenceables_for_reference,
+                Some((reference_path, reference)),
+            )?;
 
             Some(MarkupContent {
                 kind: MarkupKind::Markdown,
