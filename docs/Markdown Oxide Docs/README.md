@@ -172,6 +172,14 @@ Set up the PKM for your text editor...
 
         Modify your lsp `on_attach` function.
 
+        **Neovim 0.12+**: use the built-in code lens support, which requests and refreshes code lenses automatically:
+
+        ```lua
+        vim.lsp.codelens.enable(true, { bufnr = bufnr })
+        ```
+
+        **Neovim 0.11 and older**: refresh code lenses manually (`vim.lsp.codelens.refresh()` is deprecated in 0.12):
+
         ```lua
         local function codelens_supported(bufnr)
           for _, c in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
