@@ -85,6 +85,23 @@ heading_slug = false
 # Files within excluded folders will not appear in completions, references, diagnostics, or other LSP features
 # Matching is by directory name, so excluding "Archive" will skip any directory named Archive at any depth
 excluded_folders = []
+
+# Document formatting (textDocument/formatting and rangeFormatting).
+# The formatter only changes whitespace and line structure; it never rewrites
+# inline content, and passes frontmatter, code blocks, %%comments%%,
+# <!-- comments --> and $$math$$ through untouched, so Obsidian syntax is safe.
+# Set to false to stop advertising formatting to the editor.
+formatting = true
+# Remove trailing whitespace (a 2+ space hard line break is kept as two spaces)
+format_trim_trailing_whitespace = true
+# End the file with exactly one newline
+format_final_newline = true
+# Collapse runs of blank lines to at most this many (0 = don't collapse)
+format_max_blank_lines = 1
+# Surround `# headings` with blank lines
+format_heading_blank_lines = true
+# Normalise unordered list bullets: "keep", "-", "*" or "+"
+format_list_marker = "keep"
 ```
 
 # Daily Note Format Config Option

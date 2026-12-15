@@ -32,6 +32,15 @@ pub struct Settings {
     pub excluded_folders: Vec<String>,
     pub heading_slug: bool,
     pub callout_completions: bool,
+    /// Offer `textDocument/formatting` and `textDocument/rangeFormatting`.
+    pub formatting: bool,
+    pub format_trim_trailing_whitespace: bool,
+    pub format_final_newline: bool,
+    /// Maximum consecutive blank lines; 0 disables collapsing.
+    pub format_max_blank_lines: usize,
+    pub format_heading_blank_lines: bool,
+    /// "keep" (default), "-", "*" or "+".
+    pub format_list_marker: String,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -103,6 +112,12 @@ impl Settings {
             .set_default("excluded_folders", Vec::<String>::new())?
             .set_default("heading_slug", false)?
             .set_default("callout_completions", true)?
+            .set_default("formatting", true)?
+            .set_default("format_trim_trailing_whitespace", true)?
+            .set_default("format_final_newline", true)?
+            .set_default("format_max_blank_lines", 1)?
+            .set_default("format_heading_blank_lines", true)?
+            .set_default("format_list_marker", "keep")?
             .build()
             .map_err(|err| anyhow!("Build err: {err}"))?;
 

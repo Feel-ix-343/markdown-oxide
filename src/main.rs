@@ -30,6 +30,7 @@ mod completion;
 mod config;
 mod daily;
 mod diagnostics;
+mod format;
 mod gotodef;
 mod hover;
 mod macros;
@@ -391,6 +392,8 @@ impl LanguageServer for Backend {
             }
         };
 
+        let formatting = read_settings.formatting;
+
         let Ok(vault) = Vault::construct_vault(&read_settings, &root_dir) else {
             return Err(Error::new(ErrorCode::ServerError(0)));
         };
@@ -440,6 +443,8 @@ impl LanguageServer for Backend {
                 document_symbol_provider: Some(OneOf::Left(true)),
                 workspace_symbol_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+                document_formatting_provider: formatting.then_some(OneOf::Left(true)),
+                document_range_formatting_provider: formatting.then_some(OneOf::Left(true)),
                 workspace: Some(WorkspaceServerCapabilities {
                     file_operations: Some(WorkspaceFileOperationsServerCapabilities {
                         did_create: Some(file_op_reg.clone()),
@@ -832,6 +837,45 @@ impl LanguageServer for Backend {
         self.bind_vault(|vault| {
             let path = params_path!(params)?;
             Ok(codeactions::code_actions(vault, &params, &path, &settings))
+        })
+        .await
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = format::FormatOptions::from_settings(&settings);
+        self.bind_vault(|vault| {
+            let path = params_path!(params)?;
+            let Some(rope) = vault.ropes.get(&path) else {
+                return Ok(None);
+            };
+            Ok(format::format_document(&rope.to_string(), &options))
+        })
+        .await
+    }
+
+    async fn range_formatting(
+        &self,
+        params: DocumentRangeFormattingParams,
+    ) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = format::FormatOptions::from_settings(&settings);
+        self.bind_vault(|vault| {
+            let path = params_path!(params)?;
+            let Some(rope) = vault.ropes.get(&path) else {
+                return Ok(None);
+            };
+            Ok(format::format_range(
+                &rope.to_string(),
+                params.range,
+                &options,
+            ))
         })
         .await
     }
