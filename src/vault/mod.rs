@@ -1325,8 +1325,16 @@ impl MDHeading {
         // (up to three leading spaces). `#+` would treat `####### x` as a
         // heading, and an unanchored `#{1,6}` would still match the last
         // six hashes of a seven-hash line.
+        //
+        // The heading may sit inside container blocks: blockquotes /
+        // Obsidian callouts (`> ## x`, `> > # x`) and list items
+        // (`- # x`, `1. # x`, nested `    - # x`), which CommonMark and
+        // Obsidian both treat as headings.
         static HEADING_RE: Lazy<Regex> = Lazy::new(|| {
-            Regex::new(r"(?m)^ {0,3}(?<starter>#{1,6}) (?<heading_text>.+)").unwrap()
+            Regex::new(
+                r"(?m)^(?: {0,3}> ?)*(?:[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)? {0,3}(?<starter>#{1,6}) (?<heading_text>.+)",
+            )
+            .unwrap()
         });
 
         // Compute the byte offset where frontmatter ends so we can skip
@@ -1348,7 +1356,13 @@ impl MDHeading {
             .filter(move |(full_heading, _, _)| full_heading.start() >= frontmatter_end)
             .map(|(full_heading, heading_match, starter)| MDHeading {
                 heading_text: heading_match.as_str().trim_end().into(),
-                range: MyRange::from_range(&Rope::from_str(text), full_heading.range()),
+                // Start at the `#` run, not at the line start: rename
+                // replaces this range with `## new name`, which must not
+                // eat a `> ` / `- ` container prefix or indentation.
+                range: MyRange::from_range(
+                    &Rope::from_str(text),
+                    starter.start()..full_heading.end(),
+                ),
                 level: HeadingLevel(starter.as_str().len()),
             });
 
@@ -2741,6 +2755,31 @@ more text
             "ATX heading level must be 1–6: {:?}",
             parsed
         );
+    }
+
+    #[test]
+    fn headings_inside_blockquotes_and_list_items() {
+        // Anchoring the ATX regex to line start (#487) must not drop
+        // headings inside blockquotes / callouts or list items.
+        let text = "> # Quoted\n> [!note]\n> ## In callout\n> > ### Nested quote\n- # In list\n    * ## Nested list\n1. # Ordered\n>####### Seven in quote\n- ####### Seven in list\n    ## Indented code\ntext # Midline\n";
+        let parsed: Vec<_> = MDHeading::new(text)
+            .map(|h| (h.level.0, h.heading_text))
+            .collect();
+        assert_eq!(
+            parsed,
+            vec![
+                (1, "Quoted".to_string()),
+                (2, "In callout".to_string()),
+                (3, "Nested quote".to_string()),
+                (1, "In list".to_string()),
+                (2, "Nested list".to_string()),
+                (1, "Ordered".to_string()),
+            ]
+        );
+
+        // The range starts at the `#` run so heading rename keeps the prefix.
+        let quoted = MDHeading::new("> ## Quoted\n").next().unwrap();
+        assert_eq!(quoted.range.start, Position { line: 0, character: 2 });
     }
 
     #[test]
