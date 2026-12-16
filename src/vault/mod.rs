@@ -3621,6 +3621,155 @@ Some content here";
         }));
     }
 
+    /// Reference texts (links and tags) and tag names that `MDFile` indexes for `text`.
+    fn indexed_refs_and_tags(text: &str) -> (Vec<String>, Vec<String>) {
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("fences.md"));
+        let refs = parsed
+            .references
+            .iter()
+            .map(|reference| reference.data().reference_text.clone())
+            .collect();
+        let tags = parsed.tags.iter().map(|tag| tag.tag_ref.clone()).collect();
+        (refs, tags)
+    }
+
+    /// Asserts nothing inside the fences of `text` is indexed (every in-fence reference is
+    /// spelled with `hidden`) and that each of `visible` is still indexed.
+    #[track_caller]
+    fn assert_fence_hides(text: &str, visible: &[&str]) {
+        let (refs, tags) = indexed_refs_and_tags(text);
+        assert!(
+            !refs.iter().chain(tags.iter()).any(|r| r.contains("hidden")),
+            "in-fence content was indexed: refs={refs:?} tags={tags:?}\n{text}"
+        );
+        for expected in visible {
+            assert!(
+                refs.iter().any(|r| r == expected),
+                "expected {expected:?} to be indexed: refs={refs:?}\n{text}"
+            );
+        }
+    }
+
+    // https://github.com/Feel-ix-343/markdown-oxide/issues/471: the reported shape.
+    #[test]
+    fn list_item_fence_hides_links_and_tags() {
+        assert_fence_hides(
+            "- item [[before]]\n  ```python\n  x = \"[[hidden]]\"  # not a #hiddentag\n  [md](hidden.md)\n  ```\n- next [[after]] #realtag\n",
+            &["before", "after", "#realtag"],
+        );
+    }
+
+    #[test]
+    fn ordered_list_item_fence_hides_links() {
+        assert_fence_hides(
+            "1. one\n   ```\n   [[hidden]] #hidden\n   ```\n2. two [[after]]\n10) ten\n    ```\n    [[hidden2]]\n    ```\n",
+            &["after"],
+        );
+    }
+
+    #[test]
+    fn nested_list_item_fence_hides_links() {
+        assert_fence_hides(
+            "- outer\n  - inner [[before]]\n    ```js\n    // [[hidden]] #hidden\n    ```\n  - sibling [[after]]\n",
+            &["before", "after"],
+        );
+    }
+
+    #[test]
+    fn fence_on_list_marker_line_hides_links() {
+        assert_fence_hides("- ```\n  [[hidden]]\n  ```\n- [[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn tilde_fences_hide_links() {
+        assert_fence_hides(
+            "~~~\n[[hidden]]\n~~~\n\n- item\n  ~~~~ sh\n  echo #hidden [[hidden2]]\n  ~~~~\n[[after]]\n",
+            &["after"],
+        );
+    }
+
+    #[test]
+    fn long_backtick_fence_is_not_closed_by_shorter_fence() {
+        assert_fence_hides(
+            "- item\n  ````md\n  ```\n  [[hidden]]\n  ```\n  [[hidden2]] #hidden\n  ````\n[[after]]\n",
+            &["after"],
+        );
+    }
+
+    #[test]
+    fn tilde_fence_is_not_closed_by_backticks() {
+        assert_fence_hides("~~~\n```\n[[hidden]]\n~~~\n[[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn fence_closed_at_different_indent() {
+        // Opened inside a list item, closed flush left (and the reverse).
+        assert_fence_hides(
+            "- item\n  ```\n  [[hidden]]\n```\n[[after]]\n\n```\n[[hidden2]]\n    ```\n[[after2]]\n",
+            &["after", "after2"],
+        );
+    }
+
+    #[test]
+    fn closer_must_be_bare_fence() {
+        // "```python" inside a block is content, not a closer.
+        assert_fence_hides("```\n```python\n[[hidden]]\n```\n[[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn unclosed_top_level_fence_runs_to_end_of_file() {
+        assert_fence_hides(
+            "[[before]]\n```\n[[hidden]]\n\n#hidden [[hidden2]]\n",
+            &["before"],
+        );
+    }
+
+    #[test]
+    fn unclosed_list_item_fence_ends_with_the_list_item() {
+        assert_fence_hides(
+            "- item\n  ```\n  [[hidden]]\n\n  #hidden\nOutside the list [[after]] #realtag\n",
+            &["after", "#realtag"],
+        );
+    }
+
+    #[test]
+    fn blockquote_fence_hides_links() {
+        assert_fence_hides(
+            "> quote [[before]]\n> ```\n> [[hidden]] #hidden\n> ```\n> after fence [[after]]\n\n> - quoted list\n>   ~~~\n>   [[hidden2]]\n>   ~~~\n",
+            &["before", "after"],
+        );
+    }
+
+    #[test]
+    fn unclosed_blockquote_fence_ends_with_the_blockquote() {
+        assert_fence_hides("> ```\n> [[hidden]]\n\n[[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn inline_triple_backticks_are_not_a_fence() {
+        // "```code```" is inline code; it must not swallow the rest of the file.
+        assert_fence_hides(
+            "```inline [[hidden]]``` [[after]]\n[[after2]]\n",
+            &["after", "after2"],
+        );
+    }
+
+    #[test]
+    fn links_adjacent_to_fences_are_indexed() {
+        assert_fence_hides(
+            "[[above]]\n```\n[[hidden]]\n```\n[[below]] #below\n- item [[item]]\n  ```\n  [[hidden2]]\n  ```\n  [[continuation]]\n",
+            &["above", "below", "#below", "item", "continuation"],
+        );
+    }
+
+    #[test]
+    fn crlf_fences_hide_links() {
+        assert_fence_hides(
+            "- item\r\n  ```\r\n  [[hidden]]\r\n  ```\r\n[[after]]\r\n",
+            &["after"],
+        );
+    }
+
     #[test]
     fn mdfile_indexes_first_10k_lines() {
         let text = format!(
