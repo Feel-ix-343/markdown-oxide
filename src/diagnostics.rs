@@ -131,32 +131,63 @@ mod tests {
             .collect()
     }
 
-    #[test]
-    fn bucketed_unresolved_matches_linear_scan() {
-        let root = std::env::temp_dir().join(format!("moxide-diag-{}", std::process::id()));
+    /// A small vault with tricky links (case, `./` and nested paths, `%20`,
+    /// slugged headings, missing targets), nested tags, footnotes and link
+    /// reference definitions. Returns (root, source.md path, vault).
+    fn fixture(name: &str) -> (PathBuf, PathBuf, Vault) {
+        let root = std::env::temp_dir().join(format!("moxide-{}-{}", name, std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("sub/deeper")).unwrap();
-        std::fs::write(
-            root.join("Alpha.md"),
-            "# Alpha\n## Some Heading\nblock ^b1\n",
-        )
-        .unwrap();
-        std::fs::write(root.join("sub/Beta Note.md"), "# Beta\n").unwrap();
-        std::fs::write(root.join("sub/deeper/gamma.md"), "text ^g1\n").unwrap();
-        let source = "\
-[[alpha]] [[Alpha#Some Heading]] [[alpha#Some-Heading]] [[Alpha#Missing]]
+        let files = [
+            (
+                "Alpha.md",
+                "# Alpha\n## Some Heading\nblock ^b1\n#tag/sub [^1]\n[^1]: other\n",
+            ),
+            ("sub/Beta Note.md", "# Beta\n#tag #Tag\n"),
+            ("sub/deeper/gamma.md", "text ^g1\n[Ref]\n"),
+            (
+                "source.md",
+                "[[alpha]] [[Alpha#Some Heading]] [[alpha#Some-Heading]] [[Alpha#Missing]]
 [[Alpha#^b1]] [[Alpha#^nope]] [[missing]] [[Missing]] [[missing#Head]]
 [[sub/Beta Note]] [[./sub/Beta Note]] [[/sub/Beta Note]] [[sub/beta note]]
 [x](sub/Beta%20Note.md) [y](sub/deeper/gamma.md#^g1) [z](sub/deeper/gamma.md#^zz)
-[[gamma]] [[GAMMA#^g1]] [[other/gamma]] #tag [^1] [ref]
+[[gamma]] [[GAMMA#^g1]] [[other/gamma]] #tag #tag/sub/deep #tagged [^1] [ref] [REF]
 [^1]: footnote
-";
-        std::fs::write(root.join("source.md"), source).unwrap();
-
+[ref]: https://example.com
+",
+            ),
+        ];
+        for (name, text) in files {
+            std::fs::write(root.join(name), text).unwrap();
+        }
         let settings = Settings::new(&root, &ClientCapabilities::default()).unwrap();
         let vault = Vault::construct_vault(&settings, &root).unwrap();
-        let path = root.join("source.md");
+        (root.clone(), root.join("source.md"), vault)
+    }
 
+    #[test]
+    fn indexed_reference_lookup_matches_linear_scan() {
+        let (root, _, vault) = fixture("refindex");
+        let index = vault.reference_index();
+        let referenceables = vault.select_referenceable_nodes(None);
+        let mut nonempty = 0;
+        for referenceable in &referenceables {
+            let linear = vault
+                .select_references_for_referenceable(referenceable)
+                .unwrap();
+            let indexed = vault.select_references_for_referenceable_indexed(&index, referenceable);
+            if !linear.is_empty() {
+                nonempty += 1;
+            }
+            assert_eq!(indexed, linear, "{:?}", referenceable);
+        }
+        let _ = std::fs::remove_dir_all(&root);
+        assert!(nonempty > 10, "fixture should exercise real matches");
+    }
+
+    #[test]
+    fn bucketed_unresolved_matches_linear_scan() {
+        let (root, path, vault) = fixture("diag");
         let key = |v: Vec<(&Path, &Reference)>| {
             v.into_iter()
                 .map(|(p, r)| (PathBuf::from(p), r.clone()))

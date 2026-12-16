@@ -445,25 +445,92 @@ impl Vault {
     ) -> Option<Vec<(&Path, &Reference)>> {
         let references = self.select_references(None)?;
 
-        Some(
+        Some(Self::sort_newest_first(
             references
                 .into_par_iter()
                 .filter(|(ref_path, reference)| {
                     referenceable.matches_reference(&self.root_dir, reference, ref_path)
                 })
-                .map(|(path, reference)| {
-                    match std::fs::metadata(path).and_then(|meta| meta.modified()) {
-                        Ok(modified) => (path, reference, modified),
-                        Err(_) => (path, reference, SystemTime::UNIX_EPOCH),
-                    }
+                .collect(),
+        ))
+    }
+
+    /// Same result as [`Vault::select_references_for_referenceable`], but only
+    /// tests the candidates `index` returns instead of every reference in the
+    /// vault. Use it when answering many such queries at once (e.g. code lens).
+    pub fn select_references_for_referenceable_indexed<'a>(
+        &'a self,
+        index: &ReferenceIndex<'a>,
+        referenceable: &Referenceable,
+    ) -> Vec<(&'a Path, &'a Reference)> {
+        Self::sort_newest_first(
+            index
+                .candidates(referenceable, &self.root_dir)
+                .iter()
+                .filter(|(ref_path, reference)| {
+                    referenceable.matches_reference(&self.root_dir, reference, ref_path)
                 })
-                .collect::<Vec<_>>()
-                .into_iter()
-                .sorted_by_key(|(_, _, modified)| *modified)
-                .rev()
-                .map(|(one, two, _)| (one, two))
+                .copied()
                 .collect(),
         )
+    }
+
+    /// Orders references by their file's modification time, newest first.
+    fn sort_newest_first<'a>(
+        references: Vec<(&'a Path, &'a Reference)>,
+    ) -> Vec<(&'a Path, &'a Reference)> {
+        references
+            .into_par_iter()
+            .map(|(path, reference)| {
+                match std::fs::metadata(path).and_then(|meta| meta.modified()) {
+                    Ok(modified) => (path, reference, modified),
+                    Err(_) => (path, reference, SystemTime::UNIX_EPOCH),
+                }
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .sorted_by_key(|(_, _, modified)| *modified)
+            .rev()
+            .map(|(one, two, _)| (one, two))
+            .collect()
+    }
+
+    /// Build a [`ReferenceIndex`] over every reference in the vault.
+    pub fn reference_index(&self) -> ReferenceIndex<'_> {
+        let mut index = ReferenceIndex::default();
+        for (path, md_file) in self.md_files.iter() {
+            let path = path.as_path();
+            for reference in &md_file.references {
+                let entry = (path, reference);
+                match reference {
+                    Tag(data) => index
+                        .tags
+                        .entry(first_tag_segment(&data.reference_text).to_string())
+                        .or_default()
+                        .push(entry),
+                    Footnote(data) => index
+                        .footnotes
+                        .entry(path)
+                        .or_default()
+                        .entry(data.reference_text.clone())
+                        .or_default()
+                        .push(entry),
+                    LinkRef(data) => index
+                        .link_refs
+                        .entry(path)
+                        .or_default()
+                        .entry(data.reference_text.to_lowercase())
+                        .or_default()
+                        .push(entry),
+                    _ => {
+                        if let Some(key) = link_candidate_key(reference) {
+                            index.links.entry(key).or_default().push(entry);
+                        }
+                    }
+                }
+            }
+        }
+        index
     }
 
     pub fn select_referenceables_for_reference(
@@ -1932,6 +1999,57 @@ impl Referenceable<'_> {
                 | Referenceable::UnresovledIndexedBlock(..)
         )
     }
+}
+
+/// Vault references bucketed so that, for any referenceable, the references
+/// that can match it are found without scanning the whole vault. Each bucket
+/// is a superset of the true matches (callers still run `matches_reference`)
+/// and keeps vault iteration order.
+#[derive(Default)]
+pub struct ReferenceIndex<'a> {
+    /// File/heading/block links by [`link_candidate_key`].
+    links: HashMap<String, Vec<(&'a Path, &'a Reference)>>,
+    /// Tags by their first `/` segment (tag matching is by segment prefix).
+    tags: HashMap<String, Vec<(&'a Path, &'a Reference)>>,
+    /// Footnote references by (file, index); footnotes only match in-file.
+    footnotes: HashMap<&'a Path, HashMap<String, Vec<(&'a Path, &'a Reference)>>>,
+    /// Link references by (file, lowercased name); they only match in-file.
+    link_refs: HashMap<&'a Path, HashMap<String, Vec<(&'a Path, &'a Reference)>>>,
+}
+
+impl<'a> ReferenceIndex<'a> {
+    fn candidates<'s>(
+        &'s self,
+        referenceable: &Referenceable,
+        root_dir: &Path,
+    ) -> &'s [(&'a Path, &'a Reference)] {
+        let bucket = match referenceable {
+            Referenceable::File(..)
+            | Referenceable::UnresovledFile(..)
+            | Referenceable::Heading(..)
+            | Referenceable::UnresolvedHeading(..)
+            | Referenceable::IndexedBlock(..)
+            | Referenceable::UnresovledIndexedBlock(..) => referenceable
+                .link_candidate_key(root_dir)
+                .and_then(|key| self.links.get(&key)),
+            Referenceable::Tag(..) => referenceable
+                .get_refname(root_dir)
+                .and_then(|refname| self.tags.get(first_tag_segment(&refname))),
+            Referenceable::Footnote(path, footnote) => self
+                .footnotes
+                .get(path.as_path())
+                .and_then(|by_name| by_name.get(&footnote.index)),
+            Referenceable::LinkRefDef(path, def) => self
+                .link_refs
+                .get(path.as_path())
+                .and_then(|by_name| by_name.get(&def.link_ref_name.to_lowercase())),
+        };
+        bucket.map(Vec::as_slice).unwrap_or_default()
+    }
+}
+
+fn first_tag_segment(tag: &str) -> &str {
+    tag.split('/').next().unwrap_or(tag)
 }
 
 /// Bucket key used to narrow down which referenceables a link reference can

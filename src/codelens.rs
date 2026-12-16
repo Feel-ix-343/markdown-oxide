@@ -1,9 +1,9 @@
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 use itertools::Itertools;
 use tower_lsp::lsp_types::{CodeLens, CodeLensParams, Command, Location, Position, Url};
 
-use crate::vault::{Referenceable, Vault};
+use crate::vault::{Reference, Referenceable, Vault};
 
 use serde::{Deserialize, Serialize};
 
@@ -16,15 +16,26 @@ pub struct FindReferencesData {
 
 pub fn code_lens(vault: &Vault, path: &Path, _params: &CodeLensParams) -> Option<Vec<CodeLens>> {
     let referenceables = vault.select_referenceable_nodes(Some(path));
+    // One lookup per heading/block/tag/footnote in the file; index the vault's
+    // references once instead of scanning all of them for each lookup.
+    let index = vault.reference_index();
+    // A tag's matches don't depend on where the tag is written, and the same
+    // tag usually appears many times in a file, so compute each tag once.
+    let mut tag_cache: HashMap<String, Vec<(&Path, &Reference)>> = HashMap::new();
     let data = referenceables
         .into_iter()
-        .filter_map(|referenceable| {
-            let references = vault
-                .select_references_for_referenceable(&referenceable)?
-                .into_iter()
-                .collect_vec();
+        .map(|referenceable| {
+            let references = match &referenceable {
+                Referenceable::Tag(_, tag) => tag_cache
+                    .entry(tag.tag_ref.clone())
+                    .or_insert_with(|| {
+                        vault.select_references_for_referenceable_indexed(&index, &referenceable)
+                    })
+                    .clone(),
+                _ => vault.select_references_for_referenceable_indexed(&index, &referenceable),
+            };
 
-            Some((referenceable, references))
+            (referenceable, references)
         })
         .collect_vec();
 
