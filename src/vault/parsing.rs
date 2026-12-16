@@ -28,14 +28,18 @@ impl MDCodeBlock {
 
         let short_captures = SHORT_RE.captures_iter(text);
 
-        captures.chain(short_captures).flat_map(|captures| {
-            Some(MDCodeBlock {
-                range: MyRange::from_range(
-                    &Rope::from_str(text),
-                    captures.name("fullblock")?.range(),
-                ),
+        // Build the rope once per file rather than once per block, which made this
+        // O(file size * blocks) on large files.
+        let rope = Rope::from_str(text);
+
+        captures
+            .chain(short_captures)
+            .flat_map(|captures| Some(captures.name("fullblock")?.range()))
+            .map(|range| MDCodeBlock {
+                range: MyRange::from_range(&rope, range),
             })
-        })
+            .collect::<Vec<_>>()
+            .into_iter()
     }
 }
 
