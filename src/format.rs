@@ -465,15 +465,14 @@ pub fn line_edits(old: &str, new: &str) -> Option<Vec<TextEdit>> {
     let o: Vec<&str> = old.split_inclusive('\n').collect();
     let n: Vec<&str> = new.split_inclusive('\n').collect();
 
-    // Position of the start of old line `i` (or the end of the document).
-    let line_start = |i: usize| -> Position {
-        if i < o.len() || old.ends_with('\n') || o.is_empty() {
-            Position::new(i as u32, 0)
-        } else {
-            let last = o[o.len() - 1];
-            Position::new((o.len() - 1) as u32, last.encode_utf16().count() as u32)
-        }
-    };
+    // Every edit boundary is the start of an old line. The end of a document
+    // without a final newline is written as the start of the (non-existent)
+    // next line: the usual LSP convention for end-of-document. Clients clamp it
+    // (VS Code, Helix), and Neovim then also drops the empty last line it would
+    // otherwise keep when 'fixeol' adds its own newline on write. Ending the
+    // edit at the end of the last line instead left an extra blank line at the
+    // end of the file in Neovim.
+    let line_start = |i: usize| Position::new(i as u32, 0);
 
     let mut edits = Vec::new();
     let mut hunk: Option<(usize, usize)> = None;
@@ -759,10 +758,10 @@ mod tests {
     }
 
     #[test]
-    fn edit_positions_use_utf16() {
+    fn edit_to_end_of_file_without_newline_ends_on_next_line() {
         let input = "x \n😀 [[Ünïcode]]";
         let edits = format_document(input, &FormatOptions::default()).unwrap();
-        assert_eq!(edits[0].range.end, Position::new(1, 14));
+        assert_eq!(edits[0].range.end, Position::new(2, 0));
         assert_eq!(apply(input, &edits), "x\n😀 [[Ünïcode]]\n");
     }
 
