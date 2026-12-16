@@ -6,7 +6,7 @@ use std::{
     collections::{HashMap, HashSet},
     hash::Hash,
     iter,
-    ops::{Deref, DerefMut, Not, Range},
+    ops::{Deref, DerefMut, Range},
     path::{Path, PathBuf, MAIN_SEPARATOR},
     time::SystemTime,
 };
@@ -21,12 +21,59 @@ use serde::{Deserialize, Serialize};
 use tower_lsp::lsp_types::{Location, Position, SymbolInformation, SymbolKind, Url};
 use walkdir::WalkDir;
 
-const MAX_INDEXED_LINES: usize = 10_000;
-
-fn indexed_text(text: &str) -> &str {
-    match text.match_indices('\n').nth(MAX_INDEXED_LINES - 1) {
+/// Returns the prefix of `text` that should be parsed for references,
+/// headings, tags, etc. `max_lines == 0` means no limit (the default).
+fn indexed_text(text: &str, max_lines: usize) -> &str {
+    if max_lines == 0 {
+        return text;
+    }
+    match text.match_indices('\n').nth(max_lines - 1) {
         Some((idx, _)) => &text[..idx + 1],
         None => text,
+    }
+}
+
+/// Answers "is this range inside some code block?" in O(log n).
+///
+/// Blocks are sorted by start; `max_end[i]` is the furthest end among the
+/// first `i + 1` blocks. A range is contained iff some block starting at or
+/// before it ends at or after it, i.e. iff the prefix max end reaches it.
+struct CodeBlockIndex {
+    starts: Vec<(u32, u32)>,
+    max_end: Vec<(u32, u32)>,
+}
+
+impl CodeBlockIndex {
+    fn new(blocks: &[MDCodeBlock]) -> Self {
+        let mut spans = blocks
+            .iter()
+            .map(|b| {
+                let r = b.range();
+                (
+                    (r.start.line, r.start.character),
+                    (r.end.line, r.end.character),
+                )
+            })
+            .collect_vec();
+        spans.sort_unstable();
+        let mut max_end = Vec::with_capacity(spans.len());
+        let mut acc = (0, 0);
+        for &(_, end) in &spans {
+            acc = acc.max(end);
+            max_end.push(acc);
+        }
+        CodeBlockIndex {
+            starts: spans.into_iter().map(|(start, _)| start).collect(),
+            max_end,
+        }
+    }
+
+    fn includes(&self, other: &impl Rangeable) -> bool {
+        let r = other.range();
+        let start = (r.start.line, r.start.character);
+        let end = (r.end.line, r.end.character);
+        let n = self.starts.partition_point(|&s| s <= start);
+        n > 0 && self.max_end[n - 1] >= end
     }
 }
 
@@ -60,25 +107,19 @@ impl Vault {
             .filter(|f| f.path().extension().and_then(|e| e.to_str()) == Some("md"))
             .collect_vec();
 
-        let md_files: HashMap<PathBuf, MDFile> = md_file_paths
+        // Read each file once, then build its rope and parse it in the same
+        // parallel task so the rope is shared by every sub-parser.
+        let (md_files, ropes): (HashMap<PathBuf, MDFile>, HashMap<PathBuf, Rope>) = md_file_paths
             .par_iter()
-            .flat_map(|p| {
-                let text = std::fs::read_to_string(p.path())?;
-                let md_file = MDFile::new(context, &text, PathBuf::from(p.path()));
-
-                Ok::<(PathBuf, MDFile), std::io::Error>((p.path().into(), md_file))
-            })
-            .collect();
-
-        let ropes: HashMap<PathBuf, Rope> = md_file_paths
-            .iter()
-            .flat_map(|p| {
-                let text = std::fs::read_to_string(p.path())?;
+            .filter_map(|p| {
+                let text = std::fs::read_to_string(p.path()).ok()?;
                 let rope = Rope::from_str(&text);
+                let path = PathBuf::from(p.path());
+                let md_file = MDFile::with_rope(context, &text, &rope, path.clone());
 
-                Ok::<(PathBuf, Rope), std::io::Error>((p.path().into(), rope))
+                Some(((path.clone(), md_file), (path, rope)))
             })
-            .collect();
+            .unzip();
 
         Ok(Vault {
             ropes: ropes.into(),
@@ -88,7 +129,8 @@ impl Vault {
     }
 
     pub fn update_vault(context: &Settings, old: &mut Vault, new_file: (&PathBuf, &str)) {
-        let new_md_file = MDFile::new(context, new_file.1, new_file.0.clone());
+        let new_rope = Rope::from_str(new_file.1);
+        let new_md_file = MDFile::with_rope(context, new_file.1, &new_rope, new_file.0.clone());
         let new = old.md_files.get_mut(new_file.0);
         match new {
             Some(file) => {
@@ -99,7 +141,6 @@ impl Vault {
             }
         };
 
-        let new_rope = Rope::from_str(new_file.1);
         let rope_entry = old.ropes.get_mut(new_file.0);
 
         match rope_entry {
@@ -598,17 +639,6 @@ impl AsRef<str> for Block<'_> {
 
 pub trait Rangeable {
     fn range(&self) -> &MyRange;
-    fn includes(&self, other: &impl Rangeable) -> bool {
-        let self_range = self.range();
-        let other_range = other.range();
-
-        (self_range.start.line < other_range.start.line
-            || (self_range.start.line == other_range.start.line
-                && self_range.start.character <= other_range.start.character))
-            && (self_range.end.line > other_range.end.line
-                || (self_range.end.line == other_range.end.line
-                    && self_range.end.character >= other_range.end.character))
-    }
 
     fn includes_position(&self, position: Position) -> bool {
         let range = self.range();
@@ -669,46 +699,59 @@ pub struct MDFile {
 }
 
 impl MDFile {
+    #[cfg(test)]
     fn new(context: &Settings, text: &str, path: PathBuf) -> MDFile {
-        let text = indexed_text(text);
-        let code_blocks = MDCodeBlock::new(text).collect_vec();
+        Self::with_rope(context, text, &Rope::from_str(text), path)
+    }
+
+    /// Parse a file. `rope` must be built from `text` (the full file text);
+    /// it is shared by every sub-parser to convert byte offsets to positions,
+    /// so the whole file is never re-scanned per match.
+    fn with_rope(context: &Settings, text: &str, rope: &Rope, path: PathBuf) -> MDFile {
+        let text = indexed_text(text, context.max_indexed_lines);
         let file_name = path
             .file_stem()
             .expect("file should have file stem")
             .to_str()
             .unwrap_or_default();
-        let links = match context {
-            Settings {
-                references_in_codeblocks: false,
-                ..
-            } => Reference::new(text, file_name)
-                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
-                .collect_vec(),
-            _ => Reference::new(text, file_name).collect_vec(),
-        };
-        let headings = MDHeading::new(text)
-            .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)));
-        let footnotes = MDFootnote::new(text)
-            .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)));
-        let link_refs = MDLinkReferenceDefinition::new(text)
-            .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)));
-        let indexed_blocks = MDIndexedBlock::new(text)
-            .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)));
-        let tags = match context {
-            Settings {
-                tags_in_codeblocks: false,
-                ..
-            } => MDTag::new(text)
-                .filter(|it| !code_blocks.iter().any(|codeblock| codeblock.includes(it)))
-                .collect_vec(),
-            _ => MDTag::new(text).collect_vec(),
-        };
-        let metadata = MDMetadata::new(text);
+
+        // Each sub-parser is an independent regex pass over the whole text, so
+        // run them in parallel; this matters for very long files.
+        let mut code_blocks = Vec::new();
+        let mut links = Vec::new();
+        let mut headings = Vec::new();
+        let mut footnotes = Vec::new();
+        let mut link_refs = Vec::new();
+        let mut indexed_blocks = Vec::new();
+        let mut tags = Vec::new();
+        let mut metadata = None;
+        rayon::scope(|s| {
+            s.spawn(|_| code_blocks = MDCodeBlock::parse(text, rope).collect_vec());
+            s.spawn(|_| links = Reference::parse(text, rope, file_name).collect_vec());
+            s.spawn(|_| headings = MDHeading::parse(text, rope).collect_vec());
+            s.spawn(|_| footnotes = MDFootnote::parse(text, rope).collect_vec());
+            s.spawn(|_| link_refs = MDLinkReferenceDefinition::parse(text, rope).collect_vec());
+            s.spawn(|_| indexed_blocks = MDIndexedBlock::parse(text, rope).collect_vec());
+            s.spawn(|_| tags = MDTag::parse(text, rope).collect_vec());
+            s.spawn(|_| metadata = MDMetadata::new(text));
+        });
+
+        let in_codeblock = CodeBlockIndex::new(&code_blocks);
+        if !context.references_in_codeblocks {
+            links.retain(|it| !in_codeblock.includes(it));
+        }
+        if !context.tags_in_codeblocks {
+            tags.retain(|it| !in_codeblock.includes(it));
+        }
+        headings.retain(|it| !in_codeblock.includes(it));
+        footnotes.retain(|it| !in_codeblock.includes(it));
+        link_refs.retain(|it| !in_codeblock.includes(it));
+        indexed_blocks.retain(|it| !in_codeblock.includes(it));
 
         // Parse frontmatter tags and add them to both tags and references
         let frontmatter_tags = metadata
             .as_ref()
-            .map(|m| MDTag::from_frontmatter(text, m))
+            .map(|m| MDTag::from_frontmatter(text, rope, m))
             .unwrap_or_default();
 
         let frontmatter_tag_refs: Vec<Reference> = frontmatter_tags
@@ -730,12 +773,12 @@ impl MDFile {
 
         MDFile {
             references: all_links,
-            headings: headings.collect(),
-            indexed_blocks: indexed_blocks.collect(),
+            headings,
+            indexed_blocks,
             tags: all_tags,
-            footnotes: footnotes.collect(),
+            footnotes,
             path,
-            link_reference_definitions: link_refs.collect(),
+            link_reference_definitions: link_refs,
             metadata,
             codeblocks: code_blocks,
         }
@@ -850,70 +893,79 @@ impl Reference {
         }
     }
 
-    pub fn matches_type(&self, other: &Reference) -> bool {
-        match &other {
-            Tag(..) => matches!(self, Tag(..)),
-            WikiFileLink(..) => matches!(self, WikiFileLink(..)),
-            WikiHeadingLink(..) => matches!(self, WikiHeadingLink(..)),
-            WikiIndexedBlockLink(..) => matches!(self, WikiIndexedBlockLink(..)),
-            Footnote(..) => matches!(self, Footnote(..)),
-            MDFileLink(..) => matches!(self, MDFileLink(..)),
-            MDHeadingLink(..) => matches!(self, MDHeadingLink(..)),
-            MDIndexedBlockLink(..) => matches!(self, MDIndexedBlockLink(..)),
-            LinkRef(..) => matches!(self, LinkRef(..)),
-        }
+    /// Parse references from a standalone snippet of text (e.g. a single line).
+    /// Builds its own rope; for whole files use [`Reference::parse`] with the
+    /// file's rope so that it is only built once.
+    pub fn new(text: &str, file_name: &str) -> std::vec::IntoIter<Reference> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope, file_name)
+            .collect::<Vec<_>>()
+            .into_iter()
     }
 
-    pub fn new<'a>(text: &'a str, file_name: &'a str) -> impl Iterator<Item = Reference> + 'a {
+    pub fn parse<'a>(
+        text: &'a str,
+        rope: &'a Rope,
+        file_name: &'a str,
+    ) -> impl Iterator<Item = Reference> + 'a {
         static WIKI_LINK_RE: Lazy<Regex> = Lazy::new(|| {
             Regex::new(r"\[\[(?<filepath>[^\[\]\|\#]+?)?(?<ending>\.md)?(\#(?<infileref>[^\[\]\|]+))?(\|(?<display>[^\[\]\|]+))?\]\]")
 
                 .unwrap()
         }); // A [[link]] that does not have any [ or ] in it
 
-        let wiki_links = WIKI_LINK_RE
-            .captures_iter(text)
-            .filter(|captures| {
-                matches!(
-                    captures.name("ending").map(|ending| ending.as_str()),
-                    Some(".md") | None
-                )
-            })
-            .flat_map(RegexTuple::new)
-            .flat_map(|regextuple| {
-                generic_link_constructor::<WikiReferenceConstructor>(text, file_name, regextuple)
-            });
+        let wiki_links = || {
+            WIKI_LINK_RE
+                .captures_iter(text)
+                .filter(|captures| {
+                    matches!(
+                        captures.name("ending").map(|ending| ending.as_str()),
+                        Some(".md") | None
+                    )
+                })
+                .flat_map(RegexTuple::new)
+                .flat_map(|regextuple| {
+                    generic_link_constructor::<WikiReferenceConstructor>(
+                        rope, file_name, regextuple,
+                    )
+                })
+        };
 
         static MD_LINK_RE: Lazy<Regex> = Lazy::new(|| {
             Regex::new(r"\[(?<display>[^\[\]]*?)\]\(<?(?<filepath>(\.?\/)?[^\[\]\|\#<>]+?)?(?<ending>\.md)?(\#(?<infileref>[^\[\]\|<>]+?))?>?\)")
                 .expect("MD Link Not Constructing")
         }); // [display](relativePath)
 
-        let md_links = MD_LINK_RE
-            .captures_iter(text)
-            .filter(|captures| {
-                matches!(
-                    captures.name("ending").map(|ending| ending.as_str()),
-                    Some(".md") | None
-                )
-            })
-            .flat_map(RegexTuple::new)
-            .flat_map(|regextuple| {
-                generic_link_constructor::<MDReferenceConstructor>(text, file_name, regextuple)
-            });
+        let md_links = || {
+            MD_LINK_RE
+                .captures_iter(text)
+                .filter(|captures| {
+                    matches!(
+                        captures.name("ending").map(|ending| ending.as_str()),
+                        Some(".md") | None
+                    )
+                })
+                .flat_map(RegexTuple::new)
+                .flat_map(|regextuple| {
+                    generic_link_constructor::<MDReferenceConstructor>(rope, file_name, regextuple)
+                })
+        };
 
-        let tags = MDTag::new(text).map(|tag| {
-            Tag(ReferenceData {
-                display_text: None,
-                range: tag.range,
-                reference_text: format!("#{}", tag.tag_ref),
+        let tags = || {
+            MDTag::parse(text, rope).map(|tag| {
+                Tag(ReferenceData {
+                    display_text: None,
+                    range: tag.range,
+                    reference_text: format!("#{}", tag.tag_ref),
+                })
             })
-        });
+        };
 
         static FOOTNOTE_LINK_RE: Lazy<Regex> = Lazy::new(|| {
             Regex::new(r"(?<start>\[?)(?<full>\[(?<index>\^[^\[\] ]+)\])(?<end>:?)").unwrap()
         });
-        let footnote_references = FOOTNOTE_LINK_RE
+        let footnote_references = || {
+            FOOTNOTE_LINK_RE
             .captures_iter(text)
             .filter(|capture| matches!(
                 (capture.name("start"), capture.name("end")),
@@ -928,15 +980,15 @@ impl Reference {
             .map(|(outer, index)| {
                 Footnote(ReferenceData {
                     reference_text: index.as_str().into(),
-                    range: MyRange::from_range(&Rope::from_str(text), outer.range()),
+                    range: MyRange::from_range(rope, outer.range()),
                     display_text: None,
                 })
-            });
+            })
+        };
 
-        let link_ref_references: Vec<Reference> = if MDLinkReferenceDefinition::new(text)
-            .collect_vec()
-            .is_empty()
-            .not()
+        let link_ref_references: Vec<Reference> = if MDLinkReferenceDefinition::parse(text, rope)
+            .next()
+            .is_some()
         {
             static LINK_REF_RE: Lazy<Regex> = Lazy::new(|| {
                 Regex::new(r"([^\[]|^)(?<full>\[(?<index>[^\^][^\[\] ]+)\])([^\]\(\:]|$)").unwrap()
@@ -954,7 +1006,7 @@ impl Reference {
                 .map(|(outer, index)| {
                     LinkRef(ReferenceData {
                         reference_text: index.as_str().into(),
-                        range: MyRange::from_range(&Rope::from_str(text), outer.range()),
+                        range: MyRange::from_range(rope, outer.range()),
                         display_text: None,
                     })
                 })
@@ -964,6 +1016,17 @@ impl Reference {
         } else {
             vec![]
         };
+
+        // Independent regex passes over the whole text; run them in parallel.
+        let ((wiki_links, md_links), (tags, footnote_references)) = rayon::join(
+            || rayon::join(|| wiki_links().collect_vec(), || md_links().collect_vec()),
+            || {
+                rayon::join(
+                    || tags().collect_vec(),
+                    || footnote_references().collect_vec(),
+                )
+            },
+        );
 
         wiki_links
             .into_iter()
@@ -1155,7 +1218,7 @@ fn has_non_markdown_extension(path: &str) -> bool {
 }
 
 fn generic_link_constructor<T: ParseableReferenceConstructor>(
-    text: &str,
+    rope: &Rope,
     file_name: &str,
     RegexTuple {
         range,
@@ -1191,14 +1254,14 @@ fn generic_link_constructor<T: ParseableReferenceConstructor>(
         // Pure file reference as there is no infileref such as #... for headings or #^... for indexed blocks
         (full, filepath, None, display) => Some(T::new_file_link(ReferenceData {
             reference_text: filepath.into(),
-            range: MyRange::from_range(&Rope::from_str(text), full.range()),
+            range: MyRange::from_range(rope, full.range()),
             display_text: display.map(|d| d.as_str().into()),
         })),
         (full, filepath, Some(infile), display) if infile.as_str().get(0..1) == Some("^") => {
             Some(T::new_indexed_block_link(
                 ReferenceData {
                     reference_text: format!("{}#{}", filepath, infile.as_str()),
-                    range: MyRange::from_range(&Rope::from_str(text), full.range()),
+                    range: MyRange::from_range(rope, full.range()),
                     display_text: display.map(|d| d.as_str().into()),
                 },
                 filepath,
@@ -1208,7 +1271,7 @@ fn generic_link_constructor<T: ParseableReferenceConstructor>(
         (full, filepath, Some(infile), display) => Some(T::new_heading(
             ReferenceData {
                 reference_text: format!("{}#{}", filepath, infile.as_str()),
-                range: MyRange::from_range(&Rope::from_str(text), full.range()),
+                range: MyRange::from_range(rope, full.range()),
                 display_text: display.map(|d| d.as_str().into()),
             },
             filepath,
@@ -1292,7 +1355,13 @@ impl From<tower_lsp::lsp_types::Range> for MyRange {
 }
 
 impl MDHeading {
-    fn new(text: &str) -> impl Iterator<Item = MDHeading> + '_ {
+    #[cfg(test)]
+    fn new(text: &str) -> std::vec::IntoIter<MDHeading> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDHeading> + 'a {
         static HEADING_RE: Lazy<Regex> =
             Lazy::new(|| Regex::new(r"(?<starter>#+) (?<heading_text>.+)").unwrap());
 
@@ -1315,7 +1384,7 @@ impl MDHeading {
             .filter(move |(full_heading, _, _)| full_heading.start() >= frontmatter_end)
             .map(|(full_heading, heading_match, starter)| MDHeading {
                 heading_text: heading_match.as_str().trim_end().into(),
-                range: MyRange::from_range(&Rope::from_str(text), full_heading.range()),
+                range: MyRange::from_range(rope, full_heading.range()),
                 level: HeadingLevel(starter.as_str().len()),
             });
 
@@ -1337,7 +1406,13 @@ impl Hash for MDIndexedBlock {
 }
 
 impl MDIndexedBlock {
-    fn new(text: &str) -> impl Iterator<Item = MDIndexedBlock> + '_ {
+    #[cfg(test)]
+    fn new(text: &str) -> std::vec::IntoIter<MDIndexedBlock> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDIndexedBlock> + 'a {
         static INDEXED_BLOCK_RE: Lazy<Regex> =
             Lazy::new(|| Regex::new(r".+ (\^(?<index>\w+))").unwrap());
 
@@ -1349,7 +1424,7 @@ impl MDIndexedBlock {
             })
             .map(|(full, index)| MDIndexedBlock {
                 index: index.as_str().into(),
-                range: MyRange::from_range(&Rope::from_str(text), full.range()),
+                range: MyRange::from_range(rope, full.range()),
             });
 
         indexed_blocks
@@ -1371,7 +1446,13 @@ impl Hash for MDFootnote {
 }
 
 impl MDFootnote {
-    fn new(text: &str) -> impl Iterator<Item = MDFootnote> + '_ {
+    #[cfg(test)]
+    fn new(text: &str) -> std::vec::IntoIter<MDFootnote> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDFootnote> + 'a {
         // static FOOTNOTE_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r".+ (\^(?<index>\w+))").unwrap());
         static FOOTNOTE_RE: Lazy<Regex> =
             Lazy::new(|| Regex::new(r"\[(?<index>\^[^ \[\]]+)\]\:(?<text>.+)").unwrap());
@@ -1387,7 +1468,7 @@ impl MDFootnote {
             .map(|(full, index, footnote_text)| MDFootnote {
                 footnote_text: footnote_text.as_str().trim_start().into(),
                 index: index.as_str().into(),
-                range: MyRange::from_range(&Rope::from_str(text), full.range()),
+                range: MyRange::from_range(rope, full.range()),
             });
 
         footnotes
@@ -1407,7 +1488,13 @@ impl Hash for MDTag {
 }
 
 impl MDTag {
-    fn new(text: &str) -> impl Iterator<Item = MDTag> + '_ {
+    #[cfg(test)]
+    fn new(text: &str) -> std::vec::IntoIter<MDTag> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDTag> + 'a {
         static TAG_RE: Lazy<Regex> = Lazy::new(|| {
             Regex::new(r#"(?x)
                 # 1. Boundary assertion: The tag must be preceded by the start of the string, a newline, or whitespace.
@@ -1441,7 +1528,7 @@ impl MDTag {
             .filter(|(_, index)| index.as_str().chars().any(|c| c.is_alphabetic()))
             .map(|(full, index)| MDTag {
                 tag_ref: index.as_str().into(),
-                range: MyRange::from_range(&Rope::from_str(text), full.range()),
+                range: MyRange::from_range(rope, full.range()),
             });
 
         tagged_blocks
@@ -1449,7 +1536,7 @@ impl MDTag {
 
     /// Creates MDTag instances from frontmatter metadata tags.
     /// Searches for each tag string in the frontmatter section of the text to compute accurate ranges.
-    fn from_frontmatter(text: &str, metadata: &MDMetadata) -> Vec<MDTag> {
+    fn from_frontmatter(text: &str, rope: &Rope, metadata: &MDMetadata) -> Vec<MDTag> {
         static FRONTMATTER_RE: Lazy<Regex> =
             Lazy::new(|| Regex::new(r"^---\n(?<metadata>(\n|.)*?)\n---").unwrap());
 
@@ -1470,7 +1557,6 @@ impl MDTag {
             None => return Vec::new(),
         };
 
-        let rope = Rope::from_str(text);
         let frontmatter_str = frontmatter_match.as_str();
         let frontmatter_start = frontmatter_match.start();
 
@@ -1492,7 +1578,7 @@ impl MDTag {
                 let abs_end = abs_start + tag_str.len();
                 tags.push(MDTag {
                     tag_ref: tag_str.clone(),
-                    range: MyRange::from_range(&rope, abs_start..abs_end),
+                    range: MyRange::from_range(rope, abs_start..abs_end),
                 });
                 // Advance search_offset past this match
                 search_offset += pos + tag_str.len();
@@ -1512,7 +1598,16 @@ pub struct MDLinkReferenceDefinition {
 }
 
 impl MDLinkReferenceDefinition {
-    fn new(text: &str) -> impl Iterator<Item = MDLinkReferenceDefinition> + '_ {
+    #[cfg(test)]
+    fn new(text: &str) -> std::vec::IntoIter<MDLinkReferenceDefinition> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    fn parse<'a>(
+        text: &'a str,
+        rope: &'a Rope,
+    ) -> impl Iterator<Item = MDLinkReferenceDefinition> + 'a {
         static REGEX: Lazy<Regex> =
             Lazy::new(|| Regex::new(r"\[(?<index>[^\^][^ \[\]]+)\]\:(?<text>.+)").unwrap());
 
@@ -1525,7 +1620,7 @@ impl MDLinkReferenceDefinition {
             .flat_map(|(full, index, url)| {
                 Some(MDLinkReferenceDefinition {
                     link_ref_name: index.as_str().to_string(),
-                    range: MyRange::from_range(&Rope::from_str(text), full.range()),
+                    range: MyRange::from_range(rope, full.range()),
                     url: url.as_str().trim().to_string(),
                     title: None,
                 })
@@ -1775,6 +1870,46 @@ impl Referenceable<'_> {
     }
 }
 
+/// Bucket key used to narrow down which referenceables a link reference can
+/// possibly match. It is the lowercased last path segment that
+/// [`matches_path_or_file`] compares, so two things with different keys can
+/// never match each other.
+///
+/// Returns `None` for references that are not file/heading/block links.
+pub fn link_candidate_key(reference: &Reference) -> Option<String> {
+    let file_ref_text = match reference {
+        WikiFileLink(data) | MDFileLink(data) => &data.reference_text,
+        WikiHeadingLink(.., file, _)
+        | WikiIndexedBlockLink(.., file, _)
+        | MDHeadingLink(.., file, _)
+        | MDIndexedBlockLink(.., file, _) => file,
+        Tag(_) | Footnote(_) | LinkRef(_) => return None,
+    };
+
+    if file_ref_text.contains('/') {
+        let text = file_ref_text.replace(r"%20", " ").replace(r"\ ", " ");
+        let text = text
+            .strip_prefix("./")
+            .or_else(|| text.strip_prefix('/'))
+            .unwrap_or(&text);
+        text.split(MAIN_SEPARATOR)
+            .next_back()
+            .map(|last| last.to_lowercase())
+    } else {
+        Some(file_ref_text.to_lowercase())
+    }
+}
+
+impl Referenceable<'_> {
+    /// The [`link_candidate_key`] counterpart for referenceables; `None` means
+    /// no link reference can match this referenceable.
+    pub fn link_candidate_key(&self, root_dir: &Path) -> Option<String> {
+        self.get_refname(root_dir)?
+            .link_file_key()
+            .map(|key| key.to_lowercase())
+    }
+}
+
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
     (|| {
         let refname = refname?;
@@ -1815,7 +1950,6 @@ mod vault_tests {
     use super::Reference::*;
     use super::{
         MDFile, MDFootnote, MDHeading, MDIndexedBlock, MDTag, Reference, Referenceable, Vault,
-        MAX_INDEXED_LINES,
     };
 
     fn test_settings() -> Settings {
@@ -3266,7 +3400,7 @@ tags:
 Some content here";
 
         let metadata = crate::vault::metadata::MDMetadata::new(text).unwrap();
-        let tags = MDTag::from_frontmatter(text, &metadata);
+        let tags = MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
 
         assert_eq!(tags.len(), 2);
         assert_eq!(tags[0].tag_ref, "foo");
@@ -3281,7 +3415,7 @@ Some content here";
         let text = "---\ntags: [foo, bar]\n---\n\nSome content";
 
         let metadata = crate::vault::metadata::MDMetadata::new(text).unwrap();
-        let tags = MDTag::from_frontmatter(text, &metadata);
+        let tags = MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
 
         assert_eq!(tags.len(), 2);
         assert_eq!(tags[0].tag_ref, "foo");
@@ -3293,7 +3427,7 @@ Some content here";
         let text = "---\ntags: mytag\n---\n\nSome content";
 
         let metadata = crate::vault::metadata::MDMetadata::new(text).unwrap();
-        let tags = MDTag::from_frontmatter(text, &metadata);
+        let tags = MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
 
         assert_eq!(tags.len(), 1);
         assert_eq!(tags[0].tag_ref, "mytag");
@@ -3305,7 +3439,8 @@ Some content here";
         let text = "---\ntags: [foo]\n---\n\nSome #bar content";
 
         let metadata = crate::vault::metadata::MDMetadata::new(text).unwrap();
-        let frontmatter_tags = MDTag::from_frontmatter(text, &metadata);
+        let frontmatter_tags =
+            MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
         let body_tags: Vec<MDTag> = MDTag::new(text).collect();
 
         assert_eq!(frontmatter_tags.len(), 1);
@@ -3321,7 +3456,7 @@ Some content here";
         let text = "---\ntags:\n  - tag\n  - foo\n---\n\nSome content";
 
         let metadata = crate::vault::metadata::MDMetadata::new(text).unwrap();
-        let tags = MDTag::from_frontmatter(text, &metadata);
+        let tags = MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
 
         assert_eq!(tags.len(), 2);
         assert_eq!(tags[0].tag_ref, "tag");
@@ -3336,49 +3471,58 @@ Some content here";
         let text = "---\naliases: [a1]\n---\n\nSome content";
 
         let metadata = crate::vault::metadata::MDMetadata::new(text).unwrap();
-        let tags = MDTag::from_frontmatter(text, &metadata);
+        let tags = MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
 
         assert!(tags.is_empty());
     }
 
-    #[test]
-    fn mdfile_indexes_first_10k_lines() {
-        let text = format!(
-            "{}[[inside cap]]\n",
-            "plain line\n".repeat(MAX_INDEXED_LINES - 1)
-        );
-
-        let parsed = MDFile::new(&test_settings(), &text, PathBuf::from("long.md"));
-
-        assert!(parsed.references.iter().any(|reference| {
-            matches!(
-                reference,
-                WikiFileLink(data) if data.reference_text == "inside cap"
-            )
-        }));
+    fn has_wiki_link(file: &MDFile, target: &str) -> bool {
+        file.references.iter().any(
+            |reference| matches!(reference, WikiFileLink(data) if data.reference_text == target),
+        )
     }
 
     #[test]
-    fn mdfile_ignores_lines_after_10k() {
+    fn mdfile_indexes_all_lines_by_default() {
         let text = format!(
-            "{}[[inside cap]]\n[[outside cap]]\n",
-            "plain line\n".repeat(MAX_INDEXED_LINES - 1)
+            "{}[[line 10k]]\n{}# Deep Heading\n[[line 50k]] ^deep\n",
+            "plain line\n".repeat(9_999),
+            "plain line\n".repeat(40_000)
         );
 
         let parsed = MDFile::new(&test_settings(), &text, PathBuf::from("long.md"));
 
-        assert!(parsed.references.iter().any(|reference| {
-            matches!(
-                reference,
-                WikiFileLink(data) if data.reference_text == "inside cap"
-            )
-        }));
-        assert!(!parsed.references.iter().any(|reference| {
-            matches!(
-                reference,
-                WikiFileLink(data) if data.reference_text == "outside cap"
-            )
-        }));
+        assert!(has_wiki_link(&parsed, "line 10k"));
+        assert!(has_wiki_link(&parsed, "line 50k"));
+        let heading = parsed
+            .headings
+            .iter()
+            .find(|h| h.heading_text == "Deep Heading")
+            .expect("heading past 10k lines is indexed");
+        assert_eq!(heading.range.start.line, 50_000);
+        let block = parsed
+            .indexed_blocks
+            .iter()
+            .find(|b| b.index == "deep")
+            .expect("block past 10k lines is indexed");
+        assert_eq!(block.range.start.line, 50_001);
+    }
+
+    #[test]
+    fn mdfile_respects_max_indexed_lines_setting() {
+        let text = format!(
+            "{}[[inside cap]]\n[[outside cap]]\n",
+            "plain line\n".repeat(99)
+        );
+        let settings = Settings {
+            max_indexed_lines: 100,
+            ..test_settings()
+        };
+
+        let parsed = MDFile::new(&settings, &text, PathBuf::from("long.md"));
+
+        assert!(has_wiki_link(&parsed, "inside cap"));
+        assert!(!has_wiki_link(&parsed, "outside cap"));
     }
 
     #[test]
@@ -3386,27 +3530,41 @@ Some content here";
         let path = PathBuf::from("long.md");
         let text = format!(
             "{}[[inside cap]]\n[[outside cap]]\n",
-            "plain line\n".repeat(MAX_INDEXED_LINES - 1)
+            "plain line\n".repeat(99)
         );
+        let settings = Settings {
+            max_indexed_lines: 100,
+            ..test_settings()
+        };
         let mut vault = Vault {
             md_files: HashMap::new().into(),
             ropes: HashMap::new().into(),
             root_dir: PathBuf::from("."),
         };
 
-        Vault::update_vault(&test_settings(), &mut vault, (&path, &text));
+        Vault::update_vault(&settings, &mut vault, (&path, &text));
 
         assert_eq!(vault.ropes.get(&path).unwrap().to_string(), text);
-        assert!(!vault
-            .md_files
-            .get(&path)
-            .unwrap()
-            .references
-            .iter()
-            .any(|reference| matches!(
-                reference,
-                WikiFileLink(data) if data.reference_text == "outside cap"
-            )));
+        assert!(!has_wiki_link(
+            vault.md_files.get(&path).unwrap(),
+            "outside cap"
+        ));
+    }
+
+    #[test]
+    fn codeblock_filtering_handles_overlapping_blocks() {
+        // An inline code span inside a fenced block plus references inside
+        // and outside both; only the outside ones should survive.
+        let text = "[[before]]\n```\n[[fenced]] `inline` #fencedtag\n```\nx `[[inline]]` y [[after]] #realtag\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("cb.md"));
+
+        assert!(has_wiki_link(&parsed, "before"));
+        assert!(has_wiki_link(&parsed, "after"));
+        assert!(!has_wiki_link(&parsed, "fenced"));
+        assert!(!has_wiki_link(&parsed, "inline"));
+        let tags = parsed.tags.iter().map(|t| t.tag_ref.as_str()).collect_vec();
+        assert_eq!(tags, vec!["realtag"]);
     }
 
     #[test]

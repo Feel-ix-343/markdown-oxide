@@ -10,7 +10,13 @@ pub struct MDCodeBlock {
 }
 
 impl MDCodeBlock {
-    pub fn new(text: &str) -> impl Iterator<Item = MDCodeBlock> + '_ {
+    #[cfg(test)]
+    pub fn new(text: &str) -> std::vec::IntoIter<MDCodeBlock> {
+        let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    pub fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDCodeBlock> + 'a {
         static RE: Lazy<Regex> = Lazy::new(|| {
             Regex::new(r"(^|\n)(?<fullblock>``` *(?<lang>[^\n]+)?\n(?<code>(\n|.)*?)\n```)")
                 .expect("Codeblock Regex Not Constructing")
@@ -27,10 +33,7 @@ impl MDCodeBlock {
 
         captures.chain(short_captures).flat_map(|captures| {
             Some(MDCodeBlock {
-                range: MyRange::from_range(
-                    &Rope::from_str(text),
-                    captures.name("fullblock")?.range(),
-                ),
+                range: MyRange::from_range(rope, captures.name("fullblock")?.range()),
             })
         })
     }
