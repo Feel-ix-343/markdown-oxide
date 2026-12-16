@@ -10,15 +10,20 @@ pub struct MDCodeBlock {
 }
 
 impl MDCodeBlock {
-    pub fn new(text: &str) -> impl Iterator<Item = MDCodeBlock> + '_ {
-        // Built once per file: `MyRange::from_range` needs it for byte -> position
-        // conversion, and rebuilding it per block made this O(file size * blocks).
+    #[cfg(test)]
+    pub fn new(text: &str) -> std::vec::IntoIter<MDCodeBlock> {
         let rope = Rope::from_str(text);
+        Self::parse(text, &rope).collect::<Vec<_>>().into_iter()
+    }
+
+    /// `rope` must be built from `text`; it is shared with the other sub-parsers
+    /// so byte ranges convert to positions without rebuilding it per block.
+    pub fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDCodeBlock> + 'a {
 
         let fenced = fenced_block_byte_ranges(text)
             .into_iter()
             .map(|range| MDCodeBlock {
-                range: MyRange::from_range(&rope, range),
+                range: MyRange::from_range(rope, range),
             })
             .collect::<Vec<_>>();
 
@@ -31,7 +36,7 @@ impl MDCodeBlock {
             .captures_iter(text)
             .flat_map(|captures| Some(captures.name("fullblock")?.range()))
             .map(|range| MDCodeBlock {
-                range: MyRange::from_range(&rope, range),
+                range: MyRange::from_range(rope, range),
             })
             .collect::<Vec<_>>();
 

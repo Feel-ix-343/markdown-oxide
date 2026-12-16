@@ -32,6 +32,9 @@ pub struct Settings {
     pub excluded_folders: Vec<String>,
     pub heading_slug: bool,
     pub callout_completions: bool,
+    /// Only parse the first N lines of each file for links, headings, tags,
+    /// etc. `0` (the default) indexes every line.
+    pub max_indexed_lines: usize,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -103,6 +106,7 @@ impl Settings {
             .set_default("excluded_folders", Vec::<String>::new())?
             .set_default("heading_slug", false)?
             .set_default("callout_completions", true)?
+            .set_default("max_indexed_lines", 0)?
             .build()
             .map_err(|err| anyhow!("Build err: {err}"))?;
 
