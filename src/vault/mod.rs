@@ -2005,16 +2005,18 @@ impl Referenceable<'_> {
 /// that can match it are found without scanning the whole vault. Each bucket
 /// is a superset of the true matches (callers still run `matches_reference`)
 /// and keeps vault iteration order.
+type RefBucket<'a> = Vec<(&'a Path, &'a Reference)>;
+
 #[derive(Default)]
 pub struct ReferenceIndex<'a> {
     /// File/heading/block links by [`link_candidate_key`].
-    links: HashMap<String, Vec<(&'a Path, &'a Reference)>>,
+    links: HashMap<String, RefBucket<'a>>,
     /// Tags by their first `/` segment (tag matching is by segment prefix).
-    tags: HashMap<String, Vec<(&'a Path, &'a Reference)>>,
+    tags: HashMap<String, RefBucket<'a>>,
     /// Footnote references by (file, index); footnotes only match in-file.
-    footnotes: HashMap<&'a Path, HashMap<String, Vec<(&'a Path, &'a Reference)>>>,
+    footnotes: HashMap<&'a Path, HashMap<String, RefBucket<'a>>>,
     /// Link references by (file, lowercased name); they only match in-file.
-    link_refs: HashMap<&'a Path, HashMap<String, Vec<(&'a Path, &'a Reference)>>>,
+    link_refs: HashMap<&'a Path, HashMap<String, RefBucket<'a>>>,
 }
 
 impl<'a> ReferenceIndex<'a> {
