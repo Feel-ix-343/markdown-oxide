@@ -15,16 +15,16 @@ fn datetime_to_file(
     root_dir: &Path,
 ) -> Option<Url> {
     let filename = datetime.format(dailynote_format).to_string();
-    let path = root_dir.join(&filename);
+    let path = crate::daily::note_path(root_dir, &filename);
 
-    Url::from_file_path(path.with_extension("md")).ok()
+    Url::from_file_path(path).ok()
 }
 
 fn date_to_file(date: NaiveDate, dailynote_format: &str, root_dir: &Path) -> Option<Url> {
     let filename = date.format(dailynote_format).to_string();
-    let path = root_dir.join(&filename);
+    let path = crate::daily::note_path(root_dir, &filename);
 
-    Url::from_file_path(path.with_extension("md")).ok()
+    Url::from_file_path(path).ok()
 }
 
 fn extract_date_from_filename(filename: &str, dailynote_format: &str) -> Option<NaiveDate> {
@@ -119,7 +119,26 @@ mod tests {
     use chrono::NaiveDate;
     use fuzzydate::parse;
 
-    use super::{datetime_to_file, extract_date_from_filename, parse_relative_directive};
+    use super::{
+        date_to_file, datetime_to_file, extract_date_from_filename, parse_relative_directive,
+    };
+
+    #[test]
+    fn test_date_to_file_with_dots_in_format() {
+        let date = NaiveDate::from_ymd_opt(2024, 11, 25).unwrap();
+        let url = date_to_file(date, "%d.%m.%Y", std::path::Path::new("/notes")).unwrap();
+        assert_eq!(url.path(), "/notes/25.11.2024.md");
+    }
+
+    #[test]
+    fn test_datetime_to_file_with_dots_in_format() {
+        let dt = NaiveDate::from_ymd_opt(2024, 11, 25)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
+        let url = datetime_to_file(dt, "%d.%m.%Y", std::path::Path::new("/notes")).unwrap();
+        assert_eq!(url.path(), "/notes/25.11.2024.md");
+    }
 
     #[test]
     fn test_string_to_file() {

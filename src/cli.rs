@@ -67,7 +67,7 @@ fn parse_relative_directive(input: &str) -> Option<i64> {
 
 fn date_to_path(date: NaiveDate, dailynote_format: &str, daily_notes_folder: &Path) -> PathBuf {
     let filename = date.format(dailynote_format).to_string();
-    daily_notes_folder.join(filename).with_extension("md")
+    crate::daily::note_path(daily_notes_folder, &filename)
 }
 
 fn resolve_date(date_str: &str) -> Result<NaiveDate> {
@@ -185,5 +185,12 @@ mod tests {
         let date = NaiveDate::from_ymd_opt(2024, 11, 25).unwrap();
         let path = date_to_path(date, "%Y-%m-%d", Path::new("/notes"));
         assert_eq!(path, PathBuf::from("/notes/2024-11-25.md"));
+    }
+
+    #[test]
+    fn test_date_to_path_with_dots_in_format() {
+        let date = NaiveDate::from_ymd_opt(2024, 11, 25).unwrap();
+        let path = date_to_path(date, "%d.%m.%Y", Path::new("/notes"));
+        assert_eq!(path, PathBuf::from("/notes/25.11.2024.md"));
     }
 }

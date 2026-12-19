@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use pathdiff::diff_paths;
 use tower_lsp::lsp_types::{
@@ -9,7 +9,7 @@ use tower_lsp::lsp_types::{
 
 use crate::{
     config::Settings,
-    daily::filename_is_formatted,
+    daily::{filename_is_formatted, note_path},
     diagnostics::path_unresolved_references,
     vault::{Reference, Vault},
 };
@@ -41,14 +41,9 @@ pub fn code_actions(
                     Reference::WikiFileLink(_data) => {
                         let filename = &reference.data().reference_text;
 
-                        let mut new_path_buf = vault.root_dir().clone();
-                        if filename_is_formatted(settings, filename) {
-                            new_path_buf.push(&settings.daily_notes_folder);
-                        } else {
-                            new_path_buf.push(&settings.new_file_folder_path);
-                        }
-                        new_path_buf.push(filename);
-                        new_path_buf.set_extension("md");
+                        let is_daily = filename_is_formatted(settings, filename);
+                        let folder = if is_daily { &settings.daily_notes_folder } else { &settings.new_file_folder_path };
+                        let new_path_buf = new_file_path(vault.root_dir(), folder, filename, is_daily);
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
@@ -72,14 +67,9 @@ pub fn code_actions(
                     }
                     Reference::WikiHeadingLink(_data, link_path, heading) => {
 
-                        let mut new_path_buf = vault.root_dir().clone();
-                        if filename_is_formatted(settings, link_path) {
-                            new_path_buf.push(&settings.daily_notes_folder);
-                        } else {
-                            new_path_buf.push(&settings.new_file_folder_path);
-                        }
-                        new_path_buf.push(link_path);
-                        new_path_buf.set_extension("md");
+                        let is_daily = filename_is_formatted(settings, link_path);
+                        let folder = if is_daily { &settings.daily_notes_folder } else { &settings.new_file_folder_path };
+                        let new_path_buf = new_file_path(vault.root_dir(), folder, link_path, is_daily);
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
@@ -146,4 +136,40 @@ pub fn code_actions(
             })
             .collect(),
     )
+}
+
+/// Path of the file a link creates. Daily-note names keep their dots (`17.12.2026`),
+/// other names get `.md` set as the extension.
+fn new_file_path(root: &Path, folder: &str, link_text: &str, is_daily: bool) -> PathBuf {
+    let dir = root.join(folder);
+    if is_daily {
+        note_path(&dir, link_text)
+    } else {
+        let mut path = dir.join(link_text);
+        path.set_extension("md");
+        path
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+
+    use super::new_file_path;
+
+    #[test]
+    fn dotted_daily_note_link_keeps_full_name() {
+        assert_eq!(
+            new_file_path(Path::new("/vault"), "Daily", "17.12.2026", true),
+            PathBuf::from("/vault/Daily/17.12.2026.md")
+        );
+    }
+
+    #[test]
+    fn plain_link_gets_md_extension() {
+        assert_eq!(
+            new_file_path(Path::new("/vault"), "Inbox", "Page", false),
+            PathBuf::from("/vault/Inbox/Page.md")
+        );
+    }
 }
