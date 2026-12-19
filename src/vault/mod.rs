@@ -7,7 +7,7 @@ use std::{
     hash::Hash,
     iter,
     ops::{Deref, DerefMut, Not, Range},
-    path::{Path, PathBuf, MAIN_SEPARATOR},
+    path::{Path, PathBuf},
     time::SystemTime,
 };
 
@@ -1560,7 +1560,13 @@ pub enum Referenceable<'a> {
 
 /// Utility function
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
-    diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+    diff_paths(path, root_dir).and_then(|diff| {
+        diff.with_extension("")
+            .to_str()
+            // Link text always uses `/`, but on Windows `diff_paths` yields
+            // `\`-separated paths, so `[[sub/note]]` never matched `sub\note`.
+            .map(|path| path.replace('\\', "/"))
+    })
 }
 
 /// Converts heading text to its slug form for use in links.
@@ -1581,7 +1587,7 @@ impl Refname {
     pub fn link_file_key(&self) -> Option<String> {
         let path = &self.path.clone()?;
 
-        let last = path.split(MAIN_SEPARATOR).next_back()?;
+        let last = path.split(['/', '\\']).next_back()?;
 
         Some(last.to_string())
     }
@@ -1778,19 +1784,28 @@ impl Referenceable<'_> {
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
     (|| {
         let refname = refname?;
-        let refname_path = refname.path.clone()?; // this function should not be used for tags, ... only for heading, files, indexed blocks
+        // Refnames are indexed with the OS separator on Windows (`sub\note`),
+        // while link text uses `/`; compare both sides separator-agnostically.
+        let refname_path = refname.path.clone()?.replace('\\', "/");
+
+        let file_ref_text = file_ref_text
+            .replace(r"%20", " ")
+            .replace(r"\ ", " ")
+            .replace('\\', "/");
+        // Links may carry the extension (`[[sub/note.md]]`, `[x](sub/note.md)`)
+        // while refnames never do.
+        let file_ref_text = file_ref_text
+            .strip_suffix(".md")
+            .map(str::to_string)
+            .unwrap_or(file_ref_text);
 
         if file_ref_text.contains('/') {
-            let file_ref_text = file_ref_text.replace(r"%20", " ");
-            let file_ref_text = file_ref_text.replace(r"\ ", " ");
+            let path = file_ref_text
+                .strip_prefix("./")
+                .or_else(|| file_ref_text.strip_prefix('/'))
+                .unwrap_or(&file_ref_text);
 
-            let chars: Vec<char> = file_ref_text.chars().collect();
-            match chars.as_slice() {
-                &['.', '/', ref path @ ..] | &['/', ref path @ ..] => {
-                    Some(String::from_iter(path) == refname_path)
-                }
-                path => Some(String::from_iter(path) == refname_path),
-            }
+            Some(path == refname_path)
         } else {
             let last_segment = refname.link_file_key()?;
 
@@ -3432,5 +3447,25 @@ Some content here";
         })];
 
         assert_eq!(parsed, expected);
+    }
+
+    #[test]
+    fn subfolder_link_matches_windows_refname() {
+        // On Windows the indexed refname uses `\` while link text uses `/`.
+        let refname = || {
+            Some(Refname {
+                full_refname: r"sub\note".into(),
+                path: Some(r"sub\note".into()),
+                infile_ref: None,
+            })
+        };
+        assert!(super::matches_path_or_file("sub/note", refname()));
+        assert!(super::matches_path_or_file("./sub/note", refname()));
+        assert!(super::matches_path_or_file("sub/note.md", refname()));
+        assert!(super::matches_path_or_file(r"sub\note", refname()));
+        assert!(super::matches_path_or_file("note", refname()));
+        assert!(super::matches_path_or_file("note.md", refname()));
+        assert!(!super::matches_path_or_file("sub/other", refname()));
+        assert!(!super::matches_path_or_file("other/note", refname()));
     }
 }
