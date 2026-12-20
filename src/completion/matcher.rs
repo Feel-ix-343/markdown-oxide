@@ -102,10 +102,18 @@ pub fn fuzzy_match<T: Matchable>(
     )
     .match_list(items, &mut matcher);
 
-    matches
+    // Equal scores keep the input order, which comes from parallel iteration;
+    // break ties by match string so the list is the same on every request.
+    let mut matches: Vec<(T, u32)> = matches
         .into_iter()
         .map(|(item, score)| (item.0, score))
-        .collect()
+        .collect();
+    matches.sort_by(|(a, a_score), (b, b_score)| {
+        b_score
+            .cmp(a_score)
+            .then_with(|| a.match_string().cmp(b.match_string()))
+    });
+    matches
 }
 
 #[cfg(test)]
