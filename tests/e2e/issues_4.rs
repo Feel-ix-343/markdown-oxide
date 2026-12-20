@@ -218,7 +218,6 @@ impl Drop for Raw {
 /// `layouts::nested_shortest_path_links_resolve_into_subfolders`, markdown
 /// `./` links by `layouts::nested_relative_markdown_links_from_subfolder`.
 #[test]
-#[ignore = "BUG: ./ wikilinks are resolved against the vault root, not the linking note's folder (matches_path_or_file strips ./ and compares with the vault path); #274"]
 fn issue_274_dot_slash_wikilink_resolves_relative_to_note_folder() {
     let rel = "current_dir/note.md";
     let text = "# Note\n\nSee [[./sub_dir/file]] for details.\n";
@@ -273,7 +272,6 @@ fn issue_281_workspace_symbols_are_filtered_by_query() {
 /// Unresolved Reference. `[]()` is a complete link (empty destination: the
 /// note itself), so the note has no unresolved references.
 #[test]
-#[ignore = "BUG: MD_LINK_RE's filepath class allows ')' and newlines, so `[]()` grabs the next ')' (even on the next line) and becomes an unresolved link; #289"]
 fn issue_289_empty_markdown_link_does_not_swallow_following_paren() {
     let rel = "Paren notes.md";
     let text = "# Paren notes\n\nAn empty link: []()\nand a closing paren on the next line)\n\nInside parentheses ([]()) too.\n";
@@ -307,7 +305,6 @@ fn issue_289_empty_markdown_link_does_not_swallow_following_paren() {
 /// rename the link must still point at the moved note (the PR rewrites it to
 /// `[[dir1/subdir/note.md]]`).
 #[test]
-#[ignore = "BUG: file rename rewrites links to the bare new name (`[[subdir/note]]`), dropping the note's folder, so a path-qualified link stops resolving; #303"]
 fn issue_303_rename_into_subfolder_keeps_path_links_resolving() {
     let mut s = start_with_files(
         "i303_move",
@@ -387,7 +384,6 @@ fn issue_328_workspace_folders_without_root_uri() {
 /// the `next monday` command opened 2026-01-19 instead of 2026-01-12. `next
 /// monday` must open the first Monday after today (whatever today is).
 #[test]
-#[ignore = "BUG: the `next monday` command does not always open the first Monday after today (on Sunday 2026-12-20 one CI run got 2026-12-21, a later one 2026-12-28); the result is not stable, so it cannot block CI; #335"]
 fn issue_335_next_monday_opens_the_first_monday_after_today() {
     let mut s = Server::spawn(empty_vault("i335_next_monday"), Options::default());
     let mut d = today() + Days::new(1);

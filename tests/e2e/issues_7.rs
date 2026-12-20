@@ -2,7 +2,7 @@
 //!
 //! Most problem reports in this range are already reproduced elsewhere in the
 //! suite (see tests/e2e/ISSUES.md for the mapping); this module holds the ones
-//! that were not. Tests that fail on main are `#[ignore]`d with the cause.
+//! that were not. None is ignored: a failing test means the reported bug is present.
 
 use crate::harness::*;
 use serde_json::Value;
@@ -32,7 +32,6 @@ fn server_bin() -> PathBuf {
 /// heading `original (golang)`: go-to-definition must land on the heading and
 /// no "Unresolved Reference" diagnostic may be published.
 #[test]
-#[ignore = "BUG: MD_LINK_RE ends an angle-bracketed destination at the first ')' (lazy infileref, optional '>'), so the link targets 'original (golang' and is unresolved; #591"]
 fn issue_591_same_file_heading_link_with_parens_resolves() {
     let vault = TempVault::from_fixture("patterns", "issue_591");
     let rel = "Golang notes.md";

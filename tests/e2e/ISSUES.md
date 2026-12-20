@@ -10,15 +10,14 @@ For every problem that can be tested at the LSP or CLI level there is an e2e tes
 reproducing the reported scenario with the correct expected behaviour:
 
 - new tests are in `tests/e2e/issues_<k>.rs` (targets `tests/e2e_issues_<k>.rs`),
-  named `issue_<N>_<what_should_happen>`; a test that fails on `main` is
-  `#[ignore = "BUG: ...; #N"]` like the rest of the suite;
+  named `issue_<N>_<what_should_happen>`. None of them is `#[ignore]`d: each
+  asserts the correct behaviour, so a failing test is a bug that is not fixed yet;
 - `existing: module::test` means a test from #613 already reproduces the exact report;
 - `see #M` means the row is the PR/issue counterpart (or duplicate) of #M and shares its test;
 - `no: <reason>` rows are problems that cannot be tested at the LSP/CLI level
   (editor or extension UI, packaging, Windows-only paths on Linux CI, no reproducible input).
 
-Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
-`cargo test --test 'e2e_issues_*' -- --ignored` (known bugs).
+Run them: `cargo test --test 'e2e_issues_*'`.
 
 ## Summary
 
@@ -26,7 +25,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 |---|---|
 | Items reviewed | 502 (237 issues, 265 PRs) |
 | Problem reports | 264 |
-| — with a new test here | 29 rows → 42 new tests (22 passing regression tests, 20 known bugs failing on `main`, checked in CI) |
+| — with a new test here | 29 rows → 42 new tests, none ignored (before the #625 batch of fixes, 20 of them failed on `main`) |
 | — already reproduced by an existing test | 114 |
 | — counterpart/duplicate of another row (`see #M`) | 67 |
 | — not testable at LSP/CLI level | 54 |
@@ -128,10 +127,10 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 116 | issue | Helix daily note lsp command | not: feature request / editor setup | — | — |
 | 117 | issue | Improve performance when there are many open buffers with... | not: performance enhancement | — | — |
 | 118 | issue | Implement our own file watcher | not: feature request (own file watcher) | — | — |
-| 119 | issue | Unindented block completion completes the full file path | problem | yes | issues_2::issue_119_unindexed_block_completion_inserts_file_name_only (known bug) |
+| 119 | issue | Unindented block completion completes the full file path | problem | yes | issues_2::issue_119_unindexed_block_completion_inserts_file_name_only |
 | 120 | PR | Completion rewrite | not: rewrite PR (closed) | — | — |
 | 121 | issue | Add optional image previewing through image.nvim using ls... | not: feature request | — | — |
-| 124 | issue | [[filename]] link renaming error | problem | yes | issues_2::issue_124_rename_on_file_link_renames_link_target (known bug) |
+| 124 | issue | [[filename]] link renaming error | problem | yes | issues_2::issue_124_rename_on_file_link_renames_link_target |
 | 126 | issue | Rename links | not: feature request (rename via links) | — | see #124 |
 | 127 | issue | link parsing problems | problem | yes | existing: patterns::fenced_code_block_links_are_not_links |
 | 129 | issue | Disable hover | not: feature request (config option) | — | — |
@@ -144,21 +143,21 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 142 | issue | Feature: table formating | not: feature request (table formatting) | — | — |
 | 143 | PR | Query caching 4x performance improvement | not: performance PR (closed) | — | — |
 | 144 | issue | References are case sensitive | problem | yes | issues_2::issue_144_lowercase_wikilink_resolves_to_capitalised_file |
-| 145 | issue | Recognize markdown reference link in form of link text wi... | problem | yes | existing: patterns::reference_link_with_spaces_resolves (known bug) |
+| 145 | issue | Recognize markdown reference link in form of link text wi... | problem | yes | existing: patterns::reference_link_with_spaces_resolves |
 | 147 | issue | Fix MDLink parsing | problem | yes | issues_2::issue_147_markdown_link_inside_parentheses_resolves |
 | 148 | issue | Embedded Block transclusion creates performance issues | problem | no: no reproduction given (performance/possible deadlock) | — |
 | 149 | issue | How is this better/different than obsidian? | not: question | — | — |
 | 152 | issue | Neovim capabilities.workspace.didChangeWatchedFiles recom... | not: docs | — | — |
-| 153 | issue | Block Index and Heading with same content do not link pro... | problem | yes | issues_2::issue_153_block_link_goes_to_block_not_same_named_heading (known bug) |
+| 153 | issue | Block Index and Heading with same content do not link pro... | problem | yes | issues_2::issue_153_block_link_goes_to_block_not_same_named_heading |
 | 154 | issue | LSP does not attach when workspace contains too many files | problem | yes | existing: layouts::many_daily_notes_initialize_and_resolve |
 | 155 | issue | cargo install no longer working | problem | no: install/packaging (git submodule in cargo install) | — |
-| 156 | issue | LSP[markdown_oxide]: Error INVALID_SERVER_MESSAGE: -32700... | problem | yes | issues_2::issue_156_invalid_utf8_did_change_does_not_stop_server (known bug) |
+| 156 | issue | LSP[markdown_oxide]: Error INVALID_SERVER_MESSAGE: -32700... | problem | yes | issues_2::issue_156_invalid_utf8_did_change_does_not_stop_server |
 | 157 | issue | Periodic Notes feature | not: feature request (periodic notes) | — | — |
 | 158 | PR | v1 Parsing + Model | not: v1 rewrite PR (closed) | — | — |
 | 159 | issue | Allow different and multiple markdown filetypes | not: feature request | — | — |
 | 160 | issue | Ambiguous link to doc error using a Johnny Decimal folder... | not: error came from marksman | — | — |
 | 161 | issue | Support tags defined on frontmatter | not: feature request (frontmatter tags, v1) | — | existing: patterns::frontmatter_tags_are_references |
-| 162 | issue | lsp rename of heading changes file name instead | problem | yes | issues_2::issue_162_rename_on_heading_link_renames_heading (known bug) |
+| 162 | issue | lsp rename of heading changes file name instead | problem | yes | issues_2::issue_162_rename_on_heading_link_renames_heading |
 | 163 | issue | Rename command adds "new_file_folder_path" to links | problem | yes | issues_2::issue_163_rename_does_not_add_new_file_folder_path_to_links |
 | 164 | issue | Allow diacritics in tags | problem | yes | existing: patterns::unicode_tags_keep_their_diacritics |
 | 165 | issue | List autocomplete | not: feature request (editor feature) | — | — |
@@ -215,7 +214,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 227 | PR | chore(ci): sync Cargo version with release | problem | no: release process | see #229 |
 | 228 | issue | Allow configuration of the LSP client without a config file | not: feature request | — | — |
 | 229 | issue | I get allways version 0.24.0 | problem | no: release process (Cargo.toml version not bumped), not server code | — |
-| 230 | issue | Missing #target in link is created in a new file instead of current | problem | yes | issues_3::issue_230_append_heading_targets_existing_note_in_subfolder (known bug) |
+| 230 | issue | Missing #target in link is created in a new file instead of current | problem | yes | issues_3::issue_230_append_heading_targets_existing_note_in_subfolder |
 | 231 | issue | [Bug] Crash as soon as I try to autocomplete wikilinks | problem | yes | issues_3::issue_231_wikilink_completion_with_timestamp_dailynote_does_not_crash |
 | 232 | PR | fix: bump fuzzydate version | problem | no: see #204 | see #204 |
 | 233 | PR | Add fuzzy filtering to global symbol search | problem | yes | see #281 (issues_4::issue_281_workspace_symbols_are_filtered_by_query) |
@@ -231,7 +230,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 243 | issue | Link not resolving correctly on windows | problem | no: Windows-only | — |
 | 244 | issue | [Feature Request] Supporting ordinal suffix in day in month | not: feature request | — | — |
 | 245 | issue | [Feature] Wikilink completion without initial [[ | not: feature request | — | — |
-| 247 | issue | [Bug] Wikilink completion leads to trailing snippet expansion block | problem | yes | issues_3::issue_247_wikilink_completion_leaves_no_trailing_placeholder (known bug) |
+| 247 | issue | [Bug] Wikilink completion leads to trailing snippet expansion block | problem | yes | issues_3::issue_247_wikilink_completion_leaves_no_trailing_placeholder |
 | 249 | issue | [DOCS] oxide.md main docs site suggestions | not: docs | — | — |
 | 250 | PR | [DOCS] Reorganize documentation structure | not: docs | — | — |
 | 251 | issue | Code snippets should be ignored | problem | yes | existing: patterns::fenced_code_block_links_are_not_links, patterns::inline_code_links_are_not_links |
@@ -251,28 +250,28 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 266 | PR | Update lockfile and add CI check | problem | no: packaging/CI | see #235 |
 | 267 | issue | Unresolved reference when the header has an icon | problem | yes | existing: patterns::emoji_heading_links_resolve |
 | 268 | PR | Feat: support CJK unicodes as tag content | not: feature | — | — |
-| 269 | issue | Unresolved reference when using `[[` and `]]` | problem | yes | existing: patterns::inline_code_brackets_are_not_a_link (known bug); guard: issues_3::issue_269_link_right_after_inline_code_resolves |
+| 269 | issue | Unresolved reference when using `[[` and `]]` | problem | yes | existing: patterns::inline_code_brackets_are_not_a_link; guard: issues_3::issue_269_link_right_after_inline_code_resolves |
 | 270 | issue | [Bug] Wikilink completion adds extra pair of closing square brackets | problem | yes | existing: completion::wikilink_autopaired_brackets_not_duplicated |
 | 271 | issue | what is markdown-oxide? | not: question | — | — |
 | 272 | PR | feat (completion): add ability to link filename only | not: feature | — | — |
 | 273 | issue | oxide.md is down | not: website hosting (domain) | — | — |
-| 274 | issue | "Unresolved Reference" on .md files in subfolders | problem | yes (Windows separator variants: no, Windows-only) | existing: layouts::nested_shortest_path_links_resolve_into_subfolders; existing: layouts::nested_relative_markdown_links_from_subfolder (known bug); issues_4::issue_274_dot_slash_wikilink_resolves_relative_to_note_folder (known bug) |
+| 274 | issue | "Unresolved Reference" on .md files in subfolders | problem | yes (Windows separator variants: no, Windows-only) | existing: layouts::nested_shortest_path_links_resolve_into_subfolders; existing: layouts::nested_relative_markdown_links_from_subfolder; issues_4::issue_274_dot_slash_wikilink_resolves_relative_to_note_folder |
 | 275 | PR | Fix wiki link completions with heading + file extension | problem | yes | existing: config::include_md_extension_wikilink |
 | 276 | PR | Correct links to website | not: docs | — | — |
 | 278 | issue | Link completion duplicates closing brackets | problem | yes | existing: completion::wikilink_autopaired_brackets_not_duplicated |
-| 279 | PR | Only extend the completion range by 2 if closing brackets present | problem | yes | see #278; existing: completion::bug_wikilink_completion_swallows_following_text (known bug) |
+| 279 | PR | Only extend the completion range by 2 if closing brackets present | problem | yes | see #278; existing: completion::bug_wikilink_completion_swallows_following_text |
 | 280 | PR | update flake to use rust `oxalica` overlay | not: build/nix | — | — |
 | 281 | issue | Workspace symbols gives wrong results | problem | yes | issues_4::issue_281_workspace_symbols_are_filtered_by_query |
 | 282 | issue | Enable LTO and codegen-units = 1 | not: build profile | — | — |
 | 283 | PR | Url-decode links (fixes #225) | problem | yes | existing: patterns::percent_encoded_and_angle_bracket_links_resolve |
 | 284 | PR | Update VS Code Extension project for local testing | not: extension dev setup | — | — |
-| 285 | PR | Fix overlap of wiki-links and codeblocks (fixes #269) | problem | yes | existing: patterns::inline_code_brackets_are_not_a_link (known bug) |
+| 285 | PR | Fix overlap of wiki-links and codeblocks (fixes #269) | problem | yes | existing: patterns::inline_code_brackets_are_not_a_link |
 | 286 | PR | Replace deprecated get_active_clients() | not: docs (Neovim snippet) | — | — |
 | 288 | issue | Feature request: use workspace/didRenameFiles | not: feature request | — | — |
-| 289 | PR | fix: md link should not contain parentheses | problem | yes | issues_4::issue_289_empty_markdown_link_does_not_swallow_following_paren (known bug) |
+| 289 | PR | fix: md link should not contain parentheses | problem | yes | issues_4::issue_289_empty_markdown_link_does_not_swallow_following_paren |
 | 290 | PR | Metadata with comments (closes #261) | problem | yes | existing: patterns::yaml_frontmatter_comments_are_not_headings |
 | 291 | PR | Update vim.lsp.get_active_clients() -> get_clients() | not: docs | — | — |
-| 292 | issue | Wikilinks to files containing dots not recognized | problem | yes | existing: patterns::dotted_file_names_resolve; existing: issues_5::issue_292_dotted_note_named_like_code_extension_resolves (known bug) |
+| 292 | issue | Wikilinks to files containing dots not recognized | problem | yes | existing: patterns::dotted_file_names_resolve; existing: issues_5::issue_292_dotted_note_named_like_code_extension_resolves |
 | 293 | issue | Links with periods in the description are not recognized | problem | yes | existing: patterns::display_text_with_dots_resolves |
 | 294 | issue | Get back to zero warnings | not: compiler warnings / refactor | — | — |
 | 295 | PR | Fixes #294 - get to zero warnings | not: refactor | — | — |
@@ -283,7 +282,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 300 | PR | Update Arch Linux instructions | not: docs | — | — |
 | 301 | PR | feat (commands): add "create unique note" command | not: feature | — | — |
 | 302 | issue | version is wrong in 0.25.8 release file | problem | no: release tagging/packaging | — |
-| 303 | PR | Add support for lsp moving files; fix rename | problem | yes (willRenameFiles part is a feature) | issues_4::issue_303_rename_into_subfolder_keeps_path_links_resolving (known bug) |
+| 303 | PR | Add support for lsp moving files; fix rename | problem | yes (willRenameFiles part is a feature) | issues_4::issue_303_rename_into_subfolder_keeps_path_links_resolving |
 | 304 | issue | Does not find any `[[file]]` in path | problem | no: Windows-only (path separator, fixed by #318) | — |
 | 305 | PR | Migrate documentation to Mintlify format | not: docs | — | — |
 | 306 | PR | fix: add required 'theme' field to docs.json | not: docs | — | — |
@@ -311,11 +310,11 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 328 | PR | Fix vault indexing for hidden root directories; workspace_folders | problem | yes | issues_3::issue_194_links_resolve_when_vault_root_is_hidden_dir (hidden root); issues_4::issue_328_workspace_folders_without_root_uri |
 | 329 | issue | publish to open vsx registry | not: distribution request | — | — |
 | 330 | issue | FR: excluded folders | not: feature request | — | — |
-| 331 | issue | Bug: file renaming breaks URI links | problem | yes | existing: issues_5::issue_331_rename_keeps_url_encoded_markdown_link_path (known bug); existing: proof_edit::bug_rename_file_markdown_links_exact (known bug) |
+| 331 | issue | Bug: file renaming breaks URI links | problem | yes | existing: issues_5::issue_331_rename_keeps_url_encoded_markdown_link_path; existing: proof_edit::bug_rename_file_markdown_links_exact |
 | 332 | issue | Aliases in completions should use labelDetails.description | problem | yes | existing: completion::wikilink_alias |
 | 333 | PR | fix: use CompletionItemLabelDetails.description for Aliases | problem | yes | see #332 |
 | 334 | issue | Indent issue with numbered list & nested list | problem | no: Zed editor indentation, not the server | — |
-| 335 | issue | bug: next Monday shall be next week, part 2 | problem | yes | issues_4::issue_335_next_monday_opens_the_first_monday_after_today (known bug; result not stable across runs) |
+| 335 | issue | bug: next Monday shall be next week, part 2 | problem | yes | issues_4::issue_335_next_monday_opens_the_first_monday_after_today (result not stable across runs) |
 | 336 | issue | Freeze and max CPU on match select in markdown files | problem | no: Helix textobject selection; no server request identified | — |
 | 337 | PR | fix log levels | problem | yes | issues_4::issue_337_typing_sends_no_warning_or_error_messages |
 | 338 | PR | feat: absolute path auto-completion | not: feature | — | — |
@@ -344,13 +343,13 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 363 | PR | Fix execute_command catch-all routing unknown commands to daily handler (closed) | problem | yes | existing: commands::unknown_command_is_invalid_params, commands::find_references_command_shows_first_location (#343) |
 | 364 | PR | Add Neovim/Helix playbooks | not: agent docs | — | — |
 | 365 | PR | Support tags in YAML frontmatter (list and string) | problem | yes | existing: patterns::frontmatter_tags_are_references (#347) |
-| 366 | PR | normalize 'next <weekday>' for fuzzydate (closed) | problem | yes | existing: proof_dailycfg::j2_weekday_commands_match_completion_names, proof_dailycfg::j2_advertised_bare_weekday_commands_execute (#335) (known bug) |
+| 366 | PR | normalize 'next <weekday>' for fuzzydate (closed) | problem | yes | existing: proof_dailycfg::j2_weekday_commands_match_completion_names, proof_dailycfg::j2_advertised_bare_weekday_commands_execute (#335) |
 | 367 | PR | Fix go-to-definition for files with dots in names | problem | yes | existing: patterns::dotted_file_names_resolve (#344) |
 | 368 | PR | GitHub Actions workflow to trigger Devin from labels | not: CI | — | — |
-| 369 | PR | Fix completion overflow panics, None for empty lists (closed) | problem | yes (underflow panics); #334 indent part no: Zed auto-indent, not server (PR's own testing) | existing: completion::bug_completion_at_column_zero_of_heading_line, completion::bug_completion_on_empty_last_line (known bug) |
+| 369 | PR | Fix completion overflow panics, None for empty lists (closed) | problem | yes (underflow panics); #334 indent part no: Zed auto-indent, not server (PR's own testing) | existing: completion::bug_completion_at_column_zero_of_heading_line, completion::bug_completion_on_empty_last_line |
 | 370 | PR | Fix devin-on-label workflow tokens | not: CI | — | — |
 | 371 | PR | feat: excluded_folders setting | not: feature (#330) | — | — |
-| 372 | PR | URL-encode markdown link paths after file rename (closed) | problem | yes | see #331 → issues_5::issue_331_rename_keeps_url_encoded_markdown_link_path (known bug) |
+| 372 | PR | URL-encode markdown link paths after file rename (closed) | problem | yes | see #331 → issues_5::issue_331_rename_keeps_url_encoded_markdown_link_path |
 | 373 | PR | Devin v3 API create_as_user_id | not: CI | — | — |
 | 374 | PR | heading links with dashes resolve (closed) | problem | yes | existing: patterns::multi_word_heading_links_with_spaces_or_dashes (#323) |
 | 375 | PR | Neovim >= 0.11 vim.lsp.config/enable compat (closed) | problem | no: Neovim client configuration (#299: `vim.lsp.config.x = {}` replaces cmd/root markers) | — |
@@ -371,42 +370,42 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 390 | PR | skip YAML frontmatter comments when parsing headings | problem | yes | existing: patterns::yaml_frontmatter_comments_are_not_headings (#261) |
 | 391 | PR | docs: excluded_folders | not: docs | — | — |
 | 392 | PR | docs: config reflects latest main | not: docs | — | — |
-| 393 | PR | correct invalid Range in "Append heading" code action (closed) | problem | yes | existing: code_actions::bug_append_heading_edit_range_not_inverted (known bug) |
+| 393 | PR | correct invalid Range in "Append heading" code action (closed) | problem | yes | existing: code_actions::bug_append_heading_edit_range_not_inverted |
 | 394 | PR | YAML frontmatter for SKILL.md | not: agent docs | — | — |
 | 395 | PR | testing meta-skill | not: agent docs | — | — |
-| 396 | PR | resolve references to md files in subfolders (closed) | problem | yes | see #274 (./ ../ links: existing layouts::nested_relative_markdown_links_from_subfolder (known bug)) |
+| 396 | PR | resolve references to md files in subfolders (closed) | problem | yes | see #274 (./ ../ links: existing layouts::nested_relative_markdown_links_from_subfolder) |
 | 397 | PR | docs: callout_completions setting (closed) | not: docs | — | — |
-| 398 | PR | resolve references to md files in subfolders | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder (known bug)) |
+| 398 | PR | resolve references to md files in subfolders | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
 | 399 | PR | feat: handle workspace/didRenameFiles | not: feature (#288) | — | — |
-| 400 | PR | URL-encode md link paths and keep dirs on file rename | problem | yes | see #331 → issues_5::issue_331_rename_keeps_url_encoded_markdown_link_path (known bug) |
-| 401 | PR | filter references overlapping inline code spans | problem | yes | existing: patterns::inline_code_brackets_are_not_a_link (#269) (known bug) |
+| 400 | PR | URL-encode md link paths and keep dirs on file rename | problem | yes | see #331 → issues_5::issue_331_rename_keeps_url_encoded_markdown_link_path |
+| 401 | PR | filter references overlapping inline code spans | problem | yes | existing: patterns::inline_code_brackets_are_not_a_link (#269) |
 | 402 | PR | feat: absolute path auto-completion | not: feature (#219) | — | — |
 | 403 | PR | regression tests for links with periods in descriptions | problem | yes | existing: patterns::display_text_with_dots_resolves (#293) |
 | 404 | PR | case-insensitive / cross-platform subfolder resolution | problem | partly: Windows separators no (Linux CI) | see #274 |
-| 405 | PR | narrow extension blocklist, wikilinks with dots | problem | yes | issues_5::issue_292_dotted_note_named_like_code_extension_resolves (known bug) |
+| 405 | PR | narrow extension blocklist, wikilinks with dots | problem | yes | issues_5::issue_292_dotted_note_named_like_code_extension_resolves |
 | 406 | PR | feat: relative path completions for ./ ../ | not: feature | — | — |
-| 407 | PR | Fix wiki link completion duplicating closing brackets | problem | yes | existing: completion::bug_wikilink_autopaired_at_eof_without_newline (#278) (known bug) |
+| 407 | PR | Fix wiki link completion duplicating closing brackets | problem | yes | existing: completion::bug_wikilink_autopaired_at_eof_without_newline (#278) |
 | 408 | issue | Support absolute path completion | not: feature request (#219) | — | — |
-| 409 | issue | help wanted to properly set cmp for blink (sorting) | problem | yes | existing: completion::bug_sort_text_orders_best_first (known bug) |
+| 409 | issue | help wanted to properly set cmp for blink (sorting) | problem | yes | existing: completion::bug_sort_text_orders_best_first |
 | 410 | PR | feat: checkbox completions and toggle action | not: feature | — | — |
 | 411 | PR | feat: config-gated checkbox features | not: feature | — | — |
-| 412 | issue | unresolved reference when linking to header | problem | yes | issues_5::issue_412_dash_slug_link_to_multi_word_heading_resolves; issues_5::issue_412_percent_encoded_heading_links_resolve (known bug); existing: patterns::multi_word_heading_links_with_spaces_or_dashes |
-| 413 | issue | Unresolved Reference for Tel Links | problem | yes | existing: patterns::tel_and_mailto_links_are_not_unresolved (known bug) |
+| 412 | issue | unresolved reference when linking to header | problem | yes | issues_5::issue_412_dash_slug_link_to_multi_word_heading_resolves; issues_5::issue_412_percent_encoded_heading_links_resolve; existing: patterns::multi_word_heading_links_with_spaces_or_dashes |
+| 413 | issue | Unresolved Reference for Tel Links | problem | yes | existing: patterns::tel_and_mailto_links_are_not_unresolved |
 | 414 | PR | case-insensitive heading comparison for unresolved detection | problem | yes | see #412 |
 | 415 | PR | exclude URI-scheme links from unresolved diagnostics | problem | yes | see #413 |
 | 416 | PR | zero-padded sequential sort_text | problem | yes | see #409 |
 | 417 | PR | Add release-testing Devin skill | not: agent docs | — | — |
-| 418 | issue | support obsidian like custom name syntax for wikilinks | problem | yes | existing: patterns::obsidian_display_text_links; issues_5::issue_418_wikilink_display_text_with_spaces_resolves (known bug) |
-| 419 | issue | "Unresolved Reference" persists after code-action file creation | problem | yes | issues_5::issue_419_created_file_resolves_after_did_create_files (known bug); existing: code_actions::create_file_for_unresolved_link (watcher path, passes) |
-| 420 | issue | Daily note next/last weekday: completions vs commands | problem | yes | existing: proof_dailycomp::e2_next_weekday_of_tomorrow_offered, proof_dailycfg::j2_weekday_commands_match_completion_names (known bug) |
-| 421 | issue | avoid full-path block completion | problem | yes | existing: layouts::zk_block_completion_inserts_filename_only (known bug) |
+| 418 | issue | support obsidian like custom name syntax for wikilinks | problem | yes | existing: patterns::obsidian_display_text_links; issues_5::issue_418_wikilink_display_text_with_spaces_resolves |
+| 419 | issue | "Unresolved Reference" persists after code-action file creation | problem | yes | issues_5::issue_419_created_file_resolves_after_did_create_files; existing: code_actions::create_file_for_unresolved_link (watcher path, passes) |
+| 420 | issue | Daily note next/last weekday: completions vs commands | problem | yes | existing: proof_dailycomp::e2_next_weekday_of_tomorrow_offered, proof_dailycfg::j2_weekday_commands_match_completion_names |
+| 421 | issue | avoid full-path block completion | problem | yes | existing: layouts::zk_block_completion_inserts_filename_only |
 | 425 | PR | Performance - large files | problem | no: parse-time performance (timing-dependent, not deterministic) | — |
 | 426 | issue | Filenames containing spaces not supported in wikilinks | problem | yes | existing: patterns::wikilinks_to_file_names_with_spaces |
 | 427 | issue | Neovim: proper way to enable codelens in 0.12? | not: question/docs | — | — |
 | 429 | issue | help / ideas to remove tab marks | not: question (editor display) | — | — |
 | 430 | PR | order sortText so higher fuzzy scores rank first | problem | yes | see #409 |
 | 431 | PR | Fix wikilink markers inside inline code | problem | yes | see #401 (#269) |
-| 432 | PR | Resolve relative links from subfolder notes | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder (known bug)) |
+| 432 | PR | Resolve relative links from subfolder notes | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
 | 433 | PR | Update Neovim CodeLens setup docs | not: docs | — | — |
 | 434 | PR | Document Neovim tab mark settings | not: docs | — | — |
 | 435 | PR | regression coverage for workspace symbol aliases | not: test-only for feature #263 | — | — |
@@ -414,7 +413,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 437 | PR | Fix daily note weekday completion aliases | problem | yes | see #420 |
 | 438 | PR | wikilink filename-with-spaces regression test | problem | yes | see #426 |
 | 439 | PR | docs: callout completion toggle (closed) | not: docs (#226) | — | — |
-| 440 | PR | Fix wikilink heading action not finding files in sub-dirs | problem | yes | existing: proof_edit::bug_append_heading_to_note_in_subfolder (known bug) |
+| 440 | PR | Fix wikilink heading action not finding files in sub-dirs | problem | yes | existing: proof_edit::bug_append_heading_to_note_in_subfolder |
 | 441 | PR | Ignore wiki-link markers inside inline code | problem | yes | see #401 (#269) |
 | 442 | PR | Ignore inline-code wikilink markers (closed) | problem | yes | see #401 (#269) |
 | 443 | PR | Fix Windows-style subfolder link resolution | problem | no: Windows path separators, Linux CI | see #274 |
@@ -425,91 +424,91 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 448 | PR | Fix wikilink parsing across inline code markers (closed) | problem | yes | see #401 (#269) |
 | 449 | PR | Ignore wikilinks overlapping inline code | problem | yes | see #401 (#269) |
 | 450 | PR | unresolved reference false positive for inline code brackets | problem | yes | see #401 (#269) |
-| 451 | PR | Ignore wikilink markers split across inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 452 | PR | Filter wiki links overlapping inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 453 | PR | Fix false wikilinks from inline code markers | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 454 | PR | fix: resolve relative markdown links from source file | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
-| 455 | PR | Ignore references overlapping inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 456 | PR | fix: ignore wiki-link markers inside inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 457 | PR | Ignore wikilink markers inside inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 458 | PR | Ignore wikilink markers overlapping inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 459 | PR | Resolve dot-relative Markdown links from source files | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
-| 460 | PR | [codex] Ignore wikilinks that overlap inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 461 | PR | Ignore wikilinks that overlap inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 451 | PR | Ignore wikilink markers split across inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 452 | PR | Filter wiki links overlapping inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 453 | PR | Fix false wikilinks from inline code markers | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 454 | PR | fix: resolve relative markdown links from source file | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
+| 455 | PR | Ignore references overlapping inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 456 | PR | fix: ignore wiki-link markers inside inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 457 | PR | Ignore wikilink markers inside inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 458 | PR | Ignore wikilink markers overlapping inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 459 | PR | Resolve dot-relative Markdown links from source files | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
+| 460 | PR | [codex] Ignore wikilinks that overlap inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 461 | PR | Ignore wikilinks that overlap inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 462 | issue | Supports HTML5 tags. | problem | no: Zed's Markdown preview rendering of HTML, not the server | — |
 | 463 | PR | Add workspace symbol alias regression coverage | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
-| 464 | PR | Don't parse wikilink references inside inline code / code blocks (#... | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 465 | PR | Resolve relative markdown links from source file | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
-| 466 | issue | Catastrophic CPU hang (~100% CPU, indefinite) on a line-wrapped inl... | problem | yes | existing: patterns::wrapped_link_in_parentheses_semantic_tokens (known bug), patterns::wrapped_link_in_parentheses_definition (known bug) |
+| 464 | PR | Don't parse wikilink references inside inline code / code blocks (#... | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 465 | PR | Resolve relative markdown links from source file | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
+| 466 | issue | Catastrophic CPU hang (~100% CPU, indefinite) on a line-wrapped inl... | problem | yes | existing: patterns::wrapped_link_in_parentheses_semantic_tokens, patterns::wrapped_link_in_parentheses_definition |
 | 467 | PR | test: cover workspace symbol aliases | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
-| 468 | PR | feat(269): Unresolved reference when using `[[` and `]]` | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 468 | PR | feat(269): Unresolved reference when using `[[` and `]]` | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 469 | issue | Update README to reflect NeoVim 0.12+ codelens pattern | not: README docs (Neovim 0.12 codelens) | — | — |
 | 470 | PR | test: cover workspace symbol aliases | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
-| 471 | issue | References are checked in codeblocks that are part of a list item, ... | problem | yes | existing: patterns::code_fence_in_list_item_is_not_a_link (known bug); also editing::no_diagnostic_for_link_in_list_indented_fence |
+| 471 | issue | References are checked in codeblocks that are part of a list item, ... | problem | yes | existing: patterns::code_fence_in_list_item_is_not_a_link; also editing::no_diagnostic_for_link_in_list_indented_fence |
 | 472 | issue | FR: LSP call hierarchy support | not: feature request (call hierarchy) | — | — |
 | 473 | PR | fix: prevent LSP crash loop under sustained editing load | problem | no: runtime starvation under sustained keystroke load; timing-dependent, not deterministic | — |
 | 474 | issue | Allow configuring a nested vault root in VS Code | not: feature request (nested vault root) | — | — |
-| 475 | PR | fix: ignore wiki-link matches spanning inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 478 | PR | fix: ignore wiki-links overlapping inline code (fixes #269) | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 479 | PR | Ignore inline-code wikilink marker false positives | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 475 | PR | fix: ignore wiki-link matches spanning inline code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 478 | PR | fix: ignore wiki-links overlapping inline code (fixes #269) | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 479 | PR | Ignore inline-code wikilink marker false positives | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 480 | PR | [codex] cap indexing to first 10k lines per file | not: performance change (introduces the 10k-line cap; its side effect is #490) | — | — |
 | 481 | PR | [codex] bump version to 0.25.12 | not: release / version bump | — | — |
-| 482 | issue | markdown-oxide config returns "Error: No such file or directory (os... | problem | yes | issues_6::issue_482_config_with_editor_arguments_launches_editor (known bug), issues_6::issue_482_daily_with_editor_arguments_launches_editor (known bug); control issues_6::issue_482_config_with_bare_editor_succeeds |
+| 482 | issue | markdown-oxide config returns "Error: No such file or directory (os... | problem | yes | issues_6::issue_482_config_with_editor_arguments_launches_editor, issues_6::issue_482_daily_with_editor_arguments_launches_editor; control issues_6::issue_482_config_with_bare_editor_succeeds |
 | 483 | issue | zed extension: should I have commands available? | not: question (Zed commands) | — | — |
-| 484 | PR | fix: fix: ignore wiki-link matches spanning inline code | problem | yes | see #269 (dup of PR #475; existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 484 | PR | fix: fix: ignore wiki-link matches spanning inline code | problem | yes | see #269 (dup of PR #475; existing: patterns::inline_code_brackets_are_not_a_link) |
 | 485 | issue | Block Completions without index | not: feature request (block completion without ^id) | — | — |
-| 486 | PR | fix: use valid ranges for heading code actions | problem | yes | existing: code_actions::bug_append_heading_edit_range_not_inverted (known bug), proof_edit::bug_append_heading_range_is_not_inverted (known bug) |
-| 487 | issue | Seven or more hashes are parsed as a heading, contradicting CommonMark | problem | yes | existing: patterns::seven_hashes_is_not_a_heading (known bug) |
-| 488 | PR | fix: resolve relative links from source notes | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
+| 486 | PR | fix: use valid ranges for heading code actions | problem | yes | existing: code_actions::bug_append_heading_edit_range_not_inverted, proof_edit::bug_append_heading_range_is_not_inverted |
+| 487 | issue | Seven or more hashes are parsed as a heading, contradicting CommonMark | problem | yes | existing: patterns::seven_hashes_is_not_a_heading |
+| 488 | PR | fix: resolve relative links from source notes | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
 | 489 | issue | Links to Headings in Current File | not: feature request (same-file heading links without file name) | — | — |
 | 490 | issue | Make indexing cap configurable | not: feature request (configurable index cap) | — | — |
 | 491 | issue | Open the created note after the "Create File" code action (window/s... | not: feature request (open note after Create File) | — | — |
-| 492 | PR | fix: ignore wiki links inside inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 492 | PR | fix: ignore wiki links inside inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 493 | PR | fix: resolve subfolder wiki links on Windows | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
-| 494 | PR | fix: resolve relative references from files in subfolders | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
-| 495 | PR | fix: resolve subfolder and relative wiki/md links | problem | yes | Windows-separator part untestable on Linux CI; see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
+| 494 | PR | fix: resolve relative references from files in subfolders | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
+| 495 | PR | fix: resolve subfolder and relative wiki/md links | problem | yes | Windows-separator part untestable on Linux CI; see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
 | 496 | issue | Add suggestions for mobile / phone support | not: docs (mobile suggestions) | — | — |
-| 497 | PR | Fixes #269 | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 498 | PR | fix: inline-code wiki overlap (#269) and Windows subfolder ref path... | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug); its #274 part is Windows separators, untestable on Linux CI |
+| 497 | PR | Fixes #269 | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 498 | PR | fix: inline-code wiki overlap (#269) and Windows subfolder ref path... | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link); its #274 part is Windows separators, untestable on Linux CI |
 | 499 | PR | fix: do not parse seven-or-more hashes as ATX headings (#487) | problem | yes | see #487 |
 | 500 | PR | fix: ignore wiki-links inside indented list-item code fences (#471) | problem | yes | see #471 |
 | 501 | PR | fix: prevent LSP hang on wrapped parenthetical markdown links (#466) | problem | yes | see #466 |
-| 502 | PR | fix: ignore wikilinks overlapping inline code (#269) | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 502 | PR | fix: ignore wikilinks overlapping inline code (#269) | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 503 | PR | fix: normalize refname path separators (#274) | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
-| 504 | PR | Fix false references formed by link delimiters inside code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 505 | PR | fix: don't treat wiki-links spanning inline code spans as references | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
-| 506 | PR | Resolve source-relative note links consistently in the vault index | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
-| 507 | PR | Ignore wikilink delimiters inside code while preserving adjacent links | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 504 | PR | Fix false references formed by link delimiters inside code | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 505 | PR | fix: don't treat wiki-links spanning inline code spans as references | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
+| 506 | PR | Resolve source-relative note links consistently in the vault index | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
+| 507 | PR | Ignore wikilink delimiters inside code while preserving adjacent links | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 508 | PR | Move GitHub link to top of docs index | not: docs | — | — |
 | 509 | issue | Add formatting | not: feature request (formatting) | — | — |
-| 510 | PR | Fix false references spanning separate inline code blocks | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 510 | PR | Fix false references spanning separate inline code blocks | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 511 | PR | Fix Windows subfolder links while preserving legacy backslashes | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
-| 512 | PR | fix: ignore references that overlap inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 512 | PR | fix: ignore references that overlap inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 513 | PR | fix: normalize refname separators so subfolder links resolve on Win... | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
 | 514 | PR | Workspace symbol aliases: container_name, dedupe, and coverage | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
 | 515 | PR | fix: normalize Windows separators so subfolder .md links resolve (#... | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
 | 516 | PR | feat: workspace symbol aliases with picker context (#263) | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
 | 517 | PR | fix: resolve subfolder wiki links across path separators (#274) | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
-| 519 | PR | fix: don't treat brackets split across code spans as references | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 519 | PR | fix: don't treat brackets split across code spans as references | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 520 | PR | Fix false unresolved-reference diagnostic for ./-prefixed links | problem | yes | existing: layouts::nested_diagnostics_only_hidden_target_unresolved (root `./sub/x.md` link gives no diagnostic on main: claim does not reproduce) |
 | 521 | PR | feat: Add aliases and container name to workspace symbols (#263) | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
-| 522 | PR | fix: follow directory symlinks when building the vault | problem | yes | issues_6::issue_522_notes_in_symlinked_directory_are_indexed (known bug) |
+| 522 | PR | fix: follow directory symlinks when building the vault | problem | yes | issues_6::issue_522_notes_in_symlinked_directory_are_indexed |
 | 523 | PR | feat: picker context and dedupe for workspace symbol aliases (#263) | not: test coverage / picker polish for #263 workspace-symbol aliases (already emitted) | — | — |
-| 524 | PR | fix: resolve relative links against the source file's directory (#274) | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder, known bug) |
+| 524 | PR | fix: resolve relative links against the source file's directory (#274) | problem | yes | see #274 (existing: layouts::nested_relative_markdown_links_from_subfolder) |
 | 528 | issue | [feature-request] Lsp action that creates table of content | not: feature request (table of contents action) | — | — |
 | 529 | PR | Resolve Windows subfolder links with portable path separators | problem | no: Windows path separators; Linux CI cannot reproduce | see #274 |
-| 530 | PR | Ignore wiki markers inside separate inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link, known bug) |
+| 530 | PR | Ignore wiki markers inside separate inline code spans | problem | yes | see #269 (existing: patterns::inline_code_brackets_are_not_a_link) |
 | 531 | PR | fix: drop wikilink matches crossing inline code span boundaries (#269) | problem | yes | see #269 |
 | 532 | PR | fix: resolve subfolder links on Windows by normalizing path separators (#274) | problem | no: Windows path separators (`sub\note` refnames), cannot occur on Linux CI | see #274 |
 | 533 | PR | test: cover frontmatter aliases reaching workspace/symbol (#263) | not: tests only (#263 is a feature request) | — | — |
 | 534 | PR | fix: ignore wiki-link matches that cross inline code spans | problem | yes | see #269 |
-| 535 | issue | Support CommonMark line-wrapped link reference definitions | problem | yes | existing: patterns::wrapped_reference_definition_resolves (known bug) |
-| 536 | issue | Panic "file should have file stem" on didOpen of a document with no file | problem | yes | existing: commands::did_open_unnamed_neovim_buffer_does_not_kill_server (known bug) |
+| 535 | issue | Support CommonMark line-wrapped link reference definitions | problem | yes | existing: patterns::wrapped_reference_definition_resolves |
+| 536 | issue | Panic "file should have file stem" on didOpen of a document with no file | problem | yes | existing: commands::did_open_unnamed_neovim_buffer_does_not_kill_server |
 | 537 | PR | fix(vault): filter references overlapping code blocks (closed) | problem | yes | see #269 |
 | 538 | PR | Fix nested note links on Windows | problem | no: Windows path separators, cannot occur on Linux CI | see #274 |
 | 539 | PR | Ignore literal wiki markers split across code spans | problem | yes | see #269 |
 | 540 | issue | Create File code action and file rename truncate dotted note names | problem | yes | existing: patterns::create_file_keeps_dotted_name; existing: editing::rename_file_to_dotted_name |
-| 541 | issue | Daily note completions break when the Obsidian daily format contains folders | problem | yes | existing: layouts::obsidian_existing_daily_note_gets_relative_label (known bug); existing: layouts::obsidian_today_completion_inserts_resolving_link (known bug); existing: layouts::obsidian_create_file_for_daily_link (known bug) |
+| 541 | issue | Daily note completions break when the Obsidian daily format contains folders | problem | yes | existing: layouts::obsidian_existing_daily_note_gets_relative_label; existing: layouts::obsidian_today_completion_inserts_resolving_link; existing: layouts::obsidian_create_file_for_daily_link |
 | 551 | issue | Is this repository still maintained? | not: question | — | — |
 | 569 | issue | VS Code extension fails to start: `command 'moxide.findReferences' already exists` | problem | no: VS Code extension client registers the command twice; server behaviour (advertising it) is correct | — |
 | 577 | PR | fix(vault): drop wikilink matches crossing inline code span boundaries (#269) | problem | yes | see #269 |
@@ -526,7 +525,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 588 | PR | Fix: Unresolved reference when using `[[` and `]]` (#269) | problem | yes | see #269 |
 | 589 | PR | Fix: "Unresolved Reference" on .md files in subfolders (#274) | problem | yes | see #274 |
 | 590 | PR | Fix: [Feature request] Add aliases to workspace symbols (#263) | not: feature (#263) | — | — |
-| 591 | PR | Fix same-file heading links containing parens | problem | yes | issues_7::issue_591_same_file_heading_link_with_parens_resolves (known bug) |
+| 591 | PR | Fix same-file heading links containing parens | problem | yes | issues_7::issue_591_same_file_heading_link_with_parens_resolves |
 | 592 | PR | feat: relative links, GitHub anchors and clearer diagnostics (closed) | not: feature bundle (fork customizations) | — | — |
 | 593 | PR | feat: resolve file links relative to the referencing file | problem | yes | see #274 |
 | 596 | PR | Fix phantom wiki-link reference split across inline code spans | problem | yes | see #269 |

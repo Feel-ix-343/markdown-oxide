@@ -38,7 +38,6 @@ fn run_cli(vault: &TempVault, args: &[&str], editor: &str) -> Output {
 /// launch that editor on the settings file instead of failing. Here the
 /// editor is `true -w` (exists everywhere, exits 0, ignores its arguments).
 #[test]
-#[ignore = "BUG: $EDITOR is passed whole to Command::new (src/cli.rs run_config), so an editor with arguments like `zed -w` fails with os error 2; #482"]
 fn issue_482_config_with_editor_arguments_launches_editor() {
     let vault = TempVault::from_fixture("flat", "issue482_config");
     let out = run_cli(&vault, &["config"], "true -w");
@@ -54,7 +53,6 @@ fn issue_482_config_with_editor_arguments_launches_editor() {
 /// daily` with `$EDITOR` = an editor command plus an argument must create
 /// today's note and launch the editor, not fail with os error 2.
 #[test]
-#[ignore = "BUG: $EDITOR is passed whole to Command::new (src/cli.rs run_daily), so an editor with arguments like `zed -w` fails with os error 2; #482"]
 fn issue_482_daily_with_editor_arguments_launches_editor() {
     let vault = TempVault::from_fixture("flat", "issue482_daily");
     let out = run_cli(&vault, &["daily"], "true -w");
@@ -88,7 +86,6 @@ fn issue_482_config_with_bare_editor_succeeds() {
 /// directory must go to that note.
 #[cfg(unix)]
 #[test]
-#[ignore = "BUG: construct_vault walks the vault with WalkDir without follow_links(true), so notes under a symlinked directory are never indexed; PR #522"]
 fn issue_522_notes_in_symlinked_directory_are_indexed() {
     let vault = TempVault::from_fixture("flat", "issue522_symlink");
     // The shared folder lives outside the vault (next to it), as in the report.

@@ -1,7 +1,6 @@
 //! Repro tests for upstream issues and PRs #181..#270 (one test per problem
 //! report that the LSP can show). Each test writes the issue's own notes into
-//! a vault copy where the fixture does not already contain them. Tests that
-//! fail on main are `#[ignore]`d with the cause, per the suite convention.
+//! a vault copy where the fixture does not already contain them. None is ignored: a failing test means the reported bug is present.
 
 #![allow(dead_code)]
 
@@ -100,7 +99,6 @@ fn issue_194_links_resolve_when_vault_root_is_hidden_dir() {
 /// missing heading of the note itself) offers Append Heading. The edit must
 /// target the existing `know-how/saml2.md`, not create a new root `saml2.md`.
 #[test]
-#[ignore = "BUG: Append Heading builds <root>/<new_file_folder_path>/<link>.md instead of using the resolved note, so [[saml2#Test]] in know-how/saml2.md targets a new root saml2.md; #230"]
 fn issue_230_append_heading_targets_existing_note_in_subfolder() {
     let rel = "know-how/saml2.md";
     let text = "# SAML2\n\nInsert [[saml2#Test]] here.\n";
@@ -177,7 +175,6 @@ fn issue_231_wikilink_completion_with_timestamp_dailynote_does_not_crash() {
 /// inside a snippet placeholder. The snippet must not end with an (empty)
 /// placeholder after `]]`; the final cursor position is `$0` (or nothing).
 #[test]
-#[ignore = "BUG: wikilink textEdit newText ends with an empty placeholder `]]${2:}` (src/completion/link_completer.rs completion_text_edit) instead of `$0`, so clients keep a snippet field open after the link; #247"]
 fn issue_247_wikilink_completion_leaves_no_trailing_placeholder() {
     let rel = "Scratch 247.md";
     let text = "Links: [[Fun\n";

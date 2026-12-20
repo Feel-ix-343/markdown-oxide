@@ -1,7 +1,6 @@
 //! Repro tests for reported issues/PRs 361..450 (chunk 5). Each test reproduces
 //! the scenario of one report with ad-hoc notes written into a copy of the
-//! small `flat` fixture vault. Tests that fail on main are `#[ignore]`d with
-//! the cause, per the suite convention (see README.md).
+//! small `flat` fixture vault. None is ignored: a failing test means the reported bug is present.
 
 #![allow(dead_code)]
 
@@ -117,7 +116,6 @@ fn issue_325_md_link_heading_completion_with_md_extension() {
 /// text, directory and percent-encoding kept, `.md` kept. Main writes
 /// `[|Lorem Ipsum](Hello World)`.
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new name)`: drops the directory, percent-encoding and .md (src/rename.rs MDFileLink arm); #331"]
 fn issue_331_rename_keeps_url_encoded_markdown_link_path() {
     let target_rel = "🌀 General/Lorem Ipsum.md";
     let target = "# Lorem Ipsum\n\nSome text.\n";
@@ -153,7 +151,6 @@ fn issue_331_rename_keeps_url_encoded_markdown_link_path() {
 /// Obsidian) the link resolves to the note. Main drops the link entirely
 /// because `log` is on the non-markdown extension blocklist.
 #[test]
-#[ignore = "BUG: has_non_markdown_extension drops [[name.log]] (and .js, .json, .py, ...) before resolution, so dotted notes like meeting.log.md are unreachable; #292"]
 fn issue_292_dotted_note_named_like_code_extension_resolves() {
     let main = "Notes: [[meeting.log]] from Monday.\n";
     let mut s = vault_with(
@@ -198,7 +195,6 @@ fn issue_412_dash_slug_link_to_multi_word_heading_resolves() {
 /// percent-decodes the file part, so the heading part `Local%20Heading` never
 /// matches.
 #[test]
-#[ignore = "BUG: the heading part of markdown links is not percent-decoded (generic_link_constructor decodes only the file path): [x](#Some%20Heading) is unresolved; #412"]
 fn issue_412_percent_encoded_heading_links_resolve() {
     let note = "# Note\n\n## Some Heading\n\nBody.\n";
     let rel = "Links.md";
@@ -234,7 +230,6 @@ fn issue_412_percent_encoded_heading_links_resolve() {
 /// Obsidian, which trims the link target. Main keeps the spaces in the target
 /// (`note `, ` note `), so only the first resolves.
 #[test]
-#[ignore = "BUG: wikilink targets are not trimmed: [[note | Custom]] and [[ note ]] look up 'note ' / ' note ' and are unresolved; #418"]
 fn issue_418_wikilink_display_text_with_spaces_resolves() {
     let rel = "Wiki.md";
     let text = "- [[note|Custom]]\n- [[note | Custom]]\n- [[ note ]]\n";
@@ -265,7 +260,6 @@ fn issue_418_wikilink_display_text_with_spaces_resolves() {
 /// user saves/edits the buffer. The link must resolve. Main has no
 /// didCreateFiles handler, so the new file stays unknown.
 #[test]
-#[ignore = "BUG: server advertises workspace.fileOperations.didCreate but has no did_create_files handler; without a file-watcher event the created note stays unknown and the link unresolved; #419"]
 fn issue_419_created_file_resolves_after_did_create_files() {
     let rel = "Scratch.md";
     let text = "Plan for today.\n\n[[nonexistent-note]]\n";

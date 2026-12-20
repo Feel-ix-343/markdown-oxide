@@ -1,7 +1,6 @@
 //! Repro tests for upstream issues and PRs #91..#180 (Feel-ix-343/markdown-oxide).
 //! One test per reported problem, named after the issue; each builds the
-//! reported notes in a scratch vault. Tests that fail on main are `#[ignore]`d
-//! with the cause, per the suite convention (see README.md).
+//! reported notes in a scratch vault. None is ignored: a failing test means the reported bug is present.
 
 #![allow(dead_code)]
 
@@ -100,7 +99,6 @@ fn diags_where(s: &Server, rel: &str, what: &str, pred: impl Fn(&[Value]) -> boo
 /// wikilink-style file name `05 fifth note#^<id>|Sear`, not the vault path
 /// `01 first folder/05 fifth note#^<id>|Sear`.
 #[test]
-#[ignore = "BUG: unindexed block completion inserts the vault-relative path (01 first folder/05 fifth note#^id) instead of the file name (get_obsidian_ref_path in UnindexedBlock::partial_completion); #119"]
 fn issue_119_unindexed_block_completion_inserts_file_name_only() {
     let index = "# Index\n\n[[ Sear\n";
     let mut s = start_vault(
@@ -144,7 +142,6 @@ fn issue_119_unindexed_block_completion_inserts_file_name_only() {
 /// rename file2.md to aaa.md and the link to `[[aaa]]`; on main the file the
 /// cursor is in (file1.md) is renamed instead.
 #[test]
-#[ignore = "BUG: rename with the cursor on a link renames the file the cursor is in (select_referenceable_at_position falls back to the current file), not the link target; #124 #176"]
 fn issue_124_rename_on_file_link_renames_link_target() {
     let file1 = "# title1\n\n[[file2]]\n";
     let mut s = start_vault(
@@ -175,7 +172,6 @@ fn issue_124_rename_on_file_link_renames_link_target() {
 /// `[[foo#baz]]`, as renaming on the heading itself does; on main the file
 /// holding the link is renamed to baz.md.
 #[test]
-#[ignore = "BUG: rename with the cursor on a heading link renames the file the cursor is in (select_referenceable_at_position falls back to the current file), not the linked heading; #162 #176"]
 fn issue_162_rename_on_heading_link_renames_heading() {
     let foo = "# foo\n\n## bar\n\nSome text.\n";
     let note = "See [[foo#bar]].\n";
@@ -293,7 +289,6 @@ fn issue_147_markdown_link_inside_parentheses_resolves() {
 /// `[[file#^12345]]` from another note must go to the block only, not to the
 /// heading.
 #[test]
-#[ignore = "BUG: a block link [[file#^12345]] also matches the heading '# 12345' (Reference::references compares block index and heading text alike); #153"]
 fn issue_153_block_link_goes_to_block_not_same_named_heading() {
     let file = "# 12345\n\n> this is some text ^12345\n";
     let note = "See [[file#^12345]].\n";
@@ -433,7 +428,6 @@ impl Drop for RawClient {
 /// should get an error reply at most; the server must keep serving the
 /// requests that follow.
 #[test]
-#[ignore = "BUG: a message body that is not valid UTF-8 makes tower-lsp's codec fail and FramedRead then ends the input stream, so the server stops serving; #156"]
 fn issue_156_invalid_utf8_did_change_does_not_stop_server() {
     let vault = vault_with("issue_156", &[("Home.md", "# Home\n")]);
     let c = RawClient::spawn(&vault);
