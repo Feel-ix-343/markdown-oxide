@@ -17,7 +17,7 @@
 		"vscode": "^1.75.0"
 	},
 	"activationEvents": [
-		"onLanguage:plaintext"
+		"onLanguage:markdown"
 	],
 	"main": "./client/out/extension",
 	"scripts": {
