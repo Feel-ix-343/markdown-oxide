@@ -12,6 +12,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@v4
     - name: Install Rust
@@ -20,7 +21,18 @@ jobs:
         toolchain: nightly
         override: true
         rustflags: ""
+        # setup-rust-toolchain caches ~/.cargo and target/ (Swatinem/rust-cache) by default.
     - name: Build
       run: cargo build --verbose --locked
-    - name: Run tests
-      run: cargo test --verbose
+    - name: Run unit tests
+      run: cargo test --verbose --bins
+    - name: Run end-to-end LSP tests
+      # Drives the debug server binary over stdio against tests/e2e/vaults/*.
+      # Tests marked #[ignore] document known bugs on main; see tests/e2e/README.md.
+      run: cargo test --verbose --test 'e2e_*'
+    - name: Known bugs (non-blocking)
+      # Runs the #[ignore]d known-bug tests and reports each one's cause and
+      # actual failure in the job summary and as warnings. Never fails the job.
+      if: always()
+      continue-on-error: true
+      run: python3 tests/e2e/known_bugs.py
