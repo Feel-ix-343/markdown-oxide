@@ -70,186 +70,90 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
         .into_iter()
         .filter_map(|(path, reference)| {
             // update references
+            let display_suffix = |display: &Option<String>| {
+                display
+                    .as_ref()
+                    .map(|text| format!("|{text}"))
+                    .unwrap_or_default()
+            };
 
-            match reference {
-                // todo: move the obsidian link formatting to the vault module; it should be centralized there; no honestly this code sucks; this whole file
-                Reference::WikiFileLink(data)
-                    if matches!(referenceable, Referenceable::File(..)) =>
-                {
-                    let new_text = format!(
-                        "[[{}{}]]",
-                        new_ref_name,
-                        data.display_text
-                            .as_ref()
-                            .map(|text| format!("|{text}"))
-                            .unwrap_or_else(|| String::from(""))
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document:
-                            tower_lsp::lsp_types::OptionalVersionedTextDocumentIdentifier {
-                                uri: Url::from_file_path(path).ok()?,
-                                version: None,
-                            },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
+            let new_text = match reference {
+                // todo: move the obsidian link formatting to the vault module; it should be centralized there
+                Reference::WikiFileLink(data) if matches!(referenceable, Referenceable::File(..)) => {
+                    format!("[[{}{}]]", new_ref_name, display_suffix(&data.display_text))
                 }
                 Reference::WikiHeadingLink(data, _file, infile)
-                | Reference::WikiIndexedBlockLink(data, _file, infile)
                     if matches!(referenceable, Referenceable::File(..)) =>
                 {
-                    let new_text = format!(
+                    format!(
                         "[[{}#{}{}]]",
                         new_ref_name,
                         infile,
-                        data.display_text
-                            .as_ref()
-                            .map(|text| format!("|{text}"))
-                            .unwrap_or_else(|| String::from(""))
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document:
-                            tower_lsp::lsp_types::OptionalVersionedTextDocumentIdentifier {
-                                uri: Url::from_file_path(path).ok()?,
-                                version: None,
-                            },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
+                        display_suffix(&data.display_text)
+                    )
                 }
-                Reference::WikiHeadingLink(data, _file, _heading)
-                    if matches!(referenceable, Referenceable::Heading(..)) =>
-                {
-                    let new_text = format!(
-                        "[[{}{}]]",
-                        new_ref_name,
-                        data.display_text
-                            .as_ref()
-                            .map(|text| format!("|{text}"))
-                            .unwrap_or_else(|| String::from(""))
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document:
-                            tower_lsp::lsp_types::OptionalVersionedTextDocumentIdentifier {
-                                uri: Url::from_file_path(path).ok()?,
-                                version: None,
-                            },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
-                }
-                Reference::Tag(data) => {
-                    let new_text = format!(
-                        "#{}",
-                        data.reference_text.replacen(
-                            &*referenceable.get_refname(vault.root_dir())?,
-                            &new_ref_name,
-                            1
-                        )
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document: OptionalVersionedTextDocumentIdentifier {
-                            uri: Url::from_file_path(path).ok()?,
-                            version: None,
-                        },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
-                }
-                Reference::MDFileLink(data) if matches!(referenceable, Referenceable::File(..)) => {
-                    let new_text = format!(
-                        "[{}]({})",
-                        data.display_text
-                            .as_ref()
-                            .map(|text| format!("|{text}"))
-                            .unwrap_or_else(|| String::from("")),
-                        new_ref_name,
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document:
-                            tower_lsp::lsp_types::OptionalVersionedTextDocumentIdentifier {
-                                uri: Url::from_file_path(path).ok()?,
-                                version: None,
-                            },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
-                }
-
-                Reference::MDHeadingLink(data, _file, infile)
-                | Reference::MDIndexedBlockLink(data, _file, infile)
+                // Block links keep their `^`.
+                Reference::WikiIndexedBlockLink(data, _file, infile)
                     if matches!(referenceable, Referenceable::File(..)) =>
                 {
-                    let new_text = format!(
-                        "[{}]({}#{})",
-                        data.display_text
-                            .as_ref()
-                            .map(|text| format!("|{text}"))
-                            .unwrap_or_else(|| String::from("")),
+                    format!(
+                        "[[{}#^{}{}]]",
                         new_ref_name,
                         infile,
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document:
-                            tower_lsp::lsp_types::OptionalVersionedTextDocumentIdentifier {
-                                uri: Url::from_file_path(path).ok()?,
-                                version: None,
-                            },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
+                        display_suffix(&data.display_text)
+                    )
                 }
                 Reference::WikiHeadingLink(data, _file, _heading)
                     if matches!(referenceable, Referenceable::Heading(..)) =>
                 {
-                    let new_text = format!(
-                        "[{}]({})",
-                        data.display_text
-                            .as_ref()
-                            .map(|text| format!("|{text}"))
-                            .unwrap_or_else(|| String::from("")),
-                        new_ref_name,
-                    );
-
-                    Some(TextDocumentEdit {
-                        text_document:
-                            tower_lsp::lsp_types::OptionalVersionedTextDocumentIdentifier {
-                                uri: Url::from_file_path(path).ok()?,
-                                version: None,
-                            },
-                        edits: vec![OneOf::Left(TextEdit {
-                            range: *data.range,
-                            new_text,
-                        })],
-                    })
+                    format!("[[{}{}]]", new_ref_name, display_suffix(&data.display_text))
                 }
-                Reference::MDHeadingLink(_, _, _) => None,
-                Reference::MDIndexedBlockLink(_, _, _) => None,
-                Reference::WikiFileLink(..) => None,
-                Reference::WikiHeadingLink(..) => None,
-                Reference::WikiIndexedBlockLink(..) => None,
-                Reference::MDFileLink(..) => None,
-                Reference::Footnote(..) => None,
-                Reference::LinkRef(_) => None,
-            }
+                Reference::Tag(data) => {
+                    let new_tag = data.reference_text.replacen(
+                        &*referenceable.get_refname(vault.root_dir())?,
+                        &new_ref_name,
+                        1,
+                    );
+                    // Frontmatter tags (`tags: [draft]`) are written without `#`.
+                    let has_hash = range_text(vault, path, &data.range)
+                        .is_none_or(|text| text.starts_with('#'));
+                    if has_hash {
+                        format!("#{}", new_tag)
+                    } else {
+                        new_tag
+                    }
+                }
+                Reference::MDFileLink(data)
+                | Reference::MDHeadingLink(data, ..)
+                | Reference::MDIndexedBlockLink(data, ..)
+                    if matches!(referenceable, Referenceable::File(..)) =>
+                {
+                    let original = range_text(vault, path, &data.range)?;
+                    rewrite_markdown_link(&original, |file, infile| {
+                        (replace_file_name(file, &new_ref_name), infile.map(str::to_string))
+                    })?
+                }
+                Reference::MDHeadingLink(data, ..)
+                    if matches!(referenceable, Referenceable::Heading(..)) =>
+                {
+                    let original = range_text(vault, path, &data.range)?;
+                    rewrite_markdown_link(&original, |file, _infile| {
+                        (file.to_string(), Some(params.new_name.clone()))
+                    })?
+                }
+                _ => return None,
+            };
+
+            Some(TextDocumentEdit {
+                text_document: OptionalVersionedTextDocumentIdentifier {
+                    uri: Url::from_file_path(path).ok()?,
+                    version: None,
+                },
+                edits: vec![OneOf::Left(TextEdit {
+                    range: *reference.data().range,
+                    new_text,
+                })],
+            })
         })
         .map(DocumentChangeOperation::Edit);
 
@@ -261,6 +165,66 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
         )),
         ..Default::default()
     })
+}
+
+/// The document text covered by `range`.
+fn range_text(vault: &Vault, path: &Path, range: &tower_lsp::lsp_types::Range) -> Option<String> {
+    let rope = vault.ropes.get(path)?;
+    let offset = |pos: tower_lsp::lsp_types::Position| -> Option<usize> {
+        let line_start = rope.try_line_to_char(pos.line as usize).ok()?;
+        Some((line_start + pos.character as usize).min(rope.len_chars()))
+    };
+    let (start, end) = (offset(range.start)?, offset(range.end)?);
+    Some(rope.get_slice(start..end)?.to_string())
+}
+
+/// Rewrites the destination of a markdown link `[display](dest)`, keeping its
+/// display text, angle brackets, `.md` extension and URL encoding. `f` gets the
+/// file part (without `.md`) and the in-file part after `#` (if any) and
+/// returns their replacements.
+fn rewrite_markdown_link(
+    original: &str,
+    f: impl FnOnce(&str, Option<&str>) -> (String, Option<String>),
+) -> Option<String> {
+    let close = original.rfind("](")?;
+    let (head, dest) = (&original[..close], &original[close + 2..]);
+    let dest = dest.strip_suffix(')')?;
+    let (dest, angle) = match dest.strip_prefix('<').and_then(|d| d.strip_suffix('>')) {
+        Some(inner) => (inner, true),
+        None => (dest, false),
+    };
+    let encoded = dest.contains("%20");
+    let dest = dest.replace("%20", " ");
+    let (file, infile) = match dest.split_once('#') {
+        Some((file, infile)) => (file, Some(infile)),
+        None => (dest.as_str(), None),
+    };
+    let ext = if file.len() >= 3 && file[file.len() - 3..].eq_ignore_ascii_case(".md") {
+        &file[file.len() - 3..]
+    } else {
+        ""
+    };
+    let (new_file, new_infile) = f(&file[..file.len() - ext.len()], infile);
+    let mut new_dest = format!("{new_file}{ext}");
+    if let Some(infile) = new_infile {
+        new_dest = format!("{new_dest}#{infile}");
+    }
+    let new_dest = if encoded {
+        new_dest.replace(' ', "%20")
+    } else if angle || new_dest.contains(' ') {
+        format!("<{new_dest}>")
+    } else {
+        new_dest
+    };
+    Some(format!("{head}]({new_dest})"))
+}
+
+/// Replaces the note name in a link's file part, keeping any folder prefix.
+fn replace_file_name(file: &str, new_name: &str) -> String {
+    match file.rfind('/') {
+        Some(slash) => format!("{}/{}", &file[..slash], new_name),
+        None => new_name.to_string(),
+    }
 }
 
 #[cfg(test)]

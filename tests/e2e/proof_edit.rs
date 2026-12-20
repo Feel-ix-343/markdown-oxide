@@ -844,7 +844,6 @@ fn h8_rename_file_updates_wiki_and_markdown_links() {
 /// `[[Cosheaves#glue1]]` (a heading link to a heading that does not exist),
 /// so the link becomes unresolved.
 #[test]
-#[ignore = "BUG: file rename drops the '^' of block links: [[Cosheaf#^glue1]] becomes [[Cosheaves#glue1]] (unresolved); no issue found"]
 fn bug_rename_file_keeps_block_link_caret() {
     let refs_text = format!("{REFS_WIKI}{REFS_BLOCK}");
     let mut s = start_notes(
@@ -880,7 +879,6 @@ fn bug_rename_file_keeps_block_link_caret() {
 /// `[gluing](Cosheaves#Gluing)`. Main writes `[|sheaves](Cosheaves)` and
 /// `[|gluing](Cosheaves#Gluing)` (wikilink display syntax inside `[...]`).
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new)` (stray '|'); #331"]
 fn bug_rename_file_markdown_links_exact() {
     let refs_text = format!("{REFS_WIKI}{REFS_MD}");
     let mut s = start_notes(
@@ -994,7 +992,6 @@ fn h9_rename_heading_updates_wikilinks() {
 /// `[gluing](Cosheaf#Descent)`. Main leaves them alone (they then become
 /// unresolved).
 #[test]
-#[ignore = "BUG: heading rename does not touch markdown-style heading links (duplicate unreachable match arm in src/rename.rs); no issue found"]
 fn bug_rename_heading_updates_markdown_links() {
     let refs_text = format!("{REFS_WIKI}{REFS_MD}");
     let mut s = start_notes(
@@ -1068,7 +1065,6 @@ fn h10_rename_tag_with_subtags() {
 /// A tag in YAML frontmatter is renamed in YAML form (`tags: [wip]`), not
 /// with a `#` inserted into the list.
 #[test]
-#[ignore = "BUG: renaming a tag rewrites frontmatter tags with a '#' (tags: [#wip]), breaking the YAML tag; no issue found"]
 fn bug_rename_tag_keeps_frontmatter_form() {
     let fm = "---\ntags: [draft]\n---\n# Front\n\nBody #draft\n";
     let mut s = start_notes("pe_h10_fm", None, true, &[("Front.md", fm)]);

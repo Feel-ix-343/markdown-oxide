@@ -455,7 +455,6 @@ fn rename_body_tag() {
 }
 
 #[test]
-#[ignore = "BUG: renaming a frontmatter tag inserts '#' into the YAML list (tags: [#ct/kleisli]); no issue found"]
 fn rename_frontmatter_tag_keeps_yaml_form() {
     let mut s = Server::start("rename_fm_tag");
     let m = s.open("Monad.md");
@@ -480,7 +479,6 @@ fn rename_file_to_dotted_name() {
 }
 
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new)` (stray '|') in src/rename.rs"]
 fn rename_file_markdown_link_output() {
     let mut s = Server::start("rename_mdlink");
     let iso = s.vault.read("Isomorphism.md");
@@ -500,7 +498,6 @@ fn rename_file_markdown_link_output() {
 }
 
 #[test]
-#[ignore = "BUG: heading rename does not touch markdown-style heading links (duplicate unreachable match arm in src/rename.rs)"]
 fn rename_heading_updates_markdown_heading_links() {
     let mut s = Server::start("rename_md_heading");
     let text = "See [the examples](<Adjoint functors#Examples>).\n";
