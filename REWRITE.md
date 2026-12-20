@@ -35,7 +35,7 @@ Markdown Oxide". This file is the plan and the contract that the parallel worker
   answer from the partial vault. Decision: a partial vault gives wrong answers (links show as
   unresolved, completions are missing), and clients like the e2e harness assume the index is
   ready after `initialize`, as on `main`. A 250 ms grace made results depend on machine load.
-  Because the full cold index is so fast (about 0.2 s at 10k notes, about 1.4 s at 50k), the
+  Because the full cold index is so fast (0.23 s at 10k notes, 0.84 s at 50k, measured end to end), the
   first complete answer still arrives an order of magnitude sooner than `main`'s synchronous
   `initialize` (5.5 s at 10k notes). Only vaults that take longer than 5 s to index fall back
   to partial answers.
@@ -236,4 +236,67 @@ and `Referenceable::matches_reference`):
 
 ## Behaviour differences
 
-(Filled in during the parity phase; every entry explains why.)
+Every intentional deviation from `main`. The parity harness classifies each old-vs-new
+difference against this list (`tests/parity/RESULTS.md`, 0 unexplained). Items marked **(e2e)**
+make a non-ignored test in the vendored e2e suite fail; all other e2e tests pass.
+
+**Indexing and parsing**
+- No 10,000-line cap per file (#480/#490); huge notes are fully indexed.
+- Code: `~~~`, fences in list items/blockquotes and unclosed fences are code (#471); links that
+  straddle an inline code span are not references (#269).
+- Headings: 1–6 `#` at line start only, text trimmed both ends, empty headings dropped (#487).
+- Link reference definitions may wrap lines and labels may contain spaces (#535); `[text][label]`
+  resolves through `label`; `[x]` is a link reference only if `x` is defined (main made every
+  `[x]`, including `[!note]`, a reference once a file had any definition). Labels normalized per
+  CommonMark (case-fold, collapse whitespace).
+- Md-link anchors are percent-decoded (`[t](a#Old%20Name)` resolves); md links with a URI scheme
+  (`tel:`, `mailto:`) are not references (#413).
+- Heading links and block links don't cross-match (#153).
+- A tag `#a/b` no longer makes `[[b]]` count as resolved.
+- Folder create/delete/rename events are handled (main ignored directory events).
+
+**Completion**
+- `sortText` is a zero-padded inverted score, so clients show the best match first.
+- 27 callout types instead of the first 20 **(e2e: `callout_completion`,
+  `callout_completion_nested`, `callout_completions_false` – they assert the count 20)**.
+- Wikilink completion's edit ends at the cursor plus any auto-paired `]]`; main's `cursor + 2`
+  swallowed following text and broke at end of file without a newline.
+- Tag and block completion exclude the item under the cursor only in the current file (main
+  excluded matching positions in every file); tag completion works on lines with non-ASCII text.
+- A resolving `./path` link is not also offered as unresolved.
+
+**Hover**
+- Backlinks section grouped by note, oldest first, hovered link excluded (same output as Felix's
+  `feat/backlinks-oldest-first` branch); previews are byte-identical to main **(e2e: the four
+  `navigation::hover_*` tests, `patterns::obsidian_display_text_links`,
+  `editing::backlinks_references_and_lens_follow_interactive_edits` – they pin main's flat list)**.
+- A wrapped link reference definition previews all its lines.
+
+**Rename and code actions**
+- Md-link rename writes `[display](new)` (main: `[|display](new)`), keeps `<...>` destinations,
+  and heading rename also rewrites md heading links.
+- Tag rename keeps the frontmatter form (`tags: [new]`, no `#`).
+- Dotted names keep their dots (#540).
+- Create File puts folder-qualified links at their vault path and base-name daily links into the
+  nested daily folder (#541 layout).
+
+**Semantic tokens**
+- A link wrapping lines gets a token clamped to its first line (main sent a length of ~2^32, #466).
+
+**Server**
+- `initialize` returns at once; the vault is indexed in the background with `$/progress`
+  ("Indexing vault", only if the client advertises `window.workDoneProgress`). Requests wait up to
+  5 s for the first index, diagnostics are published after it.
+- Requests after a `didChange`/watched-files notification always see it (both servers had a race;
+  v2 queues for the vault lock first).
+- `shutdown` replies `null`; the process exits on `exit` (2 s fallback) instead of exiting inside
+  the `shutdown` handler.
+- An invalid daily-note date format returns an error instead of panicking; untitled buffers are
+  rejected instead of panicking (#536).
+- Order: within a file, backlinks keep main's reversed order; where main used HashMap order
+  (several definitions, workspace symbols, files with equal mtimes) v2 is deterministic.
+
+**Kept as on `main` on purpose** (an ignored known-bug test contradicts a non-ignored one):
+folder-qualified wikilink typing (`[[Projects/`), Zettelkasten filename-only block links, the
+inverted append-heading edit range, `link_filenames_only` for wikilinks, vault-root-relative md
+paths from subfolders (#46), relative daily labels (#541 completion).

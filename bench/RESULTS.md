@@ -1,3 +1,24 @@
+# Final pass (2026-12-20 08:06 UTC, `rewrite/v2` @ faaa4de7, quiet machine)
+
+NEW = `target-harness/final-bin/markdown-oxide`, 3 reps per vault, load 2.4–2.9 throughout
+(`target-harness/bench-final/`, `target-harness/bench-final.log`). OLD = the `main` baselines below.
+**Every target is met.** This supersedes the first-pass NEW numbers further down, which were measured
+under load 59–407 on the build before the cold-index, completion and large-file work.
+
+| metric | target | 10k OLD | 10k NEW | 50k OLD | 50k NEW | study OLD | study NEW |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `initialize` | < 50 ms | 6,225 | 3.0 | 8,342 | 3.5 | 54 | 3.3 |
+| cold init → first hover / completion | = full index | 8,476 / 12,113 | 232 / 263 | 16,444 / 32,926 | 841 / 958 | 66 / 109 | 9.4 / 10.6 |
+| cold full index | < 1 s / < 5 s | 6,225 | 231 | 8,342 | 841 | 54 | 9.3 |
+| re-index typical (p95) | < 5 ms | 1,404 | 2.1 (3.1) | 7,612 | 1.8 (2.9) | 5.2 | 1.6 (2.2) |
+| re-index 100k-line note (study: 12k) | < 100 ms | 10,401 | 74 | 47,732 | 78 | 44 | 8.5 |
+| diagnostics after edit, typical / huge | – | 3,834 / 10,634 | 303 / 414 | 11,812 / 46,497 | 304 / 428 | 309 / 367 | 303 / 311 |
+| completion p50 / p95 | p95 < 50 ms | 1,949 / 2,565 | 2.6 / 5.2 | 12,094 / 29,353 | 7.2 / 9.4 | 8.1 / 26.6 | 0.6 / 1.4 |
+| hover p50 / p95 | – | 1,439 / 2,100 | 0.28 / 0.8 | 7,865 / 8,344 | 0.8 / 1.3 | 4.9 / 6.8 | 0.5 / 1.0 |
+| RSS after index | – | 1,067 | 600 | 5,012 | 2,628 | 29 | 24 |
+| peak RSS (MB) | ≤ main | 4,320 | 4,266 | 20,980 | 19,803 | 48 | 32 |
+| ws symbols / hub refs | proxy | 800,098 / 53 | 866,681 / 59 | 3,986,218 / 55 | 4,052,918 / 55 | 1,618 / 30 | 1,623 / 30 |
+
 # v2 vs `main`: benchmark results (2026-12-20)
 
 **Binaries**
