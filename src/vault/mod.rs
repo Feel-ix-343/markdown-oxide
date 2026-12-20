@@ -855,9 +855,12 @@ impl MDFile {
         });
 
         let in_codeblock = CodeBlockIndex::new(&code_blocks);
-        if !context.references_in_codeblocks {
-            links.retain(|it| !in_codeblock.touches(it));
-        }
+        // Tag uses follow `tags_in_codeblocks`, like the tags themselves;
+        // links follow `references_in_codeblocks`.
+        links.retain(|it| match it {
+            Reference::Tag(..) => context.tags_in_codeblocks || !in_codeblock.includes(it),
+            _ => context.references_in_codeblocks || !in_codeblock.touches(it),
+        });
         if !context.tags_in_codeblocks {
             tags.retain(|it| !in_codeblock.includes(it));
         }

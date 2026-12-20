@@ -909,7 +909,6 @@ fn bug_tag_completion_drops_other_files_tags_at_cursor_position() {
 /// tag reference is still dropped by the separate references_in_codeblocks
 /// filter.
 #[test]
-#[ignore = "BUG: tags_in_codeblocks=true indexes code-block tags but not their uses (0 references, No Backlinks, references []) unless references_in_codeblocks=true too"]
 fn bug_tags_in_codeblocks_true_counts_no_uses() {
     let mut s = start_with("tf_tic_refs_bug", Some("tags_in_codeblocks = true\n"), &[]);
     let cs = s.vault.read("Code snippets.md");
