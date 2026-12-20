@@ -28,7 +28,7 @@ jobs:
       run: cargo test --verbose --bins
     - name: Run end-to-end LSP tests
       # Drives the debug server binary over stdio against tests/e2e/vaults/*.
-      # Tests marked #[ignore] document known bugs on main; see tests/e2e/README.md.
+      # Tests marked #[ignore] document known bugs on main.
       run: cargo test --verbose --test 'e2e_*'
     - name: Known bugs (non-blocking)
       # Runs the #[ignore]d known-bug tests and reports each one's cause and

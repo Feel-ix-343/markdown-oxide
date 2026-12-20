@@ -1,4 +1,4 @@
-//! End-to-end proof tests: hover (see tests/e2e/README.md).
+//! End-to-end proof tests: hover.
 #[path = "e2e/harness.rs"]
 mod harness;
 #[path = "e2e/proof_hover.rs"]
