@@ -211,7 +211,12 @@ fn c1_space_after_brackets_fuzzy_searches_blocks_across_vault() {
             assert_eq!(it["kind"], json!(1), "{it}");
             assert!(it.get("labelDetails").is_none());
             // File name only (#421): `Insects`, not `Fauna/Insects`.
-            let stem = file.strip_suffix(".md").unwrap().rsplit('/').next().unwrap();
+            let stem = file
+                .strip_suffix(".md")
+                .unwrap()
+                .rsplit('/')
+                .next()
+                .unwrap();
             assert_eq!(
                 it["textEdit"]["newText"],
                 json!(format!("{stem}#^{id}|${{1:{display}}}]]${{2:}}"))

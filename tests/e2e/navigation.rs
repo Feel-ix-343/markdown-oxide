@@ -456,7 +456,7 @@ fn exercise_log_links_before_the_cap_work() {
     assert!(locations(&s, &refs).contains(&loc("Exercise log.md", range(9_999, 20, 9_999, 38))));
 }
 
-// Un-ignore once perf/large-file-indexing (f8ff405) lands on main.
+// Fixed by the ported perf/large-file-indexing commits (a6ae60b9).
 #[test]
 fn exercise_log_links_after_line_10000_resolve() {
     let mut s = Server::start("exlog_after");

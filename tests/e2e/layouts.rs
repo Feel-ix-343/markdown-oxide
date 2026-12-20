@@ -951,10 +951,7 @@ fn zk_block_completion_link_resolves() {
     assert_eq!(item["kind"], json!(18));
     assert_eq!(item["labelDetails"]["detail"], json!("Indexed Block"));
     // The typed query (trimmed) becomes the display text.
-    assert_eq!(
-        new_text(item),
-        "202501061230#^z02|${1:spoilage}]]${2:}"
-    );
+    assert_eq!(new_text(item), "202501061230#^z02|${1:spoilage}]]${2:}");
     let line = accept(&mut s, "Index.md", item, cursor);
     assert_eq!(line, "[[202501061230#^z02|spoilage]]");
     assert_eq!(

@@ -581,9 +581,21 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
                 {
                     let root = vault.root_dir();
                     for completion in &mut link_completions {
-                        if let File { match_string, referenceable, .. }
-                        | Heading { match_string, referenceable, .. }
-                        | Block { match_string, referenceable, .. } = completion
+                        if let File {
+                            match_string,
+                            referenceable,
+                            ..
+                        }
+                        | Heading {
+                            match_string,
+                            referenceable,
+                            ..
+                        }
+                        | Block {
+                            match_string,
+                            referenceable,
+                            ..
+                        } = completion
                         {
                             let folder = referenceable
                                 .get_path()

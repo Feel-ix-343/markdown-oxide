@@ -119,8 +119,14 @@ mod tests {
                 assert_eq!(parse_relative_phrase(sunday, &name), Some(date), "{name}");
             }
         }
-        assert_eq!(relative_name(sunday, d("2026-12-28")).unwrap(), "next Monday");
-        assert_eq!(relative_name(sunday, d("2026-12-12")).unwrap(), "last Saturday");
+        assert_eq!(
+            relative_name(sunday, d("2026-12-28")).unwrap(),
+            "next Monday"
+        );
+        assert_eq!(
+            relative_name(sunday, d("2026-12-12")).unwrap(),
+            "last Saturday"
+        );
         assert_eq!(relative_name(sunday, d("2026-12-29")), None);
     }
 
@@ -128,10 +134,22 @@ mod tests {
     fn bare_weekday_and_in_phrases() {
         let sunday = d("2026-12-20");
         assert_eq!(parse_relative_phrase(sunday, "sunday"), Some(sunday));
-        assert_eq!(parse_relative_phrase(sunday, "Friday"), Some(d("2026-12-25")));
-        assert_eq!(parse_relative_phrase(sunday, "in 3 days"), Some(d("2026-12-23")));
-        assert_eq!(parse_relative_phrase(sunday, "in two weeks"), Some(d("2027-01-03")));
-        assert_eq!(parse_relative_phrase(sunday, "in a month"), Some(d("2027-01-20")));
+        assert_eq!(
+            parse_relative_phrase(sunday, "Friday"),
+            Some(d("2026-12-25"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "in 3 days"),
+            Some(d("2026-12-23"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "in two weeks"),
+            Some(d("2027-01-03"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "in a month"),
+            Some(d("2027-01-20"))
+        );
         assert_eq!(parse_relative_phrase(sunday, "in 3 fortnights"), None);
         assert_eq!(parse_relative_phrase(sunday, "bogus words"), None);
     }

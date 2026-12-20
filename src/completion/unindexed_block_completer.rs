@@ -144,7 +144,15 @@ fn preview_unindexed<'a, T: LinkCompleter<'a>>(
     Some(Documentation::MarkupContent(MarkupContent {
         kind: MarkupKind::Markdown,
         value: (block.range.start.line as isize - 1..=block.range.start.line as isize + 1)
-            .flat_map(|i| Some((completer.link_completer.vault().select_line(block.file, i)?, i)))
+            .flat_map(|i| {
+                Some((
+                    completer
+                        .link_completer
+                        .vault()
+                        .select_line(block.file, i)?,
+                    i,
+                ))
+            })
             .map(|(iter, ln)| {
                 if ln == block.range.start.line as isize {
                     // highlight the block to be referenced

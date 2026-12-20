@@ -2161,7 +2161,11 @@ fn link_matches(
 
 /// The vault-relative path (no `.md`, `/`-separated) a `./` or `../` link
 /// points at from `reference_path`; `None` for other links.
-fn relative_link_path(root_dir: &Path, reference_path: &Path, file_ref_text: &str) -> Option<String> {
+fn relative_link_path(
+    root_dir: &Path,
+    reference_path: &Path,
+    file_ref_text: &str,
+) -> Option<String> {
     let text = file_ref_text.replace("%20", " ").replace(r"\ ", " ");
     if !(text.starts_with("./") || text.starts_with("../")) {
         return None;
