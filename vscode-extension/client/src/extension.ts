@@ -23,7 +23,12 @@ import {
 let client: LanguageClient;
 
 const extId = "moxide"
-const versionTag = "v0.22.0"
+// Server release downloaded when no `markdown-oxide` binary is found on PATH.
+const versionTag = "v0.25.12"
+
+// CodeLens command emitted by the server. VS Code renders it as a peek view
+// client-side (see findReferencesCmdImpl).
+const findReferencesCommand = `${extId}.findReferences`
 
 const releaseBaseUrl = "https://github.com/Feel-ix-343/markdown-oxide/releases/download"
 
@@ -123,8 +128,6 @@ export async function activate(context: ExtensionContext) {
 	// );
 	
 
-	let findReferencesCmd = vscode.commands.registerCommand(`${extId}.findReferences`, findReferencesCmdImpl);
-	
 	// Register semantic jump command
 	let semanticJumpCmd = vscode.commands.registerCommand('markdown-oxide.semanticJump', async () => {
 		if (!client) {
@@ -163,8 +166,25 @@ export async function activate(context: ExtensionContext) {
 		quickPick.show(); // Show the list
 	});
 
-  let path = await languageServerPath(context);
-  console.log(path)
+	context.subscriptions.push(semanticJumpCmd);
+
+	let path: string | null;
+	let pathError = "";
+	try {
+		path = await languageServerPath(context);
+	} catch (err) {
+		path = null;
+		pathError = ` (${err instanceof Error ? err.message : String(err)})`;
+		console.error("Failed to locate or download the Markdown Oxide server:", err);
+	}
+	if (!path) {
+		vscode.window.showErrorMessage(
+			`Markdown Oxide: could not find a \`${serverBinName()}\` binary on PATH, and downloading ${versionTag} from GitHub failed${pathError}. ` +
+			`Install markdown-oxide (e.g. \`cargo install --locked markdown-oxide\`) and reload the window.`
+		);
+		return;
+	}
+	console.log(`Markdown Oxide server: ${path}`);
 
 	// If the extension is launched in debug mode then the debug server options are used
 	// Otherwise the run options are used
@@ -185,6 +205,18 @@ export async function activate(context: ExtensionContext) {
 		documentSelector: [{ scheme: 'file', language: 'markdown' }],
 		synchronize: {
 			fileEvents: workspace.createFileSystemWatcher('**/*.md')
+		},
+		middleware: {
+			// Servers since #387 advertise `moxide.findReferences` in
+			// executeCommandProvider, so vscode-languageclient registers the VS Code
+			// command itself. Intercept it here so it opens a peek view locally
+			// instead of round-tripping to the server.
+			executeCommand: (command, args, next) => {
+				if (command === findReferencesCommand) {
+					return findReferencesCmdImpl(args[0]);
+				}
+				return next(command, args);
+			}
 		}
 	};
 
@@ -197,10 +229,31 @@ export async function activate(context: ExtensionContext) {
 	);
 
 	// Start the client. This will also launch the server
-	client.start();
-	
-	// 将命令处理器添加到订阅中
-	context.subscriptions.push(findReferencesCmd, semanticJumpCmd);
+	try {
+		await client.start();
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		const showOutput = "Show Output";
+		vscode.window
+			.showErrorMessage(`Markdown Oxide failed to start (server: ${path}): ${message}`, showOutput)
+			.then((choice) => {
+				if (choice === showOutput) {
+					client.outputChannel.show();
+				}
+			});
+		return;
+	}
+
+	// Older servers (< v0.25.11) don't advertise `moxide.findReferences`, so the
+	// language client didn't register it; register it ourselves so their
+	// CodeLenses still work. Registering it unconditionally collides with the
+	// client's own registration on newer servers and aborts startup (#569).
+	const advertised = client.initializeResult?.capabilities.executeCommandProvider?.commands ?? [];
+	if (!advertised.includes(findReferencesCommand)) {
+		context.subscriptions.push(
+			vscode.commands.registerCommand(findReferencesCommand, findReferencesCmdImpl)
+		);
+	}
 }
 
 export function deactivate(): Thenable<void> | undefined {
@@ -220,8 +273,8 @@ type FindReferencesData = {
 };
 
 
-async function findReferencesCmdImpl(data: FindReferencesData) {
-	if (client) {
+async function findReferencesCmdImpl(data: FindReferencesData | undefined) {
+	if (client && data) {
 		// Lenses with many references omit their locations to keep the
 		// code lens response small; ask the server for them on click.
 		let locations = data.locations;
@@ -327,9 +380,7 @@ async function downloadRelease(targetDir: vscode.Uri, targetFile: vscode.Uri, on
 	const resp = await fetch(downloadUrl);
 
 	if (!resp.ok) {
-		console.error("Couldn't download the server binary");
-		console.error({ body: await resp.text() });
-		return;
+		throw new Error(`Couldn't download the server binary from ${downloadUrl}: HTTP ${resp.status} ${resp.statusText}`);
 	}
 
 	const contentLength = resp.headers.get('content-length');
