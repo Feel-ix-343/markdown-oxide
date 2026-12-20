@@ -896,7 +896,7 @@ fn cfg_heading_completions() {
     let items = complete_line(&mut s, "A.md", "x [[Target note#First");
     assert_eq!(
         new_text(&items, "Target note#First Section"),
-        "Target note#First Section]]${2:}"
+        "Target note#First Section]]$0"
     );
     assert_eq!(
         find_item(&items, "Target note#First Section")["kind"],
@@ -922,7 +922,7 @@ fn cfg_heading_completions() {
     let items = complete_line(&mut s, "B.md", "x [[Target note#^embed");
     assert_eq!(
         new_text(&items, "Target note#^embedme"),
-        "Target note#^embedme]]${2:}"
+        "Target note#^embedme]]$0"
     );
 }
 
@@ -1051,25 +1051,25 @@ fn cfg_include_md_extension_md_link() {
     );
     // Wikilinks are unaffected.
     let items = complete_line(&mut s, "C.md", "x [[Target no");
-    assert_eq!(new_text(&items, "Target note"), "Target note]]${2:}");
+    assert_eq!(new_text(&items, "Target note"), "Target note]]$0");
 }
 
 #[test]
 fn cfg_include_md_extension_wikilink() {
     let mut s = start_default("cfg_mdext_wiki_default");
     let items = complete_line(&mut s, "A.md", "x [[Target no");
-    assert_eq!(new_text(&items, "Target note"), "Target note]]${2:}");
+    assert_eq!(new_text(&items, "Target note"), "Target note]]$0");
     drop(s);
     let mut s = start_cfg(
         "cfg_mdext_wiki_on",
         "include_md_extension_wikilink = true\n",
     );
     let items = complete_line(&mut s, "A.md", "x [[Target no");
-    assert_eq!(new_text(&items, "Target note"), "Target note.md]]${2:}");
+    assert_eq!(new_text(&items, "Target note"), "Target note.md]]$0");
     let items = complete_line(&mut s, "B.md", "x [[Target note#First");
     assert_eq!(
         new_text(&items, "Target note#First Section"),
-        "Target note.md#First Section]]${2:}"
+        "Target note.md#First Section]]$0"
     );
     // Markdown links are unaffected.
     let items = complete_line(&mut s, "C.md", "x [](Target no");
@@ -1324,7 +1324,7 @@ fn cfg_heading_slug() {
     let items = complete_line(&mut s, "A.md", "x [[Target note#First");
     assert_eq!(
         new_text(&items, "Target note#First Section"),
-        "Target note#First Section]]${2:}"
+        "Target note#First Section]]$0"
     );
     assert!(!has_label(&items, "Target note#First-Section"));
     drop(s);
@@ -1332,7 +1332,7 @@ fn cfg_heading_slug() {
     let items = complete_line(&mut s, "A.md", "x [[Target note#First");
     assert_eq!(
         new_text(&items, "Target note#First-Section"),
-        "Target note#First-Section]]${2:}"
+        "Target note#First-Section]]$0"
     );
     assert!(!has_label(&items, "Target note#First Section"));
     // The inserted slug resolves to the heading.

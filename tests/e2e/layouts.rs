@@ -303,7 +303,7 @@ fn flat_completion_inserts_shortest_name() {
     );
     assert_eq!(files, vec!["Companion planting", "Compost"]);
     let item = find_item(&items, "Compost");
-    assert_eq!(new_text(item), "Compost]]${2:}");
+    assert_eq!(new_text(item), "Compost]]$0");
     assert_eq!(
         item["textEdit"]["range"],
         range(cursor.0, 2, cursor.0, cursor.1)
@@ -326,7 +326,7 @@ fn flat_daily_note_completion() {
         vec!["2025-03-03", "2025-03-04", "2025-03-05", "2025-03-10"]
     );
     let item = find_item(&items, "2025-03-05");
-    assert_eq!(new_text(item), "2025-03-05]]${2:}");
+    assert_eq!(new_text(item), "2025-03-05]]$0");
     assert_eq!(accept(&mut s, "Home.md", item, cursor), "[[2025-03-05]]");
 }
 
@@ -578,12 +578,12 @@ fn nested_completion_inserts_shortest_name() {
     let (items, cursor) = type_on_new_line(&mut s, "Home.md", "[[Roadm");
     let item = find_item(&items, "Roadmap");
     assert_eq!(item["kind"], json!(17));
-    assert_eq!(new_text(item), "Roadmap]]${2:}");
+    assert_eq!(new_text(item), "Roadmap]]$0");
     assert_eq!(accept(&mut s, "Home.md", item, cursor), "[[Roadmap]]");
 
     let (items, cursor) = type_on_new_line(&mut s, "Home.md", "[[Owners");
     let item = find_item(&items, "Ownership");
-    assert_eq!(new_text(item), "Ownership]]${2:}");
+    assert_eq!(new_text(item), "Ownership]]$0");
     assert_eq!(accept(&mut s, "Home.md", item, cursor), "[[Ownership]]");
 }
 
@@ -598,7 +598,7 @@ fn nested_completion_of_duplicate_index_names() {
         .collect();
     assert_eq!(idx.len(), 4);
     for i in idx {
-        assert_eq!(new_text(i), "index]]${2:}");
+        assert_eq!(new_text(i), "index]]$0");
         assert_eq!(i["preselect"], json!(true));
     }
 }
@@ -613,7 +613,7 @@ fn nested_folder_path_completion() {
     assert!(notes.is_empty(), "{:?}", labels(&items));
     let (items, cursor) = type_on_new_line(&mut s, "Home.md", "[[Projects/Work/Ro");
     let item = find_item(&items, "Projects/Work/Roadmap");
-    assert_eq!(new_text(item), "Projects/Work/Roadmap]]${2:}");
+    assert_eq!(new_text(item), "Projects/Work/Roadmap]]$0");
     assert_eq!(
         accept(&mut s, "Home.md", item, cursor),
         "[[Projects/Work/Roadmap]]"
@@ -886,7 +886,7 @@ fn zk_wikilink_completion_by_alias_title() {
         item["labelDetails"]["description"],
         json!("Alias: 202501061230")
     );
-    assert_eq!(new_text(item), "202501061230|${1:Salt ratio}]]${2:}");
+    assert_eq!(new_text(item), "202501061230|${1:Salt ratio}]]$0");
     assert_eq!(
         accept(&mut s, "Index.md", item, cursor),
         "[[202501061230|Salt ratio]]"
@@ -907,7 +907,7 @@ fn zk_wikilink_completion_by_h1_title_without_alias() {
     );
     let item = find_item(&items, "202501061500#Knife grip");
     assert_eq!(item["kind"], json!(18));
-    assert_eq!(new_text(item), "202501061500|${1:Knife grip}]]${2:}");
+    assert_eq!(new_text(item), "202501061500|${1:Knife grip}]]$0");
     assert_eq!(
         accept(&mut s, "Index.md", item, cursor),
         "[[202501061500|Knife grip]]"
@@ -948,7 +948,7 @@ fn zk_block_completion_link_resolves() {
     assert_eq!(item["kind"], json!(18));
     assert_eq!(item["labelDetails"]["detail"], json!("Indexed Block"));
     // The typed query (trimmed) becomes the display text.
-    assert_eq!(new_text(item), "202501061230#^z02|${1:spoilage}]]${2:}");
+    assert_eq!(new_text(item), "202501061230#^z02|${1:spoilage}]]$0");
     let line = accept(&mut s, "Index.md", item, cursor);
     assert_eq!(line, "[[202501061230#^z02|spoilage]]");
     assert_eq!(
@@ -965,7 +965,7 @@ fn zk_block_completion_inserts_filename_only() {
         &items,
         "Two percent salt by weight keeps spoilage organisms away. ^z02",
     );
-    assert_eq!(new_text(item), "202501061230#^z02|${1:spoilage}]]${2:}");
+    assert_eq!(new_text(item), "202501061230#^z02|${1:spoilage}]]$0");
 }
 
 #[test]
@@ -1101,7 +1101,7 @@ fn obsidian_daily_basename_completion() {
         ]
     );
     let item = find_item(&items, "2025-01-07");
-    assert_eq!(new_text(item), "2025-01-07]]${2:}");
+    assert_eq!(new_text(item), "2025-01-07]]$0");
     assert_eq!(
         accept(&mut s, "Workshop.md", item, cursor),
         "[[2025-01-07]]"
@@ -1114,7 +1114,7 @@ fn obsidian_today_completion_inserts_resolving_link() {
     let (items, _) = type_on_new_line(&mut s, "Workshop.md", "[[today");
     let name = today().format("%Y-%m-%d").to_string();
     let item = find_item(&items, &format!("today: {name}"));
-    assert_eq!(new_text(item), format!("{name}]]${{2:}}"));
+    assert_eq!(new_text(item), format!("{name}]]$0"));
 }
 
 #[test]
@@ -1155,7 +1155,7 @@ fn dots_daily_links_resolve_and_complete() {
     let (items, cursor) = type_on_new_line(&mut s, "Home.md", "[[08.01");
     let item = find_item(&items, "08.01.2025");
     assert_eq!(item["kind"], json!(17));
-    assert_eq!(new_text(item), "08.01.2025]]${2:}");
+    assert_eq!(new_text(item), "08.01.2025]]$0");
     assert_eq!(accept(&mut s, "Home.md", item, cursor), "[[08.01.2025]]");
 }
 
@@ -1225,7 +1225,7 @@ fn many_daily_notes_completion_and_create() {
     let item = find_item(&items, "2024-06-15");
     assert_eq!(item["kind"], json!(17));
     assert_eq!(item["preselect"], json!(true));
-    assert_eq!(new_text(item), "2024-06-15]]${2:}");
+    assert_eq!(new_text(item), "2024-06-15]]$0");
     assert_eq!(accept(&mut s, "Home.md", item, cursor), "[[2024-06-15]]");
 
     let text = format!("{}Next: [[2025-02-04]]\n", s.text("Home.md"));

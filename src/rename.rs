@@ -12,7 +12,10 @@ use crate::vault::{
 
 pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<WorkspaceEdit> {
     let position = params.text_document_position.position;
-    let referenceable = vault.select_referenceable_at_position(path, position)?;
+    let referenceable = select_rename_target(vault, path, position)?;
+
+    // Wikilinks name the note by its vault path when the new name moves it into another folder.
+    let mut wiki_ref_name: Option<String> = None;
 
     let (referenceable_document_change, new_ref_name): (Option<DocumentChangeOperation>, String) =
         match referenceable {
@@ -52,6 +55,16 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
                     annotation_id: None,
                 }));
 
+                // `subdir/note` moves the note into a subfolder; a bare `[[subdir/note]]` would
+                // not resolve, so links use the moved note's path from the vault root.
+                if new_name.contains('/') {
+                    wiki_ref_name = new_path
+                        .strip_prefix(vault.root_dir())
+                        .ok()
+                        .and_then(|rel| rel.to_str())
+                        .map(|rel| strip_md_extension(rel).replace('\\', "/"));
+                }
+
                 (Some(change_op), new_name.to_string())
             }
             Referenceable::Tag(_path, _tag) => {
@@ -63,6 +76,8 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
             }
             _ => return None,
         };
+
+    let wiki_ref_name = wiki_ref_name.as_deref().unwrap_or(&new_ref_name);
 
     let references = vault.select_references_for_referenceable(&referenceable)?;
 
@@ -82,14 +97,18 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
                 Reference::WikiFileLink(data)
                     if matches!(referenceable, Referenceable::File(..)) =>
                 {
-                    format!("[[{}{}]]", new_ref_name, display_suffix(&data.display_text))
+                    format!(
+                        "[[{}{}]]",
+                        wiki_ref_name,
+                        display_suffix(&data.display_text)
+                    )
                 }
                 Reference::WikiHeadingLink(data, _file, infile)
                     if matches!(referenceable, Referenceable::File(..)) =>
                 {
                     format!(
                         "[[{}#{}{}]]",
-                        new_ref_name,
+                        wiki_ref_name,
                         infile,
                         display_suffix(&data.display_text)
                     )
@@ -100,7 +119,7 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
                 {
                     format!(
                         "[[{}#^{}{}]]",
-                        new_ref_name,
+                        wiki_ref_name,
                         infile,
                         display_suffix(&data.display_text)
                     )
@@ -170,6 +189,40 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
         )),
         ..Default::default()
     })
+}
+
+/// What a rename at `position` in `path` renames: the heading or tag under the cursor; else the
+/// target of the link under the cursor (`[[file]]` renames that file, the heading part of
+/// `[[file#heading]]` that heading); else the file itself.
+fn select_rename_target<'a>(
+    vault: &'a Vault,
+    path: &'a Path,
+    position: tower_lsp::lsp_types::Position,
+) -> Option<Referenceable<'a>> {
+    let referenceable = vault.select_referenceable_at_position(path, position)?;
+    if !matches!(referenceable, Referenceable::File(..)) {
+        return Some(referenceable);
+    }
+    let link_target = vault
+        .select_reference_at_position(path, position)
+        .filter(|reference| !matches!(reference, Reference::Tag(..)))
+        .and_then(|reference| {
+            vault
+                .select_referenceables_for_reference(reference, path)
+                .into_iter()
+                .find(|target| match (reference, target) {
+                    (
+                        Reference::WikiFileLink(..) | Reference::MDFileLink(..),
+                        Referenceable::File(..),
+                    ) => true,
+                    (
+                        Reference::WikiHeadingLink(..) | Reference::MDHeadingLink(..),
+                        Referenceable::Heading(..),
+                    ) => true,
+                    _ => false,
+                })
+        });
+    Some(link_target.unwrap_or(referenceable))
 }
 
 /// The document text covered by `range`.

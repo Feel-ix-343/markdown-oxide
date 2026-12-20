@@ -198,7 +198,7 @@ fn c1_space_after_brackets_fuzzy_searches_blocks_across_vault() {
                         assert_eq!(
                             it["textEdit"]["newText"],
                             // Wikilinks name the note by file name (#421).
-                            json!(format!("Pullback#^pbdef|${{1:{display}}}]]${{2:}}"))
+                            json!(format!("Pullback#^pbdef|${{1:{display}}}]]$0"))
                         );
                         assert_eq!(it["documentation"], indexed_doc(PBDEF, "No Backlinks"));
                     }
@@ -219,7 +219,7 @@ fn c1_space_after_brackets_fuzzy_searches_blocks_across_vault() {
                 .unwrap();
             assert_eq!(
                 it["textEdit"]["newText"],
-                json!(format!("{stem}#^{id}|${{1:{display}}}]]${{2:}}"))
+                json!(format!("{stem}#^{id}|${{1:{display}}}]]$0"))
             );
             assert_eq!(
                 it["command"]["title"],
@@ -268,7 +268,7 @@ fn c2_unindexed_block_inserts_link_and_appends_id_to_source_on_disk() {
             "kind": 1,
             "documentation": unindexed_doc("", BEETLE, Some(WEEVIL)),
             "command": {"title": "Insert Block Reference Into File", "command": "apply_edits", "arguments": [arg]},
-            "textEdit": {"range": range(2, 2, 2, 17), "newText": format!("Bestiary#^{id}|${{1:zyzzyva beetle}}]]${{2:}}")},
+            "textEdit": {"range": range(2, 2, 2, 17), "newText": format!("Bestiary#^{id}|${{1:zyzzyva beetle}}]]$0")},
             "filterText": " zyzzyva beetle",
             "insertTextFormat": 2,
             "sortText": item["sortText"],
@@ -319,7 +319,7 @@ fn c2_unindexed_block_inserts_link_and_appends_id_to_source_on_disk() {
     assert!(again.get("command").is_none());
     assert_eq!(
         again["textEdit"]["newText"],
-        json!(format!("Bestiary#^{id}|${{1:zyzzyva beetle}}]]${{2:}}"))
+        json!(format!("Bestiary#^{id}|${{1:zyzzyva beetle}}]]$0"))
     );
     assert_eq!(
         again["documentation"],
@@ -348,7 +348,7 @@ fn c3_indexed_block_completes_to_existing_id_without_modifying_source() {
         assert_eq!(it["kind"], json!(18), "after {typed:?}");
         assert_eq!(
             it["textEdit"]["newText"],
-            json!(format!("Functor#^fdef|${{1:{}}}]]${{2:}}", typed.trim()))
+            json!(format!("Functor#^fdef|${{1:{}}}]]$0", typed.trim()))
         );
         // No indexed item ever carries a command.
         for i in st.items.iter().filter(|i| i["kind"] == json!(18)) {
@@ -365,7 +365,7 @@ fn c3_indexed_block_completes_to_existing_id_without_modifying_source() {
             "kind": 18,
             "labelDetails": {"detail": "Indexed Block"},
             "documentation": indexed_doc(FDEF, "### MOCs/Category theory MOC\n\n- ![[Functor#^fdef]]"),
-            "textEdit": {"range": range(2, 2, 2, 32), "newText": "Functor#^fdef|${1:right notion of a map between}]]${2:}"},
+            "textEdit": {"range": range(2, 2, 2, 32), "newText": "Functor#^fdef|${1:right notion of a map between}]]$0"},
             "filterText": " right notion of a map between",
             "insertTextFormat": 2,
             "sortText": item["sortText"],
@@ -652,7 +652,7 @@ fn c7_link_filenames_only_drops_block_id_from_markdown_links_only() {
     let wid = new_id(&last.items[0]);
     assert_eq!(
         last.items[0]["textEdit"]["newText"],
-        json!(format!("Bestiary#^{wid}|${{1:zyzzyvalik}}]]${{2:}}"))
+        json!(format!("Bestiary#^{wid}|${{1:zyzzyvalik}}]]$0"))
     );
     assert_eq!(
         last.items[0]["command"]["arguments"],

@@ -163,7 +163,7 @@ fn check_relative_items(step: &Step, query: &str, f: &str, wiki: bool, edit_rang
             date.to_string()
         };
         let new_text = if wiki {
-            format!("{date}]]${{2:}}")
+            format!("{date}]]$0")
         } else {
             format!("[${{1:{name}}}]({link})")
         };
@@ -277,7 +277,7 @@ fn e1_wikilink_today_tomorrow_yesterday() {
         assert_eq!(item["filterText"], json!(format!("{word}: {date}")));
         assert_eq!(
             item["textEdit"],
-            json!({"range": range(2, 2, 2, 2 + word.len() as u32), "newText": format!("{date}]]${{2:}}")})
+            json!({"range": range(2, 2, 2, 2 + word.len() as u32), "newText": format!("{date}]]$0")})
         );
         let applied = accept(&mut s, &last, &item);
         assert_eq!(applied, format!("Study plan for the week.\n\n[[{date}]]\n"));
@@ -306,10 +306,7 @@ fn e2_next_weekday_each_of_six() {
             "{:?}",
             labels(&last.items)
         );
-        assert_eq!(
-            item["textEdit"]["newText"],
-            json!(format!("{date}]]${{2:}}"))
-        );
+        assert_eq!(item["textEdit"]["newText"], json!(format!("{date}]]$0")));
         let applied = accept(&mut s, &last, &item);
         assert_eq!(applied, format!("Study plan for the week.\n\n[[{date}]]\n"));
     }
@@ -475,10 +472,7 @@ fn e4_custom_format_with_spaces_wiki_and_md() {
         let date = fmt(offset, F);
         let last = type_wiki(&mut s, word, F);
         let item = pick(&last, &format!("{word}: {date}"));
-        assert_eq!(
-            item["textEdit"]["newText"],
-            json!(format!("{date}]]${{2:}}"))
-        );
+        assert_eq!(item["textEdit"]["newText"], json!(format!("{date}]]$0")));
         assert!(
             last.items
                 .iter()
@@ -592,7 +586,7 @@ fn e5_existing_and_missing_daily_notes() {
 
     let last = type_wiki(&mut s, "tomorrow", ISO);
     let item = pick(&last, &format!("tomorrow: {t}"));
-    assert_eq!(item["textEdit"]["newText"], json!(format!("{t}]]${{2:}}")));
+    assert_eq!(item["textEdit"]["newText"], json!(format!("{t}]]$0")));
 
     let last = type_wiki(&mut s, &y, ISO);
     assert_eq!(

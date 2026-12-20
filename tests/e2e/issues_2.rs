@@ -128,7 +128,7 @@ fn issue_119_unindexed_block_completion_inserts_file_name_only() {
         .unwrap_or_else(|| panic!("appended text is not a block id: {appended:?}"));
     assert_eq!(
         item["textEdit"]["newText"].as_str().unwrap(),
-        format!("05 fifth note#^{id}|${{1:Sear}}]]${{2:}}"),
+        format!("05 fifth note#^{id}|${{1:Sear}}]]$0"),
         "block completion should insert the file name, not its folder path"
     );
 }
