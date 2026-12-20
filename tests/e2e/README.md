@@ -132,8 +132,6 @@ documented feature that is not implemented rather than a wrong result.
 | `patterns::tilde_fence_comments_are_not_headings` | ~~~ fences are not code blocks: a `# comment` inside one becomes a heading symbol; #471/#41 | fixed on `fix/list-item-code-fences-471` |
 | `patterns::tilde_fence_links_are_not_links` | ~~~ fences are not code blocks: [[jar_settings]] inside is reported unresolved; #471 | fixed on `fix/list-item-code-fences-471` |
 | `commands::did_open_unnamed_neovim_buffer_does_not_kill_server` | didOpen of file:// (unnamed Neovim buffer) panics 'file should have file stem' and the server exits; #536 | fixed on `fix/untitled-buffer-panic-536` |
-| `patterns::reference_link_with_spaces_resolves` | shortcut reference links whose label contains spaces are not recognised (valid CommonMark); #145 | fixed on `fix/wrapped-link-refs-535` |
-| `patterns::wrapped_reference_definition_resolves` | a link reference definition with the destination on the next line is not recognised; #535 | fixed on `fix/wrapped-link-refs-535` |
 | `code_actions::bug_append_heading_edit_range_not_inverted` | Append Heading code action edit has an inverted range (start line len+1 > end line len) | open |
 | `code_actions::bug_rebuild_after_create_file_keeps_unsaved_buffer` | didChangeWatchedFiles rebuilds the vault from disk and drops unsaved open-buffer contents (link typed but not saved no longer resolves/exists for the server) | open |
 | `commands::shutdown_replies_and_waits_for_exit` | shutdown calls process::exit(0) inside the handler: no response is sent and the process dies before `exit` | open |

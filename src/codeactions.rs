@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use pathdiff::diff_paths;
 use tower_lsp::lsp_types::{
@@ -11,8 +11,31 @@ use crate::{
     config::Settings,
     daily::filename_is_formatted,
     diagnostics::path_unresolved_references,
-    vault::{Reference, Vault},
+    vault::{
+        has_non_markdown_extension, note_path_with_md_extension, strip_md_extension, Reference,
+        Vault,
+    },
 };
+
+/// Path of the note a "Create File" action makes for an unresolved link.
+///
+/// Returns `None` for links to attachments such as `image.png`, which are not notes.
+/// Dots in the note name are kept: `v1.2 notes` maps to `v1.2 notes.md`.
+fn new_note_path(root_dir: &Path, settings: &Settings, link_path: &str) -> Option<PathBuf> {
+    if has_non_markdown_extension(link_path) {
+        return None;
+    }
+
+    let mut path = root_dir.to_path_buf();
+    if filename_is_formatted(settings, link_path) {
+        path.push(&settings.daily_notes_folder);
+    } else {
+        path.push(&settings.new_file_folder_path);
+    }
+    path.push(link_path);
+
+    Some(note_path_with_md_extension(&path))
+}
 
 pub fn code_actions(
     vault: &Vault,
@@ -41,14 +64,7 @@ pub fn code_actions(
                     Reference::WikiFileLink(_data) => {
                         let filename = &reference.data().reference_text;
 
-                        let mut new_path_buf = vault.root_dir().clone();
-                        if filename_is_formatted(settings, filename) {
-                            new_path_buf.push(&settings.daily_notes_folder);
-                        } else {
-                            new_path_buf.push(&settings.new_file_folder_path);
-                        }
-                        new_path_buf.push(filename);
-                        new_path_buf.set_extension("md");
+                        let new_path_buf = new_note_path(vault.root_dir(), settings, filename)?;
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
@@ -72,14 +88,7 @@ pub fn code_actions(
                     }
                     Reference::WikiHeadingLink(_data, link_path, heading) => {
 
-                        let mut new_path_buf = vault.root_dir().clone();
-                        if filename_is_formatted(settings, link_path) {
-                            new_path_buf.push(&settings.daily_notes_folder);
-                        } else {
-                            new_path_buf.push(&settings.new_file_folder_path);
-                        }
-                        new_path_buf.push(link_path);
-                        new_path_buf.set_extension("md");
+                        let new_path_buf = new_note_path(vault.root_dir(), settings, link_path)?;
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
@@ -101,7 +110,7 @@ pub fn code_actions(
                             title: format!(
                                 "Append Heading \"{}\" to file {}.md, creating it if it doesn't exist",
                                 heading,
-                                link_path
+                                strip_md_extension(link_path)
                             ),
                             edit: Some(WorkspaceEdit{
                                 document_changes: Some(DocumentChanges::Operations(vec![
@@ -146,4 +155,66 @@ pub fn code_actions(
             })
             .collect(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+
+    use tower_lsp::lsp_types::ClientCapabilities;
+
+    use super::new_note_path;
+    use crate::config::Settings;
+
+    fn settings() -> Settings {
+        let mut settings = Settings::new(Path::new("."), &ClientCapabilities::default()).unwrap();
+        settings.new_file_folder_path = String::new();
+        settings.daily_notes_folder = String::new();
+        settings
+    }
+
+    fn created(link: &str) -> Option<PathBuf> {
+        new_note_path(Path::new("/vault"), &settings(), link)
+    }
+
+    #[test]
+    fn create_file_keeps_dots_in_note_names() {
+        assert_eq!(created("v1.2 notes"), Some("/vault/v1.2 notes.md".into()));
+        assert_eq!(created("2026.12.15"), Some("/vault/2026.12.15.md".into()));
+        assert_eq!(created("a.b.z"), Some("/vault/a.b.z.md".into()));
+    }
+
+    #[test]
+    fn create_file_does_not_double_md_extension() {
+        assert_eq!(created("file.md"), Some("/vault/file.md".into()));
+        assert_eq!(
+            created("v1.2 notes.md"),
+            Some("/vault/v1.2 notes.md".into())
+        );
+    }
+
+    #[test]
+    fn create_file_in_subfolder_keeps_dots() {
+        assert_eq!(
+            created("projects/v1.2 notes"),
+            Some("/vault/projects/v1.2 notes.md".into())
+        );
+        assert_eq!(created("a.b/c.d"), Some("/vault/a.b/c.d.md".into()));
+    }
+
+    #[test]
+    fn create_file_skips_attachment_links() {
+        assert_eq!(created("image.png"), None);
+        assert_eq!(created("docs/report.PDF"), None);
+    }
+
+    #[test]
+    fn create_file_respects_new_file_folder() {
+        let mut settings = settings();
+        settings.new_file_folder_path = "inbox".into();
+        assert_eq!(
+            new_note_path(Path::new("/vault"), &settings, "v1.2 notes"),
+            Some("/vault/inbox/v1.2 notes.md".into())
+        );
+    }
 }
