@@ -41,6 +41,7 @@ known-bug test that starts passing is listed as "now passing": remove its
 | `tests/e2e_navigation.rs` → `navigation.rs`, `editing.rs`, `commands.rs`, `config.rs` | Definition, hover, references, symbols, code lens, semantic tokens, inlay hints; editing flows; commands; every `.moxide.toml` option. |
 | `tests/e2e_patterns.rs` → `patterns.rs` | One test per usage pattern reported upstream (patterns vault). |
 | `tests/e2e_layouts.rs` → `layouts.rs` | Vault organisation styles (flat, nested, Zettelkasten, Obsidian daily folders). |
+| `tests/e2e_call_hierarchy.rs` → `call_hierarchy.rs` | Call hierarchy (#472): prepare on a note, heading, block or link; outgoing calls (forward links, per note and per heading section); incoming calls (backlinks, heading/block links rolling up to the note). |
 | `tests/e2e_proof_<area>.rs` → `proof_<area>.rs` | One proof test (or more) per feature claim, by area: `wiki` (wikilink completion), `mdlink`, `blocks`, `tagfoot` (tags, footnotes, callouts), `dailycomp` (daily-date completion), `nav` (definition, references), `hover` (hover, code lens), `edit` (code actions, diagnostics, rename), `struct` (symbols, transclusion), `dailycfg` (daily commands and every config key). See `CLAIMS.md`. |
 | `tests/e2e/CLAIMS.md` | Claim → test matrix. |
 | `tests/e2e/known_bugs.py` | Runs the ignored tests and reports cause + actual failure (non-blocking CI step). |
@@ -222,7 +223,9 @@ no timeouts or build errors.
     a `moxide.openNote` command ("Open created note"). 3 `code_actions` tests
     and 5 `proof_edit` tests compare the whole action exactly and do not
     expect it.
-- `feat/lsp-formatting`, `feat/toc-code-action`, `feat/call-hierarchy-472` and
+- `feat/call-hierarchy-472` adds `e2e_call_hierarchy.rs` and changes nothing
+  else the suite checks.
+- `feat/lsp-formatting`, `feat/toc-code-action` and
   `feat/vscode-nested-vault-root-474` change nothing the suite checks. (The
   link-fixing code-action tests ignore unrelated actions such as a table of
   contents.)
