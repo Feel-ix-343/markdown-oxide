@@ -323,7 +323,7 @@ fn c2_unindexed_block_inserts_link_and_appends_id_to_source_on_disk() {
     );
     assert_eq!(
         again["documentation"],
-        indexed_doc(&indexed_label, &format!("- `Scratch`: `{link}\n`"))
+        indexed_doc(&indexed_label, &format!("### Scratch\n\n- {link}"))
     );
 }
 
@@ -364,7 +364,7 @@ fn c3_indexed_block_completes_to_existing_id_without_modifying_source() {
             "label": FDEF,
             "kind": 18,
             "labelDetails": {"detail": "Indexed Block"},
-            "documentation": indexed_doc(FDEF, "- `MOCs/Category theory MOC`: `![[Functor#^fdef]]\n`"),
+            "documentation": indexed_doc(FDEF, "### MOCs/Category theory MOC\n\n- ![[Functor#^fdef]]"),
             "textEdit": {"range": range(2, 2, 2, 32), "newText": "Functor#^fdef|${1:right notion of a map between}]]${2:}"},
             "filterText": " right notion of a map between",
             "insertTextFormat": 2,

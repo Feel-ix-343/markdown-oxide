@@ -72,7 +72,7 @@ def main():
         "## Known bugs on main (non-blocking)",
         "",
         f"{len(failing)} known-bug tests fail as expected, {len(fixed)} now pass. "
-        "These tests are `#[ignore]`d so they never block CI; see tests/e2e/README.md.",
+        "These tests are `#[ignore]`d so they never block CI.",
         "",
     ]
     if fixed:

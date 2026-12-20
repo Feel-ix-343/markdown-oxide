@@ -4,7 +4,7 @@ Every feature claim in the documentation (oxide.md: Features Index, Configuratio
 
 Status: **proven** = passing tests assert the claim with exact outputs on `main`; **bug** = the claim fails on `main` in part, shown by an `#[ignore = "BUG: ..."]` test (passing tests cover the parts that work). No claim is unproven.
 
-Totals: 109 claims, 99 proven, 10 bug, 0 unproven.
+Totals: 121 claims, 111 proven, 10 bug, 0 unproven.
 
 ## A. Wikilink completion
 
@@ -92,7 +92,7 @@ Totals: 109 claims, 99 proven, 10 bug, 0 unproven.
 |---|---|---|---|---|
 | G1 | Hover on a reference previews file / heading / block / footnote text. | **proven** | `proof_hover::proof_hover_on_references_file_heading_block_footnote_exact`<br>`navigation::hover_block_exact`<br>`navigation::hover_footnote_exact` | Exact full hover markdown for file, heading, block and footnote references (wikilinks). |
 | G2 | Hover on the TARGET itself (heading line, block line, file body/title) previews it with backlinks. | **bug** | `proof_hover::proof_hover_on_heading_line_previews_heading_with_backlinks`<br>`proof_hover::proof_hover_on_block_id_previews_block_with_backlinks`<br>`proof_hover::proof_hover_on_file_body_previews_file_with_backlinks`<br>`proof_hover::proof_hover_on_targets_returns_null_on_main` | Main returns null for hover on any target (heading line, ^id, body text, H1, footnote def): commit bdd03882 'disbale hover on referenceables' removed it; docs (Features Index > Hover) still claim it. Not fixed on any bins/ branch. No issue filed. |
-| G3 | Hover backlinks are ordered by modified date (control mtimes explicitly). | **proven** | `proof_hover::proof_hover_backlinks_ordered_by_mtime_newest_first`<br>`proof_hover::proof_hover_on_references_file_heading_block_footnote_exact` | mtime is read from disk at request time; order is newest first (docs do not state direction). Within one note, links come in reverse file order (whole sort reversed). feat_backlinks-oldest-first switches to oldest first and groups by note. |
+| G3 | Hover backlinks are ordered by modified date (control mtimes explicitly). | **proven** | `proof_hover::proof_hover_backlinks_ordered_oldest_first_lens_newest_first`<br>`proof_hover::proof_hover_on_references_file_heading_block_footnote_exact` | mtime is read from disk at request time. Hover groups backlinks under one heading per note, oldest note first (daily-note date, else mtime), lines in file order, hovered link left out. Code lens locations stay newest first. |
 | G4 | hover=false disables hover (config). | **proven** | `proof_hover::proof_hover_false_disables_hover_true_enables`<br>`config::hover_false` | hover=false gives null for file/heading/block/footnote refs; hover=true control gives the exact preview; definition unaffected. |
 | G5 | Code lens shows reference counts for files. | **proven** | `proof_hover::proof_code_lens_file_heading_block_footnote_counts_exact`<br>`proof_hover::proof_code_lens_single_file_reference_title`<br>`navigation::code_lens_functor_exact` | Titles `N references to file ` (trailing space) / `1 reference to file`; file lens counts heading and block links too. |
 | G6 | Code lens shows reference counts for headings. | **proven** | `proof_hover::proof_code_lens_file_heading_block_footnote_counts_exact`<br>`navigation::code_lens_functor_exact` | Heading lens `2 references` at the heading range; blocks and footnote definitions get lenses too; unreferenced headings none. |
@@ -170,3 +170,22 @@ Totals: 109 claims, 99 proven, 10 bug, 0 unproven.
 | J-cfg:heading_slug | `heading_slug` | **proven** | `proof_dailycfg::cfg_heading_slug`<br>`config::heading_slug_true` |  |
 | J-cfg:callout_completions | `callout_completions` | **proven** | `proof_dailycfg::cfg_callout_completions`<br>`config::callout_completions_false` |  |
 
+## K. Formatting (#509)
+
+| Claim | Feature | Status | Tests | How the assertions prove it / what fails |
+|---|---|---|---|---|
+| K1 | `textDocument/formatting` fixes whitespace (trailing spaces, blank-line runs, blank lines around headings, final newline) and leaves Obsidian syntax untouched. | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax` | Exact list of 5 line-hunk edits and exact resulting buffer; frontmatter, wikilinks, embeds, `^block-id`, `#tags`, `==mark==`, callout, `%%` comment and fenced code byte-identical; second pass returns null. |
+| K2 | An edit reaching the end of a file without a final newline ends at (line count, 0). | **proven** | `proof_format::k2_end_of_file_edit_uses_next_line_start` | Last edit range ends at (30,0) with newText `end\n` (avoids Neovim's extra blank line with 'fixeol'). |
+| K3 | `textDocument/rangeFormatting` changes only the selected lines; code blocks are recognised from the whole file. | **proven** | `proof_format::k3_range_formatting_changes_only_selected_lines` | Exact buffer: only lines 6-8 change (plus the blank after the heading that belongs to line 6); a range inside the fenced block returns null. |
+| K4 | `format_list_marker` normalises unordered bullets. | **proven** | `proof_format::k4_list_marker_config_normalises_bullets` | `"-"`: `* one`/`+ two` become `- one`/`- two`; otherwise identical to K1's result. |
+| K5 | Each rule and formatting as a whole can be switched off. | **proven** | `proof_format::k5_rules_and_formatting_can_be_switched_off` | Rules off: the only edit is the final newline; `formatting = false`: both requests return null. |
+| K6 | Formatting uses the open buffer's text, also after a watched-file event rebuilds the vault from disk. | **proven** | `proof_format::k6_formatting_uses_the_unsaved_buffer_after_a_vault_rebuild` | Saved `Draft `, unsaved `Final draft `, rebuild: the edit is `Final draft\n`. The pre-fix build (5824bddb, formatting from vault ropes) returned `Draft\n`, restoring the saved text over the unsaved edit. |
+
+| Key | Config | Status | Tests | Notes |
+|---|---|---|---|---|
+| K-cfg:formatting | `formatting` | **proven** | `proof_format::k5_rules_and_formatting_can_be_switched_off`<br>`proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax` | default true; false returns null |
+| K-cfg:format_trim_trailing_whitespace | `format_trim_trailing_whitespace` | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` | 2+ spaces kept as a two-space hard break |
+| K-cfg:format_final_newline | `format_final_newline` | **proven** | `proof_format::k2_end_of_file_edit_uses_next_line_start`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` |  |
+| K-cfg:format_max_blank_lines | `format_max_blank_lines` | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` | default 1; 0 disables |
+| K-cfg:format_heading_blank_lines | `format_heading_blank_lines` | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` |  |
+| K-cfg:format_list_marker | `format_list_marker` | **proven** | `proof_format::k4_list_marker_config_normalises_bullets`<br>`proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax` | default "keep" |

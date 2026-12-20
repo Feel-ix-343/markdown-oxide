@@ -776,13 +776,13 @@ fn prettier_wrapped_reference_definitions_with_titles() {
         vec![loc(rel, range_of(&text, "[Night Sky Atlas]"))]
     );
 
-    // Hover previews the whole wrapped definition.
+    // Hover previews the whole wrapped definition. Its only backlink is the
+    // hovered reference, which the hover leaves out.
     let hover = s.hover(rel, at(&text, "[Night Sky", 3));
     assert_eq!(
         hover["contents"]["value"].as_str().unwrap(),
         "`Preview:`\n[night sky\natlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
-         \n\n`...`\n\n---\n\n# Backlinks\n\n\
-         - `Prettier wrapped definitions`: `See the [Night Sky Atlas] and the [moon  PHASES].\n`"
+         \n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks"
     );
 }
 
@@ -876,8 +876,10 @@ fn obsidian_display_text_links() {
     let sweet = at(&text, "[[Sweet basil|", 3);
     assert_eq!(def(&mut s, rel, sweet), file("Sweet basil.md"));
 
-    // Hover: the whole (10-line) note, then its backlinks in any order (the
-    // server sorts by file mtime, and fixture copies tie).
+    // Hover: the whole (10-line) note, then its backlinks, one group per note.
+    // Compared as a set: notes are ordered oldest first by mtime, and fixture
+    // copies can tie. The hovered link ([[Sweet basil|the sweet one]]) is left
+    // out.
     let hover = s.hover(rel, sweet);
     let value = hover["contents"]["value"].as_str().unwrap().to_string();
     let preview = format!(
@@ -885,27 +887,23 @@ fn obsidian_display_text_links() {
         s.vault.read("Sweet basil.md")
     );
     assert!(value.starts_with(&preview), "{value}");
-    let backlinks = &value[preview.len()..];
-    let entries = [
+    let mut got = parse_backlinks(&value[preview.len()..]);
+    let mut want: Vec<String> = [
         (
             "Obsidian display text",
-            "- [[Sweet basil#Pinching|pinch tips]]",
+            "[[Sweet basil#Pinching|pinch tips]]",
         ),
-        ("Obsidian display text", "- [[Sweet basil|the sweet one]]"),
-        ("Spaces in wikilinks", "- [[Sweet basil]]"),
-        ("Spaces in wikilinks", "- [[Sweet basil#Pinching]]"),
-        ("Percent-encoded links", "- [Sweet basil](Sweet%20basil.md)"),
-        ("Percent-encoded links", "- [Sweet basil](Sweet%20basil)"),
-        ("Percent-encoded links", "- [Sweet basil](<Sweet basil.md>)"),
+        ("Spaces in wikilinks", "[[Sweet basil]]"),
+        ("Spaces in wikilinks", "[[Sweet basil#Pinching]]"),
+        ("Percent-encoded links", "[Sweet basil](Sweet%20basil.md)"),
+        ("Percent-encoded links", "[Sweet basil](Sweet%20basil)"),
+        ("Percent-encoded links", "[Sweet basil](<Sweet basil.md>)"),
     ]
-    .map(|(f, line)| format!("- `{f}`: `{line}\n`"));
-    for e in &entries {
-        assert!(
-            backlinks.contains(e.as_str()),
-            "missing {e:?} in {backlinks:?}"
-        );
-    }
-    assert_eq!(backlinks.len(), entries.join("\n").len(), "{backlinks:?}");
+    .map(|(f, line)| format!("{f}: {line}"))
+    .to_vec();
+    got.sort();
+    want.sort();
+    assert_eq!(got, want);
 }
 
 #[test]

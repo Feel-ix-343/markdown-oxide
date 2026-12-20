@@ -3,10 +3,11 @@
 //! Every test runs on a copy of the study vault plus a few notes written at
 //! test time with unique names ("Hover target", "Linker one", ...), so the
 //! only backlinks to them are the ones written here. File modification times
-//! of those notes are set explicitly: the server orders backlinks (hover and
-//! code lens locations) by the mtime it reads from disk at request time,
-//! newest first; links within one note come in reverse file order (the
-//! stable ascending sort is reversed as a whole).
+//! of those notes are set explicitly. Code lens locations are ordered by the
+//! mtime the server reads from disk at request time, newest first. Hover
+//! backlinks are grouped under one `### <note>` heading per note, notes
+//! oldest first (date in a daily-note file name, else mtime), lines in file
+//! order, and the hovered link itself is left out.
 
 #[allow(unused_imports)]
 use crate::harness::*;
@@ -71,28 +72,52 @@ fn inside(text: &str, needle: &str) -> (u32, u32) {
     (l, c + 2)
 }
 
-/// Hover backlink item as main renders it: "- `<path>`: `<line incl. \n>`".
-fn item(path: &str, line: &str) -> String {
-    format!("- `{path}`: `{line}\n`")
+/// Hover backlinks as rendered: one "### <note>" group per note (in the order
+/// given), each line as "- <line>", groups separated by a blank line.
+fn groups(gs: &[(&str, &[&str])]) -> String {
+    if gs.is_empty() {
+        return "No Backlinks".to_string();
+    }
+    gs.iter()
+        .map(|(note, lines)| {
+            let items: Vec<String> = lines.iter().map(|l| format!("- {l}")).collect();
+            format!("### {note}\n\n{}", items.join("\n"))
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n")
 }
+
+// Backlink lines into "Hover target", per note, in file order.
+const ONE_LINES: &[&str] = &["See [[Hover target]] for context."];
+const TWO_LINES: &[&str] = &[
+    "Read [[Hover target#Section A]] first.",
+    "Then [[Hover target]] again.",
+];
+const THREE_LINES: &[&str] = &[
+    "Quote: [[Hover target#^blk1]]",
+    "Also [[Hover target#Section A]].",
+];
 
 fn hover_value(h: &Value) -> String {
     assert_eq!(h["contents"]["kind"], "markdown", "{h}");
     h["contents"]["value"].as_str().unwrap().to_string()
 }
 
-fn expected_file_hover() -> String {
+/// File hover with the given backlink groups (mtimes: one 100 < two 200 < three 300).
+fn file_hover(backlinks: &[(&str, &[&str])]) -> String {
     format!(
         "`File Preview:`\n\n{TARGET}{HOVER_SEP}{}",
-        [
-            item("Linker three", "Also [[Hover target#Section A]]."),
-            item("Linker three", "Quote: [[Hover target#^blk1]]"),
-            item("Linker two", "Then [[Hover target]] again."),
-            item("Linker two", "Read [[Hover target#Section A]] first."),
-            item("Linker one", "See [[Hover target]] for context."),
-        ]
-        .join("\n")
+        groups(backlinks)
     )
+}
+
+/// File hover on the target itself: every backlink, oldest note first.
+fn expected_file_hover() -> String {
+    file_hover(&[
+        ("Linker one", ONE_LINES),
+        ("Linker two", TWO_LINES),
+        ("Linker three", THREE_LINES),
+    ])
 }
 
 fn section_a_preview() -> String {
@@ -100,29 +125,37 @@ fn section_a_preview() -> String {
     TARGET.split_inclusive('\n').skip(4).collect::<String>()
 }
 
-fn expected_heading_hover() -> String {
+fn heading_hover(backlinks: &[(&str, &[&str])]) -> String {
     format!(
         "`Heading Preview:`\n\n{}{HOVER_SEP}{}",
         section_a_preview(),
-        [
-            item("Linker three", "Also [[Hover target#Section A]]."),
-            item("Linker two", "Read [[Hover target#Section A]] first."),
-        ]
-        .join("\n")
+        groups(backlinks)
+    )
+}
+
+/// Heading hover on the target itself: both heading links, oldest note first.
+fn expected_heading_hover() -> String {
+    heading_hover(&[
+        ("Linker two", &["Read [[Hover target#Section A]] first."]),
+        ("Linker three", &["Also [[Hover target#Section A]]."]),
+    ])
+}
+
+fn block_hover(backlinks: &[(&str, &[&str])]) -> String {
+    format!(
+        "`Block Preview:`\n\nAlpha paragraph. ^blk1\n{HOVER_SEP}{}",
+        groups(backlinks)
     )
 }
 
 fn expected_block_hover() -> String {
-    format!(
-        "`Block Preview:`\n\nAlpha paragraph. ^blk1\n{HOVER_SEP}{}",
-        item("Linker three", "Quote: [[Hover target#^blk1]]")
-    )
+    block_hover(&[("Linker three", &["Quote: [[Hover target#^blk1]]"])])
 }
 
-fn expected_footnote_hover() -> String {
+fn footnote_hover(backlinks: &[(&str, &[&str])]) -> String {
     format!(
         "`Footnote Preview:`\n\n[^fn]: Footnote body text.\n{HOVER_SEP}{}",
-        item("Hover target", "Intro line one.[^fn]")
+        groups(backlinks)
     )
 }
 
@@ -139,50 +172,65 @@ fn proof_hover_on_references_file_heading_block_footnote_exact() {
     s.open(TARGET_REL);
 
     // File link: preview = first 14 lines (the whole 13-line note), backlinks
-    // = every link into the file (incl. heading and block links), newest
-    // note first, file order within a note.
+    // = every link into the file (incl. heading and block links), oldest note
+    // first, file order within a note. The hovered link itself is left out, so
+    // "Linker one" (whose only link is the hovered one) has no group.
     let h = s.hover(ONE_REL, inside(ONE, "[[Hover target]]"));
     assert_eq!(
         h,
-        json!({"contents": {"kind": "markdown", "value": expected_file_hover()}})
+        json!({"contents": {"kind": "markdown", "value": file_hover(&[
+            ("Linker two", TWO_LINES),
+            ("Linker three", THREE_LINES),
+        ])}})
     );
     // Literal cross-check of the head of the value.
     assert!(
         hover_value(&h).starts_with("`File Preview:`\n\n# Hover target\n\nIntro line one.[^fn]\n")
     );
 
-    // Same file link from another note: identical hover (the hovered link is
-    // listed among its own backlinks).
+    // Same file link from another note: that note's hovered line is left out
+    // instead, and "Linker one" is back.
     let h2 = s.hover(TWO_REL, inside(TWO, "[[Hover target]]"));
-    assert_eq!(hover_value(&h2), expected_file_hover());
+    assert_eq!(
+        hover_value(&h2),
+        file_hover(&[
+            ("Linker one", ONE_LINES),
+            ("Linker two", &["Read [[Hover target#Section A]] first."]),
+            ("Linker three", THREE_LINES),
+        ])
+    );
 
-    // Heading link: heading line + 10 following lines, only heading backlinks.
+    // Heading link: heading line + 10 following lines, only heading backlinks,
+    // minus the hovered one.
     let h = s.hover(TWO_REL, inside(TWO, "[[Hover target#Section A]]"));
     assert_eq!(
         h,
-        json!({"contents": {"kind": "markdown", "value": expected_heading_hover()}})
+        json!({"contents": {"kind": "markdown", "value": heading_hover(&[
+            ("Linker three", &["Also [[Hover target#Section A]]."]),
+        ])}})
     );
     assert_eq!(
         hover_value(&h),
-        "`Heading Preview:`\n\n## Section A\n\nAlpha paragraph. ^blk1\n\n## Section B\n\nBeta paragraph.\n\n[^fn]: Footnote body text.\n\n\n`...`\n\n---\n\n# Backlinks\n\n- `Linker three`: `Also [[Hover target#Section A]].\n`\n- `Linker two`: `Read [[Hover target#Section A]] first.\n`"
+        "`Heading Preview:`\n\n## Section A\n\nAlpha paragraph. ^blk1\n\n## Section B\n\nBeta paragraph.\n\n[^fn]: Footnote body text.\n\n\n`...`\n\n---\n\n# Backlinks\n\n### Linker three\n\n- Also [[Hover target#Section A]]."
     );
 
-    // Block link: the block's line only.
+    // Block link: the block's line only. Its one backlink is the hovered link.
     let h = s.hover(THREE_REL, inside(THREE, "[[Hover target#^blk1]]"));
     assert_eq!(
         h,
-        json!({"contents": {"kind": "markdown", "value": expected_block_hover()}})
+        json!({"contents": {"kind": "markdown", "value": block_hover(&[])}})
     );
     assert_eq!(
         hover_value(&h),
-        "`Block Preview:`\n\nAlpha paragraph. ^blk1\n\n\n`...`\n\n---\n\n# Backlinks\n\n- `Linker three`: `Quote: [[Hover target#^blk1]]\n`"
+        "`Block Preview:`\n\nAlpha paragraph. ^blk1\n\n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks"
     );
 
-    // Footnote reference: the definition line; backlink = the usage line.
+    // Footnote reference: the definition line; its one usage is the hovered
+    // reference, so no backlinks remain.
     let h = s.hover(TARGET_REL, inside(TARGET, "[^fn]"));
     assert_eq!(
         h,
-        json!({"contents": {"kind": "markdown", "value": expected_footnote_hover()}})
+        json!({"contents": {"kind": "markdown", "value": footnote_hover(&[])}})
     );
 
     // Plain text next to a link is not a reference: null.
@@ -256,7 +304,7 @@ fn proof_hover_on_targets_returns_null_on_main() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn proof_hover_backlinks_ordered_by_mtime_newest_first() {
+fn proof_hover_backlinks_ordered_oldest_first_lens_newest_first() {
     let vault = TempVault::new("ph_mtime");
     vault.write("Order target.md", "# Order target\n\nBody.\n");
     // Names deliberately not in mtime order.
@@ -274,21 +322,25 @@ fn proof_hover_backlinks_ordered_by_mtime_newest_first() {
     let a = s.open("Order a.md");
     let pos = inside(&a, "[[Order target]]");
 
+    // Hover: oldest note first. The hovered link (in "Order a") is left out.
     let expect = |order: &[&str]| {
+        let lines: Vec<String> = order
+            .iter()
+            .map(|n| format!("{n} links [[Order target]]"))
+            .collect();
+        let line_refs: Vec<[&str; 1]> = lines.iter().map(|l| [l.as_str()]).collect();
+        let gs: Vec<(&str, &[&str])> = order
+            .iter()
+            .zip(line_refs.iter())
+            .map(|(n, l)| (*n, &l[..]))
+            .collect();
         format!(
             "`File Preview:`\n\n# Order target\n\nBody.\n{HOVER_SEP}{}",
-            order
-                .iter()
-                .map(|n| item(n, &format!("{n} links [[Order target]]")))
-                .collect::<Vec<_>>()
-                .join("\n")
+            groups(&gs)
         )
     };
     let h = s.hover("Order a.md", pos);
-    assert_eq!(
-        hover_value(&h),
-        expect(&["Order b", "Order d", "Order a", "Order c"])
-    );
+    assert_eq!(hover_value(&h), expect(&["Order c", "Order d", "Order b"]));
 
     // Re-stamp the files (reversed): mtime is read at request time, so the
     // order flips without any rebuild.
@@ -297,12 +349,9 @@ fn proof_hover_backlinks_ordered_by_mtime_newest_first() {
     set_mtime(&s.vault, "Order a.md", 300);
     set_mtime(&s.vault, "Order c.md", 400);
     let h = s.hover("Order a.md", pos);
-    assert_eq!(
-        hover_value(&h),
-        expect(&["Order c", "Order a", "Order d", "Order b"])
-    );
+    assert_eq!(hover_value(&h), expect(&["Order b", "Order d", "Order c"]));
 
-    // Code lens locations follow the same order.
+    // Code lens locations stay newest first (unchanged by the hover order).
     s.open("Order target.md");
     let lenses = s.code_lens("Order target.md");
     assert_eq!(lenses.len(), 1, "{lenses:#?}");
@@ -327,7 +376,7 @@ fn proof_hover_false_disables_hover_true_enables() {
     on.open(ONE_REL);
     assert_eq!(
         hover_value(&on.hover(ONE_REL, inside(ONE, "[[Hover target]]"))),
-        expected_file_hover()
+        file_hover(&[("Linker two", TWO_LINES), ("Linker three", THREE_LINES)])
     );
     drop(on);
 
@@ -617,5 +666,45 @@ fn proof_code_lens_counts_survive_rebuild_with_unsaved_buffers() {
             ("1 reference".to_string(), range(8, 0, 8, 12)),
             ("1 reference".to_string(), range(12, 0, 12, 26)),
         ]
+    );
+}
+
+/// Hover backlinks from daily notes are ordered by the date in the file name
+/// (the configured `dailynote` format, default %Y-%m-%d), oldest first, not by
+/// mtime: the daily notes' mtimes are set in reverse date order. A non-daily
+/// note falls back to its mtime (2026-12-14 12:00 UTC) and sits between the
+/// 14th and the 15th. Two links in one note stay under one heading, in file
+/// order.
+#[test]
+fn proof_hover_backlinks_daily_notes_oldest_first() {
+    let vault = TempVault::new("ph_daily_order");
+    vault.write("D14 6.md", "# D14 6\n\nBody.\n");
+    vault.write("Index.md", "Hover from [[D14 6]].\n");
+    vault.write("2026-12-16.md", "- Sixteenth: [[D14 6]]\n");
+    vault.write(
+        "2026-12-15.md",
+        "- Fifteenth: [[D14 6]]\n- Again: [[D14 6]]\n",
+    );
+    vault.write("2026-12-14.md", "- Fourteenth: [[D14 6]]\n");
+    vault.write("Project notes.md", "Project: [[D14 6]]\n");
+    set_mtime(&vault, "2026-12-16.md", 100);
+    set_mtime(&vault, "2026-12-15.md", 200);
+    set_mtime(&vault, "2026-12-14.md", 300);
+    // 2026-12-14 12:00 UTC (set_mtime adds its 1_700_000_000 s base).
+    set_mtime(&vault, "Project notes.md", 1_797_249_600 - 1_700_000_000);
+    let mut s = Server::spawn(vault, Options::default());
+    let index = s.open("Index.md");
+    let h = s.hover("Index.md", inside(&index, "[[D14 6]]"));
+    assert_eq!(
+        hover_value(&h),
+        format!(
+            "`File Preview:`\n\n# D14 6\n\nBody.\n{HOVER_SEP}{}",
+            groups(&[
+                ("2026-12-14", &["Fourteenth: [[D14 6]]"]),
+                ("Project notes", &["Project: [[D14 6]]"]),
+                ("2026-12-15", &["Fifteenth: [[D14 6]]", "Again: [[D14 6]]"]),
+                ("2026-12-16", &["Sixteenth: [[D14 6]]"]),
+            ])
+        )
     );
 }

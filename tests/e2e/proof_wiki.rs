@@ -633,17 +633,20 @@ fn a8_documentation_previews_target_and_backlinks() {
             .unwrap()
             .to_string()
     };
-    // Backlinks: `- `<note>`: `<line incl. newline>``, newest-first per file
-    // (here all from Ranger log, so last line first).
-    let bl = |line: &str| format!("- `Ranger log`: `{line}\n`");
-    let saw = bl("Saw three animals, see [[Quokka field guide]].");
-    let ate = bl("They ate, as in [[Quokka field guide#Diet]].");
-    let todo = bl("Todo: start a [[Quokka census]].");
-    let open = bl("Open question: [[Quokka field guide#Predators]].");
+    // Backlinks: one "### <note>" group per note, lines in file order (here
+    // all from Ranger log).
+    let bl = |lines: &[&str]| {
+        let items: Vec<String> = lines.iter().map(|l| format!("- {l}")).collect();
+        format!("### Ranger log\n\n{}", items.join("\n"))
+    };
+    let saw = "Saw three animals, see [[Quokka field guide]].";
+    let ate = "They ate, as in [[Quokka field guide#Diet]].";
+    let todo = "Todo: start a [[Quokka census]].";
+    let open = "Open question: [[Quokka field guide#Predators]].";
 
     let file_doc = format!(
         "`File Preview:`\n\n{GUIDE}{BACKLINKS_HEAD}{}",
-        [open.clone(), ate.clone(), saw].join("\n")
+        bl(&[saw, ate, open])
     );
     assert_eq!(doc("Quokka field guide"), file_doc);
     let h1_body = GUIDE.split_once("---\n# ").unwrap().1;
@@ -659,7 +662,10 @@ fn a8_documentation_previews_target_and_backlinks() {
     );
     assert_eq!(
         doc("Quokka field guide#Diet"),
-        format!("`Heading Preview:`\n\n## Diet\n\nGrasses and leaves.\n{BACKLINKS_HEAD}{ate}")
+        format!(
+            "`Heading Preview:`\n\n## Diet\n\nGrasses and leaves.\n{BACKLINKS_HEAD}{}",
+            bl(&[ate])
+        )
     );
     assert_eq!(
         doc("Quokka field guide#^qhome"),
@@ -669,11 +675,11 @@ fn a8_documentation_previews_target_and_backlinks() {
     );
     assert_eq!(
         doc("Quokka census"),
-        format!("No Preview{BACKLINKS_HEAD}{todo}")
+        format!("No Preview{BACKLINKS_HEAD}{}", bl(&[todo]))
     );
     assert_eq!(
         doc("Quokka field guide#Predators"),
-        format!("No Preview{BACKLINKS_HEAD}{open}")
+        format!("No Preview{BACKLINKS_HEAD}{}", bl(&[open]))
     );
 
     // The alias item previews its file.

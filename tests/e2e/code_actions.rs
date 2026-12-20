@@ -399,6 +399,78 @@ fn append_heading_creates_missing_note() {
 }
 
 // ---------------------------------------------------------------------------
+// Table of contents (#528)
+// ---------------------------------------------------------------------------
+
+const TOC_NOTE: &str = "Toc demo.md";
+const TOC_TEXT: &str = "# Adjunctions\n\nIntro.\n\n## Units\n\n### Example\n\n```sh\n# not a heading\n```\n\n## Counits\n\n### Example\n";
+
+fn toc_action(s: &mut Server, rel: &str, pos: (u32, u32)) -> Option<Value> {
+    s.code_actions(rel, pos).into_iter().find(|a| {
+        a["title"]
+            .as_str()
+            .unwrap_or("")
+            .contains("table of contents")
+    })
+}
+
+/// #528: "Insert table of contents" (kind `source`) adds a nested wikilink
+/// list between `<!--toc:start-->`/`<!--toc:end-->` before the cursor line,
+/// listing duplicate headings and skipping the one in a code block. After a
+/// new heading is typed, "Update table of contents" rewrites the block in
+/// place from anywhere in the note, the entries resolve to their headings, and
+/// a second update changes nothing.
+#[test]
+fn table_of_contents_insert_and_update() {
+    let vault = TempVault::new("ca_toc");
+    vault.write(TOC_NOTE, TOC_TEXT);
+    let mut s = Server::spawn(vault, Options::default());
+    s.open(TOC_NOTE);
+
+    let insert = toc_action(&mut s, TOC_NOTE, (1, 0)).expect("TOC action offered");
+    assert_eq!(insert["title"], "Insert table of contents");
+    assert_eq!(insert["kind"], "source");
+    s.apply_edit(&insert["edit"]).unwrap();
+    let toc = "<!--toc:start-->\n- [[#Adjunctions]]\n  - [[#Units]]\n    - [[#Example]]\n  - [[#Counits]]\n    - [[#Example]]\n<!--toc:end-->\n";
+    assert_eq!(
+        s.text(TOC_NOTE),
+        format!("# Adjunctions\n{toc}\nIntro.\n\n## Units\n\n### Example\n\n```sh\n# not a heading\n```\n\n## Counits\n\n### Example\n")
+    );
+    // `[[#Units]]` (line 3) resolves to the `## Units` heading.
+    let text = s.text(TOC_NOTE);
+    assert_eq!(
+        def(&mut s, TOC_NOTE, (3, 8)),
+        vec![loc(TOC_NOTE, range_of(&text, "## Units"))]
+    );
+
+    let edited = format!("{text}\n## Examples\n");
+    s.change(TOC_NOTE, &edited);
+    let last_line = edited.lines().count() as u32 - 1;
+    let update = toc_action(&mut s, TOC_NOTE, (last_line, 0)).expect("update offered");
+    assert_eq!(update["title"], "Update table of contents");
+    s.apply_edit(&update["edit"]).unwrap();
+    let updated = s.text(TOC_NOTE);
+    assert!(
+        updated.contains("    - [[#Example]]\n  - [[#Examples]]\n<!--toc:end-->\n"),
+        "{updated}"
+    );
+    assert_eq!(updated.matches(TOC_START_MARKER).count(), 1);
+
+    let again = toc_action(&mut s, TOC_NOTE, (0, 0)).unwrap();
+    s.apply_edit(&again["edit"]).unwrap();
+    assert_eq!(s.text(TOC_NOTE), updated);
+}
+
+/// A note without headings gets no TOC action.
+#[test]
+fn table_of_contents_not_offered_without_headings() {
+    let mut s = start("ca_toc_none");
+    assert!(toc_action(&mut s, SCRATCH, (0, 0)).is_none());
+}
+
+const TOC_START_MARKER: &str = "<!--toc:start-->";
+
+// ---------------------------------------------------------------------------
 // Known bugs (ignored)
 // ---------------------------------------------------------------------------
 

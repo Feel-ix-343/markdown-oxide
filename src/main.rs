@@ -22,6 +22,7 @@ use tower_lsp::lsp_types::*;
 use tower_lsp::{Client, LanguageServer, LspService, Server};
 use vault::{Preview, Rangeable, Reference, Vault};
 
+mod callhierarchy;
 mod cli;
 mod codeactions;
 mod codelens;
@@ -31,11 +32,13 @@ mod config;
 mod daily;
 mod diagnostics;
 mod document;
+mod format;
 mod gotodef;
 mod hover;
 mod references;
 mod rename;
 mod symbol;
+mod toc;
 mod tokens;
 mod ui;
 mod vault;
@@ -455,6 +458,8 @@ impl LanguageServer for Backend {
             }
         };
 
+        let formatting = read_settings.formatting;
+
         let Ok(vault) = Vault::construct_vault(&read_settings, &root_dir) else {
             return Err(Error::new(ErrorCode::ServerError(0)));
         };
@@ -499,11 +504,14 @@ impl LanguageServer for Backend {
                 inlay_hint_provider: Some(OneOf::Left(true)),
                 definition_provider: Some(OneOf::Left(true)),
                 references_provider: Some(OneOf::Left(true)),
+                call_hierarchy_provider: Some(CallHierarchyServerCapability::Simple(true)),
                 rename_provider: Some(OneOf::Left(true)),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
                 document_symbol_provider: Some(OneOf::Left(true)),
                 workspace_symbol_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+                document_formatting_provider: formatting.then_some(OneOf::Left(true)),
+                document_range_formatting_provider: formatting.then_some(OneOf::Left(true)),
                 workspace: Some(WorkspaceServerCapabilities {
                     file_operations: Some(WorkspaceFileOperationsServerCapabilities {
                         did_create: Some(file_op_reg.clone()),
@@ -782,6 +790,39 @@ impl LanguageServer for Backend {
         .await
     }
 
+    async fn prepare_call_hierarchy(
+        &self,
+        params: CallHierarchyPrepareParams,
+    ) -> Result<Option<Vec<CallHierarchyItem>>> {
+        let position = params.text_document_position_params.position;
+        let Ok(path) = params
+            .text_document_position_params
+            .text_document
+            .uri
+            .to_file_path()
+        else {
+            return Err(Error::new(ErrorCode::ServerError(0)));
+        };
+        self.bind_vault(|vault| Ok(callhierarchy::prepare(vault, &path, position)))
+            .await
+    }
+
+    async fn incoming_calls(
+        &self,
+        params: CallHierarchyIncomingCallsParams,
+    ) -> Result<Option<Vec<CallHierarchyIncomingCall>>> {
+        self.bind_vault(|vault| Ok(callhierarchy::incoming(vault, &params.item)))
+            .await
+    }
+
+    async fn outgoing_calls(
+        &self,
+        params: CallHierarchyOutgoingCallsParams,
+    ) -> Result<Option<Vec<CallHierarchyOutgoingCall>>> {
+        self.bind_vault(|vault| Ok(callhierarchy::outgoing(vault, &params.item)))
+            .await
+    }
+
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
         self.client
             .log_message(MessageType::LOG, "Completions Started")
@@ -1029,6 +1070,41 @@ impl LanguageServer for Backend {
 
         self.bind_vault(|vault| Ok(codeactions::code_actions(vault, &params, &path, &settings)))
             .await
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = format::FormatOptions::from_settings(&settings);
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        // Only open buffers are formatted, from the text the editor last sent
+        // (not the vault ropes, which a rebuild can briefly reset to disk).
+        let Some(text) = self.open_buffers.read().await.get(&path).cloned() else {
+            return Ok(None);
+        };
+        Ok(format::format_document(&text, &options))
+    }
+
+    async fn range_formatting(
+        &self,
+        params: DocumentRangeFormattingParams,
+    ) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = format::FormatOptions::from_settings(&settings);
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        let Some(text) = self.open_buffers.read().await.get(&path).cloned() else {
+            return Ok(None);
+        };
+        Ok(format::format_range(&text, params.range, &options))
     }
 
     async fn semantic_tokens_full(
