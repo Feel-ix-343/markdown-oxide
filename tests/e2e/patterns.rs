@@ -707,13 +707,13 @@ fn prettier_wrapped_reference_definitions_with_titles() {
         vec![loc(rel, range_of(&text, "[Night Sky Atlas]"))]
     );
 
-    // Hover previews the whole wrapped definition.
+    // Hover previews the whole wrapped definition. Its only backlink is the
+    // hovered reference, which the hover leaves out.
     let hover = s.hover(rel, at(&text, "[Night Sky", 3));
     assert_eq!(
         hover["contents"]["value"].as_str().unwrap(),
         "`Preview:`\n[night sky\natlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
-         \n\n`...`\n\n---\n\n# Backlinks\n\n\
-         - `Prettier wrapped definitions`: `See the [Night Sky Atlas] and the [moon  PHASES].\n`"
+         \n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks"
     );
 }
 
