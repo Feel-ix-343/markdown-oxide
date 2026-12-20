@@ -585,7 +585,6 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
 /// wikilink and a markdown link to the same missing note each say
 /// "Unresolved Reference", although find-references on either returns both.
 #[test]
-#[ignore = "BUG: 'Unresolved Reference used N times' counts only links of the same syntax (wiki vs markdown) to the missing note; no issue found"]
 fn bug_unresolved_count_spans_link_syntaxes() {
     let text = "# Draft\n\nSee [[Nowhere note]] and [again](Nowhere note).\n";
     let mut s = start_notes("pe_h5_mixed", None, true, &[("Draft.md", text)]);
