@@ -215,9 +215,6 @@ struct Shared {
     index_ready: tokio::sync::Notify,
     /// Disk events seen while the background build runs (Some until it is swapped in).
     pending: Mutex<Option<Vec<DiskEvent>>>,
-    /// Buffers closed while the background build runs: their last text is re-applied at the
-    /// swap (like `main`, the vault keeps a closed buffer's text). Guarded by `pending`'s lock.
-    closed_during_build: Mutex<Vec<(PathBuf, Arc<str>)>>,
     work_done_progress: AtomicBool,
 }
 
@@ -481,7 +478,6 @@ impl Backend {
                 indexed: AtomicBool::new(false),
                 index_ready: tokio::sync::Notify::new(),
                 pending: Mutex::new(Some(Vec::new())),
-                closed_during_build: Mutex::new(Vec::new()),
                 work_done_progress: AtomicBool::new(false),
             }),
         }
@@ -845,23 +841,15 @@ impl Backend {
                 let swapped = tokio::task::spawn_blocking(move || {
                     let mut guard = guard;
                     // Disk events seen during the build, then the editor buffers on top.
-                    // Lock order: `pending`, then `open` (as in `did_close`).
+                    // Lock order: vault, `pending`, then `open` (as in `did_close`).
                     let mut pending = lock(&shared.pending);
                     let events = pending.take().unwrap_or_default();
-                    let closed = std::mem::take(&mut *lock(&shared.closed_during_build));
                     let open_docs: Vec<(PathBuf, Arc<str>)> = lock(&shared.open)
                         .iter()
                         .map(|(p, d)| (p.clone(), d.text.clone()))
                         .collect();
                     drop(pending);
                     let open: HashSet<PathBuf> = open_docs.iter().map(|(p, _)| p.clone()).collect();
-                    // Buffers closed during the build first; disk events after them win.
-                    for (p, text) in closed {
-                        if !open.contains(&p) {
-                            let doc = parse_text(&p, text, &opts);
-                            new_vault.insert_parsed(&p, doc, file_mtime(&p));
-                        }
-                    }
                     for e in events {
                         let prepared = prepare(&root, &settings, &opts, e);
                         commit(&mut new_vault, &root, &settings, prepared, &open);
@@ -1112,21 +1100,45 @@ impl LanguageServer for Backend {
         let Some(path) = self.path_of(&params.text_document.uri).await else {
             return;
         };
+        // The editor discards unsaved changes on close: the note falls back to the file on
+        // disk, or is dropped if there is none (main c02122d8). Queue for the vault lock first,
+        // so that requests sent after didClose see the disk contents.
+        let mut guard = self.lock_for_disk_events().await;
         let removed = {
-            // Lock order: `pending`, then `open` (as in the startup swap), so a close racing
-            // the swap is either seen by it as closed-during-build or happens after it.
-            let pending = lock(&self.shared.pending);
+            // Lock order: vault, `pending`, then `open` (as in the startup swap). A close
+            // during the startup build is queued as a disk event, so the swap re-reads the
+            // file (or drops it) instead of keeping the closed buffer.
+            let mut pending = lock(&self.shared.pending);
             let removed = lock(&self.shared.open).shift_remove(&path);
-            if let (Some(_), Some(doc)) = (pending.as_ref(), removed.as_ref()) {
-                lock(&self.shared.closed_during_build).push((path.clone(), doc.text.clone()));
+            if let (Some(events), Some(_)) = (pending.as_mut(), removed.as_ref()) {
+                events.push(DiskEvent::Upsert(path.clone()));
             }
             removed
         };
-        if removed.is_some() {
+        if removed.is_none() {
+            return;
+        }
+        let opts = self.parse_options();
+        let p = path.clone();
+        let res = tokio::task::spawn_blocking(move || match std::fs::read_to_string(&p) {
+            Ok(text) => {
+                let doc = parse_text(&p, text.into(), &opts);
+                guard.insert_parsed(&p, doc, file_mtime(&p));
+            }
+            Err(_) => {
+                guard.remove(&p);
+            }
+        })
+        .await;
+        if let Err(e) = res {
             self.client
-                .log_message(MessageType::LOG, format!("Remove file {:?}", path))
+                .log_message(MessageType::ERROR, format!("didClose update failed: {e:?}"))
                 .await;
         }
+        self.client
+            .log_message(MessageType::LOG, format!("Remove file {:?}", path))
+            .await;
+        self.after_mutation();
     }
 
     async fn did_change_watched_files(&self, params: DidChangeWatchedFilesParams) {
@@ -1249,12 +1261,26 @@ impl LanguageServer for Backend {
     async fn execute_command(&self, params: ExecuteCommandParams) -> Result<Option<Value>> {
         let settings = self.settings()?;
         let root_dir = self.root()?;
+        // Code-lens commands: the lens's locations, resolved now if the lens omitted them.
+        let lens_locations = match commands::classify(&params.command) {
+            commands::Command::FindReferences | commands::Command::ReferenceLocations => {
+                match commands::lens_data(&params.arguments) {
+                    Some(data) => self
+                        .query(move |ctx| features::code_lens::lens_locations(&ctx, &data))
+                        .await?
+                        .or(Some(vec![])),
+                    None => None,
+                }
+            }
+            _ => None,
+        };
         commands::execute(
             &self.client,
             &root_dir,
             &settings,
             &params.command,
             params.arguments,
+            lens_locations,
         )
         .await
     }
@@ -1438,7 +1464,7 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .len(),
-            20
+            28
         );
         assert_eq!(
             caps["semanticTokensProvider"]["legend"],

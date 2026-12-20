@@ -65,7 +65,10 @@ pub(crate) fn parse_impl(
     opts: &ParseOptions,
     par: bool,
 ) -> ParsedDoc {
-    let text: &str = &text_arc;
+    // `full` is the whole document (kept in `ParsedDoc::text` and its `LineIndex`); `text` is
+    // the part that is scanned: the first `max_indexed_lines` lines (0 = all), main's setting.
+    let full: &str = &text_arc;
+    let text = indexed_prefix(full, opts.max_indexed_lines);
 
     // Frontmatter and metadata.
     let fm = frontmatter::locate(text);
@@ -87,7 +90,7 @@ pub(crate) fn parse_impl(
                             || {
                                 join(
                                     par,
-                                    || LineIndex::new(text),
+                                    || LineIndex::new(full),
                                     || {
                                         chunked(text, par, link_split, |t, off| {
                                             let mut v = Vec::new();
@@ -141,8 +144,8 @@ pub(crate) fn parse_impl(
             raw_links.extend(md);
             let (link_ranges, tag_ranges) = join(
                 par,
-                || ranges(text, &lines, par, raw_links.iter().map(|r| &r.span)),
-                || ranges(text, &lines, par, body_tags.iter().map(|t| &t.0)),
+                || ranges(full, &lines, par, raw_links.iter().map(|r| &r.span)),
+                || ranges(full, &lines, par, body_tags.iter().map(|t| &t.0)),
             );
             (
                 lines,
@@ -153,7 +156,7 @@ pub(crate) fn parse_impl(
         },
     );
     let (footnote_refs, raw_block_ids, raw_footnotes) = rest;
-    let cursor = std::cell::RefCell::new(PosCursor::new(text, &lines));
+    let cursor = std::cell::RefCell::new(PosCursor::new(full, &lines));
     let pos = |span: &Range<usize>| cursor.borrow_mut().range(span);
 
     let metadata = fm
@@ -201,8 +204,10 @@ pub(crate) fn parse_impl(
             })
         },
         || {
+            // Tag uses follow `tags_in_codeblocks`, like the tags themselves (main 5727a02b;
+            // links follow `references_in_codeblocks`).
             par_zip_filter_map(par, &body_tags, &tag_ranges, |((span, name), range)| {
-                refs_ok(span).then(|| Reference {
+                (opts.tags_in_codeblocks || !in_code(span)).then(|| Reference {
                     kind: RefKind::Tag,
                     text: format!("#{name}"),
                     file: String::new(),
@@ -304,6 +309,18 @@ pub(crate) fn parse_impl(
         metadata,
         code_ranges,
         lines,
+    }
+}
+
+/// The first `max_lines` lines of `text` (with their newlines); all of it for 0.
+fn indexed_prefix(text: &str, max_lines: usize) -> &str {
+    if max_lines == 0 {
+        return text;
+    }
+    let newlines = text.bytes().enumerate().filter(|(_, b)| *b == b'\n');
+    match newlines.map(|(i, _)| i).nth(max_lines - 1) {
+        Some(idx) => &text[..idx + 1],
+        None => text,
     }
 }
 

@@ -300,6 +300,15 @@ make a non-ignored test in the vendored e2e suite fail; all other e2e tests pass
   (several definitions, workspace symbols, files with equal mtimes) v2 is deterministic.
 
 **Kept as on `main` on purpose** (an ignored known-bug test contradicts a non-ignored one):
-folder-qualified wikilink typing (`[[Projects/`), Zettelkasten filename-only block links, the
-inverted append-heading edit range, `link_filenames_only` for wikilinks, vault-root-relative md
-paths from subfolders (#46), relative daily labels (#541 completion).
+folder-qualified wikilink typing (`[[Projects/`), Zettelkasten filename-only block links,
+`link_filenames_only` for wikilinks, relative daily labels (#541 completion).
+
+**Ported from `main` #625** (the fixes for its known-bug tests): `./`/`../` links resolve from
+the linking note's folder, strictly (#46); a link text is unresolved only when it resolves by
+no matching rule (a relative text counts as unresolved if any link with it fails, listed once
+where `main` lists it once per folder); "used N times" counts wiki and markdown links
+together; Append Heading appends to the resolved note at an empty end-of-file range; file
+rename keeps block-link carets; heading / block-id hover previews with backlinks;
+`tags_in_codeblocks` also governs tag uses; `partial = N` keeps N chars; `didClose` falls
+back to the file on disk (or drops the note); `max_indexed_lines`; code lenses over 500
+locations omit them (with `kind`) and `moxide.referenceLocations` resolves them.

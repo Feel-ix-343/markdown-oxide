@@ -91,14 +91,18 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
             };
             // Fix: `main` wrote `[|display](new)` for md links; the display is kept as is.
             let md_display = || reference.display.clone().unwrap_or_default();
+            // The `#...` part of a heading / block link (block links keep their `^`).
+            let infile = || match reference.kind {
+                RefKind::WikiBlock | RefKind::MdBlock => {
+                    format!("^{}", reference.infile.as_deref().unwrap_or_default())
+                }
+                _ => reference.infile.clone().unwrap_or_default(),
+            };
             let new_text = match reference.kind {
                 RefKind::WikiFile if is_file => format!("[[{}{}]]", new_ref_name, wiki_display()),
-                RefKind::WikiHeading | RefKind::WikiBlock if is_file => format!(
-                    "[[{}#{}{}]]",
-                    new_ref_name,
-                    reference.infile.as_deref().unwrap_or_default(),
-                    wiki_display()
-                ),
+                RefKind::WikiHeading | RefKind::WikiBlock if is_file => {
+                    format!("[[{}#{}{}]]", new_ref_name, infile(), wiki_display())
+                }
                 RefKind::WikiHeading if is_heading => {
                     format!("[[{}{}]]", new_ref_name, wiki_display())
                 }
@@ -121,11 +125,7 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                 RefKind::MdHeading | RefKind::MdBlock if is_file => format!(
                     "[{}]({})",
                     md_display(),
-                    md_dest(format!(
-                        "{}#{}",
-                        new_ref_name,
-                        reference.infile.as_deref().unwrap_or_default()
-                    ))
+                    md_dest(format!("{}#{}", new_ref_name, infile()))
                 ),
                 // Fix: `main`'s md-heading arm was unreachable (it matched WikiHeadingLink
                 // twice), so md links to a renamed heading were left stale.
@@ -209,6 +209,17 @@ mod tests {
                 "[disp](v1.2 notes)"
             ]
         );
+    }
+
+    #[test]
+    fn rename_file_keeps_block_link_caret() {
+        let tv = TestVault::new(&[
+            ("a.md", "para ^glue1\n"),
+            ("b.md", "[[a#^glue1]] [t](a#^glue1)\n"),
+        ]);
+        let (mut texts, _) = run(&tv, "a.md", Position::new(0, 0), "c");
+        texts.sort();
+        assert_eq!(texts, vec!["[[c#^glue1]]", "[t](c#^glue1)"]);
     }
 
     #[test]

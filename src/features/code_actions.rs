@@ -95,6 +95,13 @@ fn daily_path_for_basename(settings: &Settings, link_path: &str) -> Option<Strin
     crate::daily::DailyMoment::Date(date).format(&settings.dailynote)
 }
 
+/// The position after the last character of `doc` (its last line may be empty).
+fn end_of_doc(doc: &crate::model::ParsedDoc) -> Position {
+    let line = doc.len_lines().saturating_sub(1);
+    let character = doc.line(line).map_or(0, |l| l.chars().count());
+    Position::new(line as u32, character as u32)
+}
+
 pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActionOrCommand>> {
     let vault = ctx.vault;
     let file = ctx.file(path)?;
@@ -136,20 +143,26 @@ pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActi
             RefKind::WikiHeading => {
                 let link_path = &reference.file;
                 let heading = reference.infile.as_deref()?;
-                let new_path_buf = new_note_path(root, ctx.settings, link_path)?;
+                // Append to the note the link's file part resolves to, wherever it lives
+                // (main df41c868, like closed #230); create a note only if none does.
+                let new_path_buf = match crate::query::files_for_link(vault, file, link_path)
+                    .first()
+                    .and_then(|f| vault.path(*f))
+                {
+                    Some(existing) => existing.to_path_buf(),
+                    None => new_note_path(root, ctx.settings, link_path)?,
+                };
                 let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
                 let existing = vault.file_id(&new_path_buf).and_then(|id| vault.doc(id));
-                let length = existing.map(|d| d.len_lines()).unwrap_or(0) as u32;
                 let new_text = match existing {
                     Some(_) => format!("\n\n# {}", heading),
                     None => format!("# {}", heading),
                 };
-                // `main`'s inverted range (len_lines+1, 0)..(len_lines, 0), kept on purpose:
-                // the non-ignored e2e tests `append_heading_to_existing_note` and
-                // `append_heading_creates_missing_note` pin it exactly, so the strict-client
-                // fix (`bug_append_heading_edit_range_not_inverted`) would break parity.
-                let range = Range::new(Position::new(length + 1, 0), Position::new(length, 0));
+                // An empty range at the very end of the file (main df41c868; it used to send
+                // the inverted range (len_lines+1, 0)..(len_lines, 0)).
+                let end = existing.map_or(Position::new(0, 0), end_of_doc);
+                let range = Range::new(end, end);
 
                 Some(CodeActionOrCommand::CodeAction(CodeAction {
                     title: format!(
@@ -298,10 +311,10 @@ mod tests {
             panic!()
         };
         assert_eq!(te.new_text, "\n\n# New Heading");
-        // `main`'s inverted range for "# Old\n" (2 rope lines), kept for parity.
+        // The empty range at the end of "# Old\n" (its last line is empty).
         assert_eq!(
             te.range,
-            Range::new(Position::new(3, 0), Position::new(2, 0))
+            Range::new(Position::new(1, 0), Position::new(1, 0))
         );
     }
 }

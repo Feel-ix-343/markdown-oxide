@@ -5,18 +5,27 @@ use std::path::Path;
 
 use serde_json::Value;
 use tower_lsp::jsonrpc::{Error, ErrorCode, Result};
-use tower_lsp::lsp_types::{MessageType, ShowDocumentParams, WorkspaceEdit};
+use tower_lsp::lsp_types::{Location, MessageType, ShowDocumentParams, WorkspaceEdit};
 use tower_lsp::Client;
 
 use crate::config::Settings;
 use crate::daily;
 use crate::features::code_lens::FindReferencesData;
 
-/// Commands advertised in `ExecuteCommandOptions` (same list and order as `main`).
+/// The lens argument of a `moxide.findReferences` / `moxide.referenceLocations` call.
+pub fn lens_data(arguments: &[Value]) -> Option<FindReferencesData> {
+    arguments
+        .iter()
+        .find_map(|arg| serde_json::from_value::<FindReferencesData>(arg.clone()).ok())
+}
+
+/// Commands advertised in `ExecuteCommandOptions` (same list and order as `main`; `next
+/// <weekday>` advertised since #420, `moxide.referenceLocations` since #625).
 pub const ADVERTISED_COMMANDS: &[&str] = &[
     "apply_edits",
     "jump",
     "moxide.findReferences",
+    "moxide.referenceLocations",
     "tomorrow",
     "today",
     "yesterday",
@@ -27,6 +36,13 @@ pub const ADVERTISED_COMMANDS: &[&str] = &[
     "last tuesday",
     "last wednesday",
     "last thursday",
+    "next friday",
+    "next saturday",
+    "next sunday",
+    "next monday",
+    "next tuesday",
+    "next wednesday",
+    "next thursday",
     "friday",
     "saturday",
     "sunday",
@@ -36,8 +52,9 @@ pub const ADVERTISED_COMMANDS: &[&str] = &[
     "thursday",
 ];
 
-/// Date commands accepted by dispatch. This is `main`'s list verbatim, including its quirk:
-/// it accepts "next <weekday>" (not advertised) and rejects the advertised bare weekdays.
+/// Date commands accepted by dispatch (`main`'s list): every advertised relative name. Bare
+/// weekdays open the next one on or after today; `next/last <weekday>` the one 2..=8 days
+/// ahead/back, as completion names it (#420).
 pub const DATE_COMMANDS: &[&str] = &[
     "tomorrow",
     "today",
@@ -56,6 +73,13 @@ pub const DATE_COMMANDS: &[&str] = &[
     "next tuesday",
     "next wednesday",
     "next thursday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -63,6 +87,9 @@ pub enum Command<'a> {
     ApplyEdits,
     Jump,
     FindReferences,
+    /// Resolves the locations of a code lens that omitted them (main #625; used by the VSCode
+    /// extension before peeking). Returns the locations as JSON.
+    ReferenceLocations,
     Date(&'a str),
     Unknown(&'a str),
 }
@@ -72,6 +99,7 @@ pub fn classify(command: &str) -> Command<'_> {
         "apply_edits" => Command::ApplyEdits,
         "jump" => Command::Jump,
         "moxide.findReferences" => Command::FindReferences,
+        "moxide.referenceLocations" => Command::ReferenceLocations,
         c if DATE_COMMANDS.contains(&c) => Command::Date(c),
         c => Command::Unknown(c),
     }
@@ -83,6 +111,7 @@ pub async fn execute(
     settings: &Settings,
     command: &str,
     arguments: Vec<Value>,
+    lens_locations: Option<Vec<Location>>,
 ) -> Result<Option<Value>> {
     match classify(command) {
         Command::ApplyEdits => {
@@ -101,11 +130,9 @@ pub async fn execute(
         }
         Command::FindReferences => {
             // CodeLens command: VSCode handles it client-side (editor.action.peekLocations).
-            // Other editors (e.g. kakoune-lsp) send it back; show the first location.
-            let data = arguments
-                .into_iter()
-                .find_map(|arg| serde_json::from_value::<FindReferencesData>(arg).ok());
-            if let Some(first) = data.as_ref().and_then(|d| d.locations.first()) {
+            // Other editors (e.g. kakoune-lsp) send it back; show the first location. Large
+            // lenses omit their locations; the server resolved them (`lens_locations`).
+            if let Some(first) = lens_locations.as_ref().and_then(|l| l.first()) {
                 let _ = client
                     .show_document(ShowDocumentParams {
                         uri: first.uri.clone(),
@@ -116,6 +143,9 @@ pub async fn execute(
                     .await;
             }
             Ok(None)
+        }
+        Command::ReferenceLocations => {
+            Ok(serde_json::to_value(lens_locations.unwrap_or_default()).ok())
         }
         Command::Date(day) => jump(client, root_dir, settings, Some(day)).await,
         Command::Unknown(command) => {
@@ -183,17 +213,25 @@ mod tests {
         assert_eq!(classify("apply_edits"), Command::ApplyEdits);
         assert_eq!(classify("jump"), Command::Jump);
         assert_eq!(classify("moxide.findReferences"), Command::FindReferences);
+        assert_eq!(
+            classify("moxide.referenceLocations"),
+            Command::ReferenceLocations
+        );
         assert_eq!(classify("today"), Command::Date("today"));
         assert_eq!(classify("next monday"), Command::Date("next monday"));
         assert_eq!(classify("last friday"), Command::Date("last friday"));
-        // main quirk: advertised but not dispatched
-        assert_eq!(classify("monday"), Command::Unknown("monday"));
+        assert_eq!(classify("monday"), Command::Date("monday"));
         assert_eq!(classify("rm -rf"), Command::Unknown("rm -rf"));
     }
 
     #[test]
     fn advertised_list_is_mains() {
-        assert_eq!(ADVERTISED_COMMANDS.len(), 20);
+        assert_eq!(ADVERTISED_COMMANDS.len(), 28);
         assert_eq!(ADVERTISED_COMMANDS[2], "moxide.findReferences");
+        assert_eq!(ADVERTISED_COMMANDS[3], "moxide.referenceLocations");
+        // every advertised date command is dispatched
+        for c in &ADVERTISED_COMMANDS[4..] {
+            assert_eq!(classify(c), Command::Date(c));
+        }
     }
 }

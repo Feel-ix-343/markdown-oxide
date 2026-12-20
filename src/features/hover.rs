@@ -1,8 +1,11 @@
 //! textDocument/hover. Owner: features worker.
 //!
-//! As on `main`: only references show a hover (targets under the cursor don't), gated by
-//! `settings.hover`; tags give no hover (see `ui::preview_reference`).
+//! As on `main`, gated by `settings.hover`: a reference under the cursor shows its target's
+//! preview (tags give no hover, see `ui::preview_reference`); a heading or block id under the
+//! cursor previews itself with its backlinks (main 385b7b42). Other targets, including the file
+//! itself on plain text, give no hover (a file preview anywhere in the note is #181).
 use super::Ctx;
+use crate::query::{self, Target};
 use std::path::Path;
 use tower_lsp::lsp_types::{Hover, HoverContents, Position};
 
@@ -11,8 +14,16 @@ pub fn hover(ctx: &Ctx, path: &Path, pos: Position) -> Option<Hover> {
         return None;
     }
     let file = ctx.file(path)?;
-    let (_, reference) = crate::query::reference_at(ctx.vault, file, pos)?;
-    super::ui::preview_reference(ctx, path, reference).map(|markup| Hover {
+    let markup = match query::reference_at(ctx.vault, file, pos) {
+        Some((_, reference)) => super::ui::preview_reference(ctx, path, reference)?,
+        None => match query::target_at(ctx.vault, file, pos) {
+            target @ (Target::Heading(..) | Target::Block(..)) => {
+                super::ui::preview_target(ctx, &target)?
+            }
+            _ => return None,
+        },
+    };
+    Some(Hover {
         contents: HoverContents::Markup(markup),
         range: None,
     })
@@ -37,6 +48,8 @@ mod tests {
             assert!(m.value.starts_with("`File Preview:`"), "{}", m.value);
             assert!(m.value.ends_with("No Backlinks"), "{}", m.value);
             assert!(hover(&ctx, &p, Position::new(0, 0)).is_none());
+            let b = tv.path("b.md");
+            assert!(hover(&ctx, &b, Position::new(0, 2)).is_none(), "plain text");
             assert!(
                 hover(&ctx, &p, Position::new(0, 9)).is_none(),
                 "tags have no hover"

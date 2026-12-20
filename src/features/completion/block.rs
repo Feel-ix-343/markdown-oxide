@@ -66,33 +66,33 @@ pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Option<Vec<CompletionItem
             })
     };
 
-    // `main`'s fuzzy_match(..).take(20) (stable sort by score) without collecting every line.
-    let top: Vec<(u32, u64)> = match matcher::pattern(&entered, &cx.ctx.settings.case_matching) {
-        None => (0..files.len())
-            .flat_map(lines)
-            .take(MAX_ITEMS)
-            .map(|(idx, _)| (0, idx))
-            .collect(),
-        Some(pattern) => (0..files.len())
-            .into_par_iter()
-            .fold(
-                || TopK::new(MAX_ITEMS),
-                |mut top, fi| {
-                    matcher::with_matcher(|m, buf| {
-                        for (idx, text) in lines(fi) {
-                            if let Some(score) = pattern.score(Utf32Str::new(text, buf), m) {
-                                if top.wants(score) {
-                                    top.push(score, idx);
-                                }
-                            }
+    // `main`'s fuzzy_match(..).take(20) (score, then line text) without collecting every line.
+    // No atoms: every line matches with score 0 (then ordered by text).
+    let pattern = matcher::pattern(&entered, &cx.ctx.settings.case_matching);
+    let top: Vec<(u32, u64)> = (0..files.len())
+        .into_par_iter()
+        .fold(
+            || TopK::new(MAX_ITEMS),
+            |mut top, fi| {
+                matcher::with_matcher(|m, buf| {
+                    for (idx, text) in lines(fi) {
+                        let score = match &pattern {
+                            Some(p) => match p.score(Utf32Str::new(text, buf), m) {
+                                Some(score) => score,
+                                None => continue,
+                            },
+                            None => 0,
+                        };
+                        if top.wants(score) {
+                            top.push(score, text, idx);
                         }
-                    });
-                    top
-                },
-            )
-            .reduce(|| TopK::new(MAX_ITEMS), TopK::merge)
-            .into_sorted(),
-    };
+                    }
+                });
+                top
+            },
+        )
+        .reduce(|| TopK::new(MAX_ITEMS), TopK::merge)
+        .into_sorted();
     let matched = top.into_par_iter().filter_map(|(score, idx)| {
         let (fi, line) = ((idx >> 32) as usize, (idx & 0xffff_ffff) as usize);
         let (file, entry) = files[fi];
@@ -107,11 +107,12 @@ pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Option<Vec<CompletionItem
         ))
     });
 
+    let wiki = matches!(lc, LinkCompleter::Wiki(_));
     let filter_text = lc.completion_filter_text(&entered);
     let display = format!("${{1:{}}}", entered.trim());
     let items = matched
         .filter_map(|(block, score)| {
-            let (refname, partial) = partial_completion(cx, &block, &new_id)?;
+            let (refname, partial) = partial_completion(cx, &block, &new_id, wiki)?;
             Some(CompletionItem {
                 text_edit: Some(lc.completion_text_edit(cx, Some(&display), &refname)),
                 filter_text: Some(filter_text.clone()),
@@ -124,16 +125,42 @@ pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Option<Vec<CompletionItem
     Some(items)
 }
 
+/// Is `file` the only note with its file name (stem, case-sensitive as on `main`)?
+fn stem_is_unique(cx: &Cx, file: FileId) -> bool {
+    let vault = cx.ctx.vault;
+    let Some(stem) = vault.path(file).and_then(|p| p.file_stem()) else {
+        return false;
+    };
+    let key = stem.to_string_lossy().to_lowercase();
+    vault
+        .files_by_key(&key)
+        .iter()
+        .filter(|&&f| vault.path(f).and_then(|p| p.file_stem()) == Some(stem))
+        .nth(1)
+        .is_none()
+}
+
 /// The refname to link to and the item without text edit / filter / sort text.
+///
+/// Wikilinks name the note by file name, like every other wikilink completion, unless
+/// another note shares that name (#421); markdown links use its path from the vault root.
+/// A markdown link with `link_filenames_only` carries no block id, so an unindexed block is
+/// then linked without writing an id into it (#485).
 fn partial_completion(
     cx: &Cx,
     block: &BlockLine,
     new_id: &str,
+    wiki: bool,
 ) -> Option<(String, CompletionItem)> {
     let vault = cx.ctx.vault;
     let entry = vault.entry(block.file)?;
     let doc = &*entry.doc;
-    let path_ref = &entry.rel;
+    let stem = entry.path.file_stem().and_then(|s| s.to_str());
+    let path_ref: &str = match stem {
+        Some(stem) if wiki && stem_is_unique(cx, block.file) => stem,
+        _ => &entry.rel,
+    };
+    let needs_id = wiki || !cx.ctx.settings.link_filenames_only;
     let url = Url::from_file_path(&entry.path).ok()?;
 
     let indexed = doc
@@ -170,6 +197,22 @@ fn partial_completion(
                 })
                 .collect();
 
+            let documentation = Some(Documentation::MarkupContent(MarkupContent {
+                kind: MarkupKind::Markdown,
+                value,
+            }));
+            if !needs_id {
+                return Some((
+                    path_ref.to_string(),
+                    CompletionItem {
+                        label: block.text.to_string(),
+                        documentation,
+                        kind: Some(CompletionItemKind::TEXT),
+                        ..Default::default()
+                    },
+                ));
+            }
+
             // Insert after the line's content (before its line ending).
             let end = doc
                 .line(block.line as usize)
@@ -188,10 +231,7 @@ fn partial_completion(
             };
             CompletionItem {
                 label: block.text.to_string(),
-                documentation: Some(Documentation::MarkupContent(MarkupContent {
-                    kind: MarkupKind::Markdown,
-                    value,
-                })),
+                documentation,
                 command: Some(Command {
                     title: "Insert Block Reference Into File".into(),
                     command: "apply_edits".into(),

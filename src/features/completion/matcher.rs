@@ -1,5 +1,6 @@
 //! Fuzzy matching (nucleo, as on `main`) and `sortText`.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -14,8 +15,9 @@ use crate::config::Case;
 const PAR_THRESHOLD: usize = 4096;
 
 /// `main`'s `fuzzy_match`: nucleo `Pattern::match_list` semantics. Items that don't match are
-/// dropped; the rest are sorted by score, best first (stable, so ties keep input order). An
-/// empty (or all-whitespace) pattern keeps every item with score 0 in input order.
+/// dropped; the rest are sorted by score, best first, and equal scores by match string (`main`
+/// e4861b55; a stable sort, so equal strings keep input order). An empty (or all-whitespace)
+/// pattern keeps every item with score 0, so they come out sorted by match string.
 pub(super) fn fuzzy_match<T, F>(needle: &str, items: Vec<T>, key: F, case: &Case) -> Vec<(T, u32)>
 where
     T: Send,
@@ -31,7 +33,9 @@ where
         Normalization::Smart,
     );
     if pattern.atoms.is_empty() {
-        return items.into_iter().map(|item| (item, 0)).collect();
+        let mut all: Vec<(T, u32)> = items.into_iter().map(|item| (item, 0)).collect();
+        all.sort_by(|(a, _), (b, _)| key(a).cmp(key(b)));
+        return all;
     }
 
     let mut matched: Vec<(T, u32)> = if items.len() > PAR_THRESHOLD {
@@ -58,7 +62,9 @@ where
             })
             .collect()
     };
-    matched.sort_by_key(|(_, score)| std::cmp::Reverse(*score));
+    matched.sort_by(|(a, a_score), (b, b_score)| {
+        b_score.cmp(a_score).then_with(|| key(a).cmp(key(b)))
+    });
     matched
 }
 
@@ -91,17 +97,17 @@ pub(super) fn with_matcher<R>(f: impl FnOnce(&mut Matcher, &mut Vec<char>) -> R)
     })
 }
 
-/// The best `k` of a stream of `(score, index)` pairs, ordered as `fuzzy_match` (a stable sort
-/// by score, best first) followed by `take(k)` would order them: by score descending, then by
-/// index ascending. Indices must be unique; they encode the input order.
-pub(super) struct TopK {
+/// The best `k` of a stream of `(score, match string, index)` entries, ordered as
+/// `fuzzy_match` (score descending, then match string, then input order) followed by
+/// `take(k)` would order them. Indices must be unique; they encode the input order.
+pub(super) struct TopK<'a> {
     k: usize,
-    /// Max-heap on (Reverse(score), index): the top is the worst kept entry.
-    heap: BinaryHeap<(Reverse<u32>, u64)>,
+    /// Max-heap on (Reverse(score), match string, index): the top is the worst kept entry.
+    heap: BinaryHeap<(Reverse<u32>, Cow<'a, str>, u64)>,
 }
 
-impl TopK {
-    pub fn new(k: usize) -> TopK {
+impl<'a> TopK<'a> {
+    pub fn new(k: usize) -> TopK<'a> {
         TopK {
             k,
             heap: BinaryHeap::with_capacity(k + 1),
@@ -114,20 +120,45 @@ impl TopK {
         self.heap.len() < self.k || self.heap.peek().is_some_and(|w| score >= w.0 .0)
     }
 
+    /// True when the entry would be kept.
     #[inline]
-    pub fn push(&mut self, score: u32, index: u64) {
-        let key = (Reverse(score), index);
+    fn enters(&self, score: u32, s: &str, index: u64) -> bool {
         if self.heap.len() < self.k {
-            self.heap.push(key);
-        } else if self.heap.peek().is_some_and(|w| key < *w) {
+            return true;
+        }
+        self.heap
+            .peek()
+            .is_some_and(|w| (Reverse(score), s, index) < (Reverse(w.0 .0), w.1.as_ref(), w.2))
+    }
+
+    #[inline]
+    fn insert(&mut self, entry: (Reverse<u32>, Cow<'a, str>, u64)) {
+        if self.heap.len() >= self.k {
             self.heap.pop();
-            self.heap.push(key);
+        }
+        self.heap.push(entry);
+    }
+
+    #[inline]
+    pub fn push(&mut self, score: u32, s: &'a str, index: u64) {
+        if self.enters(score, s, index) {
+            self.insert((Reverse(score), Cow::Borrowed(s), index));
         }
     }
 
-    pub fn merge(mut self, other: TopK) -> TopK {
-        for (Reverse(score), index) in other.heap {
-            self.push(score, index);
+    /// `push` for a match string built for this request (copied only when it is kept).
+    #[inline]
+    pub fn push_owned(&mut self, score: u32, s: &str, index: u64) {
+        if self.enters(score, s, index) {
+            self.insert((Reverse(score), Cow::Owned(s.to_string()), index));
+        }
+    }
+
+    pub fn merge(mut self, other: TopK<'a>) -> TopK<'a> {
+        for (Reverse(score), s, index) in other.heap {
+            if self.enters(score, &s, index) {
+                self.insert((Reverse(score), s, index));
+            }
         }
         self
     }
@@ -136,7 +167,7 @@ impl TopK {
     pub fn into_sorted(self) -> Vec<(u32, u64)> {
         let mut v = self.heap.into_vec();
         v.sort_unstable();
-        v.into_iter().map(|(Reverse(s), i)| (s, i)).collect()
+        v.into_iter().map(|(Reverse(s), _, i)| (s, i)).collect()
     }
 }
 
@@ -158,7 +189,7 @@ mod tests {
         assert_eq!(scores, vec![124, 100, 88, 76, 9]);
     }
 
-    /// TopK (any merge order) == stable sort by score descending + take(k).
+    /// TopK (any merge order) == stable sort by (score descending, match string) + take(k).
     #[test]
     fn top_k_equals_stable_sort_take() {
         let mut seed = 0x2545_f491_4f6c_dd1du64;
@@ -172,13 +203,17 @@ mod tests {
             let n = (rnd() % 300) as usize;
             let range = 1 + rnd() % if round % 2 == 0 { 4 } else { 1000 };
             let scores: Vec<u32> = (0..n).map(|_| (rnd() % range) as u32).collect();
+            let names: Vec<String> = (0..n).map(|_| format!("n{}", rnd() % 5)).collect();
             let k = (rnd() % 25) as usize;
             let mut expect: Vec<(u32, u64)> = scores
                 .iter()
                 .enumerate()
                 .map(|(i, s)| (*s, i as u64))
                 .collect();
-            expect.sort_by_key(|(s, _)| std::cmp::Reverse(*s));
+            expect.sort_by(|a, b| {
+                b.0.cmp(&a.0)
+                    .then_with(|| names[a.1 as usize].cmp(&names[b.1 as usize]))
+            });
             expect.truncate(k);
             // split into chunks merged in a scrambled order
             let mut parts: Vec<TopK> = vec![];
@@ -188,7 +223,11 @@ mod tests {
                 }
                 let t = parts.last_mut().unwrap();
                 if t.wants(*s) {
-                    t.push(*s, i as u64);
+                    if i % 2 == 0 {
+                        t.push(*s, &names[i], i as u64);
+                    } else {
+                        t.push_owned(*s, &names[i], i as u64);
+                    }
                 }
             }
             parts.reverse();
@@ -207,7 +246,14 @@ mod tests {
         assert_eq!(m[0].0, "abc");
         assert!(m.iter().all(|(s, _)| *s != "zzz" && *s != "ab"));
         let all = fuzzy_match("  ", items.clone(), |s| s, &Case::Smart);
-        assert_eq!(all.iter().map(|x| x.0).collect::<Vec<_>>(), items);
+        assert_eq!(
+            all.iter().map(|x| x.0).collect::<Vec<_>>(),
+            vec!["aXbXc", "ab", "abc", "zzz"]
+        );
+        // equal scores order by match string
+        let tied = fuzzy_match("pu", vec!["Pushout", "Pullback"], |s| s, &Case::Smart);
+        assert_eq!(tied[0].1, tied[1].1);
+        assert_eq!(tied[0].0, "Pullback");
         // parallel path agrees with the serial one
         let many: Vec<String> = (0..10_000).map(|i| format!("note {i}")).collect();
         let m = fuzzy_match("note 9999", many, |s| s.as_str(), &Case::Smart);

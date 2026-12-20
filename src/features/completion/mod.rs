@@ -9,7 +9,7 @@
 //! Speed: link and tag candidates are cached and kept in sync with the vault per file
 //! (`cache`), so a keystroke rebuilds only what the edit touched. Matching scores every
 //! candidate in parallel and keeps the best 20 with a bounded selection (`matcher::TopK`)
-//! that orders exactly like `main`'s stable sort by score followed by `take(20)`.
+//! that orders exactly like `main`'s sort (score, then match string) followed by `take(20)`.
 
 use std::path::Path;
 

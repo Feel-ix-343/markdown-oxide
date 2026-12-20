@@ -157,6 +157,8 @@ pub struct Metadata {
 pub struct ParseOptions {
     pub references_in_codeblocks: bool,
     pub tags_in_codeblocks: bool,
+    /// Only the first N lines of each file are parsed (`max_indexed_lines`; 0 = all lines).
+    pub max_indexed_lines: usize,
 }
 
 impl ParseOptions {
@@ -164,6 +166,7 @@ impl ParseOptions {
         ParseOptions {
             references_in_codeblocks: s.references_in_codeblocks,
             tags_in_codeblocks: s.tags_in_codeblocks,
+            max_indexed_lines: s.max_indexed_lines,
         }
     }
 }

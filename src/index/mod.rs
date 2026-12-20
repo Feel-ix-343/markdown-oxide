@@ -152,6 +152,19 @@ fn last_segment(s: &str) -> &str {
     s.rsplit('/').next().unwrap_or(s)
 }
 
+/// Link class for "used N times": a wikilink and a markdown link of the same class (file,
+/// heading, block) count as one kind.
+fn link_class(k: RefKind) -> u8 {
+    match k {
+        RefKind::WikiFile | RefKind::MdFile => 0,
+        RefKind::WikiHeading | RefKind::MdHeading => 1,
+        RefKind::WikiBlock | RefKind::MdBlock => 2,
+        RefKind::Tag => 3,
+        RefKind::Footnote => 4,
+        RefKind::LinkRef => 5,
+    }
+}
+
 /// `main`'s heading-slug: spaces -> `-`.
 pub fn slug(s: &str) -> String {
     s.replace(' ', "-")
@@ -857,8 +870,11 @@ impl Vault {
                 self.link_refs_by_key(&link_key(file_part))
                     .iter()
                     .filter(|l| {
-                        self.reference(**l)
-                            .is_some_and(|r| r.kind == kind && r.text == text)
+                        // Wikilinks and markdown links of the same class (file, heading,
+                        // block) count together, as find-references does.
+                        self.reference(**l).is_some_and(|r| {
+                            link_class(r.kind) == link_class(kind) && r.text == text
+                        })
                     })
                     .count() as u32
             }
@@ -888,8 +904,8 @@ impl Vault {
         }
         best.into_values().collect()
     }
-    /// One representative RefLoc (first occurrence) per distinct link text that is *not* one of
-    /// `main`'s resolved refname strings (see `is_resolved_name`), sorted by text. This is the
+    /// One representative RefLoc (first occurrence) per distinct link text that does not
+    /// resolve (see `is_resolved_name`), sorted by text. This is the
     /// basis of the unresolved targets. Maintained incrementally: link texts are grouped by
     /// link key and only groups touched since the last call are re-checked (in parallel).
     pub fn unresolved_link_texts(&self) -> Vec<RefLoc> {
@@ -997,47 +1013,47 @@ impl Vault {
         texts
     }
 
-    /// True if `name` is one of `main`'s resolved refname strings, i.e. after splitting at the
-    /// first `#`: the file part equals some file's relative path or stem (case-sensitive) and,
-    /// if there is a `#` part, its slug equals the slug of one of that file's headings or of
-    /// `^id` for one of its block ids. (`main` built a set of full / short / slugged refnames;
-    /// this is the same predicate answered with index lookups.)
+    /// True if a link with the text `name` resolves (main 83709466: a link is unresolved only
+    /// when no target matches it by the rules go-to-definition uses -- case-insensitive names,
+    /// heading slugs, `./` / `../` paths from the linking note; `main` used to compare the raw
+    /// text with a case-sensitive set of refname strings). Relative links (resolved from each
+    /// linking note's folder) and percent-encoded markdown anchors depend on the link, so such
+    /// a text counts as resolved only if every link with it resolves (main lists the text as
+    /// unresolved once per folder where it fails; v2 lists it once). A text no link uses is
+    /// read as a wikilink without a linking note.
     pub fn is_resolved_name(&self, name: &str) -> bool {
         let (f, h) = match name.split_once('#') {
             Some((f, h)) => (f, Some(h)),
             None => (name, None),
         };
-        // Fix (main bug): a path link is normalized the way resolution normalizes it
-        // (`%20`/`\ ` -> space, leading `./` or `/` stripped), so a resolving
-        // `[x](./dir/Note.md)` is not also listed as an unresolved target. `main` compared the
-        // raw text with its refname set.
-        let norm = normalize_path_link(f);
-        let path = if f.contains('/') {
-            norm.strip_prefix("./")
-                .or_else(|| norm.strip_prefix('/'))
-                .unwrap_or(&norm)
-        } else {
-            f
+        let per_link = crate::query::is_relative_link(f) || h.is_some_and(|h| h.contains('%'));
+        if per_link {
+            let mut links = self
+                .link_refs_by_key(&link_key(f))
+                .iter()
+                .filter(|l| self.reference(**l).is_some_and(|r| r.text == name))
+                .peekable();
+            if links.peek().is_some() {
+                return links.all(|l| self.link_loc_resolves(*l));
+            }
+        }
+        let (kind, infile) = match h {
+            None => (RefKind::WikiFile, None),
+            Some(h) => match h.strip_prefix('^') {
+                Some(id) => (RefKind::WikiBlock, Some(id)),
+                None => (RefKind::WikiHeading, Some(h)),
+            },
         };
-        self.files_by_key(&last_segment(path).to_lowercase())
-            .iter()
-            .any(|id| {
-                let Some(e) = self.entry(*id) else {
-                    return false;
-                };
-                if !(f == e.rel || path == e.rel || f == last_segment(&e.rel)) {
-                    return false;
-                }
-                match h {
-                    None => true,
-                    Some(h) => {
-                        e.doc.headings.iter().any(|x| slug_eq(&x.text, h))
-                            || h.strip_prefix('^').is_some_and(|id| {
-                                e.doc.block_ids.iter().any(|b| slug_eq(&b.index, id))
-                            })
-                    }
-                }
-            })
+        crate::query::link_resolves(self, None, kind, f, infile)
+    }
+
+    /// Whether the link reference at `loc` resolves (see [`Vault::is_resolved_name`]).
+    fn link_loc_resolves(&self, loc: RefLoc) -> bool {
+        let Some(r) = self.reference(loc) else {
+            return false;
+        };
+        let from = self.entry(loc.file).map(|e| e.rel.as_str());
+        crate::query::link_resolves(self, from, r.kind, &r.file, r.infile.as_deref())
     }
     pub fn reference(&self, loc: RefLoc) -> Option<&crate::model::Reference> {
         self.doc(loc.file)?.references.get(loc.idx as usize)

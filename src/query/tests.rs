@@ -78,44 +78,12 @@ pub(crate) fn compare_queries(a: &Vault, b: &Vault, round: usize, step: usize) {
     }
 }
 
-fn slug_variant(s: &str) -> Option<String> {
-    let (f, h) = s.split_once('#')?;
-    let v = format!("{f}#{}", h.replace(' ', "-"));
-    (v != s).then_some(v)
-}
-
-/// `main`'s `select_referenceable_nodes(None)` unresolved tail, string-set version (without
-/// the tag short names; see the report / REWRITE.md behaviour differences).
+/// `main`'s `select_referenceable_nodes(None)` unresolved tail (main 83709466): the first link
+/// of every distinct link text that some link with that text fails to resolve.
 fn brute_unresolved(v: &Vault) -> Vec<String> {
-    use std::collections::{BTreeMap, HashSet};
-    let mut set: HashSet<String> = HashSet::new();
-    for (f, _) in v.files() {
-        for t in targets_in_file(v, f) {
-            if matches!(
-                t,
-                Target::Tag(..) | Target::Footnote(..) | Target::LinkRefDef(..)
-            ) {
-                continue;
-            }
-            let rn = refname(v, &t).unwrap();
-            let path = rn.path.clone().unwrap();
-            let short = format!(
-                "{}{}",
-                path.rsplit('/').next().unwrap(),
-                rn.infile
-                    .as_ref()
-                    .map(|i| format!("#{i}"))
-                    .unwrap_or_default()
-            );
-            for x in [rn.full.clone(), short] {
-                if let Some(s) = slug_variant(&x) {
-                    set.insert(s);
-                }
-                set.insert(x);
-            }
-        }
-    }
+    use std::collections::BTreeMap;
     let mut first: BTreeMap<String, (FileId, usize)> = BTreeMap::new();
+    let mut fails: std::collections::HashSet<String> = Default::default();
     for (f, e) in v.files() {
         for (i, r) in e.doc.references.iter().enumerate() {
             if !r.kind.is_link() {
@@ -125,36 +93,16 @@ fn brute_unresolved(v: &Vault) -> Vec<String> {
             if (f, i) < *ent {
                 *ent = (f, i);
             }
+            if brute_resolve(v, f, r).iter().all(|t| t.is_unresolved()) {
+                fails.insert(r.text.clone());
+            }
         }
     }
+    // A text is unresolved if a link with it fails to resolve (main 83709466 lists relative
+    // links once per folder; v2 once, at the first link).
     first
         .into_iter()
-        .filter(|(text, _)| {
-            // v2 fix: path links are normalized as resolution does (`./`, `/`, `%20`, `\ `).
-            let (f, h) = match text.split_once('#') {
-                Some((f, h)) => (f, Some(h)),
-                None => (text.as_str(), None),
-            };
-            let path_text = f.contains('/').then(|| {
-                let n = crate::index::normalize_path_link(f);
-                let p = n
-                    .strip_prefix("./")
-                    .or_else(|| n.strip_prefix('/'))
-                    .unwrap_or(&n)
-                    .to_string();
-                match h {
-                    Some(h) => format!("{p}#{h}"),
-                    None => p,
-                }
-            });
-            [Some(text.clone()), path_text]
-                .into_iter()
-                .flatten()
-                .all(|t| {
-                    let norm = slug_variant(&t).unwrap_or(t.clone());
-                    !set.contains(&t) && !set.contains(&norm)
-                })
-        })
+        .filter(|(text, _)| fails.contains(text))
         .map(|(_, (f, i))| {
             format!(
                 "{:?}",
@@ -162,6 +110,34 @@ fn brute_unresolved(v: &Vault) -> Vec<String> {
             )
         })
         .collect()
+}
+
+/// Does `file_part`, written in `from`, name the existing file with relative path
+/// `target_rel`? `./` / `../` links resolve from `from`'s folder (#46), written naively.
+fn brute_file_match(v: &Vault, from: FileId, file_part: &str, target_rel: &str) -> bool {
+    let n = file_part.replace("%20", " ").replace("\\ ", " ");
+    if n.starts_with("./") || n.starts_with("../") {
+        let from_rel = v.entry(from).unwrap().rel.clone();
+        let mut dir: Vec<String> = from_rel.split('/').map(str::to_string).collect();
+        dir.pop();
+        let mut inside = true;
+        for seg in n.split('/') {
+            match seg {
+                "" | "." => {}
+                ".." => {
+                    if dir.pop().is_none() {
+                        inside = false;
+                        break;
+                    }
+                }
+                seg => dir.push(seg.to_string()),
+            }
+        }
+        if inside {
+            return dir.join("/") == target_rel;
+        }
+    }
+    matches_path_or_file(file_part, target_rel)
 }
 
 /// `main`'s `Reference::references` against one resolved target, written naively.
@@ -172,7 +148,7 @@ fn brute_references(v: &Vault, file: FileId, r: &Reference, t: &Target) -> bool 
     match t {
         Target::File(f) => {
             matches!(r.kind, RefKind::WikiFile | RefKind::MdFile)
-                && matches_path_or_file(&r.file, &rel(f))
+                && brute_file_match(v, file, &r.file, &rel(f))
         }
         Target::Heading(f, i) | Target::Block(f, i) => {
             let infile = match t {
@@ -184,7 +160,7 @@ fn brute_references(v: &Vault, file: FileId, r: &Reference, t: &Target) -> bool 
                 _ => matches!(r.kind, RefKind::WikiBlock | RefKind::MdBlock),
             };
             kind_ok
-                && matches_path_or_file(&r.file, &rel(f))
+                && brute_file_match(v, file, &r.file, &rel(f))
                 && lower_slug(r.infile.as_deref().unwrap()) == lower_slug(&infile)
         }
         Target::Tag(f, i) => {
@@ -224,7 +200,7 @@ fn brute_references_to(v: &Vault, t: &Target) -> Vec<RefLoc> {
         for (i, r) in e.doc.references.iter().enumerate() {
             let hit = match t {
                 Target::File(g) => {
-                    r.kind.is_link() && matches_path_or_file(&r.file, &v.entry(*g).unwrap().rel)
+                    r.kind.is_link() && brute_file_match(v, f, &r.file, &v.entry(*g).unwrap().rel)
                 }
                 Target::UnresolvedFile { text } => {
                     r.kind.is_link() && matches_path_or_file(&r.file, text)
@@ -625,24 +601,14 @@ fn all_targets_order_and_unresolved_tail() {
                 file: "Target".into(),
                 heading: "blk".into()
             },
-            // `main` checks texts against refnames case-sensitively: "Target#heading one" and
-            // "dir/target" are listed although the first resolves
-            &Target::UnresolvedHeading {
-                file: "Target".into(),
-                heading: "heading one".into()
-            },
+            // Texts that resolve by the matching rules ("Target#heading one", "target",
+            // "target#Heading-One") are not listed (main 83709466; it used to compare texts
+            // with refnames case-sensitively). Path links stay case-sensitive.
             &Target::UnresolvedFile {
                 text: "dir/target".into()
             },
             &Target::UnresolvedFile {
                 text: "missing".into()
-            },
-            &Target::UnresolvedFile {
-                text: "target".into()
-            },
-            &Target::UnresolvedHeading {
-                file: "target".into(),
-                heading: "Heading-One".into()
             },
         ]
     );

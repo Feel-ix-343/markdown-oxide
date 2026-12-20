@@ -116,6 +116,47 @@ pub fn matches_path_or_file(file_ref: &str, refname_path: &str) -> bool {
     }
 }
 
+/// True for a link file part that starts with `./` or `../` (after `%20` / `\ ` normalization).
+pub fn is_relative_link(file_part: &str) -> bool {
+    let norm = normalize_path_link(file_part);
+    norm.starts_with("./") || norm.starts_with("../")
+}
+
+/// The vault path (relative, no `.md`, `/`-separated) that a `./` or `../` link points at when
+/// written in the file whose relative path is `from_rel` (#46: relative links resolve from the
+/// linking note's folder). None for other links, and for links that climb out of the vault
+/// (those then go through [`matches_path_or_file`], which matches nothing for `../`).
+pub fn relative_link_path(from_rel: &str, file_part: &str) -> Option<String> {
+    if !is_relative_link(file_part) {
+        return None;
+    }
+    let norm = normalize_path_link(file_part);
+    let mut parts: Vec<&str> = from_rel.split('/').collect();
+    parts.pop(); // the linking note itself
+    for segment in norm.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            segment => parts.push(segment),
+        }
+    }
+    Some(parts.join("/"))
+}
+
+/// Whether a link's file part, written in the file with relative path `from_rel`, points at the
+/// file with relative path `target_rel`. `./` and `../` links are resolved from the linking
+/// note's folder and compared exactly, so `./X` does not also match a root `X` (#46); other
+/// links use [`matches_path_or_file`]. Only for resolved targets: unresolved targets are
+/// named by the raw link text and compared with [`matches_path_or_file`].
+pub fn link_matches_file(from_rel: Option<&str>, file_part: &str, target_rel: &str) -> bool {
+    match from_rel.and_then(|from| relative_link_path(from, file_part)) {
+        Some(path) => path == target_rel,
+        None => matches_path_or_file(file_part, target_rel),
+    }
+}
+
 /// `slug(lowercase(s))`: the form in which heading / block infile refs are compared.
 pub fn infile_key(s: &str) -> String {
     slug(&s.to_lowercase())
@@ -141,8 +182,15 @@ fn is_infile_link(k: RefKind) -> bool {
     )
 }
 
-/// Files a link file part resolves to, sorted by path.
-pub fn files_for_link(vault: &Vault, file_part: &str) -> Vec<FileId> {
+/// Files a link file part, written in `from`, resolves to, sorted by path.
+pub fn files_for_link(vault: &Vault, from: FileId, file_part: &str) -> Vec<FileId> {
+    let from_rel = vault.entry(from).map(|e| e.rel.as_str());
+    files_for_link_from(vault, from_rel, file_part)
+}
+
+/// [`files_for_link`] with the linking file given by its relative path (None: no relative
+/// resolution, as for a link whose file is unknown).
+pub fn files_for_link_from(vault: &Vault, from_rel: Option<&str>, file_part: &str) -> Vec<FileId> {
     let mut out: Vec<FileId> = vault
         .files_by_key(&link_key(file_part))
         .iter()
@@ -150,7 +198,7 @@ pub fn files_for_link(vault: &Vault, file_part: &str) -> Vec<FileId> {
         .filter(|f| {
             vault
                 .entry(*f)
-                .is_some_and(|e| matches_path_or_file(file_part, &e.rel))
+                .is_some_and(|e| link_matches_file(from_rel, file_part, &e.rel))
         })
         .collect();
     if out.len() > 1 {
@@ -318,7 +366,7 @@ pub fn resolve_resolved(vault: &Vault, file: FileId, reference: &Reference) -> V
     match reference.kind {
         RefKind::WikiFile | RefKind::MdFile => {
             out.extend(
-                files_for_link(vault, &reference.file)
+                files_for_link(vault, file, &reference.file)
                     .into_iter()
                     .map(Target::File),
             );
@@ -328,7 +376,7 @@ pub fn resolve_resolved(vault: &Vault, file: FileId, reference: &Reference) -> V
             // Fix (#153): heading links resolve only to headings and block links only to
             // block ids; `main` matched both, so `[[#^x]]` also hit a heading `# x`.
             let is_block = matches!(reference.kind, RefKind::WikiBlock | RefKind::MdBlock);
-            for f in files_for_link(vault, &reference.file) {
+            for f in files_for_link(vault, file, &reference.file) {
                 let Some(doc) = vault.doc(f) else { continue };
                 if !is_block {
                     for (i, h) in doc.headings.iter().enumerate() {
@@ -371,6 +419,33 @@ pub fn resolve_resolved(vault: &Vault, file: FileId, reference: &Reference) -> V
         }
     }
     out
+}
+
+/// Whether a link (`kind` a link kind, with its file part and infile), written in the file
+/// with relative path `from_rel`, resolves to some target by the rules of [`resolve_resolved`].
+pub fn link_resolves(
+    vault: &Vault,
+    from_rel: Option<&str>,
+    kind: RefKind,
+    file: &str,
+    infile: Option<&str>,
+) -> bool {
+    let files = files_for_link_from(vault, from_rel, file);
+    match kind {
+        RefKind::WikiFile | RefKind::MdFile => !files.is_empty(),
+        RefKind::WikiHeading | RefKind::MdHeading | RefKind::WikiBlock | RefKind::MdBlock => {
+            let key = infile_key(infile.unwrap_or(""));
+            let is_block = matches!(kind, RefKind::WikiBlock | RefKind::MdBlock);
+            files.into_iter().filter_map(|f| vault.doc(f)).any(|doc| {
+                if is_block {
+                    doc.block_ids.iter().any(|b| infile_key(&b.index) == key)
+                } else {
+                    doc.headings.iter().any(|h| infile_key(&h.text) == key)
+                }
+            })
+        }
+        RefKind::Tag | RefKind::Footnote | RefKind::LinkRef => false,
+    }
 }
 
 /// Targets a reference points at (`main`'s `select_referenceables_for_reference`): resolved
@@ -442,10 +517,13 @@ pub(crate) const PAR_REFS_MIN: usize = 4096;
 // Backlinks
 // ---------------------------------------------------------------------------------------------
 
+/// Links pointing at the target named by `refname_path` (+ `infile`). `resolved`: the target
+/// is an existing file (or one of its headings / blocks), not an unresolved link text.
 fn links_matching<'a>(
     vault: &'a Vault,
     refname_path: &'a str,
     infile: Option<(&'a str, bool)>,
+    resolved: bool,
 ) -> impl Iterator<Item = RefLoc> + 'a {
     let key = last_segment(refname_path).to_lowercase();
     let infile = infile.map(|(s, block)| (infile_key(s), block));
@@ -457,14 +535,23 @@ fn links_matching<'a>(
             let Some(r) = vault.reference(*loc) else {
                 return false;
             };
+            // Resolved targets resolve `./` / `../` links from the linking note (#46).
+            let file_ok = |r: &Reference| match resolved {
+                true => link_matches_file(
+                    vault.entry(loc.file).map(|e| e.rel.as_str()),
+                    &r.file,
+                    refname_path,
+                ),
+                false => matches_path_or_file(&r.file, refname_path),
+            };
             match &infile {
                 // file / unresolved-file targets: every link kind
-                None => r.kind.is_link() && matches_path_or_file(&r.file, refname_path),
+                None => r.kind.is_link() && file_ok(r),
                 // Fix (#153): heading targets take heading links, block targets block links.
                 Some((k, block)) => {
                     is_infile_link(r.kind)
                         && matches!(r.kind, RefKind::WikiBlock | RefKind::MdBlock) == *block
-                        && matches_path_or_file(&r.file, refname_path)
+                        && file_ok(r)
                         && infile_key(r.infile.as_deref().unwrap_or("")) == *k
                 }
             }
@@ -476,21 +563,25 @@ fn links_matching<'a>(
 pub fn references_to(vault: &Vault, target: &Target) -> Vec<RefLoc> {
     let mut out: Vec<RefLoc> = match target {
         Target::File(f) => match vault.entry(*f) {
-            Some(e) => links_matching(vault, &e.rel, None).collect(),
+            Some(e) => links_matching(vault, &e.rel, None, true).collect(),
             None => vec![],
         },
         Target::Heading(f, i) => match (
             vault.entry(*f),
             vault.doc(*f).and_then(|d| d.headings.get(*i)),
         ) {
-            (Some(e), Some(h)) => links_matching(vault, &e.rel, Some((&h.text, false))).collect(),
+            (Some(e), Some(h)) => {
+                links_matching(vault, &e.rel, Some((&h.text, false)), true).collect()
+            }
             _ => vec![],
         },
         Target::Block(f, i) => match (
             vault.entry(*f),
             vault.doc(*f).and_then(|d| d.block_ids.get(*i)),
         ) {
-            (Some(e), Some(b)) => links_matching(vault, &e.rel, Some((&b.index, true))).collect(),
+            (Some(e), Some(b)) => {
+                links_matching(vault, &e.rel, Some((&b.index, true)), true).collect()
+            }
             _ => vec![],
         },
         Target::Tag(f, i) => match vault.doc(*f).and_then(|d| d.tags.get(*i)) {
@@ -527,12 +618,12 @@ pub fn references_to(vault: &Vault, target: &Target) -> Vec<RefLoc> {
                 .collect(),
             None => vec![],
         },
-        Target::UnresolvedFile { text } => links_matching(vault, text, None).collect(),
+        Target::UnresolvedFile { text } => links_matching(vault, text, None, false).collect(),
         Target::UnresolvedHeading { file, heading } => {
-            links_matching(vault, file, Some((heading, false))).collect()
+            links_matching(vault, file, Some((heading, false)), false).collect()
         }
         Target::UnresolvedBlock { file, index } => {
-            links_matching(vault, file, Some((index, true))).collect()
+            links_matching(vault, file, Some((index, true)), false).collect()
         }
     };
     sort_newest_first(vault, &mut out);

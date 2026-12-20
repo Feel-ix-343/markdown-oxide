@@ -9,7 +9,7 @@ use std::time::SystemTime;
 
 use chrono::{Duration, NaiveDate};
 use nucleo_matcher::pattern::Pattern;
-use nucleo_matcher::Utf32Str;
+use nucleo_matcher::{Matcher, Utf32Str};
 use rayon::prelude::*;
 use regex::Regex;
 use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
@@ -246,8 +246,8 @@ impl LinkCompleter<'_> {
                 })
             }
             LinkCompleter::Wiki(w) => {
-                // `link_filenames_only` applies to markdown links only, as on `main`: the
-                // Zettelkasten e2e tests (non-ignored) pin wikilinks keeping `#heading`.
+                // `link_filenames_only` for wikilinks is applied by the caller (headings
+                // become `[[File|Heading]]`; block links keep `#^id`).
                 let formatted = if settings.include_md_extension_wikilink {
                     match refname.find('#') {
                         Some(pos) => {
@@ -316,19 +316,9 @@ fn file_stem(cx: &Cx, file: FileId) -> Option<String> {
     Some(cx.ctx.vault.path(file)?.file_stem()?.to_str()?.to_string())
 }
 
-/// `main`'s `relative_date_string`.
+/// `main`'s `relative_date_string`: the relative name shared with the date commands (#420).
 fn relative_date_string(date: NaiveDate) -> Option<String> {
-    let today = chrono::Local::now().date_naive();
-    if today == date {
-        return Some("today".to_string());
-    }
-    match (date - today).num_days() {
-        1 => Some("tomorrow".to_string()),
-        2..=7 => Some(format!("next {}", date.format("%A"))),
-        -1 => Some("yesterday".to_string()),
-        -7..=-1 => Some(format!("last {}", date.format("%A"))),
-        _ => None,
-    }
+    crate::daily::relative_name(chrono::Local::now().date_naive(), date)
 }
 
 /// `date.format(fmt).to_string()` without panicking on an invalid format string.
@@ -340,7 +330,10 @@ fn format_date(date: NaiveDate, fmt: &str) -> Option<String> {
 
 impl DailyNote {
     fn relative_name(&self, cx: &Cx) -> Option<String> {
-        let date = NaiveDate::parse_from_str(&self.ref_name, &cx.ctx.settings.dailynote).ok()?;
+        // Daily notes are linked by name; the format may also hold folders (#541).
+        let date =
+            NaiveDate::parse_from_str(&self.ref_name, cx.ctx.settings.daily_note_name_format())
+                .ok()?;
         relative_date_string(date)
     }
 
@@ -352,7 +345,8 @@ impl DailyNote {
             _ => return None,
         };
         let filename = filename.replace(".md", "");
-        let date = NaiveDate::parse_from_str(&filename, &cx.ctx.settings.dailynote).ok()?;
+        let date =
+            NaiveDate::parse_from_str(&filename, cx.ctx.settings.daily_note_name_format()).ok()?;
         let relative = relative_date_string(date)?;
         Some(DailyNote {
             match_string: format!("{relative}: {filename}"),
@@ -362,7 +356,7 @@ impl DailyNote {
     }
 
     fn from_date(cx: &Cx, date: NaiveDate) -> Option<DailyNote> {
-        let ref_name = format_date(date, &cx.ctx.settings.dailynote)?;
+        let ref_name = format_date(date, cx.ctx.settings.daily_note_name_format())?;
         let match_string = format!("{}: {}", relative_date_string(date)?, ref_name);
         Some(DailyNote {
             match_string,
@@ -542,8 +536,23 @@ impl LinkCompletion {
                 )
             }
             LinkCompleter::Wiki(_) => {
+                let mut refname = refname;
                 let display = match self {
                     LinkCompletion::Alias { alias, .. } => Some(format!("${{1:{alias}}}")),
+                    // `link_filenames_only`: complete by heading but link the file, keeping
+                    // the heading as display text (as markdown links do).
+                    LinkCompletion::Heading { file, idx, .. }
+                        if cx.ctx.settings.link_filenames_only =>
+                    {
+                        if let Some(pos) = refname.find('#') {
+                            refname = &refname[..pos];
+                        }
+                        cx.ctx
+                            .vault
+                            .doc(*file)
+                            .and_then(|d| d.headings.get(*idx))
+                            .map(|h| format!("${{1:{}}}", h.text))
+                    }
                     _ => None,
                 };
                 (
@@ -965,7 +974,7 @@ fn link_snapshot(cx: &Cx) -> Arc<LinkSnap> {
     st.unresolved_dirty = Some(HashSet::default());
 
     let today = chrono::Local::now().date_naive();
-    let mut days: Vec<DayCand> = (-7..=7)
+    let mut days: Vec<DayCand> = (-8..=8)
         .filter_map(|i| today.checked_add_signed(Duration::try_days(i)?))
         .filter_map(|date| DailyNote::from_date(cx, date))
         .map(|d| DayCand {
@@ -1005,10 +1014,35 @@ fn link_snapshot(cx: &Cx) -> Arc<LinkSnap> {
     snap
 }
 
+/// The folder of `file` from the vault root (`Limits` for `Limits/Pullback.md`), if any.
+fn folder_of(vault: &Vault, file: FileId) -> Option<&str> {
+    let rel = &vault.entry(file)?.rel;
+    rel.rsplit_once('/')
+        .map(|(folder, _)| folder)
+        .filter(|f| !f.is_empty())
+}
+
+/// Folder-qualified typing (#80/#408) changes the match string (and so the refname) of file,
+/// heading and block candidates to their path from the vault root.
+fn is_qualifiable(kind: CandKind) -> bool {
+    matches!(kind, CandKind::File | CandKind::Heading | CandKind::Block)
+}
+
+fn qualify(c: &mut LinkCompletion, folder: &str) {
+    if let LinkCompletion::File { match_string, .. }
+    | LinkCompletion::Heading { match_string, .. }
+    | LinkCompletion::Block { match_string, .. } = c
+    {
+        *match_string = format!("{folder}/{match_string}");
+    }
+}
+
 /// The best `MAX_ITEMS` link candidates for `filter` as `(candidate, sortText)`: exactly
-/// `main`'s `fuzzy_match(filter, link_completions()).take(20)` (stable sort by score, so
-/// ties keep candidate order), without building or sorting the full candidate list.
-fn ranked_completions(cx: &Cx, filter: &str) -> Vec<(LinkCompletion, String)> {
+/// `main`'s `fuzzy_match(filter, link_completions()).take(20)` (sorted by score, then match
+/// string; equal strings keep candidate order), without building or sorting the full
+/// candidate list. `qualified`: file, heading and block candidates are matched (and named)
+/// by their path from the vault root.
+fn ranked_completions(cx: &Cx, filter: &str, qualified: bool) -> Vec<(LinkCompletion, String)> {
     let vault = cx.ctx.vault;
     let snap = link_snapshot(cx);
 
@@ -1031,6 +1065,7 @@ fn ranked_completions(cx: &Cx, filter: &str) -> Vec<(LinkCompletion, String)> {
         (!d.in_files && d.in_unresolved.iter().all(|t| Some(*t) == excluded))
             .then_some(&d.completion)
     };
+    let folder = |f: FileId| qualified.then(|| folder_of(vault, f)).flatten();
 
     // Candidate index: (segment << 32) | position; segments are the files in order, then
     // the unresolved targets, then the days.
@@ -1038,92 +1073,104 @@ fn ranked_completions(cx: &Cx, filter: &str) -> Vec<(LinkCompletion, String)> {
     let (seg_unresolved, seg_days) = (n_files, n_files + 1);
     let index = |seg: u64, i: usize| (seg << 32) | i as u64;
 
-    let top: Vec<(u32, u64)> = match matcher::pattern(filter, &cx.ctx.settings.case_matching) {
-        // No atoms: every candidate matches with score 0, in candidate order.
-        None => {
-            let files = snap
-                .files
-                .iter()
-                .enumerate()
-                .flat_map(|(si, (_, fc))| (0..fc.refs.len()).map(move |i| index(si as u64, i)));
-            let unres = (0..snap.unresolved.len())
-                .filter(|&i| unresolved(i).is_some())
-                .map(|i| index(seg_unresolved, i));
-            let days = (0..snap.days.len())
-                .filter(|&i| day(i).is_some())
-                .map(|i| index(seg_days, i));
-            files
-                .chain(unres)
-                .chain(days)
-                .take(MAX_ITEMS)
-                .map(|i| (0, i))
-                .collect()
+    // No atoms: every candidate matches with score 0 (then ordered by match string).
+    let pattern = matcher::pattern(filter, &cx.ctx.settings.case_matching);
+    let pattern = pattern.as_ref();
+    fn score_of(
+        pattern: Option<&Pattern>,
+        m: &mut Matcher,
+        buf: &mut Vec<char>,
+        s: &str,
+    ) -> Option<u32> {
+        match pattern {
+            Some(p) => p.score(Utf32Str::new(s, buf), m),
+            None => Some(0),
         }
-        Some(pattern) => {
-            let files = snap
-                .files
-                .par_iter()
-                .enumerate()
-                .fold(
-                    || TopK::new(MAX_ITEMS),
-                    |mut top, (si, (_, fc))| {
-                        matcher::with_matcher(|m, buf| {
-                            for (i, s) in fc.strs().enumerate() {
-                                if let Some(score) = pattern.score(Utf32Str::new(s, buf), m) {
+    }
+
+    let files = snap
+        .files
+        .par_iter()
+        .enumerate()
+        .fold(
+            || TopK::new(MAX_ITEMS),
+            |mut top, (si, (f, fc))| {
+                let folder = folder(*f);
+                matcher::with_matcher(|m, buf| {
+                    let mut qualified_buf = String::new();
+                    for (i, (s, r)) in fc.strs().zip(&fc.refs).enumerate() {
+                        match folder.filter(|_| is_qualifiable(r.kind)) {
+                            Some(folder) => {
+                                qualified_buf.clear();
+                                qualified_buf.push_str(folder);
+                                qualified_buf.push('/');
+                                qualified_buf.push_str(s);
+                                if let Some(score) = score_of(pattern, m, buf, &qualified_buf) {
                                     if top.wants(score) {
-                                        top.push(score, index(si as u64, i));
+                                        top.push_owned(score, &qualified_buf, index(si as u64, i));
                                     }
                                 }
                             }
-                        });
-                        top
-                    },
-                )
-                .reduce(|| TopK::new(MAX_ITEMS), TopK::merge);
-            fn score_range<'a>(
-                pattern: &Pattern,
-                seg: u64,
-                range: std::ops::Range<usize>,
-                get: &dyn Fn(usize) -> Option<&'a LinkCompletion>,
-            ) -> TopK {
-                matcher::with_matcher(|m, buf| {
-                    let mut top = TopK::new(MAX_ITEMS);
-                    for i in range {
-                        let Some(c) = get(i) else { continue };
-                        if let Some(score) = pattern.score(Utf32Str::new(c.match_string(), buf), m)
-                        {
-                            if top.wants(score) {
-                                top.push(score, (seg << 32) | i as u64);
+                            None => {
+                                if let Some(score) = score_of(pattern, m, buf, s) {
+                                    if top.wants(score) {
+                                        top.push(score, s, index(si as u64, i));
+                                    }
+                                }
                             }
                         }
                     }
-                    top
-                })
+                });
+                top
+            },
+        )
+        .reduce(|| TopK::new(MAX_ITEMS), TopK::merge);
+    fn score_range<'a>(
+        pattern: Option<&Pattern>,
+        seg: u64,
+        range: std::ops::Range<usize>,
+        get: &dyn Fn(usize) -> Option<&'a LinkCompletion>,
+    ) -> TopK<'a> {
+        matcher::with_matcher(|m, buf| {
+            let mut top = TopK::new(MAX_ITEMS);
+            for i in range {
+                let Some(c) = get(i) else { continue };
+                let s = c.match_string();
+                if let Some(score) = score_of(pattern, m, buf, s) {
+                    if top.wants(score) {
+                        top.push(score, s, (seg << 32) | i as u64);
+                    }
+                }
             }
-            const CHUNK: usize = 2048;
-            let n_unres = snap.unresolved.len();
-            let unres = (0..n_unres.div_ceil(CHUNK))
-                .into_par_iter()
-                .map(|c| {
-                    score_range(
-                        &pattern,
-                        seg_unresolved,
-                        c * CHUNK..((c + 1) * CHUNK).min(n_unres),
-                        &unresolved,
-                    )
-                })
-                .reduce(|| TopK::new(MAX_ITEMS), TopK::merge);
-            let days = score_range(&pattern, seg_days, 0..snap.days.len(), &day);
-            files.merge(unres).merge(days).into_sorted()
-        }
-    };
+            top
+        })
+    }
+    const CHUNK: usize = 2048;
+    let n_unres = snap.unresolved.len();
+    let unres = (0..n_unres.div_ceil(CHUNK))
+        .into_par_iter()
+        .map(|c| {
+            score_range(
+                pattern,
+                seg_unresolved,
+                c * CHUNK..((c + 1) * CHUNK).min(n_unres),
+                &unresolved,
+            )
+        })
+        .reduce(|| TopK::new(MAX_ITEMS), TopK::merge);
+    let days = score_range(pattern, seg_days, 0..snap.days.len(), &day);
+    let top = files.merge(unres).merge(days).into_sorted();
 
     top.into_iter()
         .filter_map(|(score, idx)| {
             let (seg, i) = (idx >> 32, (idx & 0xffff_ffff) as usize);
             let c = if seg < n_files {
                 let (f, fc) = &snap.files[seg as usize];
-                fc.completion(cx, *f, i)?
+                let mut c = fc.completion(cx, *f, i)?;
+                if let Some(folder) = folder(*f) {
+                    qualify(&mut c, folder);
+                }
+                c
             } else if seg == seg_unresolved {
                 unresolved(i)?.clone()
             } else {
@@ -1155,7 +1202,16 @@ pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Vec<CompletionItem> {
     let ranked: Vec<(LinkCompletion, String)> = match lc {
         // Empty `[[`: recent files instead of matching.
         LinkCompleter::Wiki(w) if w.cmp_text.is_empty() => recent_completions(cx),
-        _ => ranked_completions(cx, &filter),
+        // A folder-qualified query (`[[Limits/Pu`) matches and inserts notes by their path
+        // from the vault root; only once a name follows the last `/` (#80/#408).
+        LinkCompleter::Wiki(w) => {
+            let qualified = w
+                .cmp_text
+                .rsplit_once('/')
+                .is_some_and(|(_, name)| !name.is_empty());
+            ranked_completions(cx, &filter, qualified)
+        }
+        LinkCompleter::Md(_) => ranked_completions(cx, &filter, false),
     };
 
     let mut ranked = ranked;

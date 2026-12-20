@@ -648,11 +648,12 @@ fn code_filtering_respects_options() {
         &ParseOptions {
             references_in_codeblocks: true,
             tags_in_codeblocks: false,
+            ..Default::default()
         },
     );
-    // main: tag *references* follow references_in_codeblocks, tag targets follow
-    // tags_in_codeblocks.
-    assert_eq!(ref_texts(&refs), vec!["a", "b", "c", "#t", "#u"]);
+    // Tag uses and tag targets both follow tags_in_codeblocks (main 5727a02b; tag uses used
+    // to follow references_in_codeblocks).
+    assert_eq!(ref_texts(&refs), vec!["a", "b", "c"]);
     assert!(refs.tags.is_empty());
 
     let tags = parse(
@@ -661,9 +662,10 @@ fn code_filtering_respects_options() {
         &ParseOptions {
             references_in_codeblocks: false,
             tags_in_codeblocks: true,
+            ..Default::default()
         },
     );
-    assert_eq!(ref_texts(&tags), vec!["b"]);
+    assert_eq!(ref_texts(&tags), vec!["b", "#t", "#u"]);
     assert_eq!(
         tags.tags
             .iter()
@@ -1396,6 +1398,7 @@ fn never_panics_on_garbage() {
         let opts = ParseOptions {
             references_in_codeblocks: rng.next() % 2 == 0,
             tags_in_codeblocks: rng.next() % 2 == 0,
+            ..Default::default()
         };
         let doc = parse(&s, "stem", &opts);
         // Every range must be convertible back into the text.
@@ -1660,6 +1663,11 @@ fn parallel_parse_equals_serial_parse() {
             ParseOptions {
                 references_in_codeblocks: true,
                 tags_in_codeblocks: true,
+                ..Default::default()
+            },
+            ParseOptions {
+                max_indexed_lines: 40,
+                ..Default::default()
             },
         ] {
             let serial = super::parse_impl(text.as_str().into(), "stem", &opts, false);
@@ -1668,4 +1676,27 @@ fn parallel_parse_equals_serial_parse() {
             assert_eq!(serial, parse(&text, "stem", &opts));
         }
     }
+}
+
+#[test]
+fn max_indexed_lines_parses_only_the_first_lines() {
+    let text = format!(
+        "{}[[inside cap]] #in\n[[outside cap]] #out\n# Late\n",
+        "plain line\n".repeat(99)
+    );
+    let opts = ParseOptions {
+        max_indexed_lines: 100,
+        ..Default::default()
+    };
+    let doc = parse(&text, "long", &opts);
+    assert_eq!(ref_texts(&doc), vec!["inside cap", "#in"]);
+    assert!(doc.headings.is_empty());
+    // The whole text stays available (previews, line access).
+    assert_eq!(&*doc.text, text.as_str());
+    assert_eq!(doc.len_lines(), 103);
+    assert_eq!(doc.references[0].range.start.line, 99);
+    // 0 = every line.
+    let all = parse(&text, "long", &ParseOptions::default());
+    assert_eq!(all.references.len(), 4);
+    assert_eq!(all.headings.len(), 1);
 }

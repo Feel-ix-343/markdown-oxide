@@ -929,12 +929,16 @@ fn bug_tags_in_codeblocks_true_counts_no_uses() {
     let items = items_of(&steps.last().unwrap().resp);
     let item = find_item(&items, "functor-law");
     assert_eq!(item["labelDetails"], json!({"detail": "1 reference"}));
+    // rewrite/v2: backlinks section in v2's grouped format (harness `expected_backlinks`).
+    let (l, c) = pos_of(&cs, "#functor-law");
     assert_eq!(
         item["documentation"]["value"],
-        json!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Code snippets`: `-- #functor-law is not a tag here\n`")
+        json!(format!(
+            "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n{}",
+            expected_backlinks(s.root(), &[("Code snippets.md".to_string(), l)])
+        ))
     );
     s.open("Code snippets.md");
-    let (l, c) = pos_of(&cs, "#functor-law");
     let r = s.references("Code snippets.md", (l, c + 3));
     assert_eq!(
         locations(&s, &r),

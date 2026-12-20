@@ -271,17 +271,62 @@ fn insert_and_lookups() {
     assert_eq!(v.tag_names(), vec!["t", "t/x"]);
     assert_eq!(v.ref_text_count(RefKind::WikiFile, "beta", a), 1);
     assert_eq!(v.ref_text_count(RefKind::MdFile, "Beta", a), 1);
-    assert_eq!(v.ref_text_count(RefKind::WikiFile, "Beta", a), 0);
+    // Wikilinks and markdown links to the same text count together (main 9f27071e).
+    assert_eq!(v.ref_text_count(RefKind::WikiFile, "Beta", a), 1);
+    assert_eq!(v.ref_text_count(RefKind::WikiHeading, "Beta", a), 0);
     assert_eq!(v.distinct_link_texts().len(), 3);
     assert!(v.is_resolved_name("dir/Alpha"));
     assert!(v.is_resolved_name("Alpha"));
     assert!(v.is_resolved_name("Alpha#H"));
-    assert!(!v.is_resolved_name("alpha"));
+    // Resolution rules, not main's old case-sensitive refname set (main 83709466).
+    assert!(v.is_resolved_name("alpha"));
+    assert!(v.is_resolved_name("alpha#h"));
+    assert!(!v.is_resolved_name("Alpha#Nope"));
+    assert!(!v.is_resolved_name("Alpha#^h"));
     // Path links are normalized like resolution does (main compared the raw text).
     assert!(v.is_resolved_name("./dir/Alpha"));
     assert!(v.is_resolved_name("/dir/Alpha#H"));
     assert!(!v.is_resolved_name("./dir/alpha"));
     assert!(!v.is_resolved_name("./other/Alpha"));
+}
+
+#[test]
+fn relative_links_resolve_from_the_linking_note() {
+    let mut v = vault();
+    let kick = v.insert_parsed(
+        &p("Projects/Work/Meetings/Kickoff"),
+        D::new(
+            "Kickoff",
+            "[a](./Agenda.md) [r](../Roadmap.md) [x](./Roadmap.md)\n",
+        )
+        .md("a", "./Agenda.md")
+        .md("r", "../Roadmap.md")
+        .md("x", "./Roadmap.md")
+        .build(),
+        t(1),
+    );
+    v.insert_parsed(
+        &p("Projects/Work/Meetings/Agenda"),
+        D::new("Agenda", "").build(),
+        t(1),
+    );
+    v.insert_parsed(
+        &p("Projects/Work/Roadmap"),
+        D::new("Roadmap", "").build(),
+        t(1),
+    );
+    v.insert_parsed(&p("Roadmap"), D::new("Roadmap", "").build(), t(1));
+    assert!(v.is_resolved_name("./Agenda"));
+    assert!(v.is_resolved_name("../Roadmap"));
+    // Strict: `./Roadmap` from Meetings/ does not also match a root (or any other) Roadmap.
+    assert!(!v.is_resolved_name("./Roadmap"));
+    let unresolved: Vec<&str> = v
+        .unresolved_link_texts()
+        .into_iter()
+        .map(|l| v.reference(l).unwrap().text.as_str())
+        .collect();
+    assert_eq!(unresolved, vec!["./Roadmap"]);
+    let _ = kick;
 }
 
 #[test]
@@ -487,6 +532,12 @@ const LINKS: &[&str] = &[
     "note one",
     "ghost",
     "dir/ghost",
+    // relative links (#46), resolved from the linking note's folder
+    "./a",
+    "../a",
+    "./C",
+    "../dir/C",
+    "./y/b",
 ];
 const HEADINGS: &[&str] = &["H", "Two Words", "two words", "Other"];
 const TAGS: &[&str] = &["t", "t/x", "t/x/y", "u", "tx"];

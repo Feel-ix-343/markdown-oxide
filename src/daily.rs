@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Result};
 use chrono::offset::Local;
-use chrono::{Days, NaiveDate, NaiveDateTime};
+use chrono::{Datelike, Days, Months, NaiveDate, NaiveDateTime, Weekday};
 
 use crate::config::Settings;
 
@@ -69,14 +69,108 @@ fn try_format(item: impl Display) -> Option<String> {
     Some(s)
 }
 
+/// How far `next <weekday>` / `last <weekday>` reach: 2 to 8 days, so every weekday has one
+/// of each (tomorrow's weekday is `next` at +8, #420).
+const WEEKDAY_WINDOW: std::ops::RangeInclusive<i64> = 2..=8;
+
+/// The relative name of `date` seen from `today`, shared by daily-note completion and the
+/// workspace commands of the same names (#420): `today`, `tomorrow`, `yesterday`,
+/// `next <Weekday>` (2..=8 days ahead), `last <Weekday>` (2..=8 days back).
+pub fn relative_name(today: NaiveDate, date: NaiveDate) -> Option<String> {
+    match (date - today).num_days() {
+        0 => Some("today".to_string()),
+        1 => Some("tomorrow".to_string()),
+        -1 => Some("yesterday".to_string()),
+        n if WEEKDAY_WINDOW.contains(&n) => Some(format!("next {}", date.format("%A"))),
+        n if WEEKDAY_WINDOW.contains(&-n) => Some(format!("last {}", date.format("%A"))),
+        _ => None,
+    }
+}
+
+const WEEKDAYS: [Weekday; 7] = [
+    Weekday::Mon,
+    Weekday::Tue,
+    Weekday::Wed,
+    Weekday::Thu,
+    Weekday::Fri,
+    Weekday::Sat,
+    Weekday::Sun,
+];
+
+/// A weekday by its English name or three-letter abbreviation (lowercase input).
+fn parse_weekday(word: &str) -> Option<Weekday> {
+    WEEKDAYS.into_iter().find(|wd| {
+        let full = NaiveDate::from_isoywd_opt(2024, 1, *wd)
+            .map(|d| d.format("%A").to_string().to_lowercase())
+            .unwrap_or_default();
+        word == full || (word.len() == 3 && full.starts_with(word))
+    })
+}
+
+/// Digits, `a`/`an`, or a number word up to twelve.
+fn parse_count(word: &str) -> Option<u32> {
+    const WORDS: [&str; 13] = [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve",
+    ];
+    match word {
+        "a" | "an" => Some(1),
+        _ => word
+            .parse()
+            .ok()
+            .or_else(|| WORDS.iter().position(|w| *w == word).map(|n| n as u32)),
+    }
+}
+
+/// The relative phrases the server defines itself, seen from `today`: the names of
+/// [`relative_name`], a bare weekday (the next one on or after today) and
+/// `in <n> day(s)/week(s)/month(s)/year(s)`. Other phrases are left to fuzzydate.
+pub fn parse_relative_phrase(today: NaiveDate, input: &str) -> Option<NaiveDate> {
+    let input = input.trim().to_lowercase();
+    let words: Vec<&str> = input.split_whitespace().collect();
+    let first_on_or_after = |start: i64, wd: Weekday| {
+        (start..start + 7)
+            .filter_map(|k| today.checked_add_signed(chrono::Duration::try_days(k)?))
+            .find(|d| d.weekday() == wd)
+    };
+    let last_on_or_before = |start: i64, wd: Weekday| {
+        (start..start + 7)
+            .filter_map(|k| today.checked_sub_signed(chrono::Duration::try_days(k)?))
+            .find(|d| d.weekday() == wd)
+    };
+    match words.as_slice() {
+        ["today"] => Some(today),
+        ["tomorrow"] => today.checked_add_days(Days::new(1)),
+        ["yesterday"] => today.checked_sub_days(Days::new(1)),
+        [word] => first_on_or_after(0, parse_weekday(word)?),
+        ["next", word] => first_on_or_after(*WEEKDAY_WINDOW.start(), parse_weekday(word)?),
+        ["last", word] => last_on_or_before(*WEEKDAY_WINDOW.start(), parse_weekday(word)?),
+        ["in", count, unit] => {
+            let n = parse_count(count)?;
+            match unit.trim_end_matches('s') {
+                "day" => today.checked_add_days(Days::new(n as u64)),
+                "week" => today.checked_add_days(Days::new(7 * n as u64)),
+                "month" => today.checked_add_months(Months::new(n)),
+                "year" => today.checked_add_months(Months::new(n.checked_mul(12)?)),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 /// LSP `jump` resolution (`main`'s commands::jump): None -> now; a relative directive -> that
-/// day; anything else -> fuzzydate.
+/// day; one of the server's own relative phrases ([`parse_relative_phrase`]) -> that day;
+/// anything else -> fuzzydate.
 pub fn resolve_moment(directive: Option<&str>) -> Option<DailyMoment> {
     match directive {
         None => Some(DailyMoment::DateTime(Local::now().naive_local())),
         Some(s) => match parse_relative_directive(s) {
             Some(offset) => offset_date(offset).map(DailyMoment::Date),
-            None => fuzzydate::parse(s).ok().map(DailyMoment::DateTime),
+            None => match parse_relative_phrase(Local::now().date_naive(), s) {
+                Some(date) => Some(DailyMoment::Date(date)),
+                None => fuzzydate::parse(s).ok().map(DailyMoment::DateTime),
+            },
         },
     }
 }
@@ -117,6 +211,14 @@ pub fn date_to_path(date: NaiveDate, dailynote_format: &str, folder: &Path) -> O
 /// True if `filename` (without `.md`) parses with the daily note format (`main`'s daily.rs).
 pub fn filename_is_formatted(settings: &Settings, filename: &str) -> bool {
     NaiveDate::parse_from_str(filename, &settings.dailynote).is_ok()
+}
+
+/// The date of a daily note linked by `filename`: either its name in the name part of the
+/// format (`main`'s `daily_note_date`, #541), or its full folder-qualified form.
+pub fn daily_note_date(settings: &Settings, filename: &str) -> Option<NaiveDate> {
+    NaiveDate::parse_from_str(filename, settings.daily_note_name_format())
+        .or_else(|_| NaiveDate::parse_from_str(filename, &settings.dailynote))
+        .ok()
 }
 
 /// Date of a daily note file name (`.md` optional).
@@ -166,10 +268,60 @@ mod tests {
         assert_eq!(parse_relative_directive(""), None);
     }
 
+    fn d(s: &str) -> NaiveDate {
+        NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap()
+    }
+
+    #[test]
+    fn names_and_commands_agree() {
+        let sunday = d("2026-12-20");
+        for k in -10..=10 {
+            let date = sunday + chrono::Duration::days(k);
+            if let Some(name) = relative_name(sunday, date) {
+                assert_eq!(parse_relative_phrase(sunday, &name), Some(date), "{name}");
+            }
+        }
+        assert_eq!(
+            relative_name(sunday, d("2026-12-28")).unwrap(),
+            "next Monday"
+        );
+        assert_eq!(
+            relative_name(sunday, d("2026-12-12")).unwrap(),
+            "last Saturday"
+        );
+        assert_eq!(relative_name(sunday, d("2026-12-29")), None);
+        assert_eq!(relative_name(sunday, d("2026-12-11")), None);
+    }
+
+    #[test]
+    fn bare_weekday_and_in_phrases() {
+        let sunday = d("2026-12-20");
+        assert_eq!(parse_relative_phrase(sunday, "sunday"), Some(sunday));
+        assert_eq!(
+            parse_relative_phrase(sunday, "Friday"),
+            Some(d("2026-12-25"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "in 3 days"),
+            Some(d("2026-12-23"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "in two weeks"),
+            Some(d("2027-01-03"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "in a month"),
+            Some(d("2027-01-20"))
+        );
+        assert_eq!(parse_relative_phrase(sunday, "in 3 fortnights"), None);
+        assert_eq!(parse_relative_phrase(sunday, "bogus words"), None);
+        assert_eq!(parse_relative_phrase(sunday, "this friday"), None);
+    }
+
     #[test]
     fn test_string_to_file() {
         let moment = resolve_moment(Some("today")).unwrap();
-        assert!(matches!(moment, DailyMoment::DateTime(_)));
+        assert!(matches!(moment, DailyMoment::Date(_)));
         let root = std::fs::canonicalize("./").unwrap();
         let path = note_path(&root, &moment.format("%Y-%m-%d").unwrap());
         assert!(path.to_string_lossy().ends_with(".md"));
@@ -185,6 +337,10 @@ mod tests {
         );
         assert!(matches!(
             resolve_moment(None),
+            Some(DailyMoment::DateTime(_))
+        ));
+        assert!(matches!(
+            resolve_moment(Some("next week")),
             Some(DailyMoment::DateTime(_))
         ));
         assert_eq!(resolve_moment(Some("not a date at all")), None);

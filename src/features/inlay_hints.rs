@@ -30,13 +30,14 @@ pub fn inlay_hints(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<InlayHint
             };
             let preview = text.trim();
             let preview = preview.get(0..preview.rfind('^')?)?.trim();
-            // Byte-based cut as on `main` (a cut inside a char falls back to the full text).
+            // `partial = N` keeps the first N characters (not bytes) and adds `...` only when
+            // the block is longer (main e9f1f41b).
             let preview = match ctx.settings.block_transclusion_length {
-                EmbeddedBlockTransclusionLength::Partial(x) => preview.get(0..=x),
-                EmbeddedBlockTransclusionLength::Full => None,
-            }
-            .map(|it| format!("{it}..."))
-            .unwrap_or_else(|| preview.to_string());
+                EmbeddedBlockTransclusionLength::Partial(x) if preview.chars().count() > x => {
+                    format!("{}...", preview.chars().take(x).collect::<String>())
+                }
+                _ => preview.to_string(),
+            };
             Some(InlayHint {
                 position: Position {
                     line: r.range.start.line,
@@ -84,7 +85,13 @@ mod tests {
         tv.settings.block_transclusion_length = EmbeddedBlockTransclusionLength::Partial(2);
         assert_eq!(
             labels(inlay_hints(&tv.ctx(), &p, all).unwrap()),
-            vec![(Position::new(0, 11), "the...".to_string())]
+            vec![(Position::new(0, 11), "th...".to_string())]
+        );
+        // Characters, not bytes; no `...` when nothing is cut.
+        tv.settings.block_transclusion_length = EmbeddedBlockTransclusionLength::Partial(14);
+        assert_eq!(
+            labels(inlay_hints(&tv.ctx(), &p, all).unwrap()),
+            vec![(Position::new(0, 11), "the block text".to_string())]
         );
         tv.settings.block_transclusion = false;
         assert!(inlay_hints(&tv.ctx(), &p, all).is_none());
