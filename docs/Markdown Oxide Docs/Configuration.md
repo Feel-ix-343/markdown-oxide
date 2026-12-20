@@ -38,6 +38,11 @@ references_in_codeblocks = false
 # "Default Location for new notes" -- which is "" by default too. 
 new_file_folder_path = ""
 
+# Open a note in the editor after the server creates it, e.g. with the "Create File" code action
+# on an unresolved link. Set to false to stay in the current file. This needs an editor that
+# supports `window/showDocument` and `workspace/applyEdit`; otherwise the note is only created.
+open_created_notes = true
+
 
 # The folder for new daily notes: this is applied for the create file for unresolved link code action
 # as well as the Today, Tomorrow, Yesterday, and Daily... lsp commands (including relative directives like prev, next, +N, -N)
