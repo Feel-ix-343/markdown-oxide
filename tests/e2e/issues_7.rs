@@ -74,7 +74,6 @@ fn issue_591_same_file_heading_link_with_parens_resolves() {
 /// so the CLI does not block. The LSP `jump` path is covered by
 /// `layouts::dots_jump_today`.
 #[test]
-#[ignore = "BUG: cli::date_to_path uses with_extension(\"md\"), so `markdown-oxide daily` with dailynote %d.%m.%Y creates Daily/DD.MM.md; #610"]
 fn issue_610_cli_daily_keeps_dots_in_dailynote_format() {
     let vault = TempVault::from_fixture("obsidian_dots", "issue_610_cli");
     let before = today();

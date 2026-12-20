@@ -148,7 +148,6 @@ fn issue_230_append_heading_targets_existing_note_in_subfolder() {
 /// `dailynote = "%s"` (Unix timestamp, a valid chrono specifier). Wikilink
 /// completion must answer and the server must stay alive.
 #[test]
-#[ignore = "BUG: MDDailyNote::from_date formats a NaiveDate with the dailynote format via to_string(); %s needs a time, chrono returns fmt::Error and to_string panics, killing the server; #231"]
 fn issue_231_wikilink_completion_with_timestamp_dailynote_does_not_crash() {
     let rel = "Scratch 231.md";
     let text = "Links: [[Fun\n";

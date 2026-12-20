@@ -26,7 +26,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 |---|---|
 | Items reviewed | 502 (237 issues, 265 PRs) |
 | Problem reports | 264 |
-| — with a new test here | 29 rows → 42 new tests (21 passing regression tests, 21 known bugs) |
+| — with a new test here | 29 rows → 42 new tests (23 passing regression tests, 19 known bugs failing on `main`, checked in CI) |
 | — already reproduced by an existing test | 114 |
 | — counterpart/duplicate of another row (`see #M`) | 67 |
 | — not testable at LSP/CLI level | 54 |
@@ -216,7 +216,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 228 | issue | Allow configuration of the LSP client without a config file | not: feature request | — | — |
 | 229 | issue | I get allways version 0.24.0 | problem | no: release process (Cargo.toml version not bumped), not server code | — |
 | 230 | issue | Missing #target in link is created in a new file instead of current | problem | yes | issues_3::issue_230_append_heading_targets_existing_note_in_subfolder (known bug) |
-| 231 | issue | [Bug] Crash as soon as I try to autocomplete wikilinks | problem | yes | issues_3::issue_231_wikilink_completion_with_timestamp_dailynote_does_not_crash (known bug) |
+| 231 | issue | [Bug] Crash as soon as I try to autocomplete wikilinks | problem | yes | issues_3::issue_231_wikilink_completion_with_timestamp_dailynote_does_not_crash |
 | 232 | PR | fix: bump fuzzydate version | problem | no: see #204 | see #204 |
 | 233 | PR | Add fuzzy filtering to global symbol search | problem | yes | see #281 (issues_4::issue_281_workspace_symbols_are_filtered_by_query) |
 | 234 | PR | bump libc crate | not: dependency bump (loongarch build) | — | — |
@@ -508,7 +508,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 537 | PR | fix(vault): filter references overlapping code blocks (closed) | problem | yes | see #269 |
 | 538 | PR | Fix nested note links on Windows | problem | no: Windows path separators, cannot occur on Linux CI | see #274 |
 | 539 | PR | Ignore literal wiki markers split across code spans | problem | yes | see #269 |
-| 540 | issue | Create File code action and file rename truncate dotted note names | problem | yes | existing: patterns::create_file_keeps_dotted_name (known bug); existing: editing::rename_file_to_dotted_name (known bug) |
+| 540 | issue | Create File code action and file rename truncate dotted note names | problem | yes | existing: patterns::create_file_keeps_dotted_name; existing: editing::rename_file_to_dotted_name |
 | 541 | issue | Daily note completions break when the Obsidian daily format contains folders | problem | yes | existing: layouts::obsidian_existing_daily_note_gets_relative_label (known bug); existing: layouts::obsidian_today_completion_inserts_resolving_link (known bug); existing: layouts::obsidian_create_file_for_daily_link (known bug) |
 | 551 | issue | Is this repository still maintained? | not: question | — | — |
 | 569 | issue | VS Code extension fails to start: `command 'moxide.findReferences' already exists` | problem | no: VS Code extension client registers the command twice; server behaviour (advertising it) is correct | — |
@@ -543,7 +543,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 607 | PR | VS Code: stop registering moxide.findReferences twice | problem | no: VS Code extension client code | see #569 |
 | 608 | PR | Refresh the vault on didCreateFiles, didRenameFiles and didDeleteFiles | problem | yes | see #419 |
 | 609 | PR | Resolve URL-encoded heading links and escaped-pipe wikilinks | problem | yes | see #412, #418 |
-| 610 | issue | BUG: Dots in `dailynote` format | problem | yes | issues_7::issue_610_cli_daily_keeps_dots_in_dailynote_format (known bug); existing: layouts::dots_jump_today (known bug); existing: layouts::dots_create_daily_file (known bug) |
+| 610 | issue | BUG: Dots in `dailynote` format | problem | yes | issues_7::issue_610_cli_daily_keeps_dots_in_dailynote_format; existing: layouts::dots_jump_today; existing: layouts::dots_create_daily_file |
 | 611 | PR | fix: resolve subfolder links on Windows | problem | no: Windows path separators, cannot occur on Linux CI | see #274 |
 | 612 | PR | fix: keep dots in dailynote format names when building note paths | problem | yes | see #610 |
 | 613 | PR | test: end-to-end LSP test suite with a proof test per feature and CI | not: test suite | — | — |
