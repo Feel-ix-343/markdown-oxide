@@ -51,8 +51,23 @@ pub enum EmbeddedBlockTransclusionLength {
 }
 
 impl Settings {
+    /// The daily-note format of the note's file name. Obsidian formats may
+    /// contain folders (`YYYY/MM/YYYY-MM-DD`): the note is linked by its name,
+    /// the last component.
+    pub fn daily_note_name_format(&self) -> &str {
+        self.dailynote
+            .rsplit_once('/')
+            .map_or(self.dailynote.as_str(), |(_, name)| name)
+    }
+
     pub fn new(root_dir: &Path, capabilities: &ClientCapabilities) -> anyhow::Result<Settings> {
         let obsidian_daily_note_config = obsidian_daily_note_config(root_dir).unwrap_or_default();
+        // Docs: leave `dailynote` blank to import the format from Obsidian.
+        let default_dailynote = obsidian_daily_note_config
+            .format
+            .clone()
+            .filter(|format| !format.is_empty())
+            .unwrap_or("%Y-%m-%d".to_string());
         let obsidian_new_file_folder_path = obsidian_new_file_folder_path(root_dir);
         let expanded = shellexpand::tilde("~/.config/moxide/settings");
         let settings = Config::builder()
@@ -110,7 +125,10 @@ impl Settings {
             .build()
             .map_err(|err| anyhow!("Build err: {err}"))?;
 
-        let settings = settings.try_deserialize::<Settings>()?;
+        let mut settings = settings.try_deserialize::<Settings>()?;
+        if settings.dailynote.trim().is_empty() {
+            settings.dailynote = default_dailynote;
+        }
 
         anyhow::Ok(settings)
     }

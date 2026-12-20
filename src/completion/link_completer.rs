@@ -908,7 +908,8 @@ impl MDDailyNote<'_> {
     }
 
     pub fn get_self_date<'a>(&self, completer: &impl LinkCompleter<'a>) -> Option<NaiveDate> {
-        let dailynote_format = &completer.settings().dailynote;
+        // Daily notes are linked by name; the format may also hold folders.
+        let dailynote_format = completer.settings().daily_note_name_format();
 
         chrono::NaiveDate::parse_from_str(&self.ref_name, dailynote_format).ok()
     }
@@ -937,7 +938,7 @@ impl MDDailyNote<'_> {
         let (filerefname, filter_refname) = (match referenceable {
             Referenceable::File(&ref path, _) | Referenceable::UnresovledFile(ref path, _) => {
                 let filename = path.file_name();
-                let dailynote_format = &completer.settings().dailynote;
+                let dailynote_format = completer.settings().daily_note_name_format();
                 let (date, filename) = filename.and_then(|filename| {
                     let filename = filename.to_str()?;
                     let filename = crate::vault::strip_md_extension(filename).to_string();
@@ -964,7 +965,9 @@ impl MDDailyNote<'_> {
         date: NaiveDate,
         completer: &impl LinkCompleter<'a>,
     ) -> Option<MDDailyNote<'a>> {
-        let filerefname = date.format(&completer.settings().dailynote).to_string();
+        let filerefname = date
+            .format(completer.settings().daily_note_name_format())
+            .to_string();
         let match_string = format!("{}: {}", Self::relative_date_string(date)?, filerefname);
 
         // path on unresolved file is useless

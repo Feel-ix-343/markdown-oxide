@@ -1116,7 +1116,6 @@ fn obsidian_daily_basename_completion() {
 }
 
 #[test]
-#[ignore = "BUG: relative daily completion inserts the folder format ([[YYYY/MM/YYYY-MM-DD]]), which does not resolve; #541"]
 fn obsidian_today_completion_inserts_resolving_link() {
     let mut s = Server::start_fixture("obsidian", "obs_today");
     let (items, _) = type_on_new_line(&mut s, "Workshop.md", "[[today");
@@ -1126,7 +1125,6 @@ fn obsidian_today_completion_inserts_resolving_link() {
 }
 
 #[test]
-#[ignore = "BUG: an existing daily note under Journal/YYYY/MM/ gets no relative label; the yesterday item carries the folder format (yesterday: YYYY/MM/YYYY-MM-DD); #541"]
 fn obsidian_existing_daily_note_gets_relative_label() {
     let vault = TempVault::from_fixture("obsidian", "obs_yesterday");
     let y = today().pred_opt().unwrap();

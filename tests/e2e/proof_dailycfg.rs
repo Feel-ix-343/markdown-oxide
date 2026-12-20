@@ -691,7 +691,6 @@ fn j7_moxide_toml_overrides_obsidian_import() {
 }
 
 #[test]
-#[ignore = "BUG: `dailynote = \"\"` (docs: leave blank to import from Obsidian) is used literally: `today` opens/creates `Journal.md` instead of Journal/YYYY/MM/YYYY-MM-DD.md; no issue"]
 fn j7_blank_dailynote_imports_obsidian_format() {
     let mut s = start_fx(
         "obsidian",
@@ -705,7 +704,6 @@ fn j7_blank_dailynote_imports_obsidian_format() {
 }
 
 #[test]
-#[ignore = "BUG: `dailynote = \"\"` without Obsidian config makes `today` create `<vault>.md` in the vault's PARENT directory (root.join(\"\").with_extension(\"md\")) instead of the default %Y-%m-%d note; no issue"]
 fn j7_blank_dailynote_falls_back_to_default_format() {
     let mut s = start_cfg("j7_blank_default", "dailynote = \"\"\n");
     let outside = s.root().with_extension("md");
