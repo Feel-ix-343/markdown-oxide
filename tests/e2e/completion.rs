@@ -1515,3 +1515,81 @@ fn bug_completion_on_empty_last_line() {
     assert!(resp.is_some(), "no completion response");
     assert!(s.alive());
 }
+
+/// Vault for the multi-word wikilink query tests: several `<P> <n> …` notes
+/// that share a prefix and differ by a number, an unresolved `[[<P> 0 Launch
+/// plan]]`, and a run of dated daily notes around the mocked today (whose
+/// relative names, e.g. `last Tuesday: 2026-11-17`, share letters and digits
+/// with a prefix such as `T1`).
+fn start_numbered(name: &str, p: &str) -> Server {
+    let vault = TempVault::new(name);
+    vault.write(SCRATCH, SCRATCH_TEXT);
+    vault.write(
+        &format!("{p} board.md"),
+        &format!("# {p} board\n\nNext: [[{p} 0 Launch plan]] then [[{p} 1 Budget]].\n"),
+    );
+    for rest in ["1 Budget", "2 Hiring", "10 Retro", "20 Vendors"] {
+        vault.write(&format!("{p} {rest}.md"), &format!("Notes on {rest}.\n"));
+    }
+    for day in 1..=28 {
+        vault.write(&format!("2026-01-{day:02}.md"), "Daily log.\n");
+        vault.write(&format!("2026-11-{day:02}.md"), "Daily log.\n");
+    }
+    let mut s = Server::spawn(
+        vault,
+        Options {
+            today: Some("2026-11-20"),
+            ..Options::default()
+        },
+    );
+    s.open(SCRATCH);
+    s
+}
+
+fn is_dated(label: &str) -> bool {
+    let b = label.as_bytes();
+    b.len() >= 10 && b[..4].iter().all(u8::is_ascii_digit) && b[4] == b'-'
+}
+
+/// `[[T1 0`: the space separates words of one note name; it does not start a
+/// second, independent fuzzy pattern. Before the fix nucleo split the query
+/// into the atoms `T1` and `0`, so dated daily notes and their headings
+/// (`2025-01-14#Tuesday, 14 January 2025`: `T…1`, `0`) filled the 20-item list.
+/// Editors that re-filter by the word before the cursor (Zed uses just `0`)
+/// then ranked those above the intended note.
+#[test]
+fn multi_word_wikilink_query_does_not_match_unrelated_dated_notes() {
+    for p in ["T1", "Q7"] {
+        let mut s = start_numbered(&format!("multi_word_{p}"), p);
+        let steps = type_steps(&mut s, SCRATCH, (2, 0), &format!("[[{p} 0"));
+        let target = format!("{p} 0 Launch plan");
+
+        // `[[P ` (trailing space): every `P …` note is offered.
+        let before = labels(&items_of(&steps[steps.len() - 2].resp));
+        for rest in [
+            "0 Launch plan",
+            "1 Budget",
+            "2 Hiring",
+            "10 Retro",
+            "20 Vendors",
+        ] {
+            let want = format!("{p} {rest}");
+            assert!(
+                before.contains(&want),
+                "{want:?} missing after `[[{p} `: {before:?}"
+            );
+        }
+
+        // `[[P 0`: the unresolved target is first and nothing dated is offered.
+        let last = steps.last().unwrap();
+        let items = items_of(&last.resp);
+        let ls = labels(&items);
+        assert_eq!(ls.first(), Some(&target), "after `[[{p} 0`: {ls:?}");
+        let dated: Vec<_> = ls.iter().filter(|l| is_dated(l)).collect();
+        assert!(dated.is_empty(), "dated entries for `[[{p} 0`: {dated:?}");
+        check_scores_non_increasing(&items, &format!("[[{p} 0"));
+
+        let text = apply_completion(&last.text, &items[0], last.cursor);
+        assert_eq!(text.lines().nth(2), Some(format!("[[{target}]]").as_str()));
+    }
+}
