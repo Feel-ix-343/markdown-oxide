@@ -492,6 +492,10 @@ pub struct Options {
     pub global_config: Option<&'static str>,
     /// Advertise `window.showDocument` support (default true).
     pub show_document: bool,
+    /// Mocked current date (`YYYY-MM-DD`), passed as `MOXIDE_TODAY`: every
+    /// relative-date feature (daily completion, `today`/`next <weekday>`/`jump`)
+    /// then sees this date instead of the real one (default: the real date).
+    pub today: Option<&'static str>,
 }
 
 impl Default for Options {
@@ -502,6 +506,7 @@ impl Default for Options {
             fixture: "study",
             global_config: None,
             show_document: true,
+            today: None,
         }
     }
 }
@@ -558,6 +563,7 @@ impl Server {
             // Isolate from the developer's ~/.config/moxide/settings.
             .env("HOME", &vault.home)
             .env_remove("XDG_CONFIG_HOME")
+            .env("MOXIDE_TODAY", opts.today.unwrap_or(""))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

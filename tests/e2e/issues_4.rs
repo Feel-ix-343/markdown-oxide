@@ -5,7 +5,6 @@
 #![allow(dead_code)]
 
 use crate::harness::*;
-use chrono::{Datelike, Days, Weekday};
 use serde_json::{json, Value};
 use std::time::Instant;
 use tower_lsp::lsp_types::Url;
@@ -377,28 +376,55 @@ fn issue_328_workspace_folders_without_root_uri() {
 }
 
 // ---------------------------------------------------------------------------
-// #335 next Monday shall be next week, part 2
+// #204 / #335 next Monday shall be next week (mocked date)
 // ---------------------------------------------------------------------------
 
+/// Runs the `command` workspace command on a server whose date is mocked to
+/// `today` and returns the file name of the daily note it opened.
+fn daily_command_opens(name: &str, today: &'static str, command: &str) -> String {
+    let opts = Options {
+        today: Some(today),
+        ..Options::default()
+    };
+    let mut s = Server::spawn(empty_vault(name), opts);
+    let resp = s.execute_command(command, vec![]);
+    assert!(resp.get("error").is_none(), "{command}: {resp}");
+    let shown = s.show_documents();
+    let uri = shown
+        .last()
+        .and_then(|d| d["uri"].as_str())
+        .unwrap_or_else(|| panic!("{command} showed no document"))
+        .to_string();
+    uri.rsplit('/').next().unwrap().to_string()
+}
+
+/// #204 "bug: next Monday shall be next week": on Sunday 2025-01-12 the `next
+/// Monday` command opened 2025-01-20, but the reporter expects tomorrow,
+/// 2025-01-13 ("next Wednesday shall mean closest Wednesday after today").
+/// The date is mocked, so the result does not depend on the day CI runs.
+#[test]
+fn issue_204_next_monday_on_sunday_opens_tomorrow() {
+    assert_eq!(
+        daily_command_opens("i204_next_monday", "2025-01-12", "next monday"),
+        "2025-01-13.md",
+        "Sunday 2025-01-12: next monday"
+    );
+    assert_eq!(
+        daily_command_opens("i204_next_wednesday", "2025-01-12", "next wednesday"),
+        "2025-01-15.md",
+        "Sunday 2025-01-12: next wednesday"
+    );
+}
+
 /// #335 "bug: next Monday shall be next week, part 2": on Saturday 2026-01-10
-/// the `next monday` command opened 2026-01-19 instead of 2026-01-12. `next
-/// monday` must open the first Monday after today (whatever today is).
+/// the `next monday` command opened 2026-01-19 instead of 2026-01-12, the
+/// first Monday after today. The date is mocked.
 #[test]
 fn issue_335_next_monday_opens_the_first_monday_after_today() {
-    let mut s = Server::spawn(empty_vault("i335_next_monday"), Options::default());
-    let mut d = today() + Days::new(1);
-    while d.weekday() != Weekday::Mon {
-        d = d + Days::new(1);
-    }
-    let expected = format!("{}.md", d.format("%Y-%m-%d"));
-    let resp = s.execute_command("next monday", vec![]);
-    assert!(resp.get("error").is_none(), "{resp}");
-    let shown = s.show_documents();
     assert_eq!(
-        shown.last().map(|d| d["uri"].clone()),
-        Some(json!(s.uri(&expected))),
-        "today is {}",
-        today()
+        daily_command_opens("i335_next_monday", "2026-01-10", "next monday"),
+        "2026-01-12.md",
+        "Saturday 2026-01-10: next monday"
     );
 }
 

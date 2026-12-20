@@ -3,10 +3,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{anyhow, Result};
-use chrono::offset::Local;
 use chrono::{Days, NaiveDate};
 use clap::{Parser, Subcommand};
-use fuzzydate::parse;
+use fuzzydate::parse_relative_to;
 
 use crate::config::Settings;
 use crate::vault::note_path_with_md_extension;
@@ -145,7 +144,7 @@ fn date_to_path(date: NaiveDate, dailynote_format: &str, daily_notes_folder: &Pa
 }
 
 fn resolve_date(date_str: &str) -> Result<NaiveDate> {
-    let today = Local::now().date_naive();
+    let today = crate::daily::today();
 
     if let Some(offset) = parse_relative_directive(date_str) {
         let target_date = if offset >= 0 {
@@ -155,7 +154,7 @@ fn resolve_date(date_str: &str) -> Result<NaiveDate> {
         };
         target_date.ok_or_else(|| anyhow!("Invalid date offset: {}", date_str))
     } else {
-        parse(date_str)
+        parse_relative_to(date_str, crate::daily::now())
             .map(|dt| dt.date())
             .map_err(|_| anyhow!("Could not parse date: {}", date_str))
     }
@@ -287,13 +286,13 @@ mod tests {
 
     #[test]
     fn test_resolve_date_today() {
-        let today = Local::now().date_naive();
+        let today = crate::daily::today();
         assert_eq!(resolve_date("today").unwrap(), today);
     }
 
     #[test]
     fn test_resolve_date_relative() {
-        let today = Local::now().date_naive();
+        let today = crate::daily::today();
         let tomorrow = today.checked_add_days(Days::new(1)).unwrap();
         let yesterday = today.checked_sub_days(Days::new(1)).unwrap();
 

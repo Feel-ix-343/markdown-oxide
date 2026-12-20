@@ -17,6 +17,8 @@ reproducing the reported scenario with the correct expected behaviour:
 - `no: <reason>` rows are problems that cannot be tested at the LSP/CLI level
   (editor or extension UI, packaging, Windows-only paths on Linux CI, no reproducible input).
 
+Relative-date tests mock the current date with `MOXIDE_TODAY=YYYY-MM-DD` (harness: `Options { today: Some(..), .. }`), so they give the same result every day.
+
 Run them: `cargo test --test 'e2e_issues_*'`.
 
 ## Summary
@@ -25,17 +27,17 @@ Run them: `cargo test --test 'e2e_issues_*'`.
 |---|---|
 | Items reviewed | 502 (237 issues, 265 PRs) |
 | Problem reports | 264 |
-| — with a new test here | 29 rows → 42 new tests, none ignored (before the #625 batch of fixes, 20 of them failed on `main`) |
+| — with a new test here | 30 rows → 43 new tests, none ignored (before the #625 batch of fixes, 20 of them failed on `main`) |
 | — already reproduced by an existing test | 114 |
-| — counterpart/duplicate of another row (`see #M`) | 67 |
-| — not testable at LSP/CLI level | 54 |
+| — counterpart/duplicate of another row (`see #M`) | 68 |
+| — not testable at LSP/CLI level | 52 |
 | Not a problem (skipped, reason given) | 238 |
 
 ## Decisions for the maintainer
 
 - **#124, #162** (rename with the cursor on a link renames the file the cursor is in): tested as bugs, expecting the link target to be renamed. Maintainer decision (2026-12-20): these stay bugs, although #126 called rename-via-link a missing feature.
 - **#181** (hover on body text): no test. The issue wants no file preview there; `proof_hover::proof_hover_on_file_body_previews_file_with_backlinks` expects the documented preview. Pick one.
-- **#204** (`next <weekday>`): no test. The command uses the real clock and fuzzydate's next-ISO-week rule, so a repro would pass on some weekdays (Sundays, the reported case) and fail on others.
+- **#204** (`next <weekday>`): the date is now mocked (`MOXIDE_TODAY`, harness `Options::today`), so `issues_4::issue_204_next_monday_on_sunday_opens_tomorrow` checks the reported Sunday 2025-01-12. It conflicts with the #420 rule merged in #625 (`next <weekday>` = 2..=8 days ahead, tomorrow is `tomorrow`), which opens 2025-01-20 again, the reported bug. Decide which rule wins.
 - **#418**: `[[note | Custom]]` / `[[ note ]]` are expected to resolve after trimming (Obsidian behaviour per PR #609); medium confidence that trimming is right.
 - **#247**: fixing it (`$0` instead of `${2:}`) also needs `config::include_md_extension_md_link_places_extension_before_fragment` updated (it asserts `]]${2:}`).
 - **#335**: `proof_dailycfg::j2_advertised_bare_weekday_commands_execute` (ignore reason "no issue") is the #335 regression from PRs #383/#384.
@@ -191,7 +193,7 @@ Run them: `cargo test --test 'e2e_issues_*'`.
 | 200 | issue | Is something like multiline bullet completion supported? | not: question; multi-line list-item blocks unsupported by design (regex parser) | — | — |
 | 202 | issue | feature request: dynamic note location selection via code actions | not: feature request | — | — |
 | 203 | issue | Unresolved References Issue with Subdirectories in VSCode Plugin | problem | no: Windows-only path handling (the Linux equivalent is covered by layouts::nested_shortest_path_links_resolve_into_subfolders) | — |
-| 204 | issue | bug: next Monday shall be next week | problem | no: depends on the real weekday (no clock injection). fuzzydate 0.4 `next W` = W in the next ISO week: correct on Sundays (the reported case), wrong Mon-Sat for weekdays later in the current week | — |
+| 204 | issue | bug: next Monday shall be next week | problem | yes (date mocked via `MOXIDE_TODAY`) | issues_4::issue_204_next_monday_on_sunday_opens_tomorrow |
 | 205 | issue | bug: neovim 11 - markdown oxide stop working | not: user setup (parsers uninstalled) | — | — |
 | 206 | issue | New, Add daily links and tags in Helix Editor | not: question; Helix lacks semantic highlighting | — | — |
 | 208 | issue | Bug: LSP stops to work frequently | problem | no: no reproduction steps (only lock-contention log lines) | — |
@@ -216,7 +218,7 @@ Run them: `cargo test --test 'e2e_issues_*'`.
 | 229 | issue | I get allways version 0.24.0 | problem | no: release process (Cargo.toml version not bumped), not server code | — |
 | 230 | issue | Missing #target in link is created in a new file instead of current | problem | yes | issues_3::issue_230_append_heading_targets_existing_note_in_subfolder |
 | 231 | issue | [Bug] Crash as soon as I try to autocomplete wikilinks | problem | yes | issues_3::issue_231_wikilink_completion_with_timestamp_dailynote_does_not_crash |
-| 232 | PR | fix: bump fuzzydate version | problem | no: see #204 | see #204 |
+| 232 | PR | fix: bump fuzzydate version | problem | yes | see #204 |
 | 233 | PR | Add fuzzy filtering to global symbol search | problem | yes | see #281 (issues_4::issue_281_workspace_symbols_are_filtered_by_query) |
 | 234 | PR | bump libc crate | not: dependency bump (loongarch build) | — | — |
 | 235 | issue | Cargo.lock is not up to date | problem | no: packaging (lockfile) | — |
@@ -314,7 +316,7 @@ Run them: `cargo test --test 'e2e_issues_*'`.
 | 332 | issue | Aliases in completions should use labelDetails.description | problem | yes | existing: completion::wikilink_alias |
 | 333 | PR | fix: use CompletionItemLabelDetails.description for Aliases | problem | yes | see #332 |
 | 334 | issue | Indent issue with numbered list & nested list | problem | no: Zed editor indentation, not the server | — |
-| 335 | issue | bug: next Monday shall be next week, part 2 | problem | yes | issues_4::issue_335_next_monday_opens_the_first_monday_after_today (result not stable across runs) |
+| 335 | issue | bug: next Monday shall be next week, part 2 | problem | yes (date mocked via `MOXIDE_TODAY`) | issues_4::issue_335_next_monday_opens_the_first_monday_after_today |
 | 336 | issue | Freeze and max CPU on match select in markdown files | problem | no: Helix textobject selection; no server request identified | — |
 | 337 | PR | fix log levels | problem | yes | issues_4::issue_337_typing_sends_no_warning_or_error_messages |
 | 338 | PR | feat: absolute path auto-completion | not: feature | — | — |

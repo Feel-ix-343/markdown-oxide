@@ -1,6 +1,24 @@
-use chrono::{Datelike, Days, Months, NaiveDate, Weekday};
+use chrono::{Datelike, Days, Local, Months, NaiveDate, NaiveDateTime, Weekday};
 
 use crate::config::Settings;
+
+/// Overrides the current date (`YYYY-MM-DD`) for every relative-date feature:
+/// daily-note completion, the `today`/`next <weekday>`/`jump` commands and the
+/// CLI `daily` command. Lets tests use fixed dates; unset in normal use.
+pub const TODAY_ENV: &str = "MOXIDE_TODAY";
+
+/// Today's date: `$MOXIDE_TODAY` when set to a valid date, else the local date.
+pub fn today() -> NaiveDate {
+    std::env::var(TODAY_ENV)
+        .ok()
+        .and_then(|s| NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok())
+        .unwrap_or_else(|| Local::now().date_naive())
+}
+
+/// The current local date and time, on the date of [`today`].
+pub fn now() -> NaiveDateTime {
+    today().and_time(Local::now().time())
+}
 
 /// The date of a daily note linked by `filename`: either its name in the
 /// name part of the format, or its full folder-qualified form.
