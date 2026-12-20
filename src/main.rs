@@ -638,6 +638,22 @@ impl LanguageServer for Backend {
         self.reconstruct_vault().await
     }
 
+    // The server registers for these file operations in `initialize`. Clients such as
+    // Neovim send them after applying a workspace edit that creates, renames or deletes
+    // a note (for example the Create File code action), and may not send a watched-file
+    // event at all, so the vault is rebuilt here too (#419).
+    async fn did_create_files(&self, _params: CreateFilesParams) {
+        self.reconstruct_vault().await
+    }
+
+    async fn did_rename_files(&self, _params: RenameFilesParams) {
+        self.reconstruct_vault().await
+    }
+
+    async fn did_delete_files(&self, _params: DeleteFilesParams) {
+        self.reconstruct_vault().await
+    }
+
     async fn goto_definition(
         &self,
         params: GotoDefinitionParams,
