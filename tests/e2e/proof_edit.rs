@@ -309,9 +309,9 @@ fn h2_append_heading_to_existing_note() {
     let edits = ops[1]["edits"].as_array().unwrap();
     assert_eq!(edits.len(), 1);
     assert_eq!(edits[0]["newText"], json!("\n\n# Dimension"));
-    // Insertion point: the end of the file (ropey's line count, 8 lines
-    // including the empty one after the final newline).
-    assert_eq!(edits[0]["range"]["end"], position(8, 0));
+    // Insertion point: the end of the file, the start of the empty last
+    // line (ropey counts 8 lines including the one after the final newline).
+    assert_eq!(edits[0]["range"]["end"], position(7, 0));
 
     s.apply_edit(&normalise_ranges(&act["edit"])).unwrap();
     let expected = format!("{BASIS_TEXT}\n\n# Dimension");
@@ -355,7 +355,7 @@ fn h3_append_heading_creates_missing_note() {
             "edit": {"documentChanges": [
                 {"kind": "create", "uri": uri, "options": {"ignoreIfExists": true, "overwrite": false}},
                 {"textDocument": {"uri": uri, "version": null}, "edits": [
-                    {"newText": "# Intro", "range": range(1, 0, 0, 0)}
+                    {"newText": "# Intro", "range": range(0, 0, 0, 0)}
                 ]},
             ]},
         })]
@@ -485,7 +485,8 @@ fn h4_configured_folders_route_daily_and_new_notes() {
 // ---------------------------------------------------------------------------
 
 /// Exact diagnostics for an open note: unresolved file link (once), an
-/// unresolved file linked 11 times elsewhere ("used 12 times" with this one),
+/// unresolved file linked 12 times elsewhere, 11 wikilinks and 1 markdown
+/// link ("used 13 times" with this one),
 /// an unresolved heading of an existing file, an unresolved markdown link.
 /// Resolved file/heading/block links and tags get none; a note that is not
 /// open gets nothing published. Removing a link and creating a target clear
@@ -504,8 +505,15 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
         &[("Draft.md", text), ("Closed.md", other)],
     );
     s.open("Draft.md");
-    let hott = occurrences(&s, &["[[Homotopy type theory]]"]).len();
-    assert_eq!(hott, 12);
+    let hott = occurrences(
+        &s,
+        &[
+            "[[Homotopy type theory]]",
+            "[Homotopy type theory](<Homotopy type theory.md>)",
+        ],
+    )
+    .len();
+    assert_eq!(hott, 13);
     let expected = sorted(vec![
         diag(
             range_of(text, "[[Nowhere note]]"),
@@ -513,7 +521,7 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
         ),
         diag(
             range_of(text, "[[Homotopy type theory]]"),
-            "Unresolved Reference used 12 times",
+            "Unresolved Reference used 13 times",
         ),
         diag(
             range_of(text, "[[Functor#No such heading]]"),
@@ -542,7 +550,7 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
             ),
             diag(
                 range_of(&text2, "[[Homotopy type theory]]"),
-                "Unresolved Reference used 12 times"
+                "Unresolved Reference used 13 times"
             ),
             diag(
                 range_of(&text2, "[later](Elsewhere note)"),
@@ -564,7 +572,7 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
         got,
         vec![diag(
             range_of(&text2, "[[Homotopy type theory]]"),
-            "Unresolved Reference used 12 times"
+            "Unresolved Reference used 13 times"
         )]
     );
     // Removing the last one publishes an empty list.
@@ -577,7 +585,6 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
 /// wikilink and a markdown link to the same missing note each say
 /// "Unresolved Reference", although find-references on either returns both.
 #[test]
-#[ignore = "BUG: 'Unresolved Reference used N times' counts only links of the same syntax (wiki vs markdown) to the missing note; no issue found"]
 fn bug_unresolved_count_spans_link_syntaxes() {
     let text = "# Draft\n\nSee [[Nowhere note]] and [again](Nowhere note).\n";
     let mut s = start_notes("pe_h5_mixed", None, true, &[("Draft.md", text)]);
@@ -844,7 +851,6 @@ fn h8_rename_file_updates_wiki_and_markdown_links() {
 /// `[[Cosheaves#glue1]]` (a heading link to a heading that does not exist),
 /// so the link becomes unresolved.
 #[test]
-#[ignore = "BUG: file rename drops the '^' of block links: [[Cosheaf#^glue1]] becomes [[Cosheaves#glue1]] (unresolved); no issue found"]
 fn bug_rename_file_keeps_block_link_caret() {
     let refs_text = format!("{REFS_WIKI}{REFS_BLOCK}");
     let mut s = start_notes(
@@ -870,10 +876,9 @@ fn bug_rename_file_keeps_block_link_caret() {
     s.wait_diagnostics(REFS, "nothing unresolved", |d| d.is_empty());
     assert_eq!(
         def(&mut s, REFS, inside(&new_refs, "[[Cosheaves#^glue1]]")),
-        vec![loc(
-            "Cosheaves.md",
-            range_of(SHEAF_TEXT, "Local sections glue. ^glue1")
-        )]
+        // Block definitions point at the `^id`, as pinned by
+        // proof_nav::definition_from_wikilinks_and_markdown_links_to_file_heading_block_and_footnote.
+        vec![loc("Cosheaves.md", range_of(SHEAF_TEXT, "^glue1"))]
     );
 }
 
@@ -881,7 +886,6 @@ fn bug_rename_file_keeps_block_link_caret() {
 /// `[gluing](Cosheaves#Gluing)`. Main writes `[|sheaves](Cosheaves)` and
 /// `[|gluing](Cosheaves#Gluing)` (wikilink display syntax inside `[...]`).
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new)` (stray '|'); #331"]
 fn bug_rename_file_markdown_links_exact() {
     let refs_text = format!("{REFS_WIKI}{REFS_MD}");
     let mut s = start_notes(
@@ -995,7 +999,6 @@ fn h9_rename_heading_updates_wikilinks() {
 /// `[gluing](Cosheaf#Descent)`. Main leaves them alone (they then become
 /// unresolved).
 #[test]
-#[ignore = "BUG: heading rename does not touch markdown-style heading links (duplicate unreachable match arm in src/rename.rs); no issue found"]
 fn bug_rename_heading_updates_markdown_links() {
     let refs_text = format!("{REFS_WIKI}{REFS_MD}");
     let mut s = start_notes(
@@ -1069,7 +1072,6 @@ fn h10_rename_tag_with_subtags() {
 /// A tag in YAML frontmatter is renamed in YAML form (`tags: [wip]`), not
 /// with a `#` inserted into the list.
 #[test]
-#[ignore = "BUG: renaming a tag rewrites frontmatter tags with a '#' (tags: [#wip]), breaking the YAML tag; no issue found"]
 fn bug_rename_tag_keeps_frontmatter_form() {
     let fm = "---\ntags: [draft]\n---\n# Front\n\nBody #draft\n";
     let mut s = start_notes("pe_h10_fm", None, true, &[("Front.md", fm)]);
@@ -1089,7 +1091,6 @@ fn bug_rename_tag_keeps_frontmatter_form() {
 /// The Append Heading edit range runs from line len+1 to line len (start
 /// after end); a spec-strict editor refuses it.
 #[test]
-#[ignore = "BUG: Append Heading code action edit has an inverted range (start line len+1 > end line len); no issue found"]
 fn bug_append_heading_range_is_not_inverted() {
     let text = "# Plan\n\nThen [[Basis#Dimension]] and [[Kan lift#Intro]].\n";
     let mut s = start_notes(
@@ -1113,7 +1114,6 @@ fn bug_append_heading_range_is_not_inverted() {
 /// short link resolves to it) must append to Limits/Pullback.md. Main
 /// creates a new root `Pullback.md` holding only the heading.
 #[test]
-#[ignore = "BUG: Append Heading targets <new_file_folder>/<link>.md instead of the resolved note: [[Pullback#X]] creates root Pullback.md, Limits/Pullback.md untouched; like closed #230"]
 fn bug_append_heading_to_note_in_subfolder() {
     let text = "# Plan\n\nSee [[Pullback]] and [[Pullback#Fibre squares]].\n";
     let mut s = start_notes("pe_h2_sub", None, true, &[(PLAN, text)]);
@@ -1141,7 +1141,6 @@ fn bug_append_heading_to_note_in_subfolder() {
 /// root note (`[[Basis#Dimension]]`) must still append to Basis.md; main
 /// creates `Inbox/Basis.md` instead.
 #[test]
-#[ignore = "BUG: with new_file_folder_path set, Append Heading for an existing note creates <folder>/<note>.md instead of appending to the note; no issue found"]
 fn bug_append_heading_existing_note_with_new_file_folder() {
     let text = "# Plan\n\nThen [[Basis#Dimension]].\n";
     let mut s = start_notes(
@@ -1164,7 +1163,6 @@ fn bug_append_heading_existing_note_with_new_file_folder() {
 
 /// Create File for a dotted name keeps the whole name.
 #[test]
-#[ignore = "BUG: Create File truncates dotted names: [[Mac Lane 3.4 exercises]] offers 'Mac Lane 3.md'; #540"]
 fn bug_create_file_keeps_dotted_name() {
     let text = "# Plan\n\nDo [[Mac Lane 3.4 exercises]].\n";
     let mut s = start_notes("pe_h1_dots", None, true, &[(PLAN, text)]);

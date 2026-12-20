@@ -215,17 +215,27 @@ export function deactivate(): Thenable<void> | undefined {
 type FindReferencesData = {
 	uri: URI,
 	position: Position,
-	locations: Location[]
+	locations: Location[],
+	kind?: string
 };
 
 
 async function findReferencesCmdImpl(data: FindReferencesData) {
 	if (client) {
+		// Lenses with many references omit their locations to keep the
+		// code lens response small; ask the server for them on click.
+		let locations = data.locations;
+		if (!locations || locations.length === 0) {
+			locations = (await client.sendRequest("workspace/executeCommand", {
+				command: "moxide.referenceLocations",
+				arguments: [data],
+			})) as Location[] ?? [];
+		}
 		await vscode.commands.executeCommand(
 			"editor.action.peekLocations",
 			vscode.Uri.parse(data.uri),
 			client.protocol2CodeConverter.asPosition(data.position),
-			data.locations.map(client.protocol2CodeConverter.asLocation)
+			locations.map(client.protocol2CodeConverter.asLocation)
 		)
 	}
 }

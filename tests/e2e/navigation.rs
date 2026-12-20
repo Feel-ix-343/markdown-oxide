@@ -456,9 +456,8 @@ fn exercise_log_links_before_the_cap_work() {
     assert!(locations(&s, &refs).contains(&loc("Exercise log.md", range(9_999, 20, 9_999, 38))));
 }
 
-// Un-ignore once perf/large-file-indexing (f8ff405) lands on main.
+// Fixed by the ported perf/large-file-indexing commits (a6ae60b9).
 #[test]
-#[ignore = "BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490)"]
 fn exercise_log_links_after_line_10000_resolve() {
     let mut s = Server::start("exlog_after");
     let ex = s.open("Exercise log.md");
@@ -562,8 +561,9 @@ fn hover_tag_is_null() {
     assert_eq!(s.hover("2025-01-11.md", inside(&d, "#review")), Value::Null);
     // Frontmatter tag.
     assert_eq!(s.hover("2025-01-11.md", inside(&d, "daily")), Value::Null);
-    // Plain text: null as well.
-    assert_eq!(s.hover("2025-01-11.md", (4, 4)), Value::Null);
+    // Plain text: null as well. (Line 4 is the H1 heading, which hover
+    // previews; "Previous:" on line 6 is plain text.)
+    assert_eq!(s.hover("2025-01-11.md", (6, 4)), Value::Null);
 }
 
 // ---------------------------------------------------------------------------

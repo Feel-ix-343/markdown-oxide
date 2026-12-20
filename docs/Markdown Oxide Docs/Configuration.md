@@ -86,6 +86,10 @@ heading_slug = false
 # Matching is by directory name, so excluding "Archive" will skip any directory named Archive at any depth
 excluded_folders = []
 
+# Only parse the first N lines of each file for links, headings, tags, footnotes and block ids
+# 0 (the default) indexes every line, however long the file is
+max_indexed_lines = 0
+
 # Document formatting (textDocument/formatting and rangeFormatting).
 # The formatter only changes whitespace and line structure; it never rewrites
 # inline content, and passes frontmatter, code blocks, %%comments%%,

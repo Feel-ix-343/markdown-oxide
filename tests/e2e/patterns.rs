@@ -99,7 +99,6 @@ fn sym(name: &str, r: Value, children: Vec<Value>) -> Value {
 // ---------------------------------------------------------------------------
 
 #[test]
-#[ignore = "BUG: a code fence indented inside a list item is not treated as code; its [[...]] is reported unresolved; #471"]
 fn code_fence_in_list_item_is_not_a_link() {
     let mut s = Server::start_fixture(FIXTURE, "list_fence");
     let (text, diags) = open_diagnostics(&mut s, "Code in list items.md");
@@ -111,7 +110,6 @@ fn code_fence_in_list_item_is_not_a_link() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ fences are not code blocks: [[jar_settings]] inside is reported unresolved; #471"]
 fn tilde_fence_links_are_not_links() {
     let mut s = Server::start_fixture(FIXTURE, "tilde_links");
     let (_, diags) = open_diagnostics(&mut s, "Tilde code fences.md");
@@ -119,7 +117,6 @@ fn tilde_fence_links_are_not_links() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ fences are not code blocks: a `# comment` inside one becomes a heading symbol; #471/#41"]
 fn tilde_fence_comments_are_not_headings() {
     let mut s = Server::start_fixture(FIXTURE, "tilde_syms");
     let text = s.open("Tilde code fences.md");
@@ -156,7 +153,6 @@ fn fenced_code_block_links_are_not_links() {
 }
 
 #[test]
-#[ignore = "BUG: `[[` and `]]` in two separate inline code spans form one unresolved wikilink; #269"]
 fn inline_code_brackets_are_not_a_link() {
     let mut s = Server::start_fixture(FIXTURE, "inline_brackets");
     let (text, diags) = open_diagnostics(&mut s, "Inline code with brackets.md");
@@ -288,7 +284,6 @@ fn long_file_links_before_the_cap() {
 // #490 (f8ff405, "index whole files fast and drop the 10k-line cap") is on the
 // unmerged branch perf/large-file-indexing; this test passes against that build
 // (E2E_SERVER_BIN=<its binary>). Un-ignore once it lands on main.
-#[ignore = "BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490)"]
 fn long_file_links_after_line_10000() {
     let mut s = Server::start_fixture(FIXTURE, "long_file_late");
     let rel = "Very long file.md";
@@ -365,7 +360,6 @@ fn dotted_file_names_resolve() {
 }
 
 #[test]
-#[ignore = "BUG: Create File code action truncates dotted names (set_extension): TECH.51.md instead of TECH.51.04-Pruning schedule.md; #540"]
 fn create_file_keeps_dotted_name() {
     let mut s = Server::start_fixture(FIXTURE, "dotted_create");
     let rel = "Dotted file names.md";
@@ -479,7 +473,6 @@ fn multi_word_heading_links_with_spaces_or_dashes() {
 }
 
 #[test]
-#[ignore = "BUG: seven or more hashes are parsed as a (level 7) heading; CommonMark allows 1-6; #487"]
 fn seven_hashes_is_not_a_heading() {
     let mut s = Server::start_fixture(FIXTURE, "seven_hashes");
     let text = s.open("Seven hashes.md");
@@ -488,7 +481,6 @@ fn seven_hashes_is_not_a_heading() {
 }
 
 #[test]
-#[ignore = "BUG: heading regex is not anchored to line start: 'the C# compiler ...' becomes a heading; #487"]
 fn mid_line_hash_is_not_a_heading() {
     let mut s = Server::start_fixture(FIXTURE, "mid_line_hash");
     let text = s.open("Mid-line hash.md");
@@ -557,7 +549,6 @@ fn external_urls_are_not_unresolved() {
 }
 
 #[test]
-#[ignore = "BUG: tel: and mailto: links are reported as Unresolved Reference; #413"]
 fn tel_and_mailto_links_are_not_unresolved() {
     let mut s = Server::start_fixture(FIXTURE, "tel_mailto");
     let (_, diags) = open_diagnostics(&mut s, "Tel and mailto links.md");
@@ -586,7 +577,6 @@ fn percent_encoded_and_angle_bracket_links_resolve() {
 }
 
 #[test]
-#[ignore = "BUG: a block link [[#^moonrise]] also resolves to the heading '# moonrise' (and the heading link to the block); #153"]
 fn block_id_equal_to_heading_text() {
     let mut s = Server::start_fixture(FIXTURE, "block_vs_heading");
     let rel = "Block id equals heading.md";
@@ -641,7 +631,6 @@ fn reference_link_without_spaces_resolves() {
 }
 
 #[test]
-#[ignore = "BUG: shortcut reference links whose label contains spaces are not recognised (valid CommonMark); #145"]
 fn reference_link_with_spaces_resolves() {
     let mut s = Server::start_fixture(FIXTURE, "reflink_spaces");
     let rel = "Reference links with spaces.md";
@@ -671,7 +660,6 @@ fn one_line_reference_definition_resolves() {
 }
 
 #[test]
-#[ignore = "BUG: a link reference definition with the destination on the next line is not recognised; #535"]
 fn wrapped_reference_definition_resolves() {
     let mut s = Server::start_fixture(FIXTURE, "refdef_wrapped");
     let rel = "Wrapped reference definition.md";
@@ -683,7 +671,53 @@ fn wrapped_reference_definition_resolves() {
 }
 
 #[test]
-#[ignore = "BUG: a link whose text wraps lines gets a semantic token length end.char - start.char that underflows u32: the debug server never answers (and stops processing), release emits a ~4e9 length that hangs clients; #466"]
+fn prettier_wrapped_reference_definitions_with_titles() {
+    // #535: the shapes Prettier (proseWrap: always) and CommonMark allow: the
+    // destination and the title on their own lines, a label wrapped across
+    // lines, an <angle> destination with the title on the next line. Labels
+    // match case-insensitively with whitespace collapsed.
+    let vault = TempVault::from_fixture(FIXTURE, "refdef_prettier");
+    let rel = "Prettier wrapped definitions.md";
+    vault.write(
+        rel,
+        "See the [Night Sky Atlas] and the [moon  PHASES].\n\
+         \n\
+         [night sky\n\
+         atlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
+         \n\
+         [moon phases]: <https://example.org/moon phases>\n  'Moon phases'\n",
+    );
+    let mut s = Server::spawn(
+        vault,
+        Options {
+            fixture: FIXTURE,
+            ..Options::default()
+        },
+    );
+    let text = s.open(rel);
+
+    let atlas_def = vec![loc(rel, range(2, 0, 5, 19))];
+    let moon_def = vec![loc(rel, range(7, 0, 8, 15))];
+    assert_eq!(def(&mut s, rel, at(&text, "[Night Sky", 3)), atlas_def);
+    assert_eq!(def(&mut s, rel, at(&text, "[moon  PHASES]", 8)), moon_def);
+
+    // References from the definition find the shortcut reference.
+    assert_eq!(
+        refs(&mut s, rel, (2, 3)),
+        vec![loc(rel, range_of(&text, "[Night Sky Atlas]"))]
+    );
+
+    // Hover previews the whole wrapped definition.
+    let hover = s.hover(rel, at(&text, "[Night Sky", 3));
+    assert_eq!(
+        hover["contents"]["value"].as_str().unwrap(),
+        "`Preview:`\n[night sky\natlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
+         \n\n`...`\n\n---\n\n# Backlinks\n\n\
+         - `Prettier wrapped definitions`: `See the [Night Sky Atlas] and the [moon  PHASES].\n`"
+    );
+}
+
+#[test]
 fn wrapped_link_in_parentheses_semantic_tokens() {
     let mut s = Server::start_fixture(FIXTURE, "wrapped_tokens");
     let rel = "Wrapped link in parentheses.md";
@@ -724,7 +758,6 @@ fn wrapped_link_in_parentheses_semantic_tokens() {
 }
 
 #[test]
-#[ignore = "BUG: a link whose text wraps lines is unreachable: position lookup compares start/end characters independently of lines; #466"]
 fn wrapped_link_in_parentheses_definition() {
     let mut s = Server::start_fixture(FIXTURE, "wrapped_def");
     let rel = "Wrapped link in parentheses.md";

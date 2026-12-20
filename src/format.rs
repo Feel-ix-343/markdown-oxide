@@ -89,6 +89,7 @@ pub fn format_range(text: &str, range: Range, options: &FormatOptions) -> Option
 
 /// Format `text`, optionally restricting changes to the inclusive line range
 /// `only_lines`. Lines outside it are emitted unchanged.
+#[cfg(test)]
 pub fn format_text(
     text: &str,
     options: &FormatOptions,

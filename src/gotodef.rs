@@ -35,7 +35,7 @@ pub fn goto_definition(
                 };
 
                 Some(Location {
-                    uri: Url::from_file_path(linkable.get_path().to_str()?).unwrap(),
+                    uri: Url::from_file_path(linkable.get_path()).ok()?,
                     range,
                 })
             })
