@@ -163,11 +163,24 @@ fn md_link_ranges(text: &str, line: u32) -> Vec<Value> {
     out
 }
 
+/// Command of a note-creating action (#491, `open_created_notes` on by
+/// default): the server applies `edit` (`workspace/applyEdit`), then opens
+/// `rel` (`window/showDocument`). Such actions carry no `edit` of their own.
+fn open_note_command(s: &Server, rel: &str, edit: Value) -> Value {
+    json!({"title": "Open created note", "command": "moxide.openNote", "arguments": [s.uri(rel), edit]})
+}
+
 fn create_file_action(s: &Server, rel: &str) -> Value {
+    let edit = json!({"documentChanges": [{"kind": "create", "uri": s.uri(rel)}]});
     json!({
         "title": format!("Create File: {rel:?}"),
-        "edit": {"documentChanges": [{"kind": "create", "uri": s.uri(rel)}]},
+        "command": open_note_command(s, rel, edit),
     })
+}
+
+/// The `window/showDocument` request that opens `rel`.
+fn show_document(s: &Server, rel: &str) -> Value {
+    json!({"uri": s.uri(rel), "external": false, "takeFocus": true})
 }
 
 /// LSP forbids start > end; swap them so the Append Heading edit (whose range
@@ -250,8 +263,12 @@ fn h1_create_file_creates_note_and_clears_diagnostic() {
     let act = &link_fix_actions(&mut s, PLAN, (2, 14))[0];
 
     assert!(!s.vault.path("Sheaf cohomology.md").exists());
-    s.apply_edit(&act["edit"]).unwrap();
+    s.apply_action(act).unwrap();
     assert_eq!(s.vault.read("Sheaf cohomology.md"), "");
+    assert_eq!(
+        s.show_documents(),
+        vec![show_document(&s, "Sheaf cohomology.md")]
+    );
 
     s.wait_diagnostics(PLAN, "cleared", |d| d.is_empty());
     assert_eq!(tokens(&mut s, PLAN), vec![[2, 5, 20, 0, 0]]);
@@ -264,8 +281,8 @@ fn h1_create_file_creates_note_and_clears_diagnostic() {
         vec![loc(PLAN, link)]
     );
     assert_eq!(link_fix_actions(&mut s, PLAN, (2, 14)), Vec::<Value>::new());
-    // The server applies nothing itself: the editor applied the code action.
-    assert!(s.applied_edits().is_empty());
+    // The server applied the action's edit through the editor (#491).
+    assert_eq!(s.applied_edits(), vec![action_edit(act)]);
 }
 
 // ---------------------------------------------------------------------------
@@ -334,9 +351,9 @@ fn h2_append_heading_to_existing_note() {
 }
 
 /// `[[Kan lift#Intro]]` (neither file nor heading exists): exactly one
-/// action, Append Heading, = CreateFile(ignoreIfExists) + insert `# Intro`.
-/// Applied, `Kan lift.md` contains exactly `# Intro` and the link resolves
-/// to that heading.
+/// action, Append Heading, = CreateFile(ignoreIfExists) + insert `# Intro`,
+/// carried by the open command (#491). Applied, `Kan lift.md` contains
+/// exactly `# Intro`, is opened, and the link resolves to that heading.
 #[test]
 fn h3_append_heading_creates_missing_note() {
     let text = "# Plan\n\nSee [[Kan lift#Intro]].\n";
@@ -352,17 +369,18 @@ fn h3_append_heading_creates_missing_note() {
         acts,
         vec![json!({
             "title": "Append Heading \"Intro\" to file Kan lift.md, creating it if it doesn't exist",
-            "edit": {"documentChanges": [
+            "command": open_note_command(&s, "Kan lift.md", json!({"documentChanges": [
                 {"kind": "create", "uri": uri, "options": {"ignoreIfExists": true, "overwrite": false}},
                 {"textDocument": {"uri": uri, "version": null}, "edits": [
                     {"newText": "# Intro", "range": range(0, 0, 0, 0)}
                 ]},
-            ]},
+            ]})),
         })]
     );
     assert!(!s.vault.path("Kan lift.md").exists());
-    s.apply_edit(&normalise_ranges(&acts[0]["edit"])).unwrap();
+    s.apply_action(&acts[0]).unwrap();
     assert_eq!(s.vault.read("Kan lift.md"), "# Intro");
+    assert_eq!(s.show_documents(), vec![show_document(&s, "Kan lift.md")]);
 
     s.wait_diagnostics(PLAN, "cleared", |d| d.is_empty());
     assert_eq!(tokens(&mut s, PLAN), vec![[2, 4, 18, 0, 0]]);
@@ -415,7 +433,7 @@ fn check_folders(s: &mut Server, daily: &str, new: &str) {
         json!("Append Heading \"Intro\" to file Toposes.md, creating it if it doesn't exist")
     );
     assert_eq!(
-        acts[2]["edit"]["documentChanges"][0]["uri"],
+        action_edit(&acts[2])["documentChanges"][0]["uri"],
         json!(s.uri(&p(new, "Toposes.md")))
     );
     assert_eq!(
@@ -423,12 +441,22 @@ fn check_folders(s: &mut Server, daily: &str, new: &str) {
         json!("Append Heading \"Morning\" to file 2025-04-21.md, creating it if it doesn't exist")
     );
     assert_eq!(
-        acts[3]["edit"]["documentChanges"][0]["uri"],
+        action_edit(&acts[3])["documentChanges"][0]["uri"],
         json!(s.uri(&p(daily, "2025-04-21.md")))
     );
     for a in &acts {
-        s.apply_edit(&normalise_ranges(&a["edit"])).unwrap();
+        s.apply_action(a).unwrap();
     }
+    // All four notes were new, so each was opened (#491).
+    assert_eq!(
+        s.show_documents(),
+        vec![
+            show_document(s, &p(daily, "2025-04-20.md")),
+            show_document(s, &p(new, "Kan lift.md")),
+            show_document(s, &p(new, "Toposes.md")),
+            show_document(s, &p(daily, "2025-04-21.md")),
+        ]
+    );
     assert_eq!(s.vault.read(&p(daily, "2025-04-20.md")), "");
     assert_eq!(s.vault.read(&p(new, "Kan lift.md")), "");
     assert_eq!(s.vault.read(&p(new, "Toposes.md")), "# Intro");
@@ -1102,7 +1130,7 @@ fn bug_append_heading_range_is_not_inverted() {
     s.open(PLAN);
     for needle in ["[[Basis#Dimension]]", "[[Kan lift#Intro]]"] {
         let acts = link_fix_actions(&mut s, PLAN, inside(text, needle));
-        s.apply_edit(&acts[0]["edit"])
+        s.apply_action(&acts[0])
             .unwrap_or_else(|e| panic!("{needle}: editor refused the edit: {e}"));
     }
     assert_eq!(s.vault.read(BASIS), format!("{BASIS_TEXT}\n\n# Dimension"));
@@ -1126,10 +1154,11 @@ fn bug_append_heading_to_note_in_subfolder() {
     let acts = link_fix_actions(&mut s, PLAN, inside(text, "[[Pullback#Fibre"));
     assert_eq!(acts.len(), 1, "{acts:#?}");
     assert_eq!(
-        acts[0]["edit"]["documentChanges"][0]["uri"],
+        action_edit(&acts[0])["documentChanges"][0]["uri"],
         json!(s.uri("Limits/Pullback.md"))
     );
-    s.apply_edit(&normalise_ranges(&acts[0]["edit"])).unwrap();
+    s.apply_edit(&normalise_ranges(&action_edit(&acts[0])))
+        .unwrap();
     assert!(!s.vault.path("Pullback.md").exists());
     assert_eq!(
         s.vault.read("Limits/Pullback.md"),
@@ -1153,10 +1182,11 @@ fn bug_append_heading_existing_note_with_new_file_folder() {
     let acts = link_fix_actions(&mut s, PLAN, inside(text, "[[Basis#Dimension]]"));
     assert_eq!(acts.len(), 1, "{acts:#?}");
     assert_eq!(
-        acts[0]["edit"]["documentChanges"][0]["uri"],
+        action_edit(&acts[0])["documentChanges"][0]["uri"],
         json!(s.uri(BASIS))
     );
-    s.apply_edit(&normalise_ranges(&acts[0]["edit"])).unwrap();
+    s.apply_edit(&normalise_ranges(&action_edit(&acts[0])))
+        .unwrap();
     assert!(!s.vault.path("Inbox/Basis.md").exists());
     assert_eq!(s.vault.read(BASIS), format!("{BASIS_TEXT}\n\n# Dimension"));
 }
@@ -1172,6 +1202,6 @@ fn bug_create_file_keeps_dotted_name() {
         acts,
         vec![create_file_action(&s, "Mac Lane 3.4 exercises.md")]
     );
-    s.apply_edit(&acts[0]["edit"]).unwrap();
+    s.apply_action(&acts[0]).unwrap();
     s.wait_diagnostics(PLAN, "cleared", |d| d.is_empty());
 }

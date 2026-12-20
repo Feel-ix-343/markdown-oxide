@@ -5,11 +5,12 @@ use std::path::Path;
 
 use serde_json::Value;
 use tower_lsp::jsonrpc::{Error, ErrorCode, Result};
-use tower_lsp::lsp_types::{Location, MessageType, ShowDocumentParams, WorkspaceEdit};
+use tower_lsp::lsp_types::{Location, MessageType, ShowDocumentParams, Url, WorkspaceEdit};
 use tower_lsp::Client;
 
 use crate::config::Settings;
 use crate::daily;
+use crate::features::code_actions::OPEN_NOTE_COMMAND;
 use crate::features::code_lens::FindReferencesData;
 
 /// The lens argument of a `moxide.findReferences` / `moxide.referenceLocations` call.
@@ -20,12 +21,14 @@ pub fn lens_data(arguments: &[Value]) -> Option<FindReferencesData> {
 }
 
 /// Commands advertised in `ExecuteCommandOptions` (same list and order as `main`; `next
-/// <weekday>` advertised since #420, `moxide.referenceLocations` since #625).
+/// <weekday>` advertised since #420, `moxide.referenceLocations` since #625, `moxide.openNote`
+/// since #618).
 pub const ADVERTISED_COMMANDS: &[&str] = &[
     "apply_edits",
     "jump",
     "moxide.findReferences",
     "moxide.referenceLocations",
+    OPEN_NOTE_COMMAND,
     "tomorrow",
     "today",
     "yesterday",
@@ -90,6 +93,8 @@ pub enum Command<'a> {
     /// Resolves the locations of a code lens that omitted them (main #625; used by the VSCode
     /// extension before peeking). Returns the locations as JSON.
     ReferenceLocations,
+    /// Applies a note-creating code action's edit, then opens the note (main #618, #491).
+    OpenNote,
     Date(&'a str),
     Unknown(&'a str),
 }
@@ -100,6 +105,7 @@ pub fn classify(command: &str) -> Command<'_> {
         "jump" => Command::Jump,
         "moxide.findReferences" => Command::FindReferences,
         "moxide.referenceLocations" => Command::ReferenceLocations,
+        OPEN_NOTE_COMMAND => Command::OpenNote,
         c if DATE_COMMANDS.contains(&c) => Command::Date(c),
         c => Command::Unknown(c),
     }
@@ -147,6 +153,7 @@ pub async fn execute(
         Command::ReferenceLocations => {
             Ok(serde_json::to_value(lens_locations.unwrap_or_default()).ok())
         }
+        Command::OpenNote => open_note(client, settings, arguments).await,
         Command::Date(day) => jump(client, root_dir, settings, Some(day)).await,
         Command::Unknown(command) => {
             client
@@ -159,6 +166,64 @@ pub async fn execute(
             })
         }
     }
+}
+
+/// `moxide.openNote` (main #618): run by clients for a note-creating code action (see
+/// `code_actions::note_creating_action`). Apply the edit that creates the note, then open it.
+async fn open_note(
+    client: &Client,
+    settings: &Settings,
+    arguments: Vec<Value>,
+) -> Result<Option<Value>> {
+    let mut args = arguments.into_iter();
+    let Some(uri) = args
+        .next()
+        .and_then(|arg| arg.as_str().and_then(|uri| Url::parse(uri).ok()))
+    else {
+        return Err(Error::invalid_params(format!(
+            "{OPEN_NOTE_COMMAND} expects a document uri argument"
+        )));
+    };
+    let edit = match args.next().map(serde_json::from_value::<WorkspaceEdit>) {
+        Some(Ok(edit)) => Some(edit),
+        Some(Err(e)) => {
+            return Err(Error::invalid_params(format!(
+                "{OPEN_NOTE_COMMAND}: invalid workspace edit: {e}"
+            )))
+        }
+        None => None,
+    };
+
+    if let Some(edit) = edit {
+        let applied = client
+            .apply_edit(edit)
+            .await
+            .map(|response| response.applied)
+            .unwrap_or(false);
+        if !applied {
+            client
+                .log_message(
+                    MessageType::WARNING,
+                    format!("The editor did not create {uri}; not opening it"),
+                )
+                .await;
+            return Ok(None);
+        }
+    }
+
+    if !settings.open_created_notes {
+        return Ok(None);
+    }
+
+    client
+        .show_document(ShowDocumentParams {
+            uri,
+            external: Some(false),
+            take_focus: Some(true),
+            selection: None,
+        })
+        .await
+        .map(|success| Some(success.into()))
 }
 
 /// Open (creating if needed) the daily note for `jump_to` (`main`'s commands::jump).
@@ -217,6 +282,7 @@ mod tests {
             classify("moxide.referenceLocations"),
             Command::ReferenceLocations
         );
+        assert_eq!(classify("moxide.openNote"), Command::OpenNote);
         assert_eq!(classify("today"), Command::Date("today"));
         assert_eq!(classify("next monday"), Command::Date("next monday"));
         assert_eq!(classify("last friday"), Command::Date("last friday"));
@@ -226,11 +292,13 @@ mod tests {
 
     #[test]
     fn advertised_list_is_mains() {
-        assert_eq!(ADVERTISED_COMMANDS.len(), 28);
+        assert_eq!(ADVERTISED_COMMANDS.len(), 29);
         assert_eq!(ADVERTISED_COMMANDS[2], "moxide.findReferences");
         assert_eq!(ADVERTISED_COMMANDS[3], "moxide.referenceLocations");
+        assert_eq!(ADVERTISED_COMMANDS[4], "moxide.openNote");
+        assert_eq!(classify(ADVERTISED_COMMANDS[4]), Command::OpenNote);
         // every advertised date command is dispatched
-        for c in &ADVERTISED_COMMANDS[4..] {
+        for c in &ADVERTISED_COMMANDS[5..] {
             assert_eq!(classify(c), Command::Date(c));
         }
     }

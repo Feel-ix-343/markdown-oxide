@@ -490,6 +490,8 @@ pub struct Options {
     /// Written to the isolated `$HOME/.config/moxide/settings.toml` (the
     /// global settings file) before start.
     pub global_config: Option<&'static str>,
+    /// Advertise `window.showDocument` support (default true).
+    pub show_document: bool,
 }
 
 impl Default for Options {
@@ -499,7 +501,18 @@ impl Default for Options {
             config: None,
             fixture: "study",
             global_config: None,
+            show_document: true,
         }
+    }
+}
+
+/// The workspace edit a code action applies: its `edit`, or, for a
+/// note-creating action that opens the note (#491), the edit carried as the
+/// second argument of its `moxide.openNote` command.
+pub fn action_edit(action: &Value) -> Value {
+    match action.get("edit") {
+        Some(edit) if !edit.is_null() => edit.clone(),
+        _ => action["command"]["arguments"][1].clone(),
     }
 }
 
@@ -598,7 +611,7 @@ impl Server {
                         "didChangeWatchedFiles": {"dynamicRegistration": true},
                         "semanticTokens": {"refreshSupport": true},
                     },
-                    "window": {"showDocument": {"support": true}, "workDoneProgress": true},
+                    "window": {"showDocument": {"support": opts.show_document}, "workDoneProgress": true},
                 },
             }),
         );
@@ -766,6 +779,23 @@ impl Server {
     }
 
     /// textDocument/completion; returns the item list (asserting `isIncomplete`).
+    /// Apply a code action as an editor does: its `edit` first, then its
+    /// `command` via `workspace/executeCommand` (for `moxide.openNote` the
+    /// server then sends `workspace/applyEdit`, answered by the reader thread).
+    pub fn apply_action(&mut self, action: &Value) -> Result<(), String> {
+        if let Some(edit) = action.get("edit").filter(|e| !e.is_null()) {
+            self.apply_edit(edit)?;
+        }
+        if let Some(cmd) = action.get("command").filter(|c| !c.is_null()) {
+            let args = cmd["arguments"].as_array().cloned().unwrap_or_default();
+            let resp = self.execute_command(cmd["command"].as_str().unwrap(), args);
+            if let Some(err) = resp.get("error") {
+                return Err(err.to_string());
+            }
+        }
+        Ok(())
+    }
+
     pub fn completion(&mut self, rel: &str, pos: (u32, u32)) -> Vec<Value> {
         let res = self.call("textDocument/completion", self.tdp(rel, pos));
         match res {

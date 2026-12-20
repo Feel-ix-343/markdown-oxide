@@ -38,6 +38,7 @@ fn settings() -> Settings {
         heading_slug: false,
         callout_completions: true,
         max_indexed_lines: 0,
+        open_created_notes: false,
     }
 }
 

@@ -9,14 +9,54 @@ use std::path::{Path, PathBuf};
 use once_cell::sync::Lazy;
 use regex::Regex;
 use tower_lsp::lsp_types::{
-    CodeAction, CodeActionOrCommand, CreateFile, CreateFileOptions, DocumentChangeOperation,
-    DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier, Position, Range, ResourceOp,
-    TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
+    CodeAction, CodeActionOrCommand, Command, CreateFile, CreateFileOptions,
+    DocumentChangeOperation, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier,
+    Position, Range, ResourceOp, TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
 };
 
 use super::Ctx;
 use crate::config::Settings;
 use crate::model::RefKind;
+
+/// Server command that creates a note and opens it in the editor (main #618, #491).
+/// Arguments: `[uri, edit]`. The server applies `edit` with `workspace/applyEdit` and, once
+/// the client confirms it, opens `uri` with `window/showDocument`.
+pub const OPEN_NOTE_COMMAND: &str = "moxide.openNote";
+
+/// Code action whose `edit` creates the note at `uri`.
+///
+/// With `open_created_notes` on (it is forced off for clients without `window/showDocument`
+/// or `workspace/applyEdit`) and the note not on disk yet, the edit travels inside the
+/// `moxide.openNote` command instead of the action's `edit` field. Some clients, Zed among
+/// them, skip a code action's command when the action also has an edit, so the server
+/// applies the edit itself and then opens the note.
+fn note_creating_action(
+    settings: &Settings,
+    title: String,
+    uri: &Url,
+    edit: WorkspaceEdit,
+    creates_note: bool,
+) -> CodeActionOrCommand {
+    if settings.open_created_notes && creates_note {
+        if let Ok(edit) = serde_json::to_value(&edit) {
+            return CodeActionOrCommand::CodeAction(CodeAction {
+                title,
+                command: Some(Command {
+                    title: "Open created note".into(),
+                    command: OPEN_NOTE_COMMAND.into(),
+                    arguments: Some(vec![serde_json::Value::String(uri.to_string()), edit]),
+                }),
+                ..Default::default()
+            });
+        }
+    }
+
+    CodeActionOrCommand::CodeAction(CodeAction {
+        title,
+        edit: Some(edit),
+        ..Default::default()
+    })
+}
 
 /// True when `name` ends in `.md` (case-insensitive).
 fn has_md_extension(name: &str) -> bool {
@@ -122,23 +162,28 @@ pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActi
             RefKind::WikiFile => {
                 let new_path_buf = new_note_path(root, ctx.settings, &reference.text)?;
                 let new_path = Url::from_file_path(&new_path_buf).ok()?;
-                Some(CodeActionOrCommand::CodeAction(CodeAction {
-                    title: format!(
-                        "Create File: {:?}",
-                        pathdiff::diff_paths(&new_path_buf, root)?
-                    ),
-                    edit: Some(WorkspaceEdit {
-                        document_changes: Some(DocumentChanges::Operations(vec![
-                            DocumentChangeOperation::Op(ResourceOp::Create(CreateFile {
-                                uri: new_path,
-                                options: None,
-                                annotation_id: None,
-                            })),
-                        ])),
-                        ..Default::default()
-                    }),
+                let creates_note = !new_path_buf.exists();
+                let title = format!(
+                    "Create File: {:?}",
+                    pathdiff::diff_paths(&new_path_buf, root)?
+                );
+                let edit = WorkspaceEdit {
+                    document_changes: Some(DocumentChanges::Operations(vec![
+                        DocumentChangeOperation::Op(ResourceOp::Create(CreateFile {
+                            uri: new_path.clone(),
+                            options: None,
+                            annotation_id: None,
+                        })),
+                    ])),
                     ..Default::default()
-                }))
+                };
+                Some(note_creating_action(
+                    ctx.settings,
+                    title,
+                    &new_path,
+                    edit,
+                    creates_note,
+                ))
             }
             RefKind::WikiHeading => {
                 let link_path = &reference.file;
@@ -164,34 +209,41 @@ pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActi
                 let end = existing.map_or(Position::new(0, 0), end_of_doc);
                 let range = Range::new(end, end);
 
-                Some(CodeActionOrCommand::CodeAction(CodeAction {
-                    title: format!(
-                        "Append Heading \"{}\" to file {}.md, creating it if it doesn't exist",
-                        heading,
-                        strip_md_extension(link_path)
-                    ),
-                    edit: Some(WorkspaceEdit {
-                        document_changes: Some(DocumentChanges::Operations(vec![
-                            DocumentChangeOperation::Op(ResourceOp::Create(CreateFile {
-                                uri: new_path.clone(),
-                                annotation_id: None,
-                                options: Some(CreateFileOptions {
-                                    ignore_if_exists: Some(true),
-                                    overwrite: Some(false),
-                                }),
-                            })),
-                            DocumentChangeOperation::Edit(TextDocumentEdit {
-                                text_document: OptionalVersionedTextDocumentIdentifier {
-                                    uri: new_path,
-                                    version: None,
-                                },
-                                edits: vec![OneOf::Left(TextEdit { new_text, range })],
+                // Only a missing note is created (and opened); an existing one just gets the
+                // heading appended.
+                let creates_note = existing.is_none() && !new_path_buf.exists();
+                let title = format!(
+                    "Append Heading \"{}\" to file {}.md, creating it if it doesn't exist",
+                    heading,
+                    strip_md_extension(link_path)
+                );
+                let edit = WorkspaceEdit {
+                    document_changes: Some(DocumentChanges::Operations(vec![
+                        DocumentChangeOperation::Op(ResourceOp::Create(CreateFile {
+                            uri: new_path.clone(),
+                            annotation_id: None,
+                            options: Some(CreateFileOptions {
+                                ignore_if_exists: Some(true),
+                                overwrite: Some(false),
                             }),
-                        ])),
-                        ..Default::default()
-                    }),
+                        })),
+                        DocumentChangeOperation::Edit(TextDocumentEdit {
+                            text_document: OptionalVersionedTextDocumentIdentifier {
+                                uri: new_path.clone(),
+                                version: None,
+                            },
+                            edits: vec![OneOf::Left(TextEdit { new_text, range })],
+                        }),
+                    ])),
                     ..Default::default()
-                }))
+                };
+                Some(note_creating_action(
+                    ctx.settings,
+                    title,
+                    &new_path,
+                    edit,
+                    creates_note,
+                ))
             }
             _ => None,
         })

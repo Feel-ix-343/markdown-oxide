@@ -1459,12 +1459,47 @@ mod tests {
             serde_json::json!(["[", " ", "(", "#", ">"])
         );
         assert_eq!(caps["textDocumentSync"], serde_json::json!(1));
+        // main's exact list (#618 added `moxide.openNote` after `moxide.referenceLocations`).
+        assert_eq!(
+            caps["executeCommandProvider"]["commands"],
+            serde_json::json!([
+                "apply_edits",
+                "jump",
+                "moxide.findReferences",
+                "moxide.referenceLocations",
+                "moxide.openNote",
+                "tomorrow",
+                "today",
+                "yesterday",
+                "last friday",
+                "last saturday",
+                "last sunday",
+                "last monday",
+                "last tuesday",
+                "last wednesday",
+                "last thursday",
+                "next friday",
+                "next saturday",
+                "next sunday",
+                "next monday",
+                "next tuesday",
+                "next wednesday",
+                "next thursday",
+                "friday",
+                "saturday",
+                "sunday",
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday"
+            ])
+        );
         assert_eq!(
             caps["executeCommandProvider"]["commands"]
                 .as_array()
                 .unwrap()
                 .len(),
-            28
+            29
         );
         assert_eq!(
             caps["semanticTokensProvider"]["legend"],
