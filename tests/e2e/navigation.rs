@@ -150,9 +150,7 @@ pub fn frontmatter_tag_oracle(server: &Server, tag: &str) -> Vec<(String, Value)
     sort_locs(out)
 }
 
-/// Splits a hover's markdown into (preview part, backlink items). Backlink
-/// items are matched greedily against `expected` (order-insensitive, because
-/// the server orders them by file mtime); returns the matched items.
+/// Splits a hover's markdown into (preview part, backlinks part).
 pub fn split_hover(value: &str) -> (String, String) {
     let (preview, backlinks) = value
         .split_once("\n\n`...`\n\n---\n\n# Backlinks\n\n")
@@ -160,34 +158,36 @@ pub fn split_hover(value: &str) -> (String, String) {
     (preview.to_string(), backlinks.to_string())
 }
 
-/// Consume `backlinks` (items joined by "\n") using items from `pool`;
-/// returns how many items were consumed. Panics if something is left over.
+/// Matches the hover's backlink items against `pool` (order-insensitive,
+/// because the vault's mtimes are not controlled here); returns how many
+/// items were listed. Panics on an item that is not in the pool.
 pub fn match_backlinks(backlinks: &str, mut pool: Vec<String>) -> usize {
-    let mut rest = backlinks;
-    let mut n = 0;
-    while !rest.is_empty() {
+    let items = parse_backlinks(backlinks);
+    for item in &items {
         let idx = pool
             .iter()
-            .position(|item| rest.starts_with(item.as_str()))
-            .unwrap_or_else(|| {
-                panic!(
-                    "unexpected backlink text at: {:?}",
-                    &rest[..rest.len().min(200)]
-                )
-            });
-        let item = pool.remove(idx);
-        rest = &rest[item.len()..];
-        rest = rest.strip_prefix('\n').unwrap_or(rest);
-        n += 1;
+            .position(|p| p == item)
+            .unwrap_or_else(|| panic!("unexpected backlink item: {item:?}"));
+        pool.remove(idx);
     }
-    n
+    items.len()
 }
 
-/// The hover backlink line for a reference location: "- `<path>`: `<line>\n`".
+/// The hover backlink item for a reference location, as `parse_backlinks`
+/// returns it: "<note>: <line>" with the line trimmed and one leading list
+/// marker removed (the hover re-adds "- ").
 pub fn backlink_item(server: &Server, rel: &str, line: u32) -> String {
     let text = server.vault.read(rel);
-    let l = text.split_inclusive('\n').nth(line as usize).unwrap();
-    format!("- `{}`: `{}`", rel.trim_end_matches(".md"), l)
+    let l = text
+        .split_inclusive('\n')
+        .nth(line as usize)
+        .unwrap()
+        .trim();
+    let l = ["- ", "* ", "+ "]
+        .iter()
+        .find_map(|m| l.strip_prefix(m))
+        .unwrap_or(l);
+    format!("{}: {}", rel.trim_end_matches(".md"), l)
 }
 
 /// The first `n` lines of `text`, each with its newline (hover preview form).
@@ -491,13 +491,17 @@ fn hover_file_preview_and_backlinks() {
         preview,
         format!("`File Preview:`\n\n{}", lines_from(&f, 0, 14))
     );
-    // 26 references exist; the hover lists at most 20, each one of them.
+    // 26 references exist; the hovered one is left out and the hover lists at
+    // most 20 of the other 25, each one of them, one group per note.
     let refs = link_oracle(&s, "Functor");
     assert_eq!(refs.len(), 26);
+    let hovered = range_of(&moc, "[[Functor]]");
     let pool = refs
         .iter()
+        .filter(|(rel, r)| !(rel == MOC && *r == hovered))
         .map(|(rel, r)| backlink_item(&s, rel, r["start"]["line"].as_u64().unwrap() as u32))
-        .collect();
+        .collect::<Vec<_>>();
+    assert_eq!(pool.len(), 25);
     assert_eq!(match_backlinks(&backlinks, pool), 20);
 }
 
@@ -517,13 +521,17 @@ fn hover_heading_exact() {
         )
     );
     assert!(preview.starts_with("`Heading Preview:`\n\n## Examples\n\n- Free group"));
+    // 2 references exist; the hovered one (in Functor) is left out.
     let refs = sort_locs(occurrences(&s, &["[[Adjoint functors#Examples]]"]));
     assert_eq!(refs.len(), 2);
+    let hovered = range_of(&f, "[[Adjoint functors#Examples]]");
     let pool = refs
         .iter()
+        .filter(|(rel, r)| !(rel == "Functor.md" && *r == hovered))
         .map(|(rel, r)| backlink_item(&s, rel, r["start"]["line"].as_u64().unwrap() as u32))
-        .collect();
-    assert_eq!(match_backlinks(&backlinks, pool), 2);
+        .collect::<Vec<_>>();
+    assert_eq!(pool.len(), 1);
+    assert_eq!(match_backlinks(&backlinks, pool), 1);
 }
 
 #[test]
@@ -532,8 +540,9 @@ fn hover_block_exact() {
     let moc = s.open(MOC);
     let f = text_of(&s, "Functor.md");
     let h = s.hover(MOC, inside(&moc, "![[Functor#^fdef]]"));
+    // The block's only backlink is the hovered embed, which is left out.
     let expected = format!(
-        "`Block Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\n- `MOCs/Category theory MOC`: `![[Functor#^fdef]]\n`",
+        "`Block Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks",
         lines_from(&f, 6, 1)
     );
     assert_eq!(
@@ -547,10 +556,9 @@ fn hover_footnote_exact() {
     let mut s = Server::start("hover_footnote");
     let f = s.open("Functor.md");
     let h = s.hover("Functor.md", inside(&f, "[^cat]"));
+    // The footnote's only usage is the hovered reference, which is left out.
     let expected = "`Footnote Preview:`\n\n[^cat]: Cat itself is large, so it is not one of its own objects. \
-                    See [[Mac Lane I.7 Foundations]].\n\n\n`...`\n\n---\n\n# Backlinks\n\n- `Functor`: `Functors compose, \
-                    and with identity functors this gives the category Cat of [[Small and large categories|small \
-                    categories]].[^cat]\n`";
+                    See [[Mac Lane I.7 Foundations]].\n\n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks";
     assert_eq!(h["contents"]["value"], json!(expected));
 }
 

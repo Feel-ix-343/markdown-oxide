@@ -554,7 +554,7 @@ fn proof_md_link_completion_documentation() {
         &[(TRIP, TRIP_TEXT), (INBOX, INBOX_WOMBAT_TEXT)],
     );
     let file_doc = format!(
-        "{GUIDE_FILE_DOC_PREFIX}- `Trip log`: `Spotted two quokkas near the jetty, see [[Quokka field guide]].\n`"
+        "{GUIDE_FILE_DOC_PREFIX}### Trip log\n\n- Spotted two quokkas near the jetty, see [[Quokka field guide]]."
     );
 
     let steps = type_steps(&mut s, "[](Quok");
@@ -582,14 +582,17 @@ fn proof_md_link_completion_documentation() {
     s.change(SCRATCH, SCRATCH_TEXT);
     let steps = type_steps(&mut s, "[](Womb");
     let items = items_of(&steps.last().unwrap().resp);
-    let inbox_line = "- `Field notes inbox`: `To write up: [[Wombat burrows]] and [[Wombat burrows#Tunnel depth]].\n`";
+    // Both links sit on one line of one note: one group, the line twice.
+    let inbox_line = "- To write up: [[Wombat burrows]] and [[Wombat burrows#Tunnel depth]].";
     assert_eq!(
         doc(find_item(&items, "Wombat burrows")),
-        format!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n{inbox_line}\n{inbox_line}")
+        format!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Field notes inbox\n\n{inbox_line}\n{inbox_line}")
     );
     assert_eq!(
         doc(find_item(&items, "Wombat burrows#Tunnel depth")),
-        format!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n{inbox_line}")
+        format!(
+            "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Field notes inbox\n\n{inbox_line}"
+        )
     );
 }
 

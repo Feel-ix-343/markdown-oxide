@@ -298,12 +298,24 @@ fn backlinks_references_and_lens_follow_interactive_edits() {
         locations(&s, &lens["command"]["arguments"][0]["locations"]),
         vec![link]
     );
+    // Hovering the new link: its only backlink is itself, which is left out.
     let h = s.hover("Scratch.md", (0, 8));
-    let expected = format!(
-        "`File Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\n- `Scratch`: `See [[Reading list]]\n`",
+    let preview = format!(
+        "`File Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\n",
         crate::navigation::lines_from(&target, 0, 14)
     );
-    assert_eq!(h["contents"]["value"], json!(expected));
+    assert_eq!(
+        h["contents"]["value"],
+        json!(format!("{preview}No Backlinks"))
+    );
+    // Hovering the same target from a second note lists the typed link.
+    s.open_with("Scratch two.md", "Also [[Reading list]]\n");
+    let h = s.hover("Scratch two.md", (0, 9));
+    assert_eq!(
+        h["contents"]["value"],
+        json!(format!("{preview}### Scratch\n\n- See [[Reading list]]"))
+    );
+    s.change("Scratch two.md", "Also \n");
 
     // Delete the link again, one backspace at a time.
     let mut t = text.clone();
