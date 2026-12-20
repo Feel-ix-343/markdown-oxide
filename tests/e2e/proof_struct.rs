@@ -674,7 +674,6 @@ fn inlay_hints_partial_config_forms_truncate() {
 }
 
 #[test]
-#[ignore = "BUG: partial = N keeps N+1 characters (preview.get(0..=x) in src/main.rs inlay_hint): 'Alpha beta ...' instead of 'Alpha beta...'; no issue found"]
 fn bug_partial_truncates_to_exactly_n_chars() {
     for (name, cfg) in [
         (
@@ -697,7 +696,6 @@ fn bug_partial_truncates_to_exactly_n_chars() {
 }
 
 #[test]
-#[ignore = "BUG: partial = N slices bytes, not chars (preview.get(0..=x)); a cut inside a multi-byte char returns None and the block is shown untruncated; no issue found"]
 fn bug_partial_counts_chars_not_bytes() {
     let mut s = start_notes(
         "struct_partial_bytes",

@@ -43,6 +43,7 @@ known-bug test that starts passing is listed as "now passing": remove its
 | `tests/e2e_layouts.rs` → `layouts.rs` | Vault organisation styles (flat, nested, Zettelkasten, Obsidian daily folders). |
 | `tests/e2e_call_hierarchy.rs` → `call_hierarchy.rs` | Call hierarchy (#472): prepare on a note, heading, block or link; outgoing calls (forward links, per note and per heading section); incoming calls (backlinks, heading/block links rolling up to the note). |
 | `tests/e2e_proof_<area>.rs` → `proof_<area>.rs` | One proof test (or more) per feature claim, by area: `wiki` (wikilink completion), `mdlink`, `blocks`, `tagfoot` (tags, footnotes, callouts), `dailycomp` (daily-date completion), `nav` (definition, references), `hover` (hover, code lens), `edit` (code actions, diagnostics, rename), `struct` (symbols, transclusion), `dailycfg` (daily commands and every config key). See `CLAIMS.md`. |
+| `tests/e2e_cli_editor.rs` | CLI, not LSP (Unix only): `markdown-oxide config` / `daily` run against a scratch vault with a fake `$EDITOR` that records its argv: arguments and quoting in `EDITOR` (#482), and fallback from an empty `EDITOR` to `VISUAL`. |
 | `tests/e2e/CLAIMS.md` | Claim → test matrix. |
 | `tests/e2e/known_bugs.py` | Runs the ignored tests and reports cause + actual failure (non-blocking CI step). |
 | `tests/e2e/vaults/<name>/` | Fixture vaults (generated, committed). |
@@ -107,7 +108,7 @@ feature claim on top (see `CLAIMS.md` for the per-claim view).
 | Large files / long lists / 10k-line cap | none | navigation.rs 2, patterns 4 (1+1 bug each for the cap) |
 | Lifecycle (shutdown/exit, unnamed buffers) | none | commands.rs 2 + 2 bug |
 
-## Known bugs on main (79 ignored tests: 58 open, 21 fixed on unmerged branches)
+## Known bugs on main (77 ignored tests: 58 open, 19 fixed on unmerged branches)
 
 Status column: "open" = fails on `main` and on every campaign branch tested;
 otherwise the branch whose build makes the test pass (same suite run with
@@ -123,8 +124,6 @@ documented feature that is not implemented rather than a wrong result.
 | `layouts::dots_jump_today` | jump with a dotted daily format truncates the name at the last dot (Daily/DD.MM.md); #610 | fixed on `fix/dotted-note-names-540` |
 | `patterns::create_file_keeps_dotted_name` | Create File code action truncates dotted names (set_extension): TECH.51.md instead of TECH.51.04-Pruning schedule.md; #540 | fixed on `fix/dotted-note-names-540` |
 | `proof_edit::bug_create_file_keeps_dotted_name` | Create File truncates dotted names: [[Mac Lane 3.4 exercises]] offers 'Mac Lane 3.md'; #540 | fixed on `fix/dotted-note-names-540` |
-| `patterns::mid_line_hash_is_not_a_heading` | heading regex is not anchored to line start: 'the C# compiler ...' becomes a heading; #487 | fixed on `fix/issue-487` |
-| `patterns::seven_hashes_is_not_a_heading` | seven or more hashes are parsed as a (level 7) heading; CommonMark allows 1-6; #487 | fixed on `fix/issue-487` |
 | `completion::bug_no_completion_inside_list_indented_fence` | fences indented inside a list item are not code blocks: wikilink completion is offered inside them | fixed on `fix/list-item-code-fences-471` |
 | `completion::bug_no_completion_inside_tilde_fence` | tilde fences (~~~) are not code blocks: wikilink completion is offered inside them | fixed on `fix/list-item-code-fences-471` |
 | `editing::no_diagnostic_for_link_in_list_indented_fence` | fence indented inside a list item is not treated as code; its [[...]] gives Unresolved Reference; #471 | fixed on `fix/list-item-code-fences-471` |
@@ -133,8 +132,6 @@ documented feature that is not implemented rather than a wrong result.
 | `patterns::tilde_fence_comments_are_not_headings` | ~~~ fences are not code blocks: a `# comment` inside one becomes a heading symbol; #471/#41 | fixed on `fix/list-item-code-fences-471` |
 | `patterns::tilde_fence_links_are_not_links` | ~~~ fences are not code blocks: [[jar_settings]] inside is reported unresolved; #471 | fixed on `fix/list-item-code-fences-471` |
 | `commands::did_open_unnamed_neovim_buffer_does_not_kill_server` | didOpen of file:// (unnamed Neovim buffer) panics 'file should have file stem' and the server exits; #536 | fixed on `fix/untitled-buffer-panic-536` |
-| `patterns::reference_link_with_spaces_resolves` | shortcut reference links whose label contains spaces are not recognised (valid CommonMark); #145 | fixed on `fix/wrapped-link-refs-535` |
-| `patterns::wrapped_reference_definition_resolves` | a link reference definition with the destination on the next line is not recognised; #535 | fixed on `fix/wrapped-link-refs-535` |
 | `navigation::exercise_log_links_after_line_10000_resolve` | BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490) | fixed on `perf/large-file-indexing` |
 | `patterns::long_file_links_after_line_10000` | BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490) | fixed on `perf/large-file-indexing` |
 | `code_actions::bug_append_heading_edit_range_not_inverted` | Append Heading code action edit has an inverted range (start line len+1 > end line len) | open |
@@ -219,10 +216,11 @@ no timeouts or build errors.
     and 1 in `proof_wiki`.
   - `feat/same-file-heading-completion-489`:
     `same_file_heading_completion_includes_file_name` checks the old behaviour.
-  - `fix/open-created-note-491`: Create File and Append Heading actions now carry
-    a `moxide.openNote` command ("Open created note"). 3 `code_actions` tests
-    and 5 `proof_edit` tests compare the whole action exactly and do not
-    expect it.
+  - `fix/open-created-note-491`: actions that create a new note (Create File,
+    Append Heading for a missing note) become command-only: `moxide.openNote`
+    ("Open created note") carries `[uri, edit]`, and the server applies the edit
+    (`workspace/applyEdit`) and then opens the note. Tests read an action's edit
+    with `action_edit` and apply actions with `Server::apply_action`.
 - `feat/call-hierarchy-472` adds `e2e_call_hierarchy.rs` and changes nothing
   else the suite checks.
 - `feat/lsp-formatting`, `feat/toc-code-action` and

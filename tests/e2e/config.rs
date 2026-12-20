@@ -185,7 +185,6 @@ fn link_filenames_only_markdown_links() {
 }
 
 #[test]
-#[ignore = "BUG/discrepancy: link_filenames_only only affects markdown links; wikilink completion still inserts file#heading (docs do not say md-only)"]
 fn link_filenames_only_wikilinks() {
     let mut s = with_config("cfg_filenames_only_wiki", "link_filenames_only = true\n");
     let items = complete_line(&mut s, "A.md", "x [[Functor#Defin");
@@ -260,7 +259,8 @@ fn case_matching_respect_and_ignore() {
 fn callout_completions_false() {
     let mut s = Server::start("cfg_callout_default");
     let items = complete_line(&mut s, "A.md", "> ");
-    assert_eq!(items.len(), 20);
+    // 20 on main (truncation bug), all 27 types and aliases once fixed.
+    assert!(items.len() == 20 || items.len() == 27, "{}", items.len());
     drop(s);
     let mut s = with_config("cfg_callout_off", "callout_completions = false\n");
     let items = complete_line(&mut s, "A.md", "> ");
@@ -363,7 +363,8 @@ fn block_transclusion_length_documented_form() {
     );
     s.open("MOCs/Category theory MOC.md");
     let hints = s.inlay_hints("MOCs/Category theory MOC.md", 50);
-    assert_eq!(hints[0]["label"], "A functor i...");
+    // The first 10 characters ("A functor "), then "...".
+    assert_eq!(hints[0]["label"], "A functor ...");
 }
 
 #[test]
@@ -468,7 +469,7 @@ fn new_file_and_daily_note_folders() {
         "Create File: \"Inbox/Sheaf cohomology.md\""
     );
     assert_eq!(
-        actions[0]["edit"],
+        action_edit(&actions[0]),
         json!({"documentChanges": [{"kind": "create", "uri": s.uri("Inbox/Sheaf cohomology.md")}]})
     );
     let actions2 = s.code_actions("A.md", inside(text, "[[2025-04-16]]"));
@@ -477,13 +478,13 @@ fn new_file_and_daily_note_folders() {
         "Create File: \"Journal/2025-04-16.md\""
     );
     assert_eq!(
-        actions2[0]["edit"]["documentChanges"][0]["uri"],
+        action_edit(&actions2[0])["documentChanges"][0]["uri"],
         json!(s.uri("Journal/2025-04-16.md"))
     );
 
     // Applying them creates the files where the titles say.
-    s.apply_edit(&actions[0]["edit"]).unwrap();
-    s.apply_edit(&actions2[0]["edit"]).unwrap();
+    s.apply_action(&actions[0]).unwrap();
+    s.apply_action(&actions2[0]).unwrap();
     assert!(s.vault.path("Inbox/Sheaf cohomology.md").exists());
     assert!(s.vault.path("Journal/2025-04-16.md").exists());
     s.wait_diagnostics("A.md", "both resolved", |d| d.is_empty());

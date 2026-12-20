@@ -55,15 +55,12 @@ fn create_actions(srv: &mut Server, rel: &str, pos: (u32, u32)) -> Vec<(String, 
         .into_iter()
         .filter(|a| a["title"].as_str().unwrap().starts_with("Create File"))
         .map(|a| {
-            let ops = a["edit"]["documentChanges"].as_array().unwrap();
+            let edit = action_edit(&a);
+            let ops = edit["documentChanges"].as_array().unwrap();
             assert_eq!(ops.len(), 1, "{a}");
             assert_eq!(ops[0]["kind"], json!("create"));
             let rel = rel_of(srv, ops[0]["uri"].as_str().unwrap());
-            (
-                a["title"].as_str().unwrap().to_string(),
-                rel,
-                a["edit"].clone(),
-            )
+            (a["title"].as_str().unwrap().to_string(), rel, edit.clone())
         })
         .collect()
 }
@@ -506,7 +503,6 @@ fn nested_relative_markdown_link_from_root() {
 }
 
 #[test]
-#[ignore = "BUG: ./ and ../ markdown links are resolved against the vault root, not the linking file's folder; #46"]
 fn nested_relative_markdown_links_from_subfolder() {
     let mut s = Server::start_fixture("nested", "nested_rel_sub");
     let rel = "Projects/Work/Meetings/Kickoff.md";
@@ -559,6 +555,12 @@ fn nested_references_to_subfolder_note() {
             loc_of(&s, "Home.md", "[[Projects/Work/Roadmap]]"),
             loc_of(&s, "Home.md", "[[Roadmap#Q2 goals]]"),
             loc_of(&s, "Home.md", "[[Roadmap]]"),
+            // The relative link `../Roadmap.md` from Meetings/ (#46).
+            loc_of(
+                &s,
+                "Projects/Work/Meetings/Kickoff.md",
+                "[roadmap](../Roadmap.md)"
+            ),
             loc_of(
                 &s,
                 "Projects/Work/Release checklist.md",
@@ -602,18 +604,23 @@ fn nested_completion_of_duplicate_index_names() {
 }
 
 #[test]
-fn nested_folder_path_completion_finds_no_notes() {
-    // #80, #408 (feature request): typing a folder path finds no notes or headings today.
+fn nested_folder_path_completion() {
+    // #80, #408: a folder-qualified query matches notes by their vault path and
+    // inserts that path; a bare folder (`[[Projects/`) still offers nothing.
     let mut s = Server::start_fixture("nested", "nested_cmp_folder");
-    for typed in ["[[Projects/", "[[Projects/Work/Ro"] {
-        let (items, _) = type_on_new_line(&mut s, "Home.md", typed);
-        let notes: Vec<_> = items.iter().filter(|i| i["kind"] != json!(14)).collect();
-        assert!(notes.is_empty(), "{typed}: {:?}", labels(&items));
-    }
+    let (items, _) = type_on_new_line(&mut s, "Home.md", "[[Projects/");
+    let notes: Vec<_> = items.iter().filter(|i| i["kind"] != json!(14)).collect();
+    assert!(notes.is_empty(), "{:?}", labels(&items));
+    let (items, cursor) = type_on_new_line(&mut s, "Home.md", "[[Projects/Work/Ro");
+    let item = find_item(&items, "Projects/Work/Roadmap");
+    assert_eq!(new_text(item), "Projects/Work/Roadmap]]${2:}");
+    assert_eq!(
+        accept(&mut s, "Home.md", item, cursor),
+        "[[Projects/Work/Roadmap]]"
+    );
 }
 
 #[test]
-#[ignore = "BUG: a resolved `./` markdown link is also offered as an Unresolved completion (unresolved set compares raw link text with refnames)"]
 fn nested_resolved_relative_link_not_offered_as_unresolved() {
     let mut s = Server::start_fixture("nested", "nested_cmp_phantom");
     let (items, _) = type_on_new_line(&mut s, "Home.md", "[[Projects/");
@@ -658,7 +665,6 @@ fn nested_create_file_uses_new_file_folder_path() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a folder-qualified link prepends new_file_folder_path (Inbox/Projects/Work/Retro.md), so the new file does not resolve the link"]
 fn nested_create_file_for_full_path_link_keeps_path() {
     let mut s = start_cfg(
         "nested",
@@ -889,7 +895,9 @@ fn zk_wikilink_completion_by_alias_title() {
 
 #[test]
 fn zk_wikilink_completion_by_h1_title_without_alias() {
-    // #169: without an alias only the H1 heading matches the title; it inserts a heading link.
+    // #169: without an alias only the H1 heading matches the title. With the
+    // fixture's link_filenames_only the link names the file and keeps the
+    // heading as display text, as markdown links do.
     let mut s = Server::start_fixture("zettelkasten", "zk_title");
     let (items, cursor) = type_on_new_line(&mut s, "Index.md", "[[Knife gr");
     assert!(
@@ -899,10 +907,10 @@ fn zk_wikilink_completion_by_h1_title_without_alias() {
     );
     let item = find_item(&items, "202501061500#Knife grip");
     assert_eq!(item["kind"], json!(18));
-    assert_eq!(new_text(item), "202501061500#Knife grip]]${2:}");
+    assert_eq!(new_text(item), "202501061500|${1:Knife grip}]]${2:}");
     assert_eq!(
         accept(&mut s, "Index.md", item, cursor),
-        "[[202501061500#Knife grip]]"
+        "[[202501061500|Knife grip]]"
     );
 }
 
@@ -931,8 +939,8 @@ fn zk_markdown_heading_completion_drops_heading_with_filenames_only() {
 }
 
 #[test]
-fn zk_block_completion_inserts_vault_path() {
-    // Current behaviour (#421 asks for filename-only): the indexed block ref is folder-qualified.
+fn zk_block_completion_link_resolves() {
+    // #421: the indexed block ref names the file only, and resolves.
     let mut s = Server::start_fixture("zettelkasten", "zk_block");
     let (items, cursor) = type_on_new_line(&mut s, "Index.md", "[[ spoilage");
     let label = "Two percent salt by weight keeps spoilage organisms away. ^z02";
@@ -940,20 +948,16 @@ fn zk_block_completion_inserts_vault_path() {
     assert_eq!(item["kind"], json!(18));
     assert_eq!(item["labelDetails"]["detail"], json!("Indexed Block"));
     // The typed query (trimmed) becomes the display text.
-    assert_eq!(
-        new_text(item),
-        "Zettels/202501061230#^z02|${1:spoilage}]]${2:}"
-    );
+    assert_eq!(new_text(item), "202501061230#^z02|${1:spoilage}]]${2:}");
     let line = accept(&mut s, "Index.md", item, cursor);
-    assert_eq!(line, "[[Zettels/202501061230#^z02|spoilage]]");
+    assert_eq!(line, "[[202501061230#^z02|spoilage]]");
     assert_eq!(
-        def_at(&mut s, "Index.md", "[[Zettels/202501061230#^z02"),
+        def_at(&mut s, "Index.md", "[[202501061230#^z02"),
         vec![loc_of(&s, SALT, "^z02")]
     );
 }
 
 #[test]
-#[ignore = "BUG/FR: block completion inserts the vault path (Zettels/ID#^id) instead of the file name; #421"]
 fn zk_block_completion_inserts_filename_only() {
     let mut s = Server::start_fixture("zettelkasten", "zk_block_fr");
     let (items, _) = type_on_new_line(&mut s, "Index.md", "[[ spoilage");
@@ -966,25 +970,15 @@ fn zk_block_completion_inserts_filename_only() {
 
 #[test]
 fn zk_markdown_block_completion_with_filenames_only() {
-    // #485: with link_filenames_only the markdown link drops the block id, but an
-    // unindexed block still gets an id appended to the target file (apply_edits command).
+    // #485: with link_filenames_only the markdown link drops the block id, so an
+    // unindexed block gets no id appended to the target file (no command).
     let mut s = Server::start_fixture("zettelkasten", "zk_mdblock");
     let (items, cursor) = type_on_new_line(&mut s, "Index.md", "[](  sour vege");
     let label = "They thrive without oxygen and sour vegetables.";
     let item = find_item(&items, label);
     assert_eq!(item["kind"], json!(1));
     assert_eq!(new_text(item), "[${1:sour vege}](Zettels/202501061215)");
-    assert_eq!(item["command"]["command"], json!("apply_edits"));
-    let edit = &item["command"]["arguments"][0];
-    let changes = edit["changes"].as_object().unwrap();
-    assert_eq!(changes.len(), 1);
-    let (uri, e) = changes.iter().next().unwrap();
-    assert_eq!(rel_of(&s, uri), "Zettels/202501061215.md");
-    let appended = e[0]["newText"].as_str().unwrap();
-    assert!(
-        appended.starts_with("   ^") && appended.len() == 9,
-        "{appended}"
-    );
+    assert!(item.get("command").is_none(), "{}", item["command"]);
     let line = accept(&mut s, "Index.md", item, cursor);
     assert_eq!(line, "[sour vege](Zettels/202501061215)");
 }
@@ -1075,7 +1069,6 @@ fn obsidian_create_file_uses_app_json_folder() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a daily-note link goes to the new-file folder (Inbox/2025-01-11.md), not Journal/2025/01/; #541"]
 fn obsidian_create_file_for_daily_link() {
     let mut s = Server::start_fixture("obsidian", "obs_create_daily");
     let text = s.open("Workshop.md");
@@ -1116,7 +1109,6 @@ fn obsidian_daily_basename_completion() {
 }
 
 #[test]
-#[ignore = "BUG: relative daily completion inserts the folder format ([[YYYY/MM/YYYY-MM-DD]]), which does not resolve; #541"]
 fn obsidian_today_completion_inserts_resolving_link() {
     let mut s = Server::start_fixture("obsidian", "obs_today");
     let (items, _) = type_on_new_line(&mut s, "Workshop.md", "[[today");
@@ -1126,7 +1118,6 @@ fn obsidian_today_completion_inserts_resolving_link() {
 }
 
 #[test]
-#[ignore = "BUG: an existing daily note under Journal/YYYY/MM/ gets no relative label; the yesterday item carries the folder format (yesterday: YYYY/MM/YYYY-MM-DD); #541"]
 fn obsidian_existing_daily_note_gets_relative_label() {
     let vault = TempVault::from_fixture("obsidian", "obs_yesterday");
     let y = today().pred_opt().unwrap();
@@ -1169,7 +1160,6 @@ fn dots_daily_links_resolve_and_complete() {
 }
 
 #[test]
-#[ignore = "BUG: jump with a dotted daily format truncates the name at the last dot (Daily/DD.MM.md); #610"]
 fn dots_jump_today() {
     let mut s = Server::start_fixture("obsidian_dots", "dots_jump");
     let expected = format!("Daily/{}.md", today().format("%d.%m.%Y"));
@@ -1177,7 +1167,6 @@ fn dots_jump_today() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a dotted daily link truncates the name (Daily/09.01.md); #610 #540"]
 fn dots_create_daily_file() {
     let mut s = Server::start_fixture("obsidian_dots", "dots_create");
     let text = s.open("Home.md");
