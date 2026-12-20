@@ -614,7 +614,6 @@ fn did_close_after_save_keeps_vault_consistent() {
 }
 
 #[test]
-#[ignore = "BUG: didClose leaves unsaved buffer content in the vault instead of falling back to the file on disk; no issue found"]
 fn did_close_discards_unsaved_buffer_content() {
     let mut s = start_with_notes("proof_close_unsaved", &base_notes());
     s.open(OTHER);

@@ -244,7 +244,6 @@ fn proof_hover_on_references_file_heading_block_footnote_exact() {
 // ---------------------------------------------------------------------------
 
 #[test]
-#[ignore = "BUG: hover on a heading line returns null (referenceable hover disabled in bdd03882) though Features Index docs say headings/files can be hovered; no issue"]
 fn proof_hover_on_heading_line_previews_heading_with_backlinks() {
     let mut s = hover_vault("ph_on_heading", None);
     s.open(TARGET_REL);
@@ -256,7 +255,6 @@ fn proof_hover_on_heading_line_previews_heading_with_backlinks() {
 }
 
 #[test]
-#[ignore = "BUG: hover on a block line (on its ^id) returns null (referenceable hover disabled in bdd03882) though docs say referenceables can be hovered; no issue"]
 fn proof_hover_on_block_id_previews_block_with_backlinks() {
     let mut s = hover_vault("ph_on_block", None);
     s.open(TARGET_REL);
@@ -286,7 +284,10 @@ fn proof_hover_on_file_body_previews_file_with_backlinks() {
 fn proof_hover_on_targets_returns_null_on_main() {
     let mut s = hover_vault("ph_targets_null", None);
     s.open(TARGET_REL);
-    for needle in ["## Section A", "^blk1", "Beta paragraph.", "# Hover target"] {
+    // Headings and block ids are hoverable (proof_hover_on_heading_line_* and
+    // proof_hover_on_block_id_*); plain text, i.e. the file itself, is not
+    // (see the ignored proof_hover_on_file_body_previews_file_with_backlinks).
+    for needle in ["Beta paragraph."] {
         assert_eq!(
             s.hover(TARGET_REL, inside(TARGET, needle)),
             Value::Null,

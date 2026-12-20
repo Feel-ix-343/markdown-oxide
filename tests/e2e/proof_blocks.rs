@@ -198,7 +198,8 @@ fn c1_space_after_brackets_fuzzy_searches_blocks_across_vault() {
                         assert!(it.get("command").is_none());
                         assert_eq!(
                             it["textEdit"]["newText"],
-                            json!(format!("Limits/Pullback#^pbdef|${{1:{display}}}]]${{2:}}"))
+                            // Wikilinks name the note by file name (#421).
+                            json!(format!("Pullback#^pbdef|${{1:{display}}}]]${{2:}}"))
                         );
                         assert_eq!(it["documentation"], indexed_doc(PBDEF, "No Backlinks"));
                     }
@@ -210,7 +211,13 @@ fn c1_space_after_brackets_fuzzy_searches_blocks_across_vault() {
             assert!(id.chars().all(|c| "abcdefg123456789".contains(c)), "{id}");
             assert_eq!(it["kind"], json!(1), "{it}");
             assert!(it.get("labelDetails").is_none());
-            let stem = file.strip_suffix(".md").unwrap();
+            // File name only (#421): `Insects`, not `Fauna/Insects`.
+            let stem = file
+                .strip_suffix(".md")
+                .unwrap()
+                .rsplit('/')
+                .next()
+                .unwrap();
             assert_eq!(
                 it["textEdit"]["newText"],
                 json!(format!("{stem}#^{id}|${{1:{display}}}]]${{2:}}"))
@@ -634,7 +641,7 @@ fn bug_c5_rebuild_drops_unsaved_source_buffer_block_id() {
 // ---------------------------------------------------------------------------
 
 /// `link_filenames_only = true`: markdown block links drop `#^id` and link
-/// the file (the `apply_edits` command still appends the id to the source);
+/// the file (no `apply_edits` command: the id would be unused, #485);
 /// indexed blocks likewise link `<Natural transformation>`. Wikilink block
 /// completion is not affected (keeps `#^id`). Default (false) markdown output
 /// is in the c4 tests.
@@ -662,13 +669,12 @@ fn c7_link_filenames_only_drops_block_id_from_markdown_links_only() {
     let last = steps.last().unwrap();
     assert_eq!(labels(&last.items), vec![WEEVIL.to_string()]);
     let item = &last.items[0];
-    let id = new_id_md(item, &s);
     assert_eq!(
         item["textEdit"],
         json!({"range": range(2, 0, 2, 15), "newText": "[${1:zyzzyvalik}](Bestiary)"})
     );
-    let arg = append_id_edit(&s, BESTIARY, 5, 44, &id);
-    assert_eq!(item["command"]["arguments"], json!([arg]));
+    // The link carries no id, so nothing is written into the source (#485).
+    assert!(item.get("command").is_none(), "{}", item["command"]);
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(
         applied,
@@ -676,12 +682,7 @@ fn c7_link_filenames_only_drops_block_id_from_markdown_links_only() {
     );
     s.change(SCRATCH, &applied);
     s.save(SCRATCH);
-    s.execute_command("apply_edits", vec![arg.clone()]);
-    assert_eq!(s.applied_edits(), vec![arg]);
-    assert_eq!(
-        s.vault.read(BESTIARY),
-        BESTIARY_TEXT.replace(WEEVIL, &format!("{WEEVIL}   ^{id}"))
-    );
+    assert_eq!(s.vault.read(BESTIARY), BESTIARY_TEXT);
     // The link points at the file, not the block.
     assert_eq!(
         def(&mut s, SCRATCH, (2, 3)),
@@ -700,19 +701,10 @@ fn c7_link_filenames_only_drops_block_id_from_markdown_links_only() {
     assert!(item.get("command").is_none());
 }
 
-/// The id an unindexed markdown item will append (from its command, since
-/// with link_filenames_only the textEdit carries no `#^id`).
-fn new_id_md(item: &Value, s: &Server) -> String {
-    let edits = &item["command"]["arguments"][0]["changes"][s.uri(BESTIARY)];
-    let nt = edits[0]["newText"].as_str().unwrap();
-    nt.strip_prefix("   ^").unwrap().to_string()
-}
-
 /// #485: with `link_filenames_only = true` the markdown link carries no block
 /// id, so appending `^id` to the source note is a pointless edit; the request
 /// is for block completion without the index in this mode.
 #[test]
-#[ignore = "MISSING: link_filenames_only markdown block completion still appends ^id to the source note (no index-free mode); #485"]
 fn missing_c7_filenames_only_markdown_block_completion_without_index() {
     let mut s = start("c7_missing_485", Some("link_filenames_only = true\n"));
     s.change(SCRATCH, "Study plan for the week.\n\n[]()\n");

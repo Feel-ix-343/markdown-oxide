@@ -926,6 +926,7 @@ dependencies = [
  "shellexpand",
  "tokio",
  "tower-lsp",
+ "tower-service",
  "urlencoding",
  "walkdir",
 ]
