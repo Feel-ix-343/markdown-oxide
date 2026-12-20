@@ -116,7 +116,9 @@ pub fn code_actions(
     // Diagnostics
     // get all links for changed file
 
-    let unresolved = path_unresolved_references(vault, path)?;
+    let toc_action = crate::toc::toc_code_action(vault, path, params.range.start.line, settings);
+
+    let unresolved = path_unresolved_references(vault, path).unwrap_or_default();
 
     let unresolved_file_links = unresolved;
 
@@ -238,6 +240,7 @@ pub fn code_actions(
                     _ => None,
                 }
             })
+            .chain(toc_action)
             .collect(),
     )
 }

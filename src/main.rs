@@ -36,6 +36,7 @@ mod hover;
 mod references;
 mod rename;
 mod symbol;
+mod toc;
 mod tokens;
 mod ui;
 mod vault;
