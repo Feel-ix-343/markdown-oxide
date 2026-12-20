@@ -9,11 +9,11 @@ use tower_lsp::lsp_types::{
 
 use crate::{
     config::Settings,
-    daily::filename_is_formatted,
+    daily::daily_note_date,
     diagnostics::path_unresolved_references,
     vault::{
         has_non_markdown_extension, note_path_with_md_extension, strip_md_extension, Reference,
-        Vault,
+        ReferenceData, Referenceable, Vault,
     },
 };
 
@@ -27,14 +27,42 @@ fn new_note_path(root_dir: &Path, settings: &Settings, link_path: &str) -> Optio
     }
 
     let mut path = root_dir.to_path_buf();
-    if filename_is_formatted(settings, link_path) {
+    if let Some(date) = daily_note_date(settings, link_path) {
+        // Daily notes go where `jump`/`today` put them: the daily folder plus
+        // the full format, which may contain folders (#541).
         path.push(&settings.daily_notes_folder);
+        path.push(date.format(&settings.dailynote).to_string());
+    } else if link_path.contains('/') {
+        // A folder-qualified link names its path from the vault root; the new
+        // note must be there to resolve it.
+        path.push(link_path);
     } else {
         path.push(&settings.new_file_folder_path);
+        path.push(link_path);
     }
-    path.push(link_path);
 
     Some(note_path_with_md_extension(&path))
+}
+
+/// The existing note that the file part of a heading link resolves to.
+fn resolved_note(
+    vault: &Vault,
+    path: &Path,
+    link_path: &str,
+    data: &ReferenceData,
+) -> Option<PathBuf> {
+    let file_link = Reference::WikiFileLink(ReferenceData {
+        reference_text: link_path.to_string(),
+        display_text: None,
+        range: data.range,
+    });
+    vault
+        .select_referenceables_for_reference(&file_link, path)
+        .into_iter()
+        .find_map(|referenceable| match referenceable {
+            Referenceable::File(file_path, _) => Some(file_path.clone()),
+            _ => None,
+        })
 }
 
 pub fn code_actions(
@@ -86,19 +114,28 @@ pub fn code_actions(
                             ..Default::default()
                         }))
                     }
-                    Reference::WikiHeadingLink(_data, link_path, heading) => {
+                    Reference::WikiHeadingLink(data, link_path, heading) => {
 
-                        let new_path_buf = new_note_path(vault.root_dir(), settings, link_path)?;
+                        // Append to the note the link's file part resolves to
+                        // (wherever it lives); create a note only if none does.
+                        let new_path_buf = match resolved_note(vault, path, link_path, data) {
+                            Some(existing) => existing,
+                            None => new_note_path(vault.root_dir(), settings, link_path)?,
+                        };
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
                         let file = vault.ropes.get(&new_path_buf);
 
-                        let length = match file {
-                            Some(file) => file.lines().len(),
-                            None => 0
+                        // Insert at the very end of the file (an empty range).
+                        let end = match file {
+                            Some(rope) => {
+                                let line = rope.len_lines().saturating_sub(1);
+                                let character = rope.len_chars() - rope.line_to_char(line);
+                                Position { line: line as u32, character: character as u32 }
+                            }
+                            None => Position { line: 0, character: 0 },
                         };
-
 
                         let new_text = match file {
                             Some(..) => format!("\n\n# {}", heading),
@@ -130,16 +167,7 @@ pub fn code_actions(
                                         edits: vec![
                                             OneOf::Left(TextEdit{
                                                 new_text,
-                                                range: Range {
-                                                    start: Position {
-                                                        line: (length + 1) as u32,
-                                                        character: 0
-                                                    },
-                                                    end: Position {
-                                                        line: length as u32,
-                                                        character: 0
-                                                    }
-                                                }
+                                                range: Range { start: end, end }
                                             })
                                         ]
                                     })

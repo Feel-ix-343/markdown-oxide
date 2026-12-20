@@ -305,7 +305,6 @@ fn shutdown_exits_the_process() {
 }
 
 #[test]
-#[ignore = "BUG: shutdown calls process::exit(0) inside the handler: no response is sent and the process dies before `exit`"]
 fn shutdown_replies_and_waits_for_exit() {
     let (_vault, mut raw) = raw_initialized("cmd_shutdown");
     raw.send(json!({"jsonrpc": "2.0", "id": 2, "method": "shutdown"}));
@@ -365,7 +364,6 @@ fn open_unnamed_then_query(uri: &str) {
 
 /// Neovim sends `file://` for an unnamed buffer (`:enew` + markdown filetype).
 #[test]
-#[ignore = "BUG: didOpen of file:// (unnamed Neovim buffer) panics 'file should have file stem' and the server exits; #536"]
 fn did_open_unnamed_neovim_buffer_does_not_kill_server() {
     open_unnamed_then_query("file://");
 }
