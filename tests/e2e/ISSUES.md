@@ -37,7 +37,7 @@ Run them: `cargo test --test 'e2e_issues_*'`.
 
 - **#124, #162** (rename with the cursor on a link renames the file the cursor is in): tested as bugs, expecting the link target to be renamed. Maintainer decision (2026-12-20): these stay bugs, although #126 called rename-via-link a missing feature.
 - **#181** (hover on body text): no test. The issue wants no file preview there; `proof_hover::proof_hover_on_file_body_previews_file_with_backlinks` expects the documented preview. Pick one.
-- **#204** (`next <weekday>`): the date is now mocked (`MOXIDE_TODAY`, harness `Options::today`), so `issues_4::issue_204_next_monday_on_sunday_opens_tomorrow` checks the reported Sunday 2025-01-12. It conflicts with the #420 rule merged in #625 (`next <weekday>` = 2..=8 days ahead, tomorrow is `tomorrow`), which opens 2025-01-20 again, the reported bug. Decide which rule wins.
+- **#204** (`next <weekday>`): decided 2026-12-20, `next Monday` on a Sunday is tomorrow. `next`/`last <W>` is now the closest W 1..=7 days away (it was 2..=8 after #625); the date is mocked (`MOXIDE_TODAY`, harness `Options::today`) in `issues_4::issue_204_next_monday_on_sunday_opens_tomorrow` and `issue_335_*`.
 - **#418**: `[[note | Custom]]` / `[[ note ]]` are expected to resolve after trimming (Obsidian behaviour per PR #609); medium confidence that trimming is right.
 - **#247**: fixing it (`$0` instead of `${2:}`) also needs `config::include_md_extension_md_link_places_extension_before_fragment` updated (it asserts `]]${2:}`).
 - **#335**: `proof_dailycfg::j2_advertised_bare_weekday_commands_execute` (ignore reason "no issue") is the #335 regression from PRs #383/#384.
@@ -399,7 +399,7 @@ Run them: `cargo test --test 'e2e_issues_*'`.
 | 417 | PR | Add release-testing Devin skill | not: agent docs | — | — |
 | 418 | issue | support obsidian like custom name syntax for wikilinks | problem | yes | existing: patterns::obsidian_display_text_links; issues_5::issue_418_wikilink_display_text_with_spaces_resolves |
 | 419 | issue | "Unresolved Reference" persists after code-action file creation | problem | yes | issues_5::issue_419_created_file_resolves_after_did_create_files; existing: code_actions::create_file_for_unresolved_link (watcher path, passes) |
-| 420 | issue | Daily note next/last weekday: completions vs commands | problem | yes | existing: proof_dailycomp::e2_next_weekday_of_tomorrow_offered, proof_dailycfg::j2_weekday_commands_match_completion_names |
+| 420 | issue | Daily note next/last weekday: completions vs commands | problem | yes | existing: proof_dailycomp::e2_next_weekday_of_tomorrow_is_tomorrow, proof_dailycfg::j2_weekday_commands_match_completion_names |
 | 421 | issue | avoid full-path block completion | problem | yes | existing: layouts::zk_block_completion_inserts_filename_only |
 | 425 | PR | Performance - large files | problem | no: parse-time performance (timing-dependent, not deterministic) | — |
 | 426 | issue | Filenames containing spaces not supported in wikilinks | problem | yes | existing: patterns::wikilinks_to_file_names_with_spaces |

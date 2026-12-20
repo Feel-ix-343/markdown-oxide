@@ -114,7 +114,7 @@ pub trait LinkCompleter<'a>: Completer<'a> {
 
         // Get daily notes for convienience
         let today = crate::daily::today();
-        let days = (-8..=8)
+        let days = (-7..=7)
             .flat_map(|i| Some(today + Duration::try_days(i)?))
             .flat_map(|date| MDDailyNote::from_date(date, self))
             .filter(|date| !refnames.contains(&date.ref_name))
