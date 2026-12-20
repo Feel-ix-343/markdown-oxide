@@ -238,9 +238,9 @@ fn is_fence_close(content: &str, ch: u8, open_len: usize) -> bool {
     len >= open_len && content[len..].trim().is_empty()
 }
 
-/// ATX heading: optional `>` / list-item container prefixes, up to three spaces, 1-6 `#`,
-/// one space, text. Same matches as the #487 pattern
-/// `^(?: {0,3}> ?)*(?:[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)? {0,3}(?<starter>#{1,6}) (?<text>.+)`
+/// ATX heading: any `>` / list-item container prefixes, any indentation, 1-6 `#`, one space,
+/// text. Same matches as main's #487 pattern (#620)
+/// `^(?:[ \t]*(?:>[ \t]?|(?:[-*+]|\d{1,9}[.)])[ \t]+))*[ \t]*(?<starter>#{1,6}) (?<text>.+)`
 /// (kept as `HEADING_RE` for the equivalence test), with ASCII digits for list markers.
 fn heading(line: &str, base: usize) -> Option<RawHeading> {
     let (starter, level, text_start) = heading_parts(line)?;
@@ -270,13 +270,6 @@ pub(crate) fn heading_parts(line: &str) -> Option<(usize, u8, usize)> {
     if first != Some(&b'#') {
         return None;
     }
-    let spaces = |from: usize, max: usize| {
-        b[from..]
-            .iter()
-            .take(max)
-            .take_while(|&&c| c == b' ')
-            .count()
-    };
     let blanks = |from: usize| {
         b[from..]
             .iter()
@@ -284,39 +277,33 @@ pub(crate) fn heading_parts(line: &str) -> Option<(usize, u8, usize)> {
             .count()
     };
 
-    // Blockquote markers.
+    // Any sequence of blockquote markers and list-item markers, in any order, each with
+    // its surrounding blanks; then any indentation and the `#` run. Consuming containers
+    // greedily is exact: stopping earlier would leave a `>` or a marker, never a `#`.
     let mut p = 0;
     loop {
-        let s = spaces(p, 3);
-        if b.get(p + s) != Some(&b'>') {
-            break;
-        }
-        p += s + 1;
-        if b.get(p) == Some(&b' ') {
-            p += 1;
-        }
-    }
-
-    // Optional list marker.
-    let q = p + blanks(p);
-    let marker = match b.get(q) {
-        Some(b'-' | b'*' | b'+') => Some(q + 1),
-        Some(c) if c.is_ascii_digit() => {
-            let digits = b[q..].iter().take_while(|c| c.is_ascii_digit()).count();
-            (digits <= 9 && matches!(b.get(q + digits), Some(b'.' | b')')))
-                .then_some(q + digits + 1)
-        }
-        _ => None,
-    };
-    if let Some(m) = marker {
-        let ws = blanks(m);
-        if ws > 0 {
-            if let Some(h) = hash_run(b, m + ws) {
-                return Some(h);
+        let q = p + blanks(p);
+        match b.get(q) {
+            Some(b'>') => {
+                p = q + 1;
+                if matches!(b.get(p), Some(b' ' | b'\t')) {
+                    p += 1;
+                }
             }
+            Some(b'-' | b'*' | b'+') if blanks(q + 1) > 0 => p = q + 1 + blanks(q + 1),
+            Some(c) if c.is_ascii_digit() => {
+                let digits = b[q..].iter().take_while(|c| c.is_ascii_digit()).count();
+                let m = q + digits + 1;
+                if digits <= 9 && matches!(b.get(q + digits), Some(b'.' | b')')) && blanks(m) > 0 {
+                    p = m + blanks(m);
+                } else {
+                    break;
+                }
+            }
+            _ => break,
         }
     }
-    hash_run(b, p + spaces(p, 3))
+    hash_run(b, p + blanks(p))
 }
 
 /// `#{1,6} .+` at `at`.
@@ -333,8 +320,10 @@ fn hash_run(b: &[u8], at: usize) -> Option<(usize, u8, usize)> {
 
 #[cfg(test)]
 pub(crate) static HEADING_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"^(?: {0,3}> ?)*(?:[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)? {0,3}(?<starter>#{1,6}) (?<text>.+)")
-        .expect("heading regex")
+    Regex::new(
+        r"^(?:[ \t]*(?:>[ \t]?|(?:[-*+]|\d{1,9}[.)])[ \t]+))*[ \t]*(?<starter>#{1,6}) (?<text>.+)",
+    )
+    .expect("heading regex")
 });
 
 // ---------------------------------------------------------------------------------------

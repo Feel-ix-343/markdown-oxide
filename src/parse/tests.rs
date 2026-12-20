@@ -883,6 +883,8 @@ fn headings_inside_blockquotes_and_list_items() {
             (1, "In list".into()),
             (2, "Nested list".into()),
             (1, "Ordered".into()),
+            // main's #620 counts indented lines (list continuations) as headings too.
+            (2, "Indented code".into()),
         ]
     );
     // The range starts at the `#` run so heading rename keeps the prefix.
