@@ -1305,7 +1305,6 @@ fn bug_sort_text_orders_best_first() {
 }
 
 #[test]
-#[ignore = "BUG: callout completion is cut to 20 by the generic take(20); missing..cite (27 defined) are never offered"]
 fn bug_callout_completion_offers_all_27_types() {
     let mut s = start("bug_callout");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");

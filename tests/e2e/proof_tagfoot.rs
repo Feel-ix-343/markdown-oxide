@@ -601,7 +601,6 @@ fn footnote_completion_documentation_shows_text() {
 /// D7 (bug): `> ` must offer every callout type and alias the server defines
 /// (27), each with its alias label detail.
 #[test]
-#[ignore = "BUG: callout completion is cut to 20 by the generic take(20) in run_completer; missing, danger, error, bug, example, quote, cite are never offered"]
 fn bug_callout_completion_offers_every_type_and_alias() {
     let mut s = start("tf_callout_all");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
