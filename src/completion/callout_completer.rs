@@ -15,6 +15,11 @@ pub struct CalloutCompleter {
 }
 
 impl<'a> Completer<'a> for CalloutCompleter {
+    /// Every callout type and alias (27 today), not the generic 20.
+    fn max_completions(&self) -> Option<usize> {
+        None
+    }
+
     fn construct(context: super::Context<'a>, line: usize, character: usize) -> Option<Self>
     where
         Self: Sized + Completer<'a>,
