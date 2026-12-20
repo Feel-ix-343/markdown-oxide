@@ -574,3 +574,29 @@ fn tags_in_codeblocks_true() {
         )]
     );
 }
+
+// ---------------------------------------------------------------------------
+// Indexing cap (#490)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn max_indexed_lines_caps_parsing_per_file() {
+    // Default (0): the whole 12,005-line Exercise log is indexed; see
+    // navigation::exercise_log_links_after_line_10000_resolve. With a cap,
+    // links and block ids after it are ignored and earlier ones still work.
+    let mut s = with_config("cfg_max_lines", "max_indexed_lines = 10000\n");
+    let ex = s.open("Exercise log.md");
+    let late = inside(&ex, "[[Kan extension]]");
+    assert!(late.0 >= 10_000, "fixture: late link at line {}", late.0);
+    let res = s.definition("Exercise log.md", late);
+    assert_eq!(locations(&s, &res), vec![]);
+    s.open_with("Late.md", "[[Exercise log#^latecheck]] [[Exercise log]]\n");
+    let res = s.definition("Late.md", (0, 3));
+    assert_eq!(locations(&s, &res), vec![]);
+    // The file itself (and anything before the cap) still resolves.
+    let res = s.definition("Late.md", (0, 31));
+    assert_eq!(
+        locations(&s, &res),
+        vec![crate::navigation::file_loc("Exercise log.md")]
+    );
+}

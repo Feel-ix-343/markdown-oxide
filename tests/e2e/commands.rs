@@ -126,6 +126,62 @@ fn find_references_command_shows_first_location() {
 }
 
 #[test]
+fn find_references_resolves_lens_locations_omitted_for_size() {
+    // #490: a lens embeds at most 500 locations. A tag repeated 510 times in
+    // one note gets lenses with the exact count but no locations; the
+    // locations come from moxide.referenceLocations / moxide.findReferences.
+    let mut s = Server::start("cmd_lens_big");
+    let n = 510;
+    let text = format!("# Busy note #rare\n{}#rare\n", "line #busy\n".repeat(n));
+    s.open_with("Busy.md", &text);
+    let lenses = s.code_lens("Busy.md");
+    let lens_at = |line: u32, character: u32| {
+        lenses
+            .iter()
+            .find(|l| l["range"]["start"] == json!({"line": line, "character": character}))
+            .unwrap_or_else(|| panic!("lens at {line}:{character}"))
+            .clone()
+    };
+
+    let busy = lens_at(1, 5);
+    assert_eq!(busy["command"]["title"], format!("{n} references"));
+    let args = busy["command"]["arguments"].as_array().unwrap().clone();
+    assert_eq!(args[0]["locations"], json!([]));
+    assert_eq!(args[0]["kind"], "tag");
+
+    let resp = s.execute_command("moxide.referenceLocations", args.clone());
+    let mut got: Vec<(String, Value)> = resp["result"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|l| (rel_of(&s, l["uri"].as_str().unwrap()), l["range"].clone()))
+        .collect();
+    got.sort_by_key(|(_, r)| r["start"]["line"].as_u64());
+    let want: Vec<(String, Value)> = (1..=n as u32)
+        .map(|line| ("Busy.md".to_string(), range(line, 5, line, 10)))
+        .collect();
+    assert_eq!(got, want);
+
+    let resp = s.execute_command("moxide.findReferences", args);
+    assert_eq!(resp["result"], Value::Null);
+    let shown = s.show_documents();
+    assert_eq!(shown.len(), 1);
+    assert_eq!(rel_of(&s, shown[0]["uri"].as_str().unwrap()), "Busy.md");
+    assert!(
+        want.iter().any(|(_, r)| *r == shown[0]["selection"]),
+        "{shown:?}"
+    );
+
+    // A small lens still embeds its locations: "#rare" on the heading line
+    // resolves to the tag (2 uses), not the heading.
+    let rare = lens_at(0, 12);
+    assert_eq!(rare["command"]["title"], "2 references");
+    let args = rare["command"]["arguments"].as_array().unwrap().clone();
+    assert_eq!(args[0]["locations"].as_array().unwrap().len(), 2);
+    assert_eq!(args[0]["kind"], "tag");
+}
+
+#[test]
 fn unknown_command_is_invalid_params() {
     let mut s = Server::start("cmd_unknown");
     let resp = s.execute_command("frobnicate", vec![]);

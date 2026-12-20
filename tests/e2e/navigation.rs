@@ -418,7 +418,7 @@ fn goto_unresolved_is_empty() {
 }
 
 // ---------------------------------------------------------------------------
-// Exercise log: 12k lines, indexing cap at 10,000 lines (#480/#490)
+// Exercise log: 12k lines, past the old 10,000-line indexing cap (#480/#490)
 // ---------------------------------------------------------------------------
 
 fn exercise_log_with(s: &Server, edits: &[(usize, &str)]) -> String {
@@ -434,7 +434,7 @@ fn exercise_log_with(s: &Server, edits: &[(usize, &str)]) -> String {
 fn exercise_log_links_before_the_cap_work() {
     let mut s = Server::start("exlog_before");
     assert_eq!(text_of(&s, "Exercise log.md").lines().count(), 12_005);
-    // Line 9,999 (0-based) is the last indexed line.
+    // Line 9,999 (0-based) was the last line indexed under the old #480 cap.
     let text = exercise_log_with(
         &s,
         &[
@@ -456,9 +456,7 @@ fn exercise_log_links_before_the_cap_work() {
     assert!(locations(&s, &refs).contains(&loc("Exercise log.md", range(9_999, 20, 9_999, 38))));
 }
 
-// Un-ignore once perf/large-file-indexing (f8ff405) lands on main.
 #[test]
-#[ignore = "BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490)"]
 fn exercise_log_links_after_line_10000_resolve() {
     let mut s = Server::start("exlog_after");
     let ex = s.open("Exercise log.md");
@@ -466,7 +464,7 @@ fn exercise_log_links_after_line_10000_resolve() {
     assert!(pos.0 > 10_000, "fixture: late link at line {}", pos.0);
     let res = s.definition("Exercise log.md", pos);
     assert_eq!(locations(&s, &res), vec![file_loc("Kan extension.md")]);
-    // The block id after the cap is referenceable as well.
+    // The block id after line 10,000 is referenceable as well.
     s.open_with("Late.md", "[[Exercise log#^latecheck]]\n");
     let res = s.definition("Late.md", (0, 3));
     assert_eq!(

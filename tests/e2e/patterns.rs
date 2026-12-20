@@ -264,7 +264,7 @@ fn long_nested_checklist_links() {
 
 #[test]
 fn long_file_links_before_the_cap() {
-    // #480: indexing stops after line 10,000; links before it work.
+    // Links early in a 10,600-line file (the old #480 cap was 10,000 lines).
     let mut s = Server::start_fixture(FIXTURE, "long_file_early");
     let rel = "Very long file.md";
     let text = s.open(rel);
@@ -284,11 +284,7 @@ fn long_file_links_before_the_cap() {
 }
 
 #[test]
-// Baseline main 6a331655 caps indexing at 10,000 lines (#480). The fix for
-// #490 (f8ff405, "index whole files fast and drop the 10k-line cap") is on the
-// unmerged branch perf/large-file-indexing; this test passes against that build
-// (E2E_SERVER_BIN=<its binary>). Un-ignore once it lands on main.
-#[ignore = "BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490)"]
+// #480 capped indexing at 10,000 lines; #490 removed the cap by default.
 fn long_file_links_after_line_10000() {
     let mut s = Server::start_fixture(FIXTURE, "long_file_late");
     let rel = "Very long file.md";
