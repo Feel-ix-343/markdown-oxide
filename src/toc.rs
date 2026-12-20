@@ -20,8 +20,7 @@ use std::path::Path;
 
 use ropey::Rope;
 use tower_lsp::lsp_types::{
-    CodeAction, CodeActionKind, CodeActionOrCommand, Position, Range, TextEdit, Url,
-    WorkspaceEdit,
+    CodeAction, CodeActionKind, CodeActionOrCommand, Position, Range, TextEdit, Url, WorkspaceEdit,
 };
 
 use crate::{
@@ -200,8 +199,7 @@ pub fn toc_edit(
                 || (line + 1 == rope.len_lines() && line_text(rope, line).is_empty());
             let new_text = if at_eof {
                 // make sure the block starts on its own line
-                let needs_newline = rope.len_chars() > 0
-                    && rope.char(rope.len_chars() - 1) != '\n';
+                let needs_newline = rope.len_chars() > 0 && rope.char(rope.len_chars() - 1) != '\n';
                 format!("{}{}\n", if needs_newline { "\n" } else { "" }, toc)
             } else if line_text(rope, line).trim().is_empty() {
                 format!("{}\n", toc)
@@ -273,11 +271,8 @@ mod tests {
 
     /// Build a one-file vault in a fresh temp dir and return it with the file path.
     fn vault_with(name: &str, text: &str, settings: &Settings) -> (Vault, PathBuf) {
-        let dir = std::env::temp_dir().join(format!(
-            "moxide-toc-test-{}-{}",
-            name,
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("moxide-toc-test-{}-{}", name, std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("note.md");
@@ -398,6 +393,9 @@ mod tests {
     fn insert_at_end_of_file_without_trailing_newline() {
         let text = "# A\nbody";
         let (_, out) = run("eof", text, 5, false).unwrap();
-        assert_eq!(out, "# A\nbody\n<!--toc:start-->\n- [[#A]]\n<!--toc:end-->\n");
+        assert_eq!(
+            out,
+            "# A\nbody\n<!--toc:start-->\n- [[#A]]\n<!--toc:end-->\n"
+        );
     }
 }
