@@ -1,7 +1,2 @@
-use crate::config::Settings;
-
-pub fn filename_is_formatted(context: &Settings, filename: &str) -> bool {
-    let try_parsed = chrono::NaiveDate::parse_from_str(filename, &context.dailynote);
-
-    try_parsed.is_ok()
-}
+//! Daily notes: date directives (`today`, `+1`, `prev`, `next monday`, ...) and note paths.
+//! Shared by the CLI and the LSP `jump`/date commands. Owner: server worker.
