@@ -18,16 +18,37 @@ use tower_lsp::lsp_types::{
     SymbolKind, Url,
 };
 
-use crate::vault::{Reference, Referenceable, Vault};
+use crate::vault::{MDFile, MDHeading, Reference, Referenceable, Vault};
 
 /// What a [`CallHierarchyItem`] stands for; serialized into the item's `data` so the
 /// incoming/outgoing requests can resolve it again.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(tag = "kind", content = "name", rename_all = "lowercase")]
+#[serde(tag = "kind", rename_all = "lowercase")]
 enum Target {
     File,
-    Heading(String),
-    Block(String),
+    /// `occurrence` tells apart headings with the same text in one note (0 = first).
+    Heading {
+        name: String,
+        #[serde(default)]
+        occurrence: usize,
+    },
+    Block {
+        name: String,
+    },
+}
+
+/// The `occurrence`-th heading titled `name`, with its index in the note's heading list.
+fn find_heading<'a>(
+    md_file: &'a MDFile,
+    name: &str,
+    occurrence: usize,
+) -> Option<(usize, &'a MDHeading)> {
+    md_file
+        .headings
+        .iter()
+        .enumerate()
+        .filter(|(_, h)| h.heading_text == name)
+        .nth(occurrence)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -37,13 +58,31 @@ struct Node {
 }
 
 impl Node {
-    fn from_referenceable(referenceable: &Referenceable) -> Option<Node> {
+    fn from_referenceable(vault: &Vault, referenceable: &Referenceable) -> Option<Node> {
         let (path, target) = match referenceable {
             Referenceable::File(path, _) => (path, Target::File),
             Referenceable::Heading(path, heading) => {
-                (path, Target::Heading(heading.heading_text.clone()))
+                let occurrence = vault
+                    .md_files
+                    .get(*path)?
+                    .headings
+                    .iter()
+                    .filter(|h| h.heading_text == heading.heading_text)
+                    .position(|h| h.range == heading.range)?;
+                (
+                    path,
+                    Target::Heading {
+                        name: heading.heading_text.clone(),
+                        occurrence,
+                    },
+                )
             }
-            Referenceable::IndexedBlock(path, block) => (path, Target::Block(block.index.clone())),
+            Referenceable::IndexedBlock(path, block) => (
+                path,
+                Target::Block {
+                    name: block.index.clone(),
+                },
+            ),
             _ => return None,
         };
         Some(Node {
@@ -64,12 +103,9 @@ impl Node {
         let (path, md_file) = vault.md_files.get_key_value(&self.path)?;
         match &self.target {
             Target::File => Some(Referenceable::File(path, md_file)),
-            Target::Heading(text) => md_file
-                .headings
-                .iter()
-                .find(|h| &h.heading_text == text)
-                .map(|h| Referenceable::Heading(path, h)),
-            Target::Block(index) => md_file
+            Target::Heading { name, occurrence } => find_heading(md_file, name, *occurrence)
+                .map(|(_, h)| Referenceable::Heading(path, h)),
+            Target::Block { name: index } => md_file
                 .indexed_blocks
                 .iter()
                 .find(|b| &b.index == index)
@@ -93,13 +129,13 @@ impl Node {
                     Range::new(start, start),
                 ))
             }
-            Target::Heading(text) => {
-                let heading = md_file.headings.iter().find(|h| &h.heading_text == text)?;
+            Target::Heading { name, occurrence } => {
+                let (_, heading) = find_heading(md_file, name, *occurrence)?;
                 let (start, end) = self.line_span(vault)?;
                 let end = self.line_end(vault, end).max(heading.range.end);
                 Some((Range::new(Position::new(start, 0), end), *heading.range))
             }
-            Target::Block(index) => {
+            Target::Block { name: index } => {
                 let block = md_file.indexed_blocks.iter().find(|b| &b.index == index)?;
                 Some((*block.range, *block.range))
             }
@@ -125,11 +161,8 @@ impl Node {
         let md_file = vault.md_files.get(&self.path)?;
         match &self.target {
             Target::File => Some((0, u32::MAX)),
-            Target::Heading(text) => {
-                let (i, heading) = md_file
-                    .headings
-                    .iter()
-                    .find_position(|h| &h.heading_text == text)?;
+            Target::Heading { name, occurrence } => {
+                let (i, heading) = find_heading(md_file, name, *occurrence)?;
                 let start = heading.range.start.line;
                 // Section ends right before the next heading of the same or higher level.
                 let end = md_file
@@ -148,7 +181,7 @@ impl Node {
                     });
                 Some((start, end.max(start)))
             }
-            Target::Block(index) => {
+            Target::Block { name: index } => {
                 let block = md_file.indexed_blocks.iter().find(|b| &b.index == index)?;
                 Some((block.range.start.line, block.range.end.line))
             }
@@ -172,12 +205,12 @@ impl Node {
             .to_string();
         let (name, kind, detail) = match &self.target {
             Target::File => (file_name, SymbolKind::FILE, relative),
-            Target::Heading(text) => (
+            Target::Heading { name: text, .. } => (
                 text.clone(),
                 SymbolKind::STRUCT,
                 format!("{file_name}#{text}"),
             ),
-            Target::Block(index) => (
+            Target::Block { name: index } => (
                 format!("^{index}"),
                 SymbolKind::KEY,
                 format!("{file_name}#^{index}"),
@@ -219,15 +252,34 @@ fn is_link(reference: &Reference) -> bool {
     )
 }
 
-pub fn prepare(vault: &Vault, path: &Path, position: Position) -> Option<Vec<CallHierarchyItem>> {
-    if let Some(reference) = vault
-        .select_reference_at_position(path, position)
+/// The link whose half-open range `[start, end)` contains `position`, comparing
+/// `(line, character)` in order so links wrapped over several lines are found and the
+/// first character of an adjacent link selects that link, not the one before it.
+fn link_at_position<'a>(
+    vault: &'a Vault,
+    path: &Path,
+    position: Position,
+) -> Option<&'a Reference> {
+    let p = (position.line, position.character);
+    vault
+        .md_files
+        .get(path)?
+        .references
+        .iter()
         .filter(|r| is_link(r))
-    {
+        .find(|r| {
+            let range = r.data().range;
+            (range.start.line, range.start.character) <= p
+                && p < (range.end.line, range.end.character)
+        })
+}
+
+pub fn prepare(vault: &Vault, path: &Path, position: Position) -> Option<Vec<CallHierarchyItem>> {
+    if let Some(reference) = link_at_position(vault, path, position) {
         let items = vault
             .select_referenceables_for_reference(reference, path)
             .iter()
-            .filter_map(Node::from_referenceable)
+            .filter_map(|r| Node::from_referenceable(vault, r))
             .unique()
             .filter_map(|node| node.to_item(vault))
             .collect_vec();
@@ -237,7 +289,7 @@ pub fn prepare(vault: &Vault, path: &Path, position: Position) -> Option<Vec<Cal
 
     let node = vault
         .select_referenceable_at_position(path, position)
-        .and_then(|r| Node::from_referenceable(&r))
+        .and_then(|r| Node::from_referenceable(vault, &r))
         .unwrap_or_else(|| Node::file(path));
     Some(vec![node.to_item(vault)?])
 }
@@ -261,7 +313,7 @@ pub fn outgoing(vault: &Vault, item: &CallHierarchyItem) -> Option<Vec<CallHiera
         .select_referenceable_nodes(None)
         .into_iter()
         .filter(|r| !r.is_unresolved())
-        .filter_map(|r| Some((Node::from_referenceable(&r)?, r)))
+        .filter_map(|r| Some((Node::from_referenceable(vault, &r)?, r)))
         .collect_vec();
 
     let calls = links
@@ -292,10 +344,40 @@ pub fn incoming(vault: &Vault, item: &CallHierarchyItem) -> Option<Vec<CallHiera
     let node = Node::from_item(item)?;
     let referenceable = node.referenceable(vault)?;
 
+    // A note's backlinks include links to its headings and blocks, but only to ones that
+    // exist: `[[Note#Deleted heading]]` is unresolved (and absent from outgoing calls).
+    let fragments = match (&node.target, vault.md_files.get_key_value(&node.path)) {
+        (Target::File, Some((path, md_file))) => md_file
+            .headings
+            .iter()
+            .map(|h| Referenceable::Heading(path, h))
+            .chain(
+                md_file
+                    .indexed_blocks
+                    .iter()
+                    .map(|b| Referenceable::IndexedBlock(path, b)),
+            )
+            .collect_vec(),
+        _ => vec![],
+    };
+    let resolves = |source: &Path, reference: &Reference| match (&node.target, reference) {
+        (
+            Target::File,
+            Reference::WikiHeadingLink(..)
+            | Reference::WikiIndexedBlockLink(..)
+            | Reference::MDHeadingLink(..)
+            | Reference::MDIndexedBlockLink(..),
+        ) => fragments
+            .iter()
+            .any(|f| reference.references(vault.root_dir(), source, f)),
+        _ => true,
+    };
+
     let calls = vault
         .select_references_for_referenceable(&referenceable)?
         .into_iter()
         .filter(|(_, r)| is_link(r))
+        .filter(|(source, r)| resolves(source, r))
         .map(|(path, r)| (Node::file(path), *r.data().range))
         .into_group_map()
         .into_iter()
@@ -345,6 +427,16 @@ mod tests {
         .unwrap();
         fs::write(dir.join("B.md"), "# B\n\n## Heading\n\ntext ^blk\n").unwrap();
         fs::write(dir.join("C.md"), "Back to [[A]] and [[B#^blk]].\n").unwrap();
+        fs::write(
+            dir.join("D.md"),
+            "# D\n\n## Notes\n\nFirst [[C]].\n\n# Other\n\n## Notes\n\nSecond [[E]].\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("E.md"),
+            "Broken [[B#Old heading]] and [[B#^nope]].\n[[C]][[E]]\nA [wrapped\nlink](<C>) here.\n",
+        )
+        .unwrap();
         let settings = Settings::new(&dir, &ClientCapabilities::default()).unwrap();
         let vault = Vault::construct_vault(&settings, &dir).unwrap();
         (dir, vault)
@@ -455,5 +547,74 @@ mod tests {
         let calls = incoming(&vault, &block).unwrap();
         assert_eq!(calls.len(), 1);
         assert_eq!(calls[0].from.name, "C");
+    }
+
+    #[test]
+    fn repeated_headings_are_distinct_items() {
+        let (dir, vault) = fixture("repeated");
+        let d = dir.join("D.md");
+
+        let first = prepare(&vault, &d, Position::new(2, 4)).unwrap().remove(0);
+        let second = prepare(&vault, &d, Position::new(8, 4)).unwrap().remove(0);
+        assert_eq!(first.name, "Notes");
+        assert_eq!(second.name, "Notes");
+        assert_eq!(first.selection_range.start.line, 2);
+        assert_eq!(second.selection_range.start.line, 8);
+
+        let names = |item| {
+            outgoing(&vault, item)
+                .unwrap()
+                .into_iter()
+                .map(|c| c.to.name)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(names(&first), vec!["C"]);
+        assert_eq!(names(&second), vec!["E"]);
+    }
+
+    #[test]
+    fn link_lookup_is_half_open_and_spans_lines() {
+        let (dir, vault) = fixture("lookup");
+        let e = dir.join("E.md");
+
+        // "[[C]][[E]]": the first character of the second link selects E, not C.
+        let items = prepare(&vault, &e, Position::new(1, 5)).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].name, "E");
+        let items = prepare(&vault, &e, Position::new(1, 4)).unwrap();
+        assert_eq!(items[0].name, "C");
+
+        // A Markdown link wrapped over two lines, cursor on either line.
+        for pos in [Position::new(2, 5), Position::new(3, 2)] {
+            let items = prepare(&vault, &e, pos).unwrap();
+            assert_eq!(items.len(), 1, "{pos:?}");
+            assert_eq!(items[0].name, "C", "{pos:?}");
+        }
+    }
+
+    #[test]
+    fn links_to_missing_headings_or_blocks_are_not_backlinks() {
+        let (dir, vault) = fixture("broken");
+        let b = dir.join("B.md");
+
+        let b_item = prepare(&vault, &b, Position::new(3, 0)).unwrap().remove(0);
+        let sources = incoming(&vault, &b_item)
+            .unwrap()
+            .into_iter()
+            .map(|c| c.from.name)
+            .collect::<Vec<_>>();
+        // E only links to B#Old heading and B#^nope, which do not exist.
+        assert_eq!(sources, vec!["A", "C"]);
+
+        // ... and they are not outgoing calls of E either.
+        let e_item = prepare(&vault, &dir.join("E.md"), Position::new(0, 0))
+            .unwrap()
+            .remove(0);
+        let targets = outgoing(&vault, &e_item)
+            .unwrap()
+            .into_iter()
+            .map(|c| c.to.name)
+            .collect::<Vec<_>>();
+        assert_eq!(targets, vec!["C", "E"]);
     }
 }
