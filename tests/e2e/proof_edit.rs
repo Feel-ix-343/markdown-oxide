@@ -485,7 +485,8 @@ fn h4_configured_folders_route_daily_and_new_notes() {
 // ---------------------------------------------------------------------------
 
 /// Exact diagnostics for an open note: unresolved file link (once), an
-/// unresolved file linked 11 times elsewhere ("used 12 times" with this one),
+/// unresolved file linked 12 times elsewhere, 11 wikilinks and 1 markdown
+/// link ("used 13 times" with this one),
 /// an unresolved heading of an existing file, an unresolved markdown link.
 /// Resolved file/heading/block links and tags get none; a note that is not
 /// open gets nothing published. Removing a link and creating a target clear
@@ -504,8 +505,15 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
         &[("Draft.md", text), ("Closed.md", other)],
     );
     s.open("Draft.md");
-    let hott = occurrences(&s, &["[[Homotopy type theory]]"]).len();
-    assert_eq!(hott, 12);
+    let hott = occurrences(
+        &s,
+        &[
+            "[[Homotopy type theory]]",
+            "[Homotopy type theory](<Homotopy type theory.md>)",
+        ],
+    )
+    .len();
+    assert_eq!(hott, 13);
     let expected = sorted(vec![
         diag(
             range_of(text, "[[Nowhere note]]"),
@@ -513,7 +521,7 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
         ),
         diag(
             range_of(text, "[[Homotopy type theory]]"),
-            "Unresolved Reference used 12 times",
+            "Unresolved Reference used 13 times",
         ),
         diag(
             range_of(text, "[[Functor#No such heading]]"),
@@ -542,7 +550,7 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
             ),
             diag(
                 range_of(&text2, "[[Homotopy type theory]]"),
-                "Unresolved Reference used 12 times"
+                "Unresolved Reference used 13 times"
             ),
             diag(
                 range_of(&text2, "[later](Elsewhere note)"),
@@ -564,7 +572,7 @@ fn h5_diagnostics_exact_messages_ranges_and_clearing() {
         got,
         vec![diag(
             range_of(&text2, "[[Homotopy type theory]]"),
-            "Unresolved Reference used 12 times"
+            "Unresolved Reference used 13 times"
         )]
     );
     // Removing the last one publishes an empty list.

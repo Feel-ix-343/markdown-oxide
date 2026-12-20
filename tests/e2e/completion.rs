@@ -584,7 +584,9 @@ fn wikilink_unresolved_candidate() {
     assert_eq!(diags[0]["range"], range(2, 0, 2, 24));
     assert_eq!(
         diags[0]["message"],
-        json!(format!("Unresolved Reference used {} times", uses + 1))
+        // This link, the wikilink uses, and the markdown link in
+        // Curry–Howard–Lambek correspondence all name the missing note.
+        json!(format!("Unresolved Reference used {} times", uses + 2))
     );
     assert_eq!(def(&mut s, SCRATCH, (2, 4)), vec![]);
 }

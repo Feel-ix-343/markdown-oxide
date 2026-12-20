@@ -83,8 +83,16 @@ fn daily_note_initial_diagnostics_exact() {
 fn unresolved_used_n_times_message() {
     let mut s = Server::start("diag_used_n");
     let d = s.open("2025-01-11.md");
-    let n = occurrences(&s, &["[[Homotopy type theory]]"]).len();
-    assert_eq!(n, 11);
+    // Wikilinks and markdown links to the missing note both count.
+    let n = occurrences(
+        &s,
+        &[
+            "[[Homotopy type theory]]",
+            "[Homotopy type theory](<Homotopy type theory.md>)",
+        ],
+    )
+    .len();
+    assert_eq!(n, 12);
     let got = s.wait_diagnostics("2025-01-11.md", "published", |_| true);
     assert_eq!(
         got,
@@ -231,7 +239,8 @@ fn creating_target_by_watched_files_clears_diagnostic() {
         left,
         vec![diag(
             range_of(text, "[[Galois connection]]"),
-            "Unresolved Reference"
+            // Preorder.md also links it: `[Galois connection](<Galois connection.md>)`.
+            "Unresolved Reference used 2 times"
         )]
     );
     let res = s.definition("Draft.md", inside(text, "[[Spectral"));
