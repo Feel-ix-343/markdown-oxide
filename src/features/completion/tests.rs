@@ -344,7 +344,8 @@ fn footnote_completion() {
 #[test]
 fn callout_completion() {
     let items = complete(&[("a.md", "> > |\n")], "a.md");
-    assert_eq!(items.len(), 20);
+    assert_eq!(items.len(), 27); // all callout types (main cut at 20)
+    assert_eq!(items.last().unwrap().label, "cite");
     assert_eq!(items[0].label, "note");
     assert_eq!(
         edit(&items[0]),

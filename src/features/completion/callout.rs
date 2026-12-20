@@ -8,7 +8,7 @@ use tower_lsp::lsp_types::{
     InsertTextFormat, Position, Range, TextEdit,
 };
 
-use super::{Cx, MAX_ITEMS};
+use super::Cx;
 
 static PARTIAL_CALLOUT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?<preceding>(> *)+)").unwrap());
@@ -53,11 +53,10 @@ pub(super) fn complete(cx: &Cx) -> Option<Vec<CompletionItem>> {
     let nested_level = preceding.matches('>').count();
     let prefix = "> ".repeat(nested_level);
 
-    // NOTE: `main` applied its generic take(20) here too, so the last seven callouts
-    // (missing .. cite) are never offered. Kept for parity.
+    // Fix: `main` applied its generic take(20) here too, so the last seven callouts
+    // (missing .. cite) were never offered. All callout types are offered.
     let items = CALLOUTS
         .iter()
-        .take(MAX_ITEMS)
         .map(|(name, detail)| CompletionItem {
             label: name.to_string(),
             label_details: detail.map(|d| CompletionItemLabelDetails {
