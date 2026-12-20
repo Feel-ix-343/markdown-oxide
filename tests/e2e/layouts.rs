@@ -607,14 +607,20 @@ fn nested_completion_of_duplicate_index_names() {
 }
 
 #[test]
-fn nested_folder_path_completion_finds_no_notes() {
-    // #80, #408 (feature request): typing a folder path finds no notes or headings today.
+fn nested_folder_path_completion() {
+    // #80, #408: a folder-qualified query matches notes by their vault path and
+    // inserts that path; a bare folder (`[[Projects/`) still offers nothing.
     let mut s = Server::start_fixture("nested", "nested_cmp_folder");
-    for typed in ["[[Projects/", "[[Projects/Work/Ro"] {
-        let (items, _) = type_on_new_line(&mut s, "Home.md", typed);
-        let notes: Vec<_> = items.iter().filter(|i| i["kind"] != json!(14)).collect();
-        assert!(notes.is_empty(), "{typed}: {:?}", labels(&items));
-    }
+    let (items, _) = type_on_new_line(&mut s, "Home.md", "[[Projects/");
+    let notes: Vec<_> = items.iter().filter(|i| i["kind"] != json!(14)).collect();
+    assert!(notes.is_empty(), "{:?}", labels(&items));
+    let (items, cursor) = type_on_new_line(&mut s, "Home.md", "[[Projects/Work/Ro");
+    let item = find_item(&items, "Projects/Work/Roadmap");
+    assert_eq!(new_text(item), "Projects/Work/Roadmap]]${2:}");
+    assert_eq!(
+        accept(&mut s, "Home.md", item, cursor),
+        "[[Projects/Work/Roadmap]]"
+    );
 }
 
 #[test]

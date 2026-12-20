@@ -1368,7 +1368,6 @@ fn bug_wikilink_completion_swallows_following_text() {
 }
 
 #[test]
-#[ignore = "BUG: folder-qualified wikilink typing ([[Limits/Pu) returns no items; match strings are file stems (cf. #80)"]
 fn bug_wikilink_folder_qualified_typing() {
     let mut s = start("bug_folder");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "[[Limits/Pu");

@@ -569,7 +569,34 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
             ref filter_text @ [..] if !filter_text.contains(&']') => {
                 let filter_text = &self.cmp_text;
 
-                let link_completions = self.link_completions();
+                let mut link_completions = self.link_completions();
+
+                // A folder-qualified query (`[[Limits/Pu`) matches and inserts
+                // notes by their path from the vault root. Only once a name
+                // follows the last `/`: a bare `[[Folder/` stays unmatched.
+                let typed = String::from_iter(filter_text.iter());
+                if typed
+                    .rsplit_once('/')
+                    .is_some_and(|(_, name)| !name.is_empty())
+                {
+                    let root = vault.root_dir();
+                    for completion in &mut link_completions {
+                        if let File { match_string, referenceable, .. }
+                        | Heading { match_string, referenceable, .. }
+                        | Block { match_string, referenceable, .. } = completion
+                        {
+                            let folder = referenceable
+                                .get_path()
+                                .parent()
+                                .and_then(|parent| parent.strip_prefix(root).ok())
+                                .and_then(|folder| folder.to_str())
+                                .filter(|folder| !folder.is_empty());
+                            if let Some(folder) = folder {
+                                *match_string = format!("{folder}/{match_string}");
+                            }
+                        }
+                    }
+                }
 
                 let matches = fuzzy_match_completions(
                     &String::from_iter(filter_text),
