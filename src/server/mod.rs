@@ -46,6 +46,9 @@ pub const DIAGNOSTICS_DEBOUNCE_MS: u64 = 300;
 const INDEX_PROGRESS_TOKEN: &str = "markdown-oxide/indexing";
 
 /// Run the language server on stdin/stdout.
+/// How long a request waits for the startup index before answering from a partial vault.
+const INDEX_GRACE: std::time::Duration = std::time::Duration::from_millis(250);
+
 pub async fn serve_stdio() {
     let stdin = tokio::io::stdin();
     let stdout = tokio::io::stdout();
@@ -91,6 +94,8 @@ struct Shared {
     diag_gen: AtomicU64,
     /// The first full index has been swapped in.
     indexed: AtomicBool,
+    /// Signalled when `indexed` becomes true.
+    index_ready: tokio::sync::Notify,
     /// Disk events seen while the background build runs (Some until it is swapped in).
     pending: Mutex<Option<Vec<DiskEvent>>>,
     work_done_progress: AtomicBool,
@@ -353,6 +358,7 @@ impl Backend {
                 next_version: AtomicU64::new(0),
                 diag_gen: AtomicU64::new(0),
                 indexed: AtomicBool::new(false),
+                index_ready: tokio::sync::Notify::new(),
                 pending: Mutex::new(Some(Vec::new())),
                 work_done_progress: AtomicBool::new(false),
             }),
@@ -402,12 +408,28 @@ impl Backend {
         path
     }
 
+    /// During the background startup index, hold a request for up to `INDEX_GRACE` so that
+    /// small and medium vaults (fully indexed well within it) always answer from the full
+    /// index, exactly like `main` (which indexed inside `initialize`). On huge vaults the
+    /// request then answers from the partial vault instead of waiting for the whole build.
+    async fn wait_for_index(&self) {
+        if self.shared.indexed.load(Ordering::SeqCst) {
+            return;
+        }
+        let notified = self.shared.index_ready.notified();
+        if self.shared.indexed.load(Ordering::SeqCst) {
+            return;
+        }
+        let _ = tokio::time::timeout(INDEX_GRACE, notified).await;
+    }
+
     /// Run a read-only feature query against the vault, off the async core threads.
     async fn query<T, F>(&self, f: F) -> Result<T>
     where
         T: Send + 'static,
         F: FnOnce(Ctx<'_>) -> T + Send + 'static,
     {
+        self.wait_for_index().await;
         let settings = self.settings()?;
         let open_files = self.open_paths();
         let guard = self.shared.vault.clone().read_owned().await;
@@ -718,6 +740,7 @@ impl Backend {
         // Whatever happened, stop buffering events and stop holding back diagnostics.
         lock(&self.shared.pending).take();
         self.shared.indexed.store(true, Ordering::SeqCst);
+        self.shared.index_ready.notify_waiters();
 
         let elapsed = timer.elapsed().as_millis();
         if let Some(progress) = progress {
@@ -942,7 +965,19 @@ impl LanguageServer for Backend {
                 _ => DiskEvent::Upsert(path),
             });
         }
+        // main rebuilt the whole vault here and reported it as `$/progress` (token 1,
+        // "Constructing Vault"). We update incrementally but keep the same notifications so
+        // clients that wait for that `end` (e.g. the e2e harness) keep working.
+        let timer = std::time::Instant::now();
+        let progress = self
+            .client
+            .progress(ProgressToken::Number(1), "Constructing Vault")
+            .begin()
+            .await;
         self.handle_disk_events(events).await;
+        progress
+            .finish_with_message(format!("Finished in {}ms", timer.elapsed().as_millis()))
+            .await;
     }
 
     async fn did_create_files(&self, params: CreateFilesParams) {
