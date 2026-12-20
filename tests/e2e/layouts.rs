@@ -55,15 +55,12 @@ fn create_actions(srv: &mut Server, rel: &str, pos: (u32, u32)) -> Vec<(String, 
         .into_iter()
         .filter(|a| a["title"].as_str().unwrap().starts_with("Create File"))
         .map(|a| {
-            let ops = a["edit"]["documentChanges"].as_array().unwrap();
+            let edit = action_edit(&a);
+            let ops = edit["documentChanges"].as_array().unwrap();
             assert_eq!(ops.len(), 1, "{a}");
             assert_eq!(ops[0]["kind"], json!("create"));
             let rel = rel_of(srv, ops[0]["uri"].as_str().unwrap());
-            (
-                a["title"].as_str().unwrap().to_string(),
-                rel,
-                a["edit"].clone(),
-            )
+            (a["title"].as_str().unwrap().to_string(), rel, edit.clone())
         })
         .collect()
 }

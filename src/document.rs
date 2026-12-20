@@ -43,7 +43,8 @@ pub fn document_path(uri: &Url) -> Result<PathBuf, DocumentPathError> {
         .to_file_path()
         .map_err(|_| DocumentPathError::InvalidPath)?;
 
-    match path.file_stem().and_then(|stem| stem.to_str()) {
+    // Check the native stem: on Unix a valid note name need not be UTF-8.
+    match path.file_stem() {
         Some(stem) if !stem.is_empty() => Ok(path),
         _ => Err(DocumentPathError::NoFileName),
     }
@@ -90,6 +91,19 @@ mod tests {
         assert_eq!(
             path_of("file:///outside/vault/other.md"),
             Ok(PathBuf::from("/outside/vault/other.md"))
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn non_utf8_file_name_is_accepted() {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt;
+
+        // `caf\xE9.md`: one 0xE9 byte, not UTF-8 `é`; Neovim percent-encodes it.
+        assert_eq!(
+            path_of("file:///vault/caf%E9.md"),
+            Ok(PathBuf::from(OsStr::from_bytes(b"/vault/caf\xE9.md")))
         );
     }
 
