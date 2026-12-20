@@ -529,7 +529,6 @@ impl LanguageServer for Backend {
                         "apply_edits".into(),
                         "jump".into(),
                         "moxide.findReferences".into(),
-                        "moxide.referenceLocations".into(),
                         codeactions::OPEN_NOTE_COMMAND.into(),
                         "tomorrow".into(),
                         "today".into(),
@@ -958,12 +957,7 @@ impl LanguageServer for Backend {
                 });
 
                 if let Some(data) = data {
-                    // Large lenses omit their locations; compute them now.
-                    let locations = self
-                        .bind_vault(|vault| Ok(codelens::lens_locations(vault, &data)))
-                        .await?
-                        .unwrap_or_default();
-                    if let Some(first_location) = locations.first() {
+                    if let Some(first_location) = data.locations.first() {
                         let _ = self
                             .client
                             .show_document(ShowDocumentParams {
@@ -977,21 +971,6 @@ impl LanguageServer for Backend {
                 }
 
                 Ok(None)
-            }
-            ExecuteCommandParams { command, .. } if *command == *"moxide.referenceLocations" => {
-                // Resolves the locations of a code lens that omitted them
-                // (used by the VSCode extension before peeking).
-                let data = params.arguments.into_iter().find_map(|arg| {
-                    serde_json::from_value::<codelens::FindReferencesData>(arg).ok()
-                });
-                let locations = match data {
-                    Some(data) => self
-                        .bind_vault(|vault| Ok(codelens::lens_locations(vault, &data)))
-                        .await?
-                        .unwrap_or_default(),
-                    None => vec![],
-                };
-                Ok(serde_json::to_value(locations).ok())
             }
             ExecuteCommandParams { command, .. } => {
                 // Only route to the daily note jump handler if the command looks like

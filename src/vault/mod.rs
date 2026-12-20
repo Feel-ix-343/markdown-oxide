@@ -670,7 +670,15 @@ impl Vault {
         self.ropes
             .par_iter()
             .map(|(path, rope)| {
+                // Lines past `max_indexed_lines` can't become link targets
+                // (their block ids would never be indexed), so don't offer them.
+                let limit = self
+                    .md_files
+                    .get(path)
+                    .and_then(|file| file.indexed_line_limit)
+                    .unwrap_or(usize::MAX);
                 rope.lines()
+                    .take(limit)
                     .enumerate()
                     .map(|(i, line)| {
                         // `as_str` is `None` for a line that spans two rope
@@ -787,6 +795,8 @@ pub struct MDFile {
     pub link_reference_definitions: Vec<MDLinkReferenceDefinition>,
     pub metadata: Option<MDMetadata>,
     pub codeblocks: Vec<MDCodeBlock>,
+    /// `Some(n)` when `max_indexed_lines` stopped parsing after line `n`.
+    pub indexed_line_limit: Option<usize>,
 }
 
 impl MDFile {
@@ -798,8 +808,13 @@ impl MDFile {
     /// Parse a file. `rope` must be built from `text` (the full file text);
     /// it is shared by every sub-parser to convert byte offsets to positions,
     /// so the whole file is never re-scanned per match.
-    fn with_rope(context: &Settings, text: &str, rope: &Rope, path: PathBuf) -> MDFile {
-        let text = indexed_text(text, context.max_indexed_lines);
+    fn with_rope(context: &Settings, full_text: &str, rope: &Rope, path: PathBuf) -> MDFile {
+        // With `max_indexed_lines`, items are only parsed from this prefix.
+        // Code blocks and frontmatter are still read from the full text so
+        // that a fence or frontmatter block cut by the cap keeps masking the
+        // lines inside it.
+        let text = indexed_text(full_text, context.max_indexed_lines);
+        let capped = text.len() < full_text.len();
         // Paths come from `document::document_path` or the vault walk, so they
         // have a file stem; never panic if one slips through (issue #536).
         let file_name = path
@@ -818,15 +833,25 @@ impl MDFile {
         let mut tags = Vec::new();
         let mut metadata = None;
         rayon::scope(|s| {
-            s.spawn(|_| code_blocks = MDCodeBlock::parse(text, rope).collect_vec());
+            s.spawn(|_| code_blocks = MDCodeBlock::parse(full_text, rope).collect_vec());
             s.spawn(|_| links = Reference::parse(text, rope, file_name).collect_vec());
             s.spawn(|_| headings = MDHeading::parse(text, rope).collect_vec());
             s.spawn(|_| footnotes = MDFootnote::parse(text, rope).collect_vec());
             s.spawn(|_| link_refs = MDLinkReferenceDefinition::parse(text, rope).collect_vec());
             s.spawn(|_| indexed_blocks = MDIndexedBlock::parse(text, rope).collect_vec());
             s.spawn(|_| tags = MDTag::parse(text, rope).collect_vec());
-            s.spawn(|_| metadata = MDMetadata::new(text));
+            s.spawn(|_| metadata = MDMetadata::new(full_text));
         });
+
+        if capped {
+            // MDHeading::parse skips frontmatter only when it can see its
+            // closing `---`; drop YAML comment "headings" the cap cut off.
+            let end = MDHeading::frontmatter_end(full_text);
+            let end = MyRange::from_range(rope, end..end).start;
+            headings.retain(|h| {
+                (h.range.start.line, h.range.start.character) >= (end.line, end.character)
+            });
+        }
 
         let in_codeblock = CodeBlockIndex::new(&code_blocks);
         // Tag uses follow `tags_in_codeblocks`, like the tags themselves;
@@ -846,7 +871,7 @@ impl MDFile {
         // Parse frontmatter tags and add them to both tags and references
         let frontmatter_tags = metadata
             .as_ref()
-            .map(|m| MDTag::from_frontmatter(text, rope, m))
+            .map(|m| MDTag::from_frontmatter(full_text, rope, m))
             .unwrap_or_default();
 
         let frontmatter_tag_refs: Vec<Reference> = frontmatter_tags
@@ -876,6 +901,7 @@ impl MDFile {
             link_reference_definitions: link_refs,
             metadata,
             codeblocks: code_blocks,
+            indexed_line_limit: capped.then_some(context.max_indexed_lines),
         }
     }
 
@@ -896,6 +922,7 @@ impl MDFile {
             link_reference_definitions,
             metadata: _,
             codeblocks: _,
+            indexed_line_limit: _,
         } = self;
 
         iter::once(Referenceable::File(&self.path, self))
@@ -1489,6 +1516,13 @@ impl From<tower_lsp::lsp_types::Range> for MyRange {
 }
 
 impl MDHeading {
+    /// Byte offset where a leading `---` frontmatter block ends (0 if none).
+    fn frontmatter_end(text: &str) -> usize {
+        static FRONTMATTER_RE: Lazy<Regex> =
+            Lazy::new(|| Regex::new(r"^---\n(\n|.)*?\n---").unwrap());
+        FRONTMATTER_RE.find(text).map(|m| m.end()).unwrap_or(0)
+    }
+
     #[cfg(test)]
     fn new(text: &str) -> std::vec::IntoIter<MDHeading> {
         let rope = Rope::from_str(text);
@@ -1519,10 +1553,7 @@ impl MDHeading {
         // Compute the byte offset where frontmatter ends so we can skip
         // YAML comment lines (which start with `#`) that would otherwise
         // be misinterpreted as markdown headings.
-        static FRONTMATTER_RE: Lazy<Regex> =
-            Lazy::new(|| Regex::new(r"^---\n(\n|.)*?\n---").unwrap());
-
-        let frontmatter_end = FRONTMATTER_RE.find(text).map(|m| m.end()).unwrap_or(0);
+        let frontmatter_end = Self::frontmatter_end(text);
 
         let headings = HEADING_RE
             .captures_iter(text)
@@ -4172,6 +4203,68 @@ Some content here";
 
         assert!(has_wiki_link(&parsed, "inside cap"));
         assert!(!has_wiki_link(&parsed, "outside cap"));
+    }
+
+    #[test]
+    fn max_indexed_lines_keeps_code_fences_cut_by_the_cap() {
+        // The fence opens before the cap and closes after it: the link
+        // inside it is still code, the one before it is not.
+        let text = "[[before]]\n```\n[[in fence]] #fenced\n```\n[[after]]\n";
+        let settings = Settings {
+            max_indexed_lines: 3,
+            ..test_settings()
+        };
+
+        let parsed = MDFile::new(&settings, text, PathBuf::from("cut.md"));
+
+        assert!(has_wiki_link(&parsed, "before"));
+        assert!(!has_wiki_link(&parsed, "in fence"));
+        assert!(!has_wiki_link(&parsed, "after"));
+        assert!(parsed.tags.is_empty(), "{:?}", parsed.tags);
+        assert_eq!(parsed.indexed_line_limit, Some(3));
+    }
+
+    #[test]
+    fn max_indexed_lines_keeps_frontmatter_cut_by_the_cap() {
+        // A YAML comment inside frontmatter that the cap cuts off is not a
+        // heading, and the frontmatter's tags and aliases are still read.
+        let text = "---\n# yaml comment\ntags: [cut]\n---\n# Real heading\n";
+        let settings = Settings {
+            max_indexed_lines: 2,
+            ..test_settings()
+        };
+
+        let parsed = MDFile::new(&settings, text, PathBuf::from("fm.md"));
+
+        assert!(parsed.headings.is_empty(), "{:?}", parsed.headings);
+        assert_eq!(
+            parsed.tags.iter().map(|t| t.tag_ref.as_str()).collect_vec(),
+            vec!["cut"]
+        );
+    }
+
+    #[test]
+    fn select_blocks_stops_at_max_indexed_lines() {
+        let path = PathBuf::from("blocks.md");
+        let text = "first paragraph\nsecond paragraph\nthird paragraph\n";
+        let settings = Settings {
+            max_indexed_lines: 2,
+            ..test_settings()
+        };
+        let mut vault = Vault {
+            md_files: HashMap::new().into(),
+            ropes: HashMap::new().into(),
+            root_dir: PathBuf::from("."),
+        };
+
+        Vault::update_vault(&settings, &mut vault, (&path, text));
+
+        let blocks = vault
+            .select_blocks()
+            .into_iter()
+            .map(|b| b.text)
+            .collect_vec();
+        assert_eq!(blocks, vec!["first paragraph", "second paragraph"]);
     }
 
     #[test]
