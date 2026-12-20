@@ -305,7 +305,6 @@ fn shutdown_exits_the_process() {
 }
 
 #[test]
-#[ignore = "BUG: shutdown calls process::exit(0) inside the handler: no response is sent and the process dies before `exit`"]
 fn shutdown_replies_and_waits_for_exit() {
     let (_vault, mut raw) = raw_initialized("cmd_shutdown");
     raw.send(json!({"jsonrpc": "2.0", "id": 2, "method": "shutdown"}));

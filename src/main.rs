@@ -60,6 +60,42 @@ const MAX_REQUEST_CONCURRENCY: usize = 256;
 /// latest change in a quiet window is computed keeps the load bounded.
 const DIAGNOSTICS_DEBOUNCE_MS: u64 = 300;
 
+/// How long the server waits for `exit` after answering `shutdown`.
+const SHUTDOWN_EXIT_GRACE: Duration = Duration::from_secs(2);
+
+/// Ends the process on the `exit` notification, with code 0 after `shutdown`
+/// and 1 otherwise (LSP spec). tower-lsp only stops serving on the next
+/// message after `exit`, which never comes while the client keeps stdin open.
+struct ExitOnExit<S> {
+    inner: S,
+    shutdown_requested: bool,
+}
+
+impl<S> tower_service::Service<tower_lsp::jsonrpc::Request> for ExitOnExit<S>
+where
+    S: tower_service::Service<tower_lsp::jsonrpc::Request>,
+{
+    type Response = S::Response;
+    type Error = S::Error;
+    type Future = S::Future;
+
+    fn poll_ready(
+        &mut self,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<std::result::Result<(), Self::Error>> {
+        self.inner.poll_ready(cx)
+    }
+
+    fn call(&mut self, req: tower_lsp::jsonrpc::Request) -> Self::Future {
+        match req.method() {
+            "shutdown" => self.shutdown_requested = true,
+            "exit" => std::process::exit(if self.shutdown_requested { 0 } else { 1 }),
+            _ => {}
+        }
+        self.inner.call(req)
+    }
+}
+
 #[derive(Debug, Clone)]
 struct Backend {
     client: Client,
@@ -514,8 +550,14 @@ impl LanguageServer for Backend {
     }
 
     async fn shutdown(&self) -> Result<()> {
-        // TODO: remove all code lenses
-        std::process::exit(0);
+        // Reply, then wait for the client's `exit` notification (handled by
+        // `ExitOnExit`). Clients that never send it still get the process to
+        // end shortly after shutdown, as they did when shutdown exited at once.
+        tokio::spawn(async {
+            tokio::time::sleep(SHUTDOWN_EXIT_GRACE).await;
+            std::process::exit(0);
+        });
+        Ok(())
     }
 
     async fn code_lens(&self, params: CodeLensParams) -> Result<Option<Vec<CodeLens>>> {
@@ -1086,8 +1128,14 @@ async fn main() {
             // keeps the server responsive and keeps `$/cancelRequest` enabled.
             Server::new(stdin, stdout, socket)
                 .concurrency_level(MAX_REQUEST_CONCURRENCY)
-                .serve(service)
+                .serve(ExitOnExit {
+                    inner: service,
+                    shutdown_requested: false,
+                })
                 .await;
+            // `serve` returns after the `exit` notification. Exit right away:
+            // the runtime would otherwise wait for its blocking stdin reader.
+            std::process::exit(0);
         }
     }
 }
