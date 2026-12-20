@@ -32,6 +32,7 @@ mod config;
 mod daily;
 mod diagnostics;
 mod document;
+mod format;
 mod gotodef;
 mod hover;
 mod references;
@@ -457,6 +458,8 @@ impl LanguageServer for Backend {
             }
         };
 
+        let formatting = read_settings.formatting;
+
         let Ok(vault) = Vault::construct_vault(&read_settings, &root_dir) else {
             return Err(Error::new(ErrorCode::ServerError(0)));
         };
@@ -507,6 +510,8 @@ impl LanguageServer for Backend {
                 document_symbol_provider: Some(OneOf::Left(true)),
                 workspace_symbol_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+                document_formatting_provider: formatting.then_some(OneOf::Left(true)),
+                document_range_formatting_provider: formatting.then_some(OneOf::Left(true)),
                 workspace: Some(WorkspaceServerCapabilities {
                     file_operations: Some(WorkspaceFileOperationsServerCapabilities {
                         did_create: Some(file_op_reg.clone()),
@@ -1086,6 +1091,41 @@ impl LanguageServer for Backend {
 
         self.bind_vault(|vault| Ok(codeactions::code_actions(vault, &params, &path, &settings)))
             .await
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = format::FormatOptions::from_settings(&settings);
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        // Only open buffers are formatted, from the text the editor last sent
+        // (not the vault ropes, which a rebuild can briefly reset to disk).
+        let Some(text) = self.open_buffers.read().await.get(&path).cloned() else {
+            return Ok(None);
+        };
+        Ok(format::format_document(&text, &options))
+    }
+
+    async fn range_formatting(
+        &self,
+        params: DocumentRangeFormattingParams,
+    ) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.bind_settings(|settings| Ok(settings.clone())).await?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = format::FormatOptions::from_settings(&settings);
+        let Some(path) = self.document_path(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        let Some(text) = self.open_buffers.read().await.get(&path).cloned() else {
+            return Ok(None);
+        };
+        Ok(format::format_range(&text, params.range, &options))
     }
 
     async fn semantic_tokens_full(
