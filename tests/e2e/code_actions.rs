@@ -245,13 +245,15 @@ fn append_heading_to_existing_note() {
     // Rope line count of Functor.md (ropey counts the empty line after the final newline).
     let n = functor.matches('\n').count() as u32 + 1;
     assert_eq!(n, 35);
+    // The heading is inserted at the end of the file: an empty range on the
+    // last (empty) line, n - 1.
     let uri = s.uri("Functor.md");
     assert_eq!(
         act["edit"],
         json!({"documentChanges": [
             {"kind": "create", "uri": uri, "options": {"ignoreIfExists": true, "overwrite": false}},
             {"textDocument": {"uri": uri, "version": null}, "edits": [
-                {"newText": "\n\n# Fibred functors", "range": range(n + 1, 0, n, 0)}
+                {"newText": "\n\n# Fibred functors", "range": range(n - 1, 0, n - 1, 0)}
             ]},
         ]})
     );
@@ -286,7 +288,7 @@ fn append_heading_creates_missing_note() {
     let edits = &acts[0]["edit"]["documentChanges"][1]["edits"];
     assert_eq!(
         edits,
-        &json!([{"newText": "# Intro", "range": range(1, 0, 0, 0)}])
+        &json!([{"newText": "# Intro", "range": range(0, 0, 0, 0)}])
     );
     s.apply_edit(&normalise_ranges(&acts[0]["edit"])).unwrap();
     assert_eq!(s.vault.read("Kan lift.md"), "# Intro");

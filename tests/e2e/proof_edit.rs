@@ -309,9 +309,9 @@ fn h2_append_heading_to_existing_note() {
     let edits = ops[1]["edits"].as_array().unwrap();
     assert_eq!(edits.len(), 1);
     assert_eq!(edits[0]["newText"], json!("\n\n# Dimension"));
-    // Insertion point: the end of the file (ropey's line count, 8 lines
-    // including the empty one after the final newline).
-    assert_eq!(edits[0]["range"]["end"], position(8, 0));
+    // Insertion point: the end of the file, the start of the empty last
+    // line (ropey counts 8 lines including the one after the final newline).
+    assert_eq!(edits[0]["range"]["end"], position(7, 0));
 
     s.apply_edit(&normalise_ranges(&act["edit"])).unwrap();
     let expected = format!("{BASIS_TEXT}\n\n# Dimension");
@@ -355,7 +355,7 @@ fn h3_append_heading_creates_missing_note() {
             "edit": {"documentChanges": [
                 {"kind": "create", "uri": uri, "options": {"ignoreIfExists": true, "overwrite": false}},
                 {"textDocument": {"uri": uri, "version": null}, "edits": [
-                    {"newText": "# Intro", "range": range(1, 0, 0, 0)}
+                    {"newText": "# Intro", "range": range(0, 0, 0, 0)}
                 ]},
             ]},
         })]
