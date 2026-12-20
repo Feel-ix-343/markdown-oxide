@@ -752,6 +752,22 @@ impl LanguageServer for Backend {
         self.reconstruct_vault().await
     }
 
+    // The server advertises `workspace.fileOperations` (didCreate, didRename,
+    // didDelete), so clients without file-watcher events (#419) report file
+    // operations here. Re-index the vault so created, renamed and deleted notes
+    // are known at once.
+    async fn did_create_files(&self, _params: CreateFilesParams) {
+        self.reconstruct_vault().await
+    }
+
+    async fn did_rename_files(&self, _params: RenameFilesParams) {
+        self.reconstruct_vault().await
+    }
+
+    async fn did_delete_files(&self, _params: DeleteFilesParams) {
+        self.reconstruct_vault().await
+    }
+
     async fn goto_definition(
         &self,
         params: GotoDefinitionParams,
