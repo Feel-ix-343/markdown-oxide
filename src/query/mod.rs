@@ -416,6 +416,17 @@ pub fn unresolved_in_file(vault: &Vault, file: FileId) -> Vec<usize> {
     let Some(doc) = vault.doc(file) else {
         return vec![];
     };
+    // Large files (100k-line notes): check the references on rayon threads (same order).
+    if doc.references.len() >= PAR_REFS_MIN {
+        use rayon::prelude::*;
+        return doc
+            .references
+            .par_iter()
+            .enumerate()
+            .filter(|(_, r)| is_unresolved(vault, file, r))
+            .map(|(i, _)| i)
+            .collect();
+    }
     doc.references
         .iter()
         .enumerate()
@@ -423,6 +434,9 @@ pub fn unresolved_in_file(vault: &Vault, file: FileId) -> Vec<usize> {
         .map(|(i, _)| i)
         .collect()
 }
+
+/// Per-file reference loops switch to rayon at this many references.
+pub(crate) const PAR_REFS_MIN: usize = 4096;
 
 // ---------------------------------------------------------------------------------------------
 // Backlinks

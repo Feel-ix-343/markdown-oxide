@@ -1595,3 +1595,77 @@ fn md_links_with_uri_schemes_are_not_references() {
         vec!["Re: notes".to_string(), "C:/a".to_string()]
     );
 }
+
+#[test]
+fn parallel_parse_equals_serial_parse() {
+    const PIECES: &[&str] = &[
+        "[[",
+        "]]",
+        "[",
+        "]",
+        "(",
+        ")",
+        "](",
+        "|",
+        "#",
+        "#^",
+        " ^",
+        "^",
+        ".md",
+        "a",
+        "b c",
+        "\n",
+        "\n",
+        "\n",
+        " ",
+        "x_1",
+        "é",
+        "中",
+        "\r",
+        "-",
+        "[^",
+        "]:",
+        ":",
+        "`",
+        "```\n",
+        "# ",
+        "## H ",
+        "#tag",
+        " #t/x",
+        "[[Note]]",
+        "[[N#H|d]]",
+        "[l](L%20n.md#h)",
+        "[^1]",
+        "[lab]: /u\n",
+        "[lab]",
+        "---\n",
+        "> ",
+        "- ",
+        "\t",
+        "~~~\n",
+    ];
+    let mut rng = Lcg(99);
+    for round in 0..40 {
+        let n = if round % 4 == 0 {
+            120_000
+        } else {
+            (rng.next() % 3000) as usize
+        };
+        let mut text = random_doc(&mut rng, PIECES, n);
+        if round % 8 == 1 {
+            text = format!("{}{text}", big_note(3_000));
+        }
+        for opts in [
+            ParseOptions::default(),
+            ParseOptions {
+                references_in_codeblocks: true,
+                tags_in_codeblocks: true,
+            },
+        ] {
+            let serial = super::parse_impl(text.as_str().into(), "stem", &opts, false);
+            let parallel = super::parse_impl(text.as_str().into(), "stem", &opts, true);
+            assert!(serial == parallel, "parallel parse differs (round {round})");
+            assert_eq!(serial, parse(&text, "stem", &opts));
+        }
+    }
+}

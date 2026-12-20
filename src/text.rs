@@ -17,10 +17,11 @@ impl LineIndex {
     pub fn new(text: &str) -> LineIndex {
         let mut line_starts = Vec::with_capacity(text.len() / 32 + 1);
         line_starts.push(0);
-        for (i, b) in text.bytes().enumerate() {
-            if b == b'\n' {
-                line_starts.push(i + 1);
-            }
+        let b = text.as_bytes();
+        let mut i = 0;
+        while let Some(p) = memchr(b'\n', &b[i..]) {
+            i += p + 1;
+            line_starts.push(i);
         }
         LineIndex {
             line_starts,
@@ -96,6 +97,29 @@ impl LineIndex {
     }
 }
 
+/// Offset of the first `needle` byte in `hay` (eight bytes per step).
+pub(crate) fn memchr(needle: u8, hay: &[u8]) -> Option<usize> {
+    const LO: u64 = 0x0101_0101_0101_0101;
+    const HI: u64 = 0x8080_8080_8080_8080;
+    let pat = LO * u64::from(needle);
+    let mut chunks = hay.chunks_exact(8);
+    let mut base = 0;
+    for c in &mut chunks {
+        let x = u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]) ^ pat;
+        // Some byte of `x` is zero (exact test; it can only flag false positives above a
+        // true zero byte, and the scan below finds the first true match).
+        if x.wrapping_sub(LO) & !x & HI != 0 {
+            return c.iter().position(|&b| b == needle).map(|p| base + p);
+        }
+        base += 8;
+    }
+    chunks
+        .remainder()
+        .iter()
+        .position(|&b| b == needle)
+        .map(|p| base + p)
+}
+
 /// True if `pos` lies within `range` (inclusive at both ends, as `main` did).
 pub fn range_contains(range: &Range, pos: Position) -> bool {
     (range.start.line, range.start.character) <= (pos.line, pos.character)
@@ -129,5 +153,25 @@ mod tests {
         let idx = LineIndex::new("a\n");
         assert_eq!(idx.len_lines(), 2);
         assert_eq!(LineIndex::new("").len_lines(), 1);
+    }
+
+    #[test]
+    fn memchr_matches_position() {
+        let mut x: u64 = 12345;
+        for len in 0..80usize {
+            for _ in 0..200 {
+                let hay: Vec<u8> = (0..len)
+                    .map(|_| {
+                        x = x
+                            .wrapping_mul(6364136223846793005)
+                            .wrapping_add(1442695040888963407);
+                        [b'a', b'\n', 0x80, 0xff, 0x0a ^ 0x80, 0][(x >> 33) as usize % 6]
+                    })
+                    .collect();
+                for needle in [b'\n', b'a', 0, 0xff, 0x80, b'['] {
+                    assert_eq!(memchr(needle, &hay), hay.iter().position(|&b| b == needle));
+                }
+            }
+        }
     }
 }

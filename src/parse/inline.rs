@@ -12,6 +12,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 
 use crate::model::RefKind;
+use crate::text::memchr;
 
 use super::block::{collapse_whitespace, RawLinkRefDef};
 
@@ -103,7 +104,7 @@ pub(crate) fn wiki_links(text: &str, file_stem: &str, out: &mut Vec<RawRef>) {
 /// Offset of the first `a b` byte pair in `hay`.
 fn find2(hay: &[u8], a: u8, b: u8) -> Option<usize> {
     let mut from = 0;
-    while let Some(p) = hay[from..].iter().position(|&c| c == a) {
+    while let Some(p) = memchr(a, &hay[from..]) {
         let p = from + p;
         if hay.get(p + 1) == Some(&b) {
             return Some(p);
@@ -323,7 +324,7 @@ pub(crate) fn footnote_ref_matches(text: &str) -> Vec<FootnoteRefMatch> {
     };
     let mut out = Vec::new();
     let mut i = 0;
-    while let Some(off) = b[i..].iter().position(|&c| c == b'[') {
+    while let Some(off) = memchr(b'[', &b[i..]) {
         let k = i + off;
         let (full_start, bracket_before) = if b.get(k + 1) == Some(&b'[') {
             (k + 1, true)
@@ -375,12 +376,20 @@ pub(crate) fn block_ids(text: &str) -> Vec<(Range<usize>, String)> {
     static WORD_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^\w+").expect("word regex"));
     let b = text.as_bytes();
     let mut out = Vec::new();
-    let mut line_start = 0;
-    while line_start < b.len() {
-        let line_end = b[line_start..]
+    // Only lines holding a ` ^` can have a block id: jump from one `^` (memchr) to the next
+    // and scan just the lines where one follows a space.
+    let mut from = 0;
+    while let Some(off) = text[from..].find('^') {
+        let caret = from + off;
+        if caret == 0 || b[caret - 1] != b' ' {
+            from = caret + 1;
+            continue;
+        }
+        let line_start = b[..caret]
             .iter()
-            .position(|&c| c == b'\n')
-            .map_or(b.len(), |p| line_start + p);
+            .rposition(|&c| c == b'\n')
+            .map_or(0, |p| p + 1);
+        let line_end = text[caret..].find('\n').map_or(b.len(), |p| caret + p);
         let line = &text[line_start..line_end];
         let mut search_end = line.len();
         while let Some(sp) = line[..search_end].rfind(" ^") {
@@ -395,7 +404,10 @@ pub(crate) fn block_ids(text: &str) -> Vec<(Range<usize>, String)> {
             }
             search_end = sp;
         }
-        line_start = line_end + 1;
+        from = line_end + 1;
+        if from >= b.len() {
+            break;
+        }
     }
     out
 }
@@ -410,7 +422,7 @@ pub(crate) fn link_ref_matches(text: &str) -> Vec<Range<usize>> {
     // End of the previous match: the char before the next `[` must start at or after it.
     let mut pos = 0;
     let mut i = 0;
-    while let Some(off) = b[i..].iter().position(|&c| c == b'[') {
+    while let Some(off) = memchr(b'[', &b[i..]) {
         let k = i + off;
         i = k + 1;
         let lead_ok = if k == 0 {

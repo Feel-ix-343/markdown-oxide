@@ -2,8 +2,11 @@
 //!
 //! State is one `Arc<RwLock<Vault>>` plus settings and the open editor buffers. Every CPU-bound
 //! step (parsing, index updates, feature queries) runs in `spawn_blocking`, so the async core
-//! threads stay free for stdin/stdout, `shutdown` and `$/cancelRequest`. Text is parsed before
-//! the write lock is taken; the lock only covers `Vault::insert_parsed`.
+//! threads stay free for stdin/stdout, `shutdown` and `$/cancelRequest`. Notifications that change
+//! the vault (didOpen/didChange, file events) queue for the write lock before their first
+//! `.await` and parse under it: the tokio RwLock is FIFO, so every later request sees the edit.
+//! Stdin is read by a dedicated thread that frames whole LSP messages (large didChange bodies
+//! arrive in one piece instead of ~8 KiB blocking reads).
 //!
 //! Startup: `initialize` answers at once with an empty vault. `initialized` starts a background
 //! build (no lock held), which then swaps itself in under one write lock after replaying the
@@ -53,7 +56,7 @@ const INDEX_PROGRESS_TOKEN: &str = "markdown-oxide/indexing";
 const INDEX_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
 
 pub async fn serve_stdio() {
-    let stdin = tokio::io::stdin();
+    let stdin = ThreadStdin::spawn();
     let stdout = tokio::io::stdout();
     let (service, socket) = LspService::new(Backend::new);
     Server::new(stdin, stdout, socket)
@@ -63,6 +66,114 @@ pub async fn serve_stdio() {
     // `serve` returns after the `exit` notification (or EOF). Exit right away so that
     // background work (a startup index still running) can't keep the process alive.
     std::process::exit(0);
+}
+
+/// Stdin read by a dedicated OS thread with blocking reads, handed to the async side one
+/// whole LSP message at a time. `tokio::io::stdin` runs every read as its own blocking-pool
+/// task and a pipe yields about 8 KiB per read, so a 5 MB `didChange` took ~150 ms just to
+/// arrive. The bytes are passed through unchanged; tower-lsp still does all decoding.
+struct ThreadStdin {
+    rx: tokio::sync::mpsc::Receiver<Vec<u8>>,
+    cur: Vec<u8>,
+    pos: usize,
+}
+
+impl ThreadStdin {
+    fn spawn() -> ThreadStdin {
+        let (tx, rx) = tokio::sync::mpsc::channel::<Vec<u8>>(64);
+        std::thread::Builder::new()
+            .name("stdin-reader".into())
+            .spawn(move || {
+                let mut stdin = std::io::BufReader::with_capacity(1 << 16, std::io::stdin().lock());
+                while let Some(chunk) = read_message(&mut stdin) {
+                    if chunk.is_empty() || tx.blocking_send(chunk).is_err() {
+                        break;
+                    }
+                }
+            })
+            .expect("spawn stdin reader thread");
+        ThreadStdin {
+            rx,
+            cur: Vec::new(),
+            pos: 0,
+        }
+    }
+}
+
+/// Read the next LSP message (header lines up to the blank line, then `Content-Length` body
+/// bytes) and return its raw bytes. Without a usable `Content-Length` the header bytes are
+/// returned as they are (tower-lsp reports the error). On EOF returns what was read, then
+/// `None` (or an empty chunk) on the next call.
+fn read_message(r: &mut impl std::io::BufRead) -> Option<Vec<u8>> {
+    let mut msg = Vec::new();
+    let mut len: Option<usize> = None;
+    loop {
+        let start = msg.len();
+        match r.read_until(b'\n', &mut msg) {
+            Ok(0) => return Some(msg),
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => return Some(msg),
+        }
+        let line = &msg[start..];
+        if line == b"\r\n" || line == b"\n" {
+            break;
+        }
+        if let Some((name, v)) = std::str::from_utf8(line)
+            .ok()
+            .and_then(|l| l.split_once(':'))
+        {
+            if name.trim().eq_ignore_ascii_case("content-length") {
+                len = v.trim().parse().ok();
+            }
+        }
+        if !line.ends_with(b"\n") {
+            // EOF inside the header
+            return Some(msg);
+        }
+    }
+    let Some(len) = len else {
+        return Some(msg);
+    };
+    let start = msg.len();
+    msg.resize(start + len, 0);
+    let mut got = 0;
+    while got < len {
+        match r.read(&mut msg[start + got..]) {
+            Ok(0) => break,
+            Ok(n) => got += n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(_) => break,
+        }
+    }
+    msg.truncate(start + got);
+    Some(msg)
+}
+
+impl tokio::io::AsyncRead for ThreadStdin {
+    fn poll_read(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        out: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<std::io::Result<()>> {
+        use std::task::Poll;
+        let this = &mut *self;
+        while this.pos >= this.cur.len() {
+            match this.rx.poll_recv(cx) {
+                Poll::Ready(Some(chunk)) => {
+                    this.cur = chunk;
+                    this.pos = 0;
+                }
+                // Sender gone: EOF (zero bytes read).
+                Poll::Ready(None) => return Poll::Ready(Ok(())),
+                Poll::Pending => return Poll::Pending,
+            }
+        }
+        let n = out.remaining().min(this.cur.len() - this.pos);
+        out.put_slice(&this.cur[this.pos..this.pos + n]);
+        this.pos += n;
+        Poll::Ready(Ok(()))
+    }
 }
 
 /// An editor buffer. `version` is our own monotonic counter (not the client's), used to drop
@@ -117,12 +228,13 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn parse_text(path: &Path, text: &str, opts: &ParseOptions) -> ParsedDoc {
+/// Parse `text` for `path`; the doc shares `text` (no copy).
+fn parse_text(path: &Path, text: Arc<str>, opts: &ParseOptions) -> ParsedDoc {
     let stem = path
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    crate::parse::parse(text, &stem, opts)
+    crate::parse::parse_shared(text, &stem, opts)
 }
 
 fn file_mtime(path: &Path) -> SystemTime {
@@ -188,7 +300,7 @@ fn load_path(
         .into_par_iter()
         .filter_map(|p| {
             let text = std::fs::read_to_string(&p).ok()?;
-            let doc = parse_text(&p, &text, opts);
+            let doc = parse_text(&p, text.into(), opts);
             let mtime = file_mtime(&p);
             Some((p, doc, mtime))
         })
@@ -576,7 +688,7 @@ impl Backend {
         let shared = self.shared.clone();
         let res = tokio::task::spawn_blocking(move || {
             let mut guard = guard;
-            let doc = parse_text(&path, &text, &opts);
+            let doc = parse_text(&path, text, &opts);
             let mtime = file_mtime(&path);
             // A newer buffer for this path has been recorded: its own insert will win.
             let current = lock(&shared.open).get(&path).map(|d| d.version);
@@ -740,7 +852,7 @@ impl Backend {
                         commit(&mut new_vault, &root, &settings, prepared, &open);
                     }
                     for (p, text) in open_docs {
-                        let doc = parse_text(&p, &text, &opts);
+                        let doc = parse_text(&p, text, &opts);
                         new_vault.insert_parsed(&p, doc, file_mtime(&p));
                     }
                     let n = new_vault.len();
@@ -1224,6 +1336,46 @@ impl LanguageServer for Backend {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stdin_framing_passes_bytes_through() {
+        let body = "{\"jsonrpc\":\"2.0\",\"method\":\"x\",\"params\":{\"t\":\"a\\nb\"}}";
+        let inputs: Vec<String> = vec![
+            format!("Content-Length: {}\r\n\r\n{body}", body.len()),
+            format!(
+                "Content-Length: {0}\r\nContent-Type: application/vscode-jsonrpc; charset=utf-8\r\n\r\n{body}content-length: {0}\r\n\r\n{body}",
+                body.len()
+            ),
+            // no Content-Length, then a valid message
+            format!("X-Junk: 1\r\n\r\nContent-Length: {}\r\n\r\n{body}", body.len()),
+            // EOF inside a body and inside a header
+            format!("Content-Length: {}\r\n\r\n{}", body.len(), &body[..10]),
+            "Content-Len".to_string(),
+            String::new(),
+        ];
+        for input in inputs {
+            let mut r = std::io::BufReader::with_capacity(7, input.as_bytes());
+            let mut out = Vec::new();
+            let mut chunks = 0;
+            while let Some(c) = read_message(&mut r) {
+                if c.is_empty() {
+                    break;
+                }
+                out.extend_from_slice(&c);
+                chunks += 1;
+                assert!(chunks < 100, "no progress on {input:?}");
+            }
+            assert_eq!(String::from_utf8(out).unwrap(), input);
+        }
+        // one chunk per message
+        let two = format!(
+            "Content-Length: {0}\r\n\r\n{body}Content-Length: {0}\r\n\r\n{body}",
+            body.len()
+        );
+        let mut r = std::io::BufReader::new(two.as_bytes());
+        let first = read_message(&mut r).unwrap();
+        assert_eq!(first.len(), two.len() / 2);
+    }
 
     fn settings() -> Settings {
         crate::api::settings_for(Path::new("/nonexistent-vault-root"))

@@ -5,6 +5,8 @@
 
 use std::ops::Range;
 
+use crate::text::memchr;
+
 #[cfg(test)]
 use once_cell::sync::Lazy;
 #[cfg(test)]
@@ -151,26 +153,21 @@ pub(crate) fn scan(text: &str, body_start: usize) -> Blocks {
     out
 }
 
-fn memchr(needle: u8, hay: &[u8]) -> Option<usize> {
-    hay.iter().position(|&b| b == needle)
-}
-
 /// main's short code span: a backtick, one or more non-backtick chars (lazily), a backtick.
 fn code_spans(line: &str, base: usize, out: &mut Vec<Range<usize>>) {
     let b = line.as_bytes();
     let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'`' {
-            if b.get(i + 1).is_some_and(|&c| c != b'`') {
-                if let Some(j) = memchr(b'`', &b[i + 1..]) {
-                    let end = i + 1 + j + 1;
-                    out.push(base + i..base + end);
-                    i = end;
-                    continue;
-                }
-                // No closing backtick on this line: nothing further can match either.
-                return;
+    while let Some(off) = memchr(b'`', &b[i..]) {
+        i += off;
+        if b.get(i + 1).is_some_and(|&c| c != b'`') {
+            if let Some(j) = memchr(b'`', &b[i + 1..]) {
+                let end = i + 1 + j + 1;
+                out.push(base + i..base + end);
+                i = end;
+                continue;
             }
+            // No closing backtick on this line: nothing further can match either.
+            return;
         }
         i += 1;
     }

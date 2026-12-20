@@ -16,6 +16,9 @@ mod inline;
 mod tests;
 
 use std::ops::Range;
+use std::sync::Arc;
+
+use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
 
 use crate::model::{
     BlockId, FootnoteDef, Heading, LinkRefDef, ParseOptions, ParsedDoc, RefKind, Reference, TagDef,
@@ -25,15 +28,134 @@ use tower_lsp::lsp_types::Position;
 
 pub use inline::{has_non_markdown_extension, normalize_label};
 
+/// Texts at least this long are scanned with the independent passes running in parallel
+/// (rayon), and their positions are converted in parallel chunks. Smaller files stay serial:
+/// the bulk build already parses many files in parallel.
+const PAR_PARSE_MIN: usize = 256 * 1024;
+
+/// `(a(), b())`, run with `rayon::join` when `par`.
+fn join<A: Send, B: Send>(
+    par: bool,
+    a: impl FnOnce() -> A + Send,
+    b: impl FnOnce() -> B + Send,
+) -> (A, B) {
+    if par {
+        rayon::join(a, b)
+    } else {
+        (a(), b())
+    }
+}
+
 /// Parse a whole document. `file_stem` is used as the file part of links without one
 /// (`[[#Heading]]`). Never panics, for any input.
 pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
-    let lines = LineIndex::new(text);
-    let cursor = std::cell::RefCell::new(PosCursor::new(text, &lines));
-    let pos = |span: &Range<usize>| cursor.borrow_mut().range(span);
+    parse_shared(text.into(), file_stem, opts)
+}
+
+/// [`parse`] taking the text as an `Arc<str>`, which becomes `ParsedDoc::text` (no copy).
+pub fn parse_shared(text_arc: Arc<str>, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
+    let par = text_arc.len() >= PAR_PARSE_MIN;
+    parse_impl(text_arc, file_stem, opts, par)
+}
+
+/// [`parse_shared`] with the parallel passes forced on or off (`par`); both give the same doc.
+pub(crate) fn parse_impl(
+    text_arc: Arc<str>,
+    file_stem: &str,
+    opts: &ParseOptions,
+    par: bool,
+) -> ParsedDoc {
+    let text: &str = &text_arc;
 
     // Frontmatter and metadata.
     let fm = frontmatter::locate(text);
+    let body_start = fm.as_ref().map_or(0, |f| f.end);
+
+    // Every scan is an independent pass over the whole text. The block scan (code, headings,
+    // link reference definitions) is the longest; the inline scans and the positions of
+    // their matches are computed alongside it. Matches are filtered against code afterwards.
+    let (blocks, (lines, (raw_links, link_ranges), (body_tags, tag_ranges), rest)) = join(
+        par,
+        || block::scan(text, body_start),
+        || {
+            let (((lines, wiki), (md, body_tags)), (footnote_refs, (raw_block_ids, raw_footnotes))) =
+                join(
+                    par,
+                    || {
+                        join(
+                            par,
+                            || {
+                                join(
+                                    par,
+                                    || LineIndex::new(text),
+                                    || {
+                                        chunked(text, par, link_split, |t, off| {
+                                            let mut v = Vec::new();
+                                            inline::wiki_links(t, file_stem, &mut v);
+                                            shift_refs(&mut v, off);
+                                            v
+                                        })
+                                    },
+                                )
+                            },
+                            || {
+                                join(
+                                    par,
+                                    || {
+                                        chunked(text, par, link_split, |t, off| {
+                                            let mut v = Vec::new();
+                                            inline::md_links(t, file_stem, &mut v);
+                                            shift_refs(&mut v, off);
+                                            v
+                                        })
+                                    },
+                                    || {
+                                        chunked(text, par, line_split, |t, off| {
+                                            let mut v = inline::tags(t);
+                                            for (span, _) in &mut v {
+                                                *span = span.start + off..span.end + off;
+                                            }
+                                            v
+                                        })
+                                    },
+                                )
+                            },
+                        )
+                    },
+                    || {
+                        join(
+                            par,
+                            || inline::footnote_refs(text),
+                            || {
+                                join(
+                                    par,
+                                    || inline::block_ids(text),
+                                    || inline::footnote_defs(text),
+                                )
+                            },
+                        )
+                    },
+                );
+            // References in main's order: wiki, then md.
+            let mut raw_links = wiki;
+            raw_links.extend(md);
+            let (link_ranges, tag_ranges) = join(
+                par,
+                || ranges(text, &lines, par, raw_links.iter().map(|r| &r.span)),
+                || ranges(text, &lines, par, body_tags.iter().map(|t| &t.0)),
+            );
+            (
+                lines,
+                (raw_links, link_ranges),
+                (body_tags, tag_ranges),
+                (footnote_refs, raw_block_ids, raw_footnotes),
+            )
+        },
+    );
+    let (footnote_refs, raw_block_ids, raw_footnotes) = rest;
+    let cursor = std::cell::RefCell::new(PosCursor::new(text, &lines));
+    let pos = |span: &Range<usize>| cursor.borrow_mut().range(span);
+
     let metadata = fm
         .as_ref()
         .and_then(|fm| frontmatter::metadata(&text[fm.body.clone()]));
@@ -43,17 +165,11 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
     };
 
     // Block structure and code.
-    let blocks = block::scan(text, fm.as_ref().map_or(0, |f| f.end));
     let mut code: Vec<Range<usize>> = blocks.fences;
     code.extend(blocks.code_spans.iter().cloned());
     code.sort_by_key(|r| (r.start, r.end));
     let in_code = |span: &Range<usize>| contained(&code, span);
 
-    // References, in main's order: wiki, md, tags, footnotes, link refs, frontmatter tags.
-    let mut raw_refs = Vec::new();
-    inline::wiki_links(text, file_stem, &mut raw_refs);
-    inline::md_links(text, file_stem, &mut raw_refs);
-    let body_tags = inline::tags(text);
     let link_ref_defs: Vec<_> = blocks
         .link_ref_defs
         .into_iter()
@@ -63,23 +179,42 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
     let refs_ok = |span: &Range<usize>| opts.references_in_codeblocks || !in_code(span);
     let embed = |span: &Range<usize>| text[..span.start].ends_with('!');
 
-    let mut references: Vec<Reference> = Vec::with_capacity(raw_refs.len() + body_tags.len());
+    // References, in main's order: wiki, md, tags, footnotes, link refs, frontmatter tags.
     // Fix (#269): a link that starts or ends inside a code span (`` `[[` and `]]` ``) is not a
     // link: code spans bind tighter than links. `main` only dropped links wholly in code.
     let link_ok = |span: &Range<usize>| {
         refs_ok(span) && (opts.references_in_codeblocks || !straddles(&code, span))
     };
-    for r in raw_refs.into_iter().filter(|r| link_ok(&r.span)) {
-        references.push(Reference {
-            kind: r.kind,
-            range: pos(&r.span),
-            embed: embed(&r.span),
-            text: r.text,
-            file: r.file,
-            infile: r.infile,
-            display: r.display,
-        });
-    }
+    let (mut references, tag_refs) = join(
+        par,
+        || {
+            par_zip_filter_map(par, raw_links, link_ranges, |(r, range)| {
+                link_ok(&r.span).then(|| Reference {
+                    kind: r.kind,
+                    range,
+                    embed: embed(&r.span),
+                    text: r.text,
+                    file: r.file,
+                    infile: r.infile,
+                    display: r.display,
+                })
+            })
+        },
+        || {
+            par_zip_filter_map(par, &body_tags, &tag_ranges, |((span, name), range)| {
+                refs_ok(span).then(|| Reference {
+                    kind: RefKind::Tag,
+                    text: format!("#{name}"),
+                    file: String::new(),
+                    infile: None,
+                    display: None,
+                    range: *range,
+                    embed: embed(span),
+                })
+            })
+        },
+    );
+    references.extend(tag_refs);
     let simple = |kind: RefKind, span: &Range<usize>, text_: String| Reference {
         kind,
         text: text_,
@@ -89,10 +224,7 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
         range: pos(span),
         embed: embed(span),
     };
-    for (span, name) in body_tags.iter().filter(|(s, _)| refs_ok(s)) {
-        references.push(simple(RefKind::Tag, span, format!("#{name}")));
-    }
-    for (span, index) in inline::footnote_refs(text) {
+    for (span, index) in footnote_refs {
         if refs_ok(&span) {
             references.push(simple(RefKind::Footnote, &span, index));
         }
@@ -108,12 +240,10 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
 
     // Targets.
     let mut tags: Vec<TagDef> = body_tags
-        .iter()
-        .filter(|(s, _)| opts.tags_in_codeblocks || !in_code(s))
-        .map(|(span, name)| TagDef {
-            name: name.clone(),
-            range: pos(span),
-        })
+        .into_iter()
+        .zip(tag_ranges)
+        .filter(|((s, _), _)| opts.tags_in_codeblocks || !in_code(s))
+        .map(|((_, name), range)| TagDef { name, range })
         .collect();
     tags.extend(fm_tags.iter().map(|(span, name)| TagDef {
         name: name.clone(),
@@ -131,7 +261,7 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
         })
         .collect();
 
-    let block_ids = inline::block_ids(text)
+    let block_ids = raw_block_ids
         .into_iter()
         .filter(|(s, _)| !in_code(s))
         .map(|(span, index)| BlockId {
@@ -140,7 +270,7 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
         })
         .collect();
 
-    let footnotes = inline::footnote_defs(text)
+    let footnotes = raw_footnotes
         .into_iter()
         .filter(|(s, _, _)| !in_code(s))
         .map(|(span, index, text_)| FootnoteDef {
@@ -164,7 +294,7 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
     drop(cursor);
 
     ParsedDoc {
-        text: text.into(),
+        text: text_arc.clone(),
         headings,
         block_ids,
         tags,
@@ -175,6 +305,110 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
         code_ranges,
         lines,
     }
+}
+
+/// `a.into_iter().zip(b).filter_map(f)`, on rayon threads when `par` (same order).
+fn par_zip_filter_map<A, B, T, R, U>(
+    par: bool,
+    a: A,
+    b: B,
+    f: impl Fn((T, R)) -> Option<U> + Sync + Send,
+) -> Vec<U>
+where
+    A: IntoParallelIterator<Item = T> + IntoIterator<Item = T>,
+    B: IntoParallelIterator<Item = R> + IntoIterator<Item = R>,
+    <A as IntoParallelIterator>::Iter: IndexedParallelIterator,
+    <B as IntoParallelIterator>::Iter: IndexedParallelIterator,
+    T: Send,
+    R: Send,
+    U: Send,
+{
+    if par {
+        a.into_par_iter().zip(b).filter_map(f).collect()
+    } else {
+        a.into_iter().zip(b).filter_map(f).collect()
+    }
+}
+
+/// Chunk size for [`chunked`] scans (tiny in unit tests, so that the random parse tests put
+/// many chunk boundaries into small texts).
+const SCAN_CHUNK: usize = if cfg!(test) { 48 } else { 128 * 1024 };
+
+/// Run `scan(chunk, offset)` over chunks of `text` that start at offsets where `split(bytes,
+/// offset)` holds, in parallel, and concatenate the results in order. With `!par`, one scan
+/// of the whole text. `split` must only accept offsets that no match of `scan` can span, so
+/// that both ways give the same matches.
+fn chunked<T: Send>(
+    text: &str,
+    par: bool,
+    split: fn(&[u8], usize) -> bool,
+    scan: impl Fn(&str, usize) -> Vec<T> + Sync,
+) -> Vec<T> {
+    if !par || text.len() < 2 * SCAN_CHUNK {
+        return scan(text, 0);
+    }
+    let b = text.as_bytes();
+    let mut bounds = vec![0];
+    let mut at = SCAN_CHUNK;
+    while at < b.len() {
+        match (at..b.len()).find(|&p| split(b, p)) {
+            Some(p) => {
+                bounds.push(p);
+                at = p + SCAN_CHUNK;
+            }
+            None => break,
+        }
+    }
+    bounds.push(b.len());
+    use rayon::prelude::*;
+    let parts: Vec<Vec<T>> = bounds
+        .par_windows(2)
+        .map(|w| scan(&text[w[0]..w[1]], w[0]))
+        .collect();
+    parts.into_iter().flatten().collect()
+}
+
+/// Line starts. Tags never span a line (the newline before one only serves as its leading
+/// whitespace, which `\A` provides at a chunk start).
+fn line_split(b: &[u8], p: usize) -> bool {
+    p > 0 && b[p - 1] == b'\n'
+}
+
+/// A `[` not preceded by `[`. A wikilink or markdown link contains `[` only as its first
+/// one or two bytes, so no match spans such an offset.
+fn link_split(b: &[u8], p: usize) -> bool {
+    b[p] == b'[' && p > 0 && b[p - 1] != b'['
+}
+
+fn shift_refs(v: &mut [inline::RawRef], off: usize) {
+    if off > 0 {
+        for r in v {
+            r.span = r.span.start + off..r.span.end + off;
+        }
+    }
+}
+
+/// LSP ranges of `spans` (each in document order), in chunks on rayon threads when `par`.
+fn ranges<'s>(
+    text: &str,
+    lines: &LineIndex,
+    par: bool,
+    spans: impl Iterator<Item = &'s Range<usize>>,
+) -> Vec<tower_lsp::lsp_types::Range> {
+    const CHUNK: usize = 4096;
+    let spans: Vec<&Range<usize>> = spans.collect();
+    if !par || spans.len() <= CHUNK {
+        let mut c = PosCursor::new(text, lines);
+        return spans.into_iter().map(|s| c.range(s)).collect();
+    }
+    use rayon::prelude::*;
+    spans
+        .par_chunks(CHUNK)
+        .flat_map_iter(|chunk| {
+            let mut c = PosCursor::new(text, lines);
+            chunk.iter().map(|s| c.range(s)).collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 /// Byte offset -> Position conversion that is cheap for offsets visited in increasing order

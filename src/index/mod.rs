@@ -75,6 +75,11 @@ pub struct Vault {
     odd_groups: HashMap<String, u32>,
     /// Set while `walk::assemble` merges: skip per-file dirty marking.
     bulk: bool,
+    /// Sorted contributions of the indexed large files (`index_size >= PAR_INDEX_MIN`), so that
+    /// replacing or removing one does not re-derive its old keys. Always equal to
+    /// `Contrib::compute_sorted` of the file's current doc; files without an entry are
+    /// recomputed.
+    big_contribs: HashMap<FileId, Contrib>,
 }
 
 /// Lowercase key of a link's file part, as stored in `link_refs`: for path links (`/`) the
@@ -182,15 +187,55 @@ pub fn slug_eq(a: &str, b: &str) -> bool {
 }
 
 /// Keys one file contributes to the inverted indexes. Pure function of (rel, doc).
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq)]
 pub(crate) struct Contrib {
     key: String,
     rel_lower: String,
-    link_keys: Vec<(String, u32)>,
+    link_keys: Vec<Posting>,
     odd_keys: Vec<String>,
-    tag_refs: Vec<(String, u32)>,
-    tag_defs: Vec<(String, u32)>,
+    tag_refs: Vec<Posting>,
+    tag_defs: Vec<Posting>,
     linkref_texts: Vec<String>,
+}
+
+/// One posting of a [`Contrib`]: `idx` under `key` (`hash` is the key's Fx hash).
+#[derive(Debug, PartialEq)]
+struct Posting {
+    hash: u64,
+    key: String,
+    idx: u32,
+}
+
+impl Posting {
+    fn new(key: String, idx: u32) -> Posting {
+        Posting {
+            hash: rustc_hash::FxBuildHasher.hash_one(key.as_str()),
+            key,
+            idx,
+        }
+    }
+    /// The order of runs: by hash, then key (so equal keys are adjacent and comparisons
+    /// rarely touch the strings).
+    fn run_cmp(&self, other: &Posting) -> std::cmp::Ordering {
+        self.hash
+            .cmp(&other.hash)
+            .then_with(|| self.key.cmp(&other.key))
+    }
+    fn same_key(&self, other: &Posting) -> bool {
+        self.hash == other.hash && self.key == other.key
+    }
+}
+
+/// Sort postings by `(hash, key, idx)`: each key's postings become one run, in `idx` order.
+fn sort_postings(v: &mut [Posting]) {
+    // `idx` is unique, so the unstable sorts are deterministic.
+    v.sort_unstable_by_key(|p| (p.hash, p.idx));
+    // Distinct keys with the same hash: order them by key within the hash group.
+    for g in v.chunk_by_mut(|a, b| a.hash == b.hash) {
+        if g.len() > 1 && g.iter().any(|p| p.key != g[0].key) {
+            g.sort_unstable_by(|a, b| (&a.key, a.idx).cmp(&(&b.key, b.idx)));
+        }
+    }
 }
 
 /// The per-file (not per-posting) part of a [`Contrib`].
@@ -251,7 +296,42 @@ pub(crate) fn visit_posting_keys(
     }
 }
 
+/// Files with at least this many references and tags are re-indexed with the independent
+/// steps (old/new contributions, the three posting maps) running on rayon threads. Unit tests
+/// use a tiny threshold so that the randomized index tests cover the parallel path.
+const PAR_INDEX_MIN: usize = if cfg!(test) { 6 } else { 4096 };
+
+/// `(a(), b())`, run with `rayon::join` when `par`.
+fn join<A: Send, B: Send>(
+    par: bool,
+    a: impl FnOnce() -> A + Send,
+    b: impl FnOnce() -> B + Send,
+) -> (A, B) {
+    if par {
+        rayon::join(a, b)
+    } else {
+        (a(), b())
+    }
+}
+
+fn index_size(doc: &ParsedDoc) -> usize {
+    doc.references.len() + doc.tags.len()
+}
+
 impl Contrib {
+    /// [`Contrib::compute`] with every posting group sorted by [`sort_postings`], so that each
+    /// key's postings form one run (see [`replace_runs`]).
+    fn compute_sorted(path: &Path, rel: &str, doc: &ParsedDoc) -> Contrib {
+        let mut c = Contrib::compute(path, rel, doc);
+        c.sort_runs();
+        c
+    }
+    fn sort_runs(&mut self) {
+        sort_postings(&mut self.link_keys);
+        sort_postings(&mut self.tag_refs);
+        sort_postings(&mut self.tag_defs);
+    }
+
     pub(crate) fn compute(path: &Path, rel: &str, doc: &ParsedDoc) -> Contrib {
         let f = FileKeys::compute(path, rel, doc);
         let mut c = Contrib {
@@ -263,9 +343,9 @@ impl Contrib {
         };
         visit_posting_keys(
             doc,
-            |file, i| c.link_keys.push((link_key(file), i)),
-            |name, i| c.tag_refs.push((name.to_string(), i)),
-            |name, i| c.tag_defs.push((name.to_string(), i)),
+            |file, i| c.link_keys.push(Posting::new(link_key(file), i)),
+            |name, i| c.tag_refs.push(Posting::new(name.to_string(), i)),
+            |name, i| c.tag_defs.push(Posting::new(name.to_string(), i)),
         );
         c
     }
@@ -330,8 +410,7 @@ impl Vault {
     /// Insert an already parsed doc (lets the caller parse outside a write lock).
     pub fn insert_parsed(&mut self, path: &Path, doc: ParsedDoc, mtime: SystemTime) -> FileId {
         let rel = rel_path_of(&self.root, path).unwrap_or_else(|| file_stem(path));
-        let contrib = Contrib::compute(path, &rel, &doc);
-        self.insert_with_contrib(path.to_path_buf(), rel, Arc::new(doc), mtime, contrib)
+        self.insert_impl(path.to_path_buf(), rel, Arc::new(doc), mtime, None)
     }
 
     pub(crate) fn insert_with_contrib(
@@ -342,33 +421,92 @@ impl Vault {
         mtime: SystemTime,
         contrib: Contrib,
     ) -> FileId {
+        self.insert_impl(path, rel, doc, mtime, Some(contrib))
+    }
+
+    /// Insert or replace `path` (`contrib`: its contribution, if already computed). Replacing
+    /// patches each posting list once per key the old or new doc uses (one splice of the
+    /// file's run), not once per reference. For large files the independent steps overlap:
+    /// the new contribution is derived while the old one is unindexed, and the posting lists
+    /// are patched while the per-file keys are updated.
+    fn insert_impl(
+        &mut self,
+        path: PathBuf,
+        rel: String,
+        doc: Arc<ParsedDoc>,
+        mtime: SystemTime,
+        contrib: Option<Contrib>,
+    ) -> FileId {
         self.generation += 1;
-        let id = match self.by_path.get(&path) {
-            Some(&id) => {
-                self.unindex(id);
-                id
-            }
-            None => {
-                let id = match self.free.pop() {
-                    Some(i) => FileId(i),
+        let existing = self
+            .by_path
+            .get(&path)
+            .copied()
+            .filter(|id| self.entry(*id).is_some());
+        let old_size = existing.and_then(|id| self.doc(id)).map_or(0, index_size);
+        let par = old_size + index_size(&doc) >= PAR_INDEX_MIN;
+        let new_contrib = || {
+            let mut c = contrib.unwrap_or_else(|| Contrib::compute(&path, &rel, &doc));
+            c.sort_runs();
+            c
+        };
+        let (contrib, (id, old)) = join(par, new_contrib, || match existing {
+            Some(id) => {
+                let old = match self.big_contribs.remove(&id) {
+                    Some(c) => c,
                     None => {
-                        self.slots.push(None);
-                        FileId(self.slots.len() as u32 - 1)
+                        let e = self.entry(id).expect("existing entry");
+                        Contrib::compute_sorted(&e.path, &e.rel, &e.doc)
                     }
                 };
-                self.by_path.insert(path.clone(), id);
-                self.live += 1;
-                id
+                self.remove_file_keys(id, &old);
+                (id, Some(old))
             }
-        };
-        self.slots[id.0 as usize] = Some(FileEntry {
+            None => (self.allocate_id(&path), None),
+        });
+        let entry = FileEntry {
             path,
             rel,
             key: contrib.key.clone(),
             mtime,
             doc,
-        });
-        self.add_contrib(id, contrib);
+        };
+        let big = index_size(&entry.doc) >= PAR_INDEX_MIN;
+        let mut maps = self.take_posting_maps();
+        let (old_entry, ()) = join(
+            par,
+            || {
+                let old_entry = self.slots[id.0 as usize].replace(entry);
+                self.add_file_keys(id, &contrib);
+                old_entry
+            },
+            || maps.replace(id, old.as_ref(), &contrib),
+        );
+        self.put_posting_maps(maps);
+        if big {
+            self.big_contribs.insert(id, contrib);
+        }
+        drop_entry(old_entry);
+        drop_big(old);
+        id
+    }
+
+    /// FileId for a path not in the vault yet (reusing a free slot), registered in `by_path`.
+    /// A path that is registered with an empty slot (not reachable through the public API)
+    /// keeps its id.
+    fn allocate_id(&mut self, path: &Path) -> FileId {
+        if let Some(&id) = self.by_path.get(path) {
+            return id;
+        }
+        let id = match self.free.pop() {
+            Some(i) => FileId(i),
+            None => {
+                self.slots.push(None);
+                FileId(self.slots.len() as u32 - 1)
+            }
+        };
+        self.by_path.insert(path.to_path_buf(), id);
+        self.live += 1;
         id
     }
 
@@ -404,14 +542,20 @@ impl Vault {
                 u.recheck.insert(k.clone());
             }
         }
-        for (k, idx) in &c.link_keys {
-            let Some(r) = doc.references.get(*idx as usize) else {
-                continue;
-            };
-            let loc = RefLoc {
-                file: id,
-                idx: *idx,
-            };
+        // `link_keys` is grouped by key (`Contrib::sort_runs`): handle one key's run at a time,
+        // in reference order within the run (as a per-reference pass would).
+        for run in c.link_keys.chunk_by(Posting::same_key) {
+            let k = &run[0].key;
+            let refs = run.iter().filter_map(|p| {
+                let r = doc.references.get(p.idx as usize)?;
+                Some((
+                    r,
+                    RefLoc {
+                        file: id,
+                        idx: p.idx,
+                    },
+                ))
+            });
             if !u.recheck.contains(k) {
                 u.recheck.insert(k.clone());
             }
@@ -423,21 +567,26 @@ impl Vault {
                     u.groups.insert(k.clone(), Group::default());
                 }
                 let g = u.groups.get_mut(k).expect("just inserted");
-                match g.texts.get_mut(&r.text) {
-                    Some(e) => {
-                        e.0 += 1;
-                        if loc < e.1 {
-                            e.1 = loc;
+                for (r, loc) in refs {
+                    match g.texts.get_mut(&r.text) {
+                        Some(e) => {
+                            e.0 += 1;
+                            if loc < e.1 {
+                                e.1 = loc;
+                            }
                         }
-                    }
-                    None => {
-                        g.texts.insert(r.text.clone(), (1, loc));
+                        None => {
+                            g.texts.insert(r.text.clone(), (1, loc));
+                        }
                     }
                 }
             } else {
+                let mut refs = refs.peekable();
                 let rescan = match u.groups.get_mut(k) {
-                    None => true,
-                    Some(g) => match g.texts.get_mut(&r.text) {
+                    None => refs.peek().is_some(),
+                    // The first reference that needs a rescan stops the run: the group is then
+                    // rebuilt from `link_refs` anyway.
+                    Some(g) => refs.any(|(r, _)| match g.texts.get_mut(&r.text) {
                         None => true,
                         Some(e) if e.0 > 1 => {
                             e.0 -= 1;
@@ -447,7 +596,7 @@ impl Vault {
                             g.texts.remove(&r.text);
                             false
                         }
-                    },
+                    }),
                 };
                 if rescan {
                     u.rescan.insert(k.clone());
@@ -456,30 +605,26 @@ impl Vault {
         }
     }
 
-    fn add_contrib(&mut self, id: FileId, c: Contrib) {
+    /// Index `id`'s contribution (the doc must already be in its slot).
+    fn add_contrib(&mut self, id: FileId, mut c: Contrib) {
+        c.sort_runs();
+        self.add_file_keys(id, &c);
+        self.replace_postings(id, None, &c);
+        if self.doc(id).is_some_and(|d| index_size(d) >= PAR_INDEX_MIN) {
+            self.big_contribs.insert(id, c);
+        }
+    }
+
+    /// The per-file (non-posting) part of indexing `c` (the doc must be in its slot).
+    fn add_file_keys(&mut self, id: FileId, c: &Contrib) {
         for k in &c.odd_keys {
             *self.odd_groups.entry(k.clone()).or_default() += 1;
         }
-        self.mark_dirty(id, &c, true);
-        self.by_key.entry(c.key).or_default().push(id);
-        self.by_rel.entry(c.rel_lower).or_default().push(id);
-        for (k, idx) in c.link_keys {
-            sorted_insert(
-                self.link_refs.entry(k).or_default(),
-                RefLoc { file: id, idx },
-            );
-        }
-        for (k, idx) in c.tag_refs {
-            sorted_insert(
-                self.tag_refs.entry(k).or_default(),
-                RefLoc { file: id, idx },
-            );
-        }
-        for (k, idx) in c.tag_defs {
-            sorted_insert(self.tag_defs.entry(k).or_default(), (id, idx));
-        }
-        for t in c.linkref_texts {
-            *self.linkref_counts.entry(t).or_default() += 1;
+        self.mark_dirty(id, c, true);
+        self.by_key.entry(c.key.clone()).or_default().push(id);
+        self.by_rel.entry(c.rel_lower.clone()).or_default().push(id);
+        for t in &c.linkref_texts {
+            *self.linkref_counts.entry(t.clone()).or_default() += 1;
         }
     }
 
@@ -488,8 +633,19 @@ impl Vault {
         let Some(e) = self.slots.get(id.0 as usize).and_then(|s| s.as_ref()) else {
             return;
         };
-        let c = Contrib::compute(&e.path, &e.rel, &e.doc);
-        self.mark_dirty(id, &c, false);
+        let c = match self.big_contribs.remove(&id) {
+            Some(c) => c,
+            None => Contrib::compute_sorted(&e.path, &e.rel, &e.doc),
+        };
+        self.remove_file_keys(id, &c);
+        self.replace_postings(id, Some(&c), &Contrib::default());
+        drop_big(Some(c));
+    }
+
+    /// The per-file (non-posting) part of removing `c`, `id`'s current contribution (the doc
+    /// must still be in its slot).
+    fn remove_file_keys(&mut self, id: FileId, c: &Contrib) {
+        self.mark_dirty(id, c, false);
         for k in &c.odd_keys {
             if let Some(n) = self.odd_groups.get_mut(k) {
                 *n -= 1;
@@ -512,21 +668,6 @@ impl Vault {
         }
         drop_id(&mut self.by_key, &c.key, id);
         drop_id(&mut self.by_rel, &c.rel_lower, id);
-        fn drop_locs<'k, V: HasFile>(
-            m: &mut impl PostingMap<V>,
-            keys: impl Iterator<Item = &'k String>,
-            id: FileId,
-        ) {
-            let mut keys: Vec<&String> = keys.collect();
-            keys.sort_unstable();
-            keys.dedup();
-            for k in keys {
-                m.drop_file(k, id);
-            }
-        }
-        drop_locs(&mut self.link_refs, c.link_keys.iter().map(|x| &x.0), id);
-        drop_locs(&mut self.tag_refs, c.tag_refs.iter().map(|x| &x.0), id);
-        drop_locs(&mut self.tag_defs, c.tag_defs.iter().map(|x| &x.0), id);
         for t in &c.linkref_texts {
             if let Some(n) = self.linkref_counts.get_mut(t) {
                 *n -= 1;
@@ -535,6 +676,28 @@ impl Vault {
                 }
             }
         }
+    }
+
+    /// Replace `id`'s postings from `old` (its indexed contribution, if any) with those of
+    /// `new` (both sorted by `Contrib::sort_runs`): one splice per key.
+    fn replace_postings(&mut self, id: FileId, old: Option<&Contrib>, new: &Contrib) {
+        let mut maps = self.take_posting_maps();
+        maps.replace(id, old, new);
+        self.put_posting_maps(maps);
+    }
+
+    fn take_posting_maps(&mut self) -> PostingMaps {
+        PostingMaps {
+            link_refs: std::mem::take(&mut self.link_refs),
+            tag_refs: std::mem::take(&mut self.tag_refs),
+            tag_defs: std::mem::take(&mut self.tag_defs),
+        }
+    }
+
+    fn put_posting_maps(&mut self, m: PostingMaps) {
+        self.link_refs = m.link_refs;
+        self.tag_refs = m.tag_refs;
+        self.tag_defs = m.tag_defs;
     }
 
     pub fn remove(&mut self, path: &Path) -> bool {
@@ -777,12 +940,27 @@ impl Vault {
                     },
                 );
             }
-            for k in std::mem::take(&mut u.recheck) {
-                if let Some(g) = u.groups.get_mut(&k) {
-                    if g.texts.is_empty() {
-                        u.groups.remove(&k);
-                    } else {
-                        check(g);
+            let recheck = std::mem::take(&mut u.recheck);
+            // (tiny threshold in unit tests so that the randomized tests cover both paths)
+            if recheck.len() >= if cfg!(test) { 3 } else { 256 } {
+                // Many groups (after editing a large file): check them on rayon threads.
+                u.groups
+                    .par_iter_mut()
+                    .filter(|(k, g)| !g.texts.is_empty() && recheck.contains(*k))
+                    .for_each(|(_, g)| check(g));
+                for k in &recheck {
+                    if u.groups.get(k).is_some_and(|g| g.texts.is_empty()) {
+                        u.groups.remove(k);
+                    }
+                }
+            } else {
+                for k in recheck {
+                    if let Some(g) = u.groups.get_mut(&k) {
+                        if g.texts.is_empty() {
+                            u.groups.remove(&k);
+                        } else {
+                            check(g);
+                        }
                     }
                 }
             }
@@ -903,6 +1081,16 @@ impl Vault {
                 assert_eq!(self.entry(*f).unwrap().key, *k);
             }
         }
+        for (id, c) in &self.big_contribs {
+            let e = self
+                .entry(*id)
+                .expect("cached contribution of a removed file");
+            assert!(index_size(&e.doc) >= PAR_INDEX_MIN);
+            assert!(
+                *c == Contrib::compute_sorted(&e.path, &e.rel, &e.doc),
+                "stale contribution"
+            );
+        }
         assert_eq!(self.by_path.len(), self.live);
         assert_eq!(self.slots.iter().filter(|s| s.is_some()).count(), self.live);
         assert_eq!(self.slots.len(), self.live + self.free.len());
@@ -998,44 +1186,137 @@ impl HasFile for (FileId, u32) {
     }
 }
 
-fn sorted_insert<V: HasFile>(v: &mut Vec<V>, x: V) {
-    match v.last() {
-        Some(last) if *last > x => {
-            let at = v.partition_point(|y| *y < x);
-            v.insert(at, x);
-        }
-        _ => v.push(x),
-    }
-}
-
-fn drop_file_run<V: HasFile>(v: &mut Vec<V>, id: FileId) {
+/// The range of `id`'s run in the sorted posting list `v` (empty at its insertion point when
+/// `id` has no entries).
+fn file_run<V: HasFile>(v: &[V], id: FileId) -> std::ops::Range<usize> {
     let lo = v.partition_point(|y| y.file() < id);
     let hi = lo + v[lo..].partition_point(|y| y.file() == id);
-    v.drain(lo..hi);
+    lo..hi
 }
 
-/// Posting-list maps (HashMap / BTreeMap of sorted Vec): drop one file's run, drop the key
-/// when empty.
+/// Posting-list maps (HashMap / BTreeMap of sorted Vec).
 trait PostingMap<V> {
-    fn drop_file(&mut self, k: &str, id: FileId);
+    fn list_mut(&mut self, k: &str) -> Option<&mut Vec<V>>;
+    fn insert_list(&mut self, k: &str, v: Vec<V>);
+    fn remove_list(&mut self, k: &str);
 }
 impl<V: HasFile, S: BuildHasher> PostingMap<V> for std::collections::HashMap<String, Vec<V>, S> {
-    fn drop_file(&mut self, k: &str, id: FileId) {
-        if let Some(v) = self.get_mut(k) {
-            drop_file_run(v, id);
-            if v.is_empty() {
-                self.remove(k);
-            }
-        }
+    fn list_mut(&mut self, k: &str) -> Option<&mut Vec<V>> {
+        self.get_mut(k)
+    }
+    fn insert_list(&mut self, k: &str, v: Vec<V>) {
+        self.insert(k.to_string(), v);
+    }
+    fn remove_list(&mut self, k: &str) {
+        self.remove(k);
     }
 }
 impl<V: HasFile> PostingMap<V> for BTreeMap<String, Vec<V>> {
-    fn drop_file(&mut self, k: &str, id: FileId) {
-        if let Some(v) = self.get_mut(k) {
-            drop_file_run(v, id);
-            if v.is_empty() {
-                self.remove(k);
+    fn list_mut(&mut self, k: &str) -> Option<&mut Vec<V>> {
+        self.get_mut(k)
+    }
+    fn insert_list(&mut self, k: &str, v: Vec<V>) {
+        self.insert(k.to_string(), v);
+    }
+    fn remove_list(&mut self, k: &str) {
+        self.remove(k);
+    }
+}
+
+/// Replace file `id`'s postings in `m`: `old` are the postings it has now, `new` the ones it
+/// gets, both sorted by [`sort_postings`]. Each key touched costs one lookup and one splice of
+/// the file's (contiguous) run; keys left empty are removed.
+fn replace_runs<V: HasFile, M: PostingMap<V>>(
+    m: &mut M,
+    id: FileId,
+    old: &[Posting],
+    new: &[Posting],
+    mk: impl Fn(u32) -> V,
+) {
+    let (mut i, mut j) = (0, 0);
+    while i < old.len() || j < new.len() {
+        let first = match (old.get(i), new.get(j)) {
+            (Some(a), Some(b)) if a.run_cmp(b).is_le() => a,
+            (Some(_), Some(b)) => b,
+            (Some(a), None) => a,
+            (None, Some(b)) => b,
+            (None, None) => break,
+        };
+        while i < old.len() && old[i].same_key(first) {
+            i += 1;
+        }
+        let j0 = j;
+        while j < new.len() && new[j].same_key(first) {
+            j += 1;
+        }
+        let k = first.key.as_str();
+        let run = new[j0..j].iter().map(|x| mk(x.idx));
+        match m.list_mut(k) {
+            Some(v) => {
+                let r = file_run(v, id);
+                v.splice(r, run);
+                if v.is_empty() {
+                    m.remove_list(k);
+                }
             }
+            None if j > j0 => m.insert_list(k, run.collect()),
+            None => {}
+        }
+    }
+}
+
+/// The posting-list maps of a [`Vault`], moved out so that they can be patched on another
+/// thread while the rest of the vault is updated.
+struct PostingMaps {
+    link_refs: HashMap<String, Vec<RefLoc>>,
+    tag_refs: BTreeMap<String, Vec<RefLoc>>,
+    tag_defs: BTreeMap<String, Vec<(FileId, u32)>>,
+}
+
+impl PostingMaps {
+    /// Replace `id`'s postings from `old` (its indexed contribution, if any) with those of
+    /// `new` (both sorted by `Contrib::sort_runs`): one splice per key.
+    fn replace(&mut self, id: FileId, old: Option<&Contrib>, new: &Contrib) {
+        let empty = Contrib::default();
+        let old = old.unwrap_or(&empty);
+        let par =
+            old.link_keys.len() + old.tag_refs.len() + new.link_keys.len() + new.tag_refs.len()
+                >= PAR_INDEX_MIN;
+        let loc = |idx| RefLoc { file: id, idx };
+        let PostingMaps {
+            link_refs,
+            tag_refs,
+            tag_defs,
+        } = self;
+        join(
+            par,
+            || replace_runs(link_refs, id, &old.link_keys, &new.link_keys, loc),
+            || {
+                join(
+                    par,
+                    || replace_runs(tag_refs, id, &old.tag_refs, &new.tag_refs, loc),
+                    || replace_runs(tag_defs, id, &old.tag_defs, &new.tag_defs, |i| (id, i)),
+                )
+            },
+        );
+    }
+}
+
+/// Drop a contribution; a large one is freed on a rayon thread.
+fn drop_big(c: Option<Contrib>) {
+    if let Some(c) = c {
+        if c.link_keys.len() + c.tag_refs.len() + c.tag_defs.len() >= PAR_INDEX_MIN {
+            rayon::spawn(move || drop(c));
+        }
+    }
+}
+
+/// Drop a replaced file entry; a large doc (many small allocations) is freed on a rayon
+/// thread so that the caller (holding the vault write lock) need not wait for it.
+fn drop_entry(e: Option<FileEntry>) {
+    if let Some(e) = e {
+        if index_size(&e.doc) >= PAR_INDEX_MIN {
+            rayon::spawn(move || drop(e));
         }
     }
 }

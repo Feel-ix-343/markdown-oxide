@@ -15,22 +15,27 @@ pub fn diagnostics(ctx: &Ctx, path: &Path) -> Option<Vec<Diagnostic>> {
     let vault = ctx.vault;
     let file = ctx.file(path)?;
     let doc = vault.doc(file)?;
-    Some(
-        crate::query::unresolved_in_file(vault, file)
-            .into_iter()
-            .filter_map(|i| doc.references.get(i))
-            .map(|reference| Diagnostic {
-                range: reference.range,
-                message: match vault.ref_text_count(reference.kind, &reference.text, file) {
-                    n if n > 1 => format!("Unresolved Reference used {} times", n),
-                    _ => "Unresolved Reference".to_string(),
-                },
-                source: Some("markdown-oxide".into()),
-                severity: Some(DiagnosticSeverity::INFORMATION),
-                ..Default::default()
-            })
-            .collect(),
-    )
+    let unresolved = crate::query::unresolved_in_file(vault, file);
+    let diagnostic = |i: usize| {
+        let reference = doc.references.get(i)?;
+        Some(Diagnostic {
+            range: reference.range,
+            message: match vault.ref_text_count(reference.kind, &reference.text, file) {
+                n if n > 1 => format!("Unresolved Reference used {} times", n),
+                _ => "Unresolved Reference".to_string(),
+            },
+            source: Some("markdown-oxide".into()),
+            severity: Some(DiagnosticSeverity::INFORMATION),
+            ..Default::default()
+        })
+    };
+    // Each count scans the posting list of the link's key: spread a large file's over rayon
+    // threads (same order).
+    if unresolved.len() >= crate::query::PAR_REFS_MIN / 4 {
+        use rayon::prelude::*;
+        return Some(unresolved.into_par_iter().filter_map(diagnostic).collect());
+    }
+    Some(unresolved.into_iter().filter_map(diagnostic).collect())
 }
 
 #[cfg(test)]

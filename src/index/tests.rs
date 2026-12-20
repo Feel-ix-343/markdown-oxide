@@ -1053,3 +1053,62 @@ fn _assert_send_sync() {
     fn is<T: Send + Sync>() {}
     is::<Vault>();
 }
+
+#[test]
+fn posting_runs_with_colliding_hashes() {
+    use super::{replace_runs, sort_postings, Posting};
+    // Fake hashes: several keys share one, so runs are ordered by key within a hash.
+    let mk = |k: &str, idx: u32| Posting {
+        hash: (k.len() % 2) as u64,
+        key: k.to_string(),
+        idx,
+    };
+    let mut old = vec![
+        mk("bb", 3),
+        mk("a", 0),
+        mk("bb", 1),
+        mk("cc", 2),
+        mk("d", 4),
+    ];
+    let mut new = vec![mk("cc", 5), mk("e", 0), mk("bb", 2), mk("a", 1), mk("a", 7)];
+    sort_postings(&mut old);
+    sort_postings(&mut new);
+    let keys: Vec<_> = new
+        .iter()
+        .map(|p| (p.hash, p.key.as_str(), p.idx))
+        .collect();
+    assert_eq!(
+        keys,
+        vec![
+            (0, "bb", 2),
+            (0, "cc", 5),
+            (1, "a", 1),
+            (1, "a", 7),
+            (1, "e", 0)
+        ]
+    );
+    let f = |i| FileId(i);
+    let loc = |file, idx| RefLoc { file: f(file), idx };
+    let mut m: HashMap<String, Vec<RefLoc>> = HashMap::default();
+    for p in &old {
+        m.entry(p.key.clone()).or_default().push(loc(1, p.idx));
+    }
+    for v in m.values_mut() {
+        v.sort();
+    }
+    m.entry("a".into()).or_default().insert(0, loc(0, 9));
+    m.entry("d".into()).or_default().push(loc(2, 0));
+    replace_runs(&mut m, f(1), &old, &new, |idx| loc(1, idx));
+    let mut got: Vec<_> = m.into_iter().collect();
+    got.sort();
+    assert_eq!(
+        got,
+        vec![
+            ("a".into(), vec![loc(0, 9), loc(1, 1), loc(1, 7)]),
+            ("bb".into(), vec![loc(1, 2)]),
+            ("cc".into(), vec![loc(1, 5)]),
+            ("d".into(), vec![loc(2, 0)]),
+            ("e".into(), vec![loc(1, 0)]),
+        ]
+    );
+}
