@@ -19,6 +19,45 @@ Markdown Oxide". This file is the plan and the contract that the parallel worker
 - Positions use **Unicode scalar (char) columns**, the same as `main` (it uses ropey char offsets).
   This is not UTF-16, but switching would change every response for non-ASCII text, so we keep it.
 
+## Performance requirements (hard, from Felix: "Make the rewrite way faster on new vaults and use reasonable indexers")
+
+**Cold start on a vault never seen before** is the primary target:
+
+- **Non-blocking `initialize`.** Reply right away with an empty vault, then build the index on a
+  background thread with work-done progress (`$/progress` begin/report/end, "Indexing vault").
+  Documents opened during indexing go into the live vault at once, so the current file answers
+  straight away. The background build runs without holding any lock (parallel read+parse, then
+  per-file results are merged into a fresh `Vault`), then takes the write lock once: it
+  re-applies the open editor buffers on top and swaps the vault in. Diagnostics are held back
+  until the first full index exists, so nothing flashes as falsely unresolved. Then diagnostics
+  are published and semantic tokens refreshed.
+- One read and one parse per file, in parallel. No per-element position rebuilding (the
+  LineIndex is built once per file). Allocation stays low: the text is an `Arc<str>` shared by
+  the doc, and name keys are computed once per file.
+- Reasonable indexers: hash maps keyed on normalized link keys, a BTreeMap for tag prefixes, and
+  per-file contribution lists so updates are O(file). Crates are chosen on their merits: `walkdir`
+  + `rayon` are enough for discovery and parsing (parallel `read_dir` showed no measured need
+  for anything heavier), `nucleo-matcher` for fuzzy matching. No Markdown crates.
+- **Warm-start cache: deferred, decided by measurement.** If the cold index of a 10k-note vault
+  stays well under a second, an on-disk cache adds invalidation risk (files changing while the
+  server is down) for little gain. We revisit only if the benchmarks miss the targets.
+
+Targets (this machine: 32 cores), checked by `bench/`:
+
+| metric | target |
+|---|---|
+| `initialize` response, any vault size | < 50 ms |
+| didOpen → first hover/completion on that file during indexing | < 100 ms |
+| cold full index, 10k notes × ~200 lines | < 1 s |
+| cold full index, 50k notes | < 5 s |
+| re-index on edit, typical note / 100k-line note | < 5 ms / < 100 ms |
+| completion p95, 10k-note vault | < 50 ms |
+| peak RSS | no worse than `main` |
+
+Benchmarks: a generated vault (10k and 50k notes plus a few 100k+ line files) and the e2e vault,
+measuring cold initialize → first answer, cold full index, re-index on edit, completion/hover
+latency and peak memory, all against `main`.
+
 ## Architecture
 
 ```
