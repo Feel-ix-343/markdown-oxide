@@ -436,7 +436,7 @@ impl<'a> LinkCompleter<'a> for WikiLinkCompleter<'a> {
             },
 
             new_text: format!(
-                "{}{}]]${{2:}}",
+                "{}{}]]$0",
                 formatted_refname,
                 display
                     .map(|display| format!("|{}", display))
