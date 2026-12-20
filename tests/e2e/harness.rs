@@ -566,7 +566,14 @@ impl Server {
             .env("MOXIDE_TODAY", opts.today.unwrap_or(""))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            // E2E_SERVER_STDERR=1 shows the server's stderr (panic messages).
+            .stderr(
+                if std::env::var_os("E2E_SERVER_STDERR").is_some_and(|v| v == "1") {
+                    Stdio::inherit()
+                } else {
+                    Stdio::null()
+                },
+            )
             .spawn()
             .expect("spawn markdown-oxide");
 
