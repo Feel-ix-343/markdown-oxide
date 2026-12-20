@@ -506,7 +506,6 @@ fn nested_relative_markdown_link_from_root() {
 }
 
 #[test]
-#[ignore = "BUG: ./ and ../ markdown links are resolved against the vault root, not the linking file's folder; #46"]
 fn nested_relative_markdown_links_from_subfolder() {
     let mut s = Server::start_fixture("nested", "nested_rel_sub");
     let rel = "Projects/Work/Meetings/Kickoff.md";
@@ -619,7 +618,6 @@ fn nested_folder_path_completion_finds_no_notes() {
 }
 
 #[test]
-#[ignore = "BUG: a resolved `./` markdown link is also offered as an Unresolved completion (unresolved set compares raw link text with refnames)"]
 fn nested_resolved_relative_link_not_offered_as_unresolved() {
     let mut s = Server::start_fixture("nested", "nested_cmp_phantom");
     let (items, _) = type_on_new_line(&mut s, "Home.md", "[[Projects/");

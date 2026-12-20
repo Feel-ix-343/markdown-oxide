@@ -336,65 +336,39 @@ impl Vault {
                     .flat_map(|file| file.get_referenceables())
                     .collect::<Vec<_>>();
 
-                let resolved_referenceables_refnames: HashSet<String> = resolved_referenceables
-                    .par_iter()
-                    .flat_map(|resolved| {
-                        resolved.get_refname(self.root_dir()).and_then(|refname| {
-                            let full = refname.to_string();
-                            let short = format!(
-                                "{}{}",
-                                refname.link_file_key()?,
-                                refname
-                                    .infile_ref
-                                    .as_ref()
-                                    .map(|refe| format!("#{}", refe))
-                                    .unwrap_or("".to_string())
-                            );
-                            // For heading refnames, also add the slugified
-                            // (spaces→dashes) form so that both
-                            // "file#Some Heading" and "file#Some-Heading"
-                            // are recognised as resolved.
-                            let mut entries = vec![full.clone(), short.clone()];
-                            if let Some((file_part, heading_part)) = full.split_once('#') {
-                                let slugged =
-                                    format!("{}#{}", file_part, heading_to_slug(heading_part));
-                                if slugged != full {
-                                    entries.push(slugged);
-                                }
-                            }
-                            if let Some((file_part, heading_part)) = short.split_once('#') {
-                                let slugged =
-                                    format!("{}#{}", file_part, heading_to_slug(heading_part));
-                                if slugged != short {
-                                    entries.push(slugged);
-                                }
-                            }
-                            Some(entries)
-                        })
-                    })
-                    .flatten()
-                    .collect();
+                // A link is unresolved when no resolved referenceable matches
+                // it, by the same rules go-to-definition uses (case, heading
+                // slugs, `./`/`../` paths relative to the linking note).
+                // Candidates are bucketed by their file key to keep this cheap.
+                let mut buckets: HashMap<String, Vec<&Referenceable>> = HashMap::new();
+                for referenceable in &resolved_referenceables {
+                    if let Some(key) = referenceable.link_candidate_key(self.root_dir()) {
+                        buckets.entry(key).or_default().push(referenceable);
+                    }
+                }
 
                 let unresolved = self.select_references(None).map(|references| {
                     references
                         .iter()
-                        .unique_by(|(_, reference)| &reference.data().reference_text)
+                        // Relative links with the same text can point at
+                        // different notes from different folders.
+                        .unique_by(|(path, reference)| {
+                            let text = &reference.data().reference_text;
+                            let folder = (text.starts_with("./") || text.starts_with("../"))
+                                .then(|| path.parent());
+                            (text, folder)
+                        })
                         .par_bridge()
                         .into_par_iter()
-                        .filter(|(_, reference)| {
-                            let ref_text = &reference.data().reference_text;
-                            // Normalize only the heading portion (after #) of the
-                            // reference text so that e.g. "file#Some Heading" matches
-                            // the slugified refname "file#Some-Heading" in the resolved
-                            // set, without corrupting spaces in file paths.
-                            let normalized =
-                                if let Some((file_part, heading_part)) = ref_text.split_once('#') {
-                                    format!("{}#{}", file_part, heading_to_slug(heading_part))
-                                } else {
-                                    ref_text.clone()
-                                };
-                            !resolved_referenceables_refnames.contains(ref_text)
-                                && !resolved_referenceables_refnames.contains(&normalized)
+                        .filter(|(path, reference)| {
+                            let Some(key) = link_candidate_key(reference) else {
+                                return true;
+                            };
+                            !buckets.get(&key).is_some_and(|candidates| {
+                                candidates.iter().any(|referenceable| {
+                                    reference.references(self.root_dir(), path, referenceable)
+                                })
+                            })
                         })
                         .flat_map(|(_, reference)| match reference {
                             Reference::WikiFileLink(data) | Reference::MDFileLink(data) => {
@@ -1222,7 +1196,7 @@ impl Reference {
                 | WikiFileLink(ReferenceData {
                     reference_text: file_ref_text,
                     ..
-                }) => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+                }) => link_matches(root_dir, file_path, file_ref_text, referenceable),
                 Tag(_) => false,
                 WikiHeadingLink(_, _, _) => false,
                 WikiIndexedBlockLink(_, _, _) => false,
@@ -1243,7 +1217,7 @@ impl Reference {
             | &Referenceable::UnresolvedHeading(.., infile_ref) => match self {
                 WikiHeadingLink(.., file_ref_text, link_infile_ref)
                 | MDHeadingLink(.., file_ref_text, link_infile_ref) => {
-                    matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
+                    link_matches(root_dir, file_path, file_ref_text, referenceable)
                         && heading_to_slug(&link_infile_ref.to_lowercase())
                             == heading_to_slug(&infile_ref.to_lowercase())
                 }
@@ -1263,7 +1237,7 @@ impl Reference {
             | &Referenceable::UnresovledIndexedBlock(.., infile_ref) => match self {
                 WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
                 | MDIndexedBlockLink(.., file_ref_text, link_infile_ref) => {
-                    matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
+                    link_matches(root_dir, file_path, file_ref_text, referenceable)
                         && heading_to_slug(&link_infile_ref.to_lowercase())
                             == heading_to_slug(&infile_ref.to_lowercase())
                 }
@@ -2017,7 +1991,7 @@ impl Referenceable<'_> {
                 })
                 | MDHeadingLink(.., file_ref_text, _)
                 | MDIndexedBlockLink(.., file_ref_text, _) => {
-                    matches_path_or_file(file_ref_text, self.get_refname(root_dir))
+                    link_matches(root_dir, reference_path, file_ref_text, self)
                 }
                 Tag(_) => false,
                 Footnote(_) => false,
@@ -2157,6 +2131,57 @@ impl Referenceable<'_> {
             .link_file_key()
             .map(|key| key.to_lowercase())
     }
+}
+
+/// Whether a link's file part (`file_ref_text`, written in `reference_path`)
+/// points at `referenceable`'s file. `./` and `../` links resolve against the
+/// linking note's folder (#46); unresolved referenceables are named by the
+/// raw link text and compared as before.
+fn link_matches(
+    root_dir: &Path,
+    reference_path: &Path,
+    file_ref_text: &str,
+    referenceable: &Referenceable,
+) -> bool {
+    let resolved = matches!(
+        referenceable,
+        Referenceable::File(..) | Referenceable::Heading(..) | Referenceable::IndexedBlock(..)
+    );
+    match resolved
+        .then(|| relative_link_path(root_dir, reference_path, file_ref_text))
+        .flatten()
+    {
+        Some(vault_path) => referenceable
+            .get_refname(root_dir)
+            .and_then(|refname| refname.path)
+            .is_some_and(|path| path == vault_path),
+        None => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+    }
+}
+
+/// The vault-relative path (no `.md`, `/`-separated) a `./` or `../` link
+/// points at from `reference_path`; `None` for other links.
+fn relative_link_path(root_dir: &Path, reference_path: &Path, file_ref_text: &str) -> Option<String> {
+    let text = file_ref_text.replace("%20", " ").replace(r"\ ", " ");
+    if !(text.starts_with("./") || text.starts_with("../")) {
+        return None;
+    }
+    let base = reference_path.parent()?.strip_prefix(root_dir).ok()?;
+    let mut parts: Vec<String> = base
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    for segment in text.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                // Outside the vault: nothing there can match.
+                parts.pop()?;
+            }
+            segment => parts.push(segment.to_string()),
+        }
+    }
+    Some(parts.join(&MAIN_SEPARATOR.to_string()))
 }
 
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
