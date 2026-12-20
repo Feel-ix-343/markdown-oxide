@@ -2,7 +2,11 @@ use std::path::Path;
 
 use tower_lsp::lsp_types::{Hover, HoverContents, HoverParams};
 
-use crate::{config::Settings, ui::preview_reference, vault::Vault};
+use crate::{
+    config::Settings,
+    ui::{preview_reference, preview_referenceable},
+    vault::{Referenceable, Vault},
+};
 
 pub fn hover(
     vault: &Vault,
@@ -21,6 +25,16 @@ pub fn hover(
         vault.select_referenceable_at_position(path, cursor_position),
     ) {
         (Some(reference), _) => preview_reference(vault, path, reference).map(|markup| Hover {
+            contents: HoverContents::Markup(markup),
+            range: None,
+        }),
+        // Hovering a heading or a block id previews it with its backlinks.
+        // Plain text (the file referenceable) stays silent: a file preview
+        // popping up anywhere in the note is what #181 removed.
+        (
+            None,
+            Some(referenceable @ (Referenceable::Heading(..) | Referenceable::IndexedBlock(..))),
+        ) => preview_referenceable(vault, &referenceable).map(|markup| Hover {
             contents: HoverContents::Markup(markup),
             range: None,
         }),

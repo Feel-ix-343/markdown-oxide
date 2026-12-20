@@ -76,6 +76,29 @@ impl CodeBlockIndex {
         let n = self.starts.partition_point(|&s| s <= start);
         n > 0 && self.max_end[n - 1] >= end
     }
+
+    /// Whether the character at `pos` lies inside some code block.
+    fn includes_char(&self, pos: (u32, u32)) -> bool {
+        let n = self.starts.partition_point(|&s| s <= pos);
+        n > 0 && self.max_end[n - 1] > pos
+    }
+
+    /// Whether the range starts or ends inside a code block: `[[` and `]]` in
+    /// two separate inline code spans are not a link (#269).
+    fn touches(&self, other: &impl Rangeable) -> bool {
+        let r = other.range();
+        let last = (r.end.line, r.end.character.saturating_sub(1));
+        self.includes(other)
+            || self.includes_char((r.start.line, r.start.character))
+            || (r.end.character > 0 && self.includes_char(last))
+    }
+}
+
+/// Whether `position` lies within `range` (inclusive), comparing line and
+/// character together so that ranges spanning lines work (#466).
+fn range_contains_position(range: &tower_lsp::lsp_types::Range, position: Position) -> bool {
+    let pos = (position.line, position.character);
+    (range.start.line, range.start.character) <= pos && pos <= (range.end.line, range.end.character)
 }
 
 impl Vault {
@@ -127,6 +150,12 @@ impl Vault {
             md_files: md_files.into(),
             root_dir: root_dir.into(),
         })
+    }
+
+    /// Forget a file (e.g. an unsaved buffer that was closed).
+    pub fn remove_file(&mut self, path: &Path) {
+        self.md_files.remove(path);
+        self.ropes.remove(path);
     }
 
     pub fn update_vault(context: &Settings, old: &mut Vault, new_file: (&PathBuf, &str)) {
@@ -254,12 +283,7 @@ impl Vault {
         let referenceable = referenceable_nodes
             .into_iter()
             .flat_map(|referenceable| Some((referenceable.clone(), referenceable.get_range()?)))
-            .find(|(_, range)| {
-                range.start.line <= position.line
-                    && range.end.line >= position.line
-                    && range.start.character <= position.character
-                    && range.end.character >= position.character
-            })
+            .find(|(_, range)| range_contains_position(range, position))
             .map(|tupl| tupl.0);
 
         match referenceable {
@@ -279,12 +303,9 @@ impl Vault {
     ) -> Option<&'a Reference> {
         let links = self.select_references(Some(path))?;
 
-        let (_path, reference) = links.into_iter().find(|&l| {
-            l.1.data().range.start.line <= position.line
-            && l.1.data().range.end.line >= position.line
-            && l.1.data().range.start.character <= position.character // this is a bug
-            && l.1.data().range.end.character >= position.character
-        })?;
+        let (_path, reference) = links
+            .into_iter()
+            .find(|&l| range_contains_position(&l.1.data().range, position))?;
 
         Some(reference)
     }
@@ -315,65 +336,39 @@ impl Vault {
                     .flat_map(|file| file.get_referenceables())
                     .collect::<Vec<_>>();
 
-                let resolved_referenceables_refnames: HashSet<String> = resolved_referenceables
-                    .par_iter()
-                    .flat_map(|resolved| {
-                        resolved.get_refname(self.root_dir()).and_then(|refname| {
-                            let full = refname.to_string();
-                            let short = format!(
-                                "{}{}",
-                                refname.link_file_key()?,
-                                refname
-                                    .infile_ref
-                                    .as_ref()
-                                    .map(|refe| format!("#{}", refe))
-                                    .unwrap_or("".to_string())
-                            );
-                            // For heading refnames, also add the slugified
-                            // (spaces→dashes) form so that both
-                            // "file#Some Heading" and "file#Some-Heading"
-                            // are recognised as resolved.
-                            let mut entries = vec![full.clone(), short.clone()];
-                            if let Some((file_part, heading_part)) = full.split_once('#') {
-                                let slugged =
-                                    format!("{}#{}", file_part, heading_to_slug(heading_part));
-                                if slugged != full {
-                                    entries.push(slugged);
-                                }
-                            }
-                            if let Some((file_part, heading_part)) = short.split_once('#') {
-                                let slugged =
-                                    format!("{}#{}", file_part, heading_to_slug(heading_part));
-                                if slugged != short {
-                                    entries.push(slugged);
-                                }
-                            }
-                            Some(entries)
-                        })
-                    })
-                    .flatten()
-                    .collect();
+                // A link is unresolved when no resolved referenceable matches
+                // it, by the same rules go-to-definition uses (case, heading
+                // slugs, `./`/`../` paths relative to the linking note).
+                // Candidates are bucketed by their file key to keep this cheap.
+                let mut buckets: HashMap<String, Vec<&Referenceable>> = HashMap::new();
+                for referenceable in &resolved_referenceables {
+                    if let Some(key) = referenceable.link_candidate_key(self.root_dir()) {
+                        buckets.entry(key).or_default().push(referenceable);
+                    }
+                }
 
                 let unresolved = self.select_references(None).map(|references| {
                     references
                         .iter()
-                        .unique_by(|(_, reference)| &reference.data().reference_text)
+                        // Relative links with the same text can point at
+                        // different notes from different folders.
+                        .unique_by(|(path, reference)| {
+                            let text = &reference.data().reference_text;
+                            let folder = (text.starts_with("./") || text.starts_with("../"))
+                                .then(|| path.parent());
+                            (text, folder)
+                        })
                         .par_bridge()
                         .into_par_iter()
-                        .filter(|(_, reference)| {
-                            let ref_text = &reference.data().reference_text;
-                            // Normalize only the heading portion (after #) of the
-                            // reference text so that e.g. "file#Some Heading" matches
-                            // the slugified refname "file#Some-Heading" in the resolved
-                            // set, without corrupting spaces in file paths.
-                            let normalized =
-                                if let Some((file_part, heading_part)) = ref_text.split_once('#') {
-                                    format!("{}#{}", file_part, heading_to_slug(heading_part))
-                                } else {
-                                    ref_text.clone()
-                                };
-                            !resolved_referenceables_refnames.contains(ref_text)
-                                && !resolved_referenceables_refnames.contains(&normalized)
+                        .filter(|(path, reference)| {
+                            let Some(key) = link_candidate_key(reference) else {
+                                return true;
+                            };
+                            !buckets.get(&key).is_some_and(|candidates| {
+                                candidates.iter().any(|referenceable| {
+                                    reference.references(self.root_dir(), path, referenceable)
+                                })
+                            })
                         })
                         .flat_map(|(_, reference)| match reference {
                             Reference::WikiFileLink(data) | Reference::MDFileLink(data) => {
@@ -685,11 +680,28 @@ impl Vault {
                 rope.lines()
                     .take(limit)
                     .enumerate()
-                    .flat_map(|(i, line)| {
-                        let string = line.as_str()?;
+                    .map(|(i, line)| {
+                        // `as_str` is `None` for a line that spans two rope
+                        // chunks; copy only those lines.
+                        let string: std::borrow::Cow<str> = match line.as_str() {
+                            Some(string) => string.into(),
+                            None => line.to_string().into(),
+                        };
+                        let content = string.trim_end_matches(['\n', '\r']);
+                        // The block's end is the end of its text (before any
+                        // line break), in characters as LSP positions use.
+                        let end = content.chars().count() as u32;
+                        let text = match string {
+                            std::borrow::Cow::Borrowed(string) => {
+                                std::borrow::Cow::Borrowed(string.trim())
+                            }
+                            std::borrow::Cow::Owned(ref string) => {
+                                std::borrow::Cow::Owned(string.trim().to_string())
+                            }
+                        };
 
-                        Some(Block {
-                            text: string.trim(),
+                        Block {
+                            text,
                             range: MyRange(tower_lsp::lsp_types::Range {
                                 start: Position {
                                     line: i as u32,
@@ -697,11 +709,11 @@ impl Vault {
                                 },
                                 end: Position {
                                     line: i as u32,
-                                    character: string.len() as u32,
+                                    character: end,
                                 },
                             }),
                             file: path,
-                        })
+                        }
                     })
                     .collect::<Vec<_>>()
             })
@@ -711,16 +723,16 @@ impl Vault {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Block<'a> {
-    pub text: &'a str,
+    pub text: std::borrow::Cow<'a, str>,
     pub range: MyRange,
     pub file: &'a Path,
 }
 
 impl AsRef<str> for Block<'_> {
     fn as_ref(&self) -> &str {
-        self.text
+        &self.text
     }
 }
 
@@ -803,10 +815,11 @@ impl MDFile {
         // lines inside it.
         let text = indexed_text(full_text, context.max_indexed_lines);
         let capped = text.len() < full_text.len();
+        // Paths come from `document::document_path` or the vault walk, so they
+        // have a file stem; never panic if one slips through (issue #536).
         let file_name = path
             .file_stem()
-            .expect("file should have file stem")
-            .to_str()
+            .and_then(|stem| stem.to_str())
             .unwrap_or_default();
 
         // Each sub-parser is an independent regex pass over the whole text, so
@@ -841,9 +854,12 @@ impl MDFile {
         }
 
         let in_codeblock = CodeBlockIndex::new(&code_blocks);
-        if !context.references_in_codeblocks {
-            links.retain(|it| !in_codeblock.includes(it));
-        }
+        // Tag uses follow `tags_in_codeblocks`, like the tags themselves;
+        // links follow `references_in_codeblocks`.
+        links.retain(|it| match it {
+            Reference::Tag(..) => context.tags_in_codeblocks || !in_codeblock.includes(it),
+            _ => context.references_in_codeblocks || !in_codeblock.touches(it),
+        });
         if !context.tags_in_codeblocks {
             tags.retain(|it| !in_codeblock.includes(it));
         }
@@ -1207,7 +1223,7 @@ impl Reference {
                 | WikiFileLink(ReferenceData {
                     reference_text: file_ref_text,
                     ..
-                }) => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+                }) => link_matches(root_dir, file_path, file_ref_text, referenceable),
                 Tag(_) => false,
                 WikiHeadingLink(_, _, _) => false,
                 WikiIndexedBlockLink(_, _, _) => false,
@@ -1216,6 +1232,8 @@ impl Reference {
                 Footnote(_) => false,
                 LinkRef(_) => false,
             },
+            // Heading links resolve to headings and block links (`#^id`) to
+            // blocks only, even when a block id equals a heading's text (#153).
             &Referenceable::Heading(
                 ..,
                 MDHeading {
@@ -1223,22 +1241,34 @@ impl Reference {
                     ..
                 },
             )
-            | &Referenceable::UnresolvedHeading(.., infile_ref)
-            | &Referenceable::IndexedBlock(
+            | &Referenceable::UnresolvedHeading(.., infile_ref) => match self {
+                WikiHeadingLink(.., file_ref_text, link_infile_ref)
+                | MDHeadingLink(.., file_ref_text, link_infile_ref) => {
+                    link_matches(root_dir, file_path, file_ref_text, referenceable)
+                        && heading_to_slug(&link_infile_ref.to_lowercase())
+                            == heading_to_slug(&infile_ref.to_lowercase())
+                }
+                WikiIndexedBlockLink(..) | MDIndexedBlockLink(..) => false,
+                Tag(_) => false,
+                WikiFileLink(_) => false,
+                MDFileLink(_) => false,
+                Footnote(_) => false,
+                LinkRef(_) => false,
+            },
+            &Referenceable::IndexedBlock(
                 ..,
                 MDIndexedBlock {
                     index: infile_ref, ..
                 },
             )
             | &Referenceable::UnresovledIndexedBlock(.., infile_ref) => match self {
-                WikiHeadingLink(.., file_ref_text, link_infile_ref)
-                | WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
-                | MDHeadingLink(.., file_ref_text, link_infile_ref)
+                WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
                 | MDIndexedBlockLink(.., file_ref_text, link_infile_ref) => {
-                    matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
+                    link_matches(root_dir, file_path, file_ref_text, referenceable)
                         && heading_to_slug(&link_infile_ref.to_lowercase())
                             == heading_to_slug(&infile_ref.to_lowercase())
                 }
+                WikiHeadingLink(..) | MDHeadingLink(..) => false,
                 Tag(_) => false,
                 WikiFileLink(_) => false,
                 MDFileLink(_) => false,
@@ -1339,6 +1369,19 @@ pub fn has_non_markdown_extension(path: &str) -> bool {
     NON_MD_EXT_RE.is_match(path)
 }
 
+/// Links to URLs and other URI schemes (`https://`, `mailto:`, `tel:`, ...)
+/// are not note references (#413). Only `scheme://` and a fixed set of
+/// opaque schemes count: a note may well be named `Re: meeting`.
+fn is_external_uri(path: &str) -> bool {
+    static URI_RE: Lazy<Regex> = Lazy::new(|| {
+        Regex::new(
+            r"(?i)^(?:[a-z][a-z0-9+.-]*://|(?:mailto|tel|sms|callto|data|geo|magnet|javascript):)",
+        )
+        .unwrap()
+    });
+    URI_RE.is_match(path)
+}
+
 fn generic_link_constructor<T: ParseableReferenceConstructor>(
     rope: &Rope,
     file_name: &str,
@@ -1350,11 +1393,7 @@ fn generic_link_constructor<T: ParseableReferenceConstructor>(
         has_md_ending,
     }: RegexTuple,
 ) -> Option<Reference> {
-    if file_path.is_some_and(|path| {
-        path.as_str().starts_with("http://")
-            || path.as_str().starts_with("https://")
-            || path.as_str().starts_with("data:")
-    }) {
+    if file_path.is_some_and(|path| is_external_uri(path.as_str())) {
         return None;
     }
 
@@ -1491,8 +1530,21 @@ impl MDHeading {
     }
 
     fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDHeading> + 'a {
-        static HEADING_RE: Lazy<Regex> =
-            Lazy::new(|| Regex::new(r"(?<starter>#+) (?<heading_text>.+)").unwrap());
+        // CommonMark ATX headings are 1–6 `#` at the start of a line
+        // (up to three leading spaces). `#+` would treat `####### x` as a
+        // heading, and an unanchored `#{1,6}` would still match the last
+        // six hashes of a seven-hash line.
+        //
+        // The heading may sit inside container blocks: blockquotes /
+        // Obsidian callouts (`> ## x`, `> > # x`) and list items
+        // (`- # x`, `1. # x`, nested `    - # x`), which CommonMark and
+        // Obsidian both treat as headings.
+        static HEADING_RE: Lazy<Regex> = Lazy::new(|| {
+            Regex::new(
+                r"(?m)^(?: {0,3}> ?)*(?:[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)? {0,3}(?<starter>#{1,6}) (?<heading_text>.+)",
+            )
+            .unwrap()
+        });
 
         // Compute the byte offset where frontmatter ends so we can skip
         // YAML comment lines (which start with `#`) that would otherwise
@@ -1510,7 +1562,10 @@ impl MDHeading {
             .filter(move |(full_heading, _, _)| full_heading.start() >= frontmatter_end)
             .map(|(full_heading, heading_match, starter)| MDHeading {
                 heading_text: heading_match.as_str().trim_end().into(),
-                range: MyRange::from_range(rope, full_heading.range()),
+                // Start at the `#` run, not at the line start: rename
+                // replaces this range with `## new name`, which must not
+                // eat a `> ` / `- ` container prefix or indentation.
+                range: MyRange::from_range(rope, starter.start()..full_heading.end()),
                 level: HeadingLevel(starter.as_str().len()),
             });
 
@@ -1967,7 +2022,7 @@ impl Referenceable<'_> {
                 })
                 | MDHeadingLink(.., file_ref_text, _)
                 | MDIndexedBlockLink(.., file_ref_text, _) => {
-                    matches_path_or_file(file_ref_text, self.get_refname(root_dir))
+                    link_matches(root_dir, reference_path, file_ref_text, self)
                 }
                 Tag(_) => false,
                 Footnote(_) => false,
@@ -2107,6 +2162,61 @@ impl Referenceable<'_> {
             .link_file_key()
             .map(|key| key.to_lowercase())
     }
+}
+
+/// Whether a link's file part (`file_ref_text`, written in `reference_path`)
+/// points at `referenceable`'s file. `./` and `../` links resolve against the
+/// linking note's folder (#46); unresolved referenceables are named by the
+/// raw link text and compared as before.
+fn link_matches(
+    root_dir: &Path,
+    reference_path: &Path,
+    file_ref_text: &str,
+    referenceable: &Referenceable,
+) -> bool {
+    let resolved = matches!(
+        referenceable,
+        Referenceable::File(..) | Referenceable::Heading(..) | Referenceable::IndexedBlock(..)
+    );
+    match resolved
+        .then(|| relative_link_path(root_dir, reference_path, file_ref_text))
+        .flatten()
+    {
+        Some(vault_path) => referenceable
+            .get_refname(root_dir)
+            .and_then(|refname| refname.path)
+            .is_some_and(|path| path == vault_path),
+        None => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+    }
+}
+
+/// The vault-relative path (no `.md`, `/`-separated) a `./` or `../` link
+/// points at from `reference_path`; `None` for other links.
+fn relative_link_path(
+    root_dir: &Path,
+    reference_path: &Path,
+    file_ref_text: &str,
+) -> Option<String> {
+    let text = file_ref_text.replace("%20", " ").replace(r"\ ", " ");
+    if !(text.starts_with("./") || text.starts_with("../")) {
+        return None;
+    }
+    let base = reference_path.parent()?.strip_prefix(root_dir).ok()?;
+    let mut parts: Vec<String> = base
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    for segment in text.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                // Outside the vault: nothing there can match.
+                parts.pop()?;
+            }
+            segment => parts.push(segment.to_string()),
+        }
+    }
+    Some(parts.join(&MAIN_SEPARATOR.to_string()))
 }
 
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
@@ -3001,6 +3111,56 @@ more text
     }
 
     #[test]
+    fn seven_or_more_hashes_are_not_headings() {
+        // Issue #487: CommonMark caps ATX openings at six `#`.
+        let text = "####### Seven hashes\n# Real heading\n######## Eight hashes\n## Also real\n";
+        let parsed: Vec<_> = MDHeading::new(text).collect();
+        assert_eq!(
+            parsed
+                .iter()
+                .map(|h| (h.level.0, h.heading_text.as_str()))
+                .collect::<Vec<_>>(),
+            vec![(1, "Real heading"), (2, "Also real")]
+        );
+        assert!(
+            parsed.iter().all(|h| h.level.0 <= 6),
+            "ATX heading level must be 1–6: {:?}",
+            parsed
+        );
+    }
+
+    #[test]
+    fn headings_inside_blockquotes_and_list_items() {
+        // Anchoring the ATX regex to line start (#487) must not drop
+        // headings inside blockquotes / callouts or list items.
+        let text = "> # Quoted\n> [!note]\n> ## In callout\n> > ### Nested quote\n- # In list\n    * ## Nested list\n1. # Ordered\n>####### Seven in quote\n- ####### Seven in list\n    ## Indented code\ntext # Midline\n";
+        let parsed: Vec<_> = MDHeading::new(text)
+            .map(|h| (h.level.0, h.heading_text))
+            .collect();
+        assert_eq!(
+            parsed,
+            vec![
+                (1, "Quoted".to_string()),
+                (2, "In callout".to_string()),
+                (3, "Nested quote".to_string()),
+                (1, "In list".to_string()),
+                (2, "Nested list".to_string()),
+                (1, "Ordered".to_string()),
+            ]
+        );
+
+        // The range starts at the `#` run so heading rename keeps the prefix.
+        let quoted = MDHeading::new("> ## Quoted\n").next().unwrap();
+        assert_eq!(
+            quoted.range.start,
+            Position {
+                line: 0,
+                character: 2
+            }
+        );
+    }
+
+    #[test]
     fn heading_parsing_skips_frontmatter_comments() {
         let text = r"---
 title: Some frontmatter
@@ -3801,6 +3961,192 @@ Some content here";
         let tags = MDTag::from_frontmatter(text, &ropey::Rope::from_str(text), &metadata);
 
         assert!(tags.is_empty());
+    }
+
+    #[test]
+    fn indented_fenced_codeblock_in_list_is_not_a_wikilink() {
+        // https://github.com/Feel-ix-343/markdown-oxide/issues/471
+        // `references_in_codeblocks` defaults to false. An indented fence that is
+        // part of a list item must still suppress wiki-link references inside it.
+        let text = "# Title\n\n1. List item\n\n   ```toml\n   [[not_actually_a_wikilink_but_gives_unresolved_reference]]\n   ```\n\n2. Another list item\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("list.md"));
+
+        assert!(
+            !parsed.references.iter().any(|reference| {
+                matches!(
+                    reference,
+                    WikiFileLink(data)
+                        if data.reference_text == "not_actually_a_wikilink_but_gives_unresolved_reference"
+                )
+            }),
+            "indented list-item fence should hide wiki-link: {:?}",
+            parsed.references
+        );
+    }
+
+    #[test]
+    fn unindented_fenced_codeblock_is_not_a_wikilink() {
+        let text = "# Title\n\n1. List item\n\n```toml\n[[still_not_actually_a_wikilink_and_not_an_unresolved_reference]]\n```\n\n2. Another list item\n";
+
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("list.md"));
+
+        assert!(!parsed.references.iter().any(|reference| {
+            matches!(
+                reference,
+                WikiFileLink(data)
+                    if data.reference_text == "still_not_actually_a_wikilink_and_not_an_unresolved_reference"
+            )
+        }));
+    }
+
+    /// Reference texts (links and tags) and tag names that `MDFile` indexes for `text`.
+    fn indexed_refs_and_tags(text: &str) -> (Vec<String>, Vec<String>) {
+        let parsed = MDFile::new(&test_settings(), text, PathBuf::from("fences.md"));
+        let refs = parsed
+            .references
+            .iter()
+            .map(|reference| reference.data().reference_text.clone())
+            .collect();
+        let tags = parsed.tags.iter().map(|tag| tag.tag_ref.clone()).collect();
+        (refs, tags)
+    }
+
+    /// Asserts nothing inside the fences of `text` is indexed (every in-fence reference is
+    /// spelled with `hidden`) and that each of `visible` is still indexed.
+    #[track_caller]
+    fn assert_fence_hides(text: &str, visible: &[&str]) {
+        let (refs, tags) = indexed_refs_and_tags(text);
+        assert!(
+            !refs.iter().chain(tags.iter()).any(|r| r.contains("hidden")),
+            "in-fence content was indexed: refs={refs:?} tags={tags:?}\n{text}"
+        );
+        for expected in visible {
+            assert!(
+                refs.iter().any(|r| r == expected),
+                "expected {expected:?} to be indexed: refs={refs:?}\n{text}"
+            );
+        }
+    }
+
+    // https://github.com/Feel-ix-343/markdown-oxide/issues/471: the reported shape.
+    #[test]
+    fn list_item_fence_hides_links_and_tags() {
+        assert_fence_hides(
+            "- item [[before]]\n  ```python\n  x = \"[[hidden]]\"  # not a #hiddentag\n  [md](hidden.md)\n  ```\n- next [[after]] #realtag\n",
+            &["before", "after", "#realtag"],
+        );
+    }
+
+    #[test]
+    fn ordered_list_item_fence_hides_links() {
+        assert_fence_hides(
+            "1. one\n   ```\n   [[hidden]] #hidden\n   ```\n2. two [[after]]\n10) ten\n    ```\n    [[hidden2]]\n    ```\n",
+            &["after"],
+        );
+    }
+
+    #[test]
+    fn nested_list_item_fence_hides_links() {
+        assert_fence_hides(
+            "- outer\n  - inner [[before]]\n    ```js\n    // [[hidden]] #hidden\n    ```\n  - sibling [[after]]\n",
+            &["before", "after"],
+        );
+    }
+
+    #[test]
+    fn fence_on_list_marker_line_hides_links() {
+        assert_fence_hides("- ```\n  [[hidden]]\n  ```\n- [[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn tilde_fences_hide_links() {
+        assert_fence_hides(
+            "~~~\n[[hidden]]\n~~~\n\n- item\n  ~~~~ sh\n  echo #hidden [[hidden2]]\n  ~~~~\n[[after]]\n",
+            &["after"],
+        );
+    }
+
+    #[test]
+    fn long_backtick_fence_is_not_closed_by_shorter_fence() {
+        assert_fence_hides(
+            "- item\n  ````md\n  ```\n  [[hidden]]\n  ```\n  [[hidden2]] #hidden\n  ````\n[[after]]\n",
+            &["after"],
+        );
+    }
+
+    #[test]
+    fn tilde_fence_is_not_closed_by_backticks() {
+        assert_fence_hides("~~~\n```\n[[hidden]]\n~~~\n[[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn fence_closed_at_different_indent() {
+        // Opened inside a list item, closed flush left (and the reverse).
+        assert_fence_hides(
+            "- item\n  ```\n  [[hidden]]\n```\n[[after]]\n\n```\n[[hidden2]]\n    ```\n[[after2]]\n",
+            &["after", "after2"],
+        );
+    }
+
+    #[test]
+    fn closer_must_be_bare_fence() {
+        // "```python" inside a block is content, not a closer.
+        assert_fence_hides("```\n```python\n[[hidden]]\n```\n[[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn unclosed_top_level_fence_runs_to_end_of_file() {
+        assert_fence_hides(
+            "[[before]]\n```\n[[hidden]]\n\n#hidden [[hidden2]]\n",
+            &["before"],
+        );
+    }
+
+    #[test]
+    fn unclosed_list_item_fence_ends_with_the_list_item() {
+        assert_fence_hides(
+            "- item\n  ```\n  [[hidden]]\n\n  #hidden\nOutside the list [[after]] #realtag\n",
+            &["after", "#realtag"],
+        );
+    }
+
+    #[test]
+    fn blockquote_fence_hides_links() {
+        assert_fence_hides(
+            "> quote [[before]]\n> ```\n> [[hidden]] #hidden\n> ```\n> after fence [[after]]\n\n> - quoted list\n>   ~~~\n>   [[hidden2]]\n>   ~~~\n",
+            &["before", "after"],
+        );
+    }
+
+    #[test]
+    fn unclosed_blockquote_fence_ends_with_the_blockquote() {
+        assert_fence_hides("> ```\n> [[hidden]]\n\n[[after]]\n", &["after"]);
+    }
+
+    #[test]
+    fn inline_triple_backticks_are_not_a_fence() {
+        // "```code```" is inline code; it must not swallow the rest of the file.
+        assert_fence_hides(
+            "```inline [[hidden]]``` [[after]]\n[[after2]]\n",
+            &["after", "after2"],
+        );
+    }
+
+    #[test]
+    fn links_adjacent_to_fences_are_indexed() {
+        assert_fence_hides(
+            "[[above]]\n```\n[[hidden]]\n```\n[[below]] #below\n- item [[item]]\n  ```\n  [[hidden2]]\n  ```\n  [[continuation]]\n",
+            &["above", "below", "#below", "item", "continuation"],
+        );
+    }
+
+    #[test]
+    fn crlf_fences_hide_links() {
+        assert_fence_hides(
+            "- item\r\n  ```\r\n  [[hidden]]\r\n  ```\r\n[[after]]\r\n",
+            &["after"],
+        );
     }
 
     fn has_wiki_link(file: &MDFile, target: &str) -> bool {

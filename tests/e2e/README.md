@@ -101,9 +101,9 @@ feature claim on top (see `CLAIMS.md` for the per-claim view).
 | Diagnostics (unresolved, "used N times", in code, clear after creating target) | none | editing.rs: 7 (+2 bug); patterns; layouts: no false unresolved per vault |
 | Rename (heading, file incl. `RenameFile`, tag) then references | none | editing.rs: 3 + 5 bug; layouts: flat, nested |
 | Commands (`today`/`tomorrow`/`yesterday`/`jump`, `findReferences`, `apply_edits`, unknown) | CLI date parsing | commands.rs: 6 + 1 bug; layouts: Obsidian/dots/many |
-| Config options (`.moxide.toml`, `.obsidian/*.json`, client capabilities) | config parsing | config.rs: 23 + 1 bug (incl. `max_indexed_lines`, #490); layouts: Obsidian import, `excluded_folders` |
+| Config options (`.moxide.toml`, `.obsidian/*.json`, client capabilities) | config parsing | config.rs: 22 + 1 bug; layouts: Obsidian import, `excluded_folders` |
 | File watching / vault rebuild | none | editing.rs, code_actions.rs (+2 bug) |
-| Large files / long lists / lines past 10,000 (#480 cap removed in #490) | none | navigation.rs 2, patterns 4; config.rs: `max_indexed_lines` |
+| Large files / long lists / 10k-line cap | none | navigation.rs 2, patterns 4 (1+1 bug each for the cap) |
 | Lifecycle (shutdown/exit, unnamed buffers) | none | commands.rs 2 + 2 bug |
 
 ## Known bugs on main (77 ignored tests: 58 open, 19 fixed on unmerged branches)
@@ -132,6 +132,8 @@ documented feature that is not implemented rather than a wrong result.
 | `patterns::tilde_fence_comments_are_not_headings` | ~~~ fences are not code blocks: a `# comment` inside one becomes a heading symbol; #471/#41 | fixed on `fix/list-item-code-fences-471` |
 | `patterns::tilde_fence_links_are_not_links` | ~~~ fences are not code blocks: [[jar_settings]] inside is reported unresolved; #471 | fixed on `fix/list-item-code-fences-471` |
 | `commands::did_open_unnamed_neovim_buffer_does_not_kill_server` | didOpen of file:// (unnamed Neovim buffer) panics 'file should have file stem' and the server exits; #536 | fixed on `fix/untitled-buffer-panic-536` |
+| `navigation::exercise_log_links_after_line_10000_resolve` | BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490) | fixed on `perf/large-file-indexing` |
+| `patterns::long_file_links_after_line_10000` | BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490) | fixed on `perf/large-file-indexing` |
 | `code_actions::bug_append_heading_edit_range_not_inverted` | Append Heading code action edit has an inverted range (start line len+1 > end line len) | open |
 | `code_actions::bug_rebuild_after_create_file_keeps_unsaved_buffer` | didChangeWatchedFiles rebuilds the vault from disk and drops unsaved open-buffer contents (link typed but not saved no longer resolves/exists for the server) | open |
 | `commands::shutdown_replies_and_waits_for_exit` | shutdown calls process::exit(0) inside the handler: no response is sent and the process dies before `exit` | open |

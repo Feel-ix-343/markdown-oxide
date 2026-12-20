@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    mem::discriminant,
+    mem::{discriminant, Discriminant},
     path::{Path, PathBuf},
 };
 
@@ -50,6 +50,23 @@ pub fn path_unresolved_references<'a>(
     Some(unresolved)
 }
 
+/// Groups wikilinks and markdown links of the same kind (file, heading,
+/// block); other references keep their own variant.
+fn link_kind(reference: &Reference) -> Discriminant<Reference> {
+    match reference {
+        Reference::MDFileLink(data) => discriminant(&Reference::WikiFileLink(data.clone())),
+        Reference::MDHeadingLink(data, file, infile) => discriminant(&Reference::WikiHeadingLink(
+            data.clone(),
+            file.clone(),
+            infile.clone(),
+        )),
+        Reference::MDIndexedBlockLink(data, file, infile) => discriminant(
+            &Reference::WikiIndexedBlockLink(data.clone(), file.clone(), infile.clone()),
+        ),
+        other => discriminant(other),
+    }
+}
+
 pub fn diagnostics(
     vault: &Vault,
     settings: &Settings,
@@ -65,14 +82,15 @@ pub fn diagnostics(
     }
 
     // Unresolved references are always file/heading/block links (never
-    // footnotes), so "used N times" counts every reference in the vault with
-    // the same variant and the same reference text.
+    // footnotes), so "used N times" counts every reference in the vault of the
+    // same link kind and with the same reference text, whether written as a
+    // wikilink or a markdown link.
     let allreferences = vault.select_references(None)?;
     let mut usage_counts: HashMap<_, usize> = HashMap::new();
     for (_, reference) in &allreferences {
         *usage_counts
             .entry((
-                discriminant(*reference),
+                link_kind(reference),
                 reference.data().reference_text.as_str(),
             ))
             .or_default() += 1;
@@ -84,7 +102,7 @@ pub fn diagnostics(
             range: *reference.data().range,
             message: match usage_counts
                 .get(&(
-                    discriminant(reference),
+                    link_kind(reference),
                     reference.data().reference_text.as_str(),
                 ))
                 .copied()
