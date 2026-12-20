@@ -487,6 +487,9 @@ pub struct Options {
     pub config: Option<&'static str>,
     /// Fixture vault name under tests/e2e/vaults (default "study").
     pub fixture: &'static str,
+    /// Written to the isolated `$HOME/.config/moxide/settings.toml` (the
+    /// global settings file) before start.
+    pub global_config: Option<&'static str>,
 }
 
 impl Default for Options {
@@ -495,6 +498,7 @@ impl Default for Options {
             semantic_tokens: true,
             config: None,
             fixture: "study",
+            global_config: None,
         }
     }
 }
@@ -520,6 +524,11 @@ impl Server {
         let vault = TempVault::from_fixture(opts.fixture, name);
         if let Some(cfg) = opts.config {
             vault.write(".moxide.toml", cfg);
+        }
+        if let Some(cfg) = opts.global_config {
+            let dir = vault.home.join(".config").join("moxide");
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("settings.toml"), cfg).unwrap();
         }
         Server::spawn(vault, opts)
     }

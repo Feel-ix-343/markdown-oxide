@@ -30,3 +30,9 @@ jobs:
       # Drives the debug server binary over stdio against tests/e2e/vaults/*.
       # Tests marked #[ignore] document known bugs on main; see tests/e2e/README.md.
       run: cargo test --verbose --test 'e2e_*'
+    - name: Known bugs (non-blocking)
+      # Runs the #[ignore]d known-bug tests and reports each one's cause and
+      # actual failure in the job summary and as warnings. Never fails the job.
+      if: always()
+      continue-on-error: true
+      run: python3 tests/e2e/known_bugs.py

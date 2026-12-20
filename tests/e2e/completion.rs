@@ -1173,13 +1173,22 @@ const FIRST_20_CALLOUTS: [&str; 20] = [
     "fail",
 ];
 
+/// Main sends only the first 20 of the 27 callouts (truncation bug, pinned by
+/// the ignored bug_callout_completion_offers_all_27_types); accept 20 or 27 so
+/// these tests stay valid when that is fixed. The order is always the defined one.
+fn assert_callout_labels(items: &[Value]) {
+    let l = labels(items);
+    assert!(l.len() == 20 || l.len() == 27, "{l:?}");
+    assert_eq!(l[..20].to_vec(), FIRST_20_CALLOUTS.to_vec());
+}
+
 #[test]
 fn callout_completion() {
     let mut s = start("callout");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
     for step in &steps {
         let items = check_callout_step(step, 1);
-        assert_eq!(labels(&items), FIRST_20_CALLOUTS.to_vec());
+        assert_callout_labels(&items);
     }
     let last = steps.last().unwrap();
     let items = items_of(&last.resp);
@@ -1206,7 +1215,7 @@ fn callout_completion_nested() {
     }
     let last = steps.last().unwrap();
     let items = items_of(&last.resp);
-    assert_eq!(labels(&items), FIRST_20_CALLOUTS.to_vec());
+    assert_callout_labels(&items);
     let applied = apply_completion(&last.text, find_item(&items, "tip"), last.cursor);
     assert_eq!(
         applied,
