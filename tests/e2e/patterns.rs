@@ -153,7 +153,6 @@ fn fenced_code_block_links_are_not_links() {
 }
 
 #[test]
-#[ignore = "BUG: `[[` and `]]` in two separate inline code spans form one unresolved wikilink; #269"]
 fn inline_code_brackets_are_not_a_link() {
     let mut s = Server::start_fixture(FIXTURE, "inline_brackets");
     let (text, diags) = open_diagnostics(&mut s, "Inline code with brackets.md");
@@ -550,7 +549,6 @@ fn external_urls_are_not_unresolved() {
 }
 
 #[test]
-#[ignore = "BUG: tel: and mailto: links are reported as Unresolved Reference; #413"]
 fn tel_and_mailto_links_are_not_unresolved() {
     let mut s = Server::start_fixture(FIXTURE, "tel_mailto");
     let (_, diags) = open_diagnostics(&mut s, "Tel and mailto links.md");
@@ -720,7 +718,6 @@ fn prettier_wrapped_reference_definitions_with_titles() {
 }
 
 #[test]
-#[ignore = "BUG: a link whose text wraps lines gets a semantic token length end.char - start.char that underflows u32: the debug server never answers (and stops processing), release emits a ~4e9 length that hangs clients; #466"]
 fn wrapped_link_in_parentheses_semantic_tokens() {
     let mut s = Server::start_fixture(FIXTURE, "wrapped_tokens");
     let rel = "Wrapped link in parentheses.md";
@@ -761,7 +758,6 @@ fn wrapped_link_in_parentheses_semantic_tokens() {
 }
 
 #[test]
-#[ignore = "BUG: a link whose text wraps lines is unreachable: position lookup compares start/end characters independently of lines; #466"]
 fn wrapped_link_in_parentheses_definition() {
     let mut s = Server::start_fixture(FIXTURE, "wrapped_def");
     let rel = "Wrapped link in parentheses.md";

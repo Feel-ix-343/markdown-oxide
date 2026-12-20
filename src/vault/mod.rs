@@ -76,6 +76,29 @@ impl CodeBlockIndex {
         let n = self.starts.partition_point(|&s| s <= start);
         n > 0 && self.max_end[n - 1] >= end
     }
+
+    /// Whether the character at `pos` lies inside some code block.
+    fn includes_char(&self, pos: (u32, u32)) -> bool {
+        let n = self.starts.partition_point(|&s| s <= pos);
+        n > 0 && self.max_end[n - 1] > pos
+    }
+
+    /// Whether the range starts or ends inside a code block: `[[` and `]]` in
+    /// two separate inline code spans are not a link (#269).
+    fn touches(&self, other: &impl Rangeable) -> bool {
+        let r = other.range();
+        let last = (r.end.line, r.end.character.saturating_sub(1));
+        self.includes(other)
+            || self.includes_char((r.start.line, r.start.character))
+            || (r.end.character > 0 && self.includes_char(last))
+    }
+}
+
+/// Whether `position` lies within `range` (inclusive), comparing line and
+/// character together so that ranges spanning lines work (#466).
+fn range_contains_position(range: &tower_lsp::lsp_types::Range, position: Position) -> bool {
+    let pos = (position.line, position.character);
+    (range.start.line, range.start.character) <= pos && pos <= (range.end.line, range.end.character)
 }
 
 impl Vault {
@@ -260,12 +283,7 @@ impl Vault {
         let referenceable = referenceable_nodes
             .into_iter()
             .flat_map(|referenceable| Some((referenceable.clone(), referenceable.get_range()?)))
-            .find(|(_, range)| {
-                range.start.line <= position.line
-                    && range.end.line >= position.line
-                    && range.start.character <= position.character
-                    && range.end.character >= position.character
-            })
+            .find(|(_, range)| range_contains_position(range, position))
             .map(|tupl| tupl.0);
 
         match referenceable {
@@ -285,12 +303,9 @@ impl Vault {
     ) -> Option<&'a Reference> {
         let links = self.select_references(Some(path))?;
 
-        let (_path, reference) = links.into_iter().find(|&l| {
-            l.1.data().range.start.line <= position.line
-            && l.1.data().range.end.line >= position.line
-            && l.1.data().range.start.character <= position.character // this is a bug
-            && l.1.data().range.end.character >= position.character
-        })?;
+        let (_path, reference) = links
+            .into_iter()
+            .find(|&l| range_contains_position(&l.1.data().range, position))?;
 
         Some(reference)
     }
@@ -841,7 +856,7 @@ impl MDFile {
 
         let in_codeblock = CodeBlockIndex::new(&code_blocks);
         if !context.references_in_codeblocks {
-            links.retain(|it| !in_codeblock.includes(it));
+            links.retain(|it| !in_codeblock.touches(it));
         }
         if !context.tags_in_codeblocks {
             tags.retain(|it| !in_codeblock.includes(it));
@@ -1350,6 +1365,17 @@ pub fn has_non_markdown_extension(path: &str) -> bool {
     NON_MD_EXT_RE.is_match(path)
 }
 
+/// Links to URLs and other URI schemes (`https://`, `mailto:`, `tel:`, ...)
+/// are not note references (#413). Only `scheme://` and a fixed set of
+/// opaque schemes count: a note may well be named `Re: meeting`.
+fn is_external_uri(path: &str) -> bool {
+    static URI_RE: Lazy<Regex> = Lazy::new(|| {
+        Regex::new(r"(?i)^(?:[a-z][a-z0-9+.-]*://|(?:mailto|tel|sms|callto|data|geo|magnet|javascript):)")
+            .unwrap()
+    });
+    URI_RE.is_match(path)
+}
+
 fn generic_link_constructor<T: ParseableReferenceConstructor>(
     rope: &Rope,
     file_name: &str,
@@ -1361,11 +1387,7 @@ fn generic_link_constructor<T: ParseableReferenceConstructor>(
         has_md_ending,
     }: RegexTuple,
 ) -> Option<Reference> {
-    if file_path.is_some_and(|path| {
-        path.as_str().starts_with("http://")
-            || path.as_str().starts_with("https://")
-            || path.as_str().starts_with("data:")
-    }) {
+    if file_path.is_some_and(|path| is_external_uri(path.as_str())) {
         return None;
     }
 
