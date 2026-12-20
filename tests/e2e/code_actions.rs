@@ -340,7 +340,6 @@ fn bug_create_file_for_dotted_name() {
 /// the unsaved contents of open buffers: after Create File on an unsaved note
 /// the server no longer knows the link that was just typed.
 #[test]
-#[ignore = "BUG: didChangeWatchedFiles rebuilds the vault from disk and drops unsaved open-buffer contents (link typed but not saved no longer resolves/exists for the server)"]
 fn bug_rebuild_after_create_file_keeps_unsaved_buffer() {
     let mut s = start("ca_unsaved");
     let link = "[[Kan lift]]";

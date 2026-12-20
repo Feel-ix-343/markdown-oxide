@@ -527,7 +527,6 @@ fn rename_heading_updates_markdown_heading_links() {
 }
 
 #[test]
-#[ignore = "BUG: didChangeWatchedFiles rebuilds the vault from disk only, dropping unsaved open buffers (their links vanish until the next edit); no issue found"]
 fn watched_files_rebuild_keeps_unsaved_buffers() {
     let mut s = Server::start("rebuild_unsaved");
     let text = "Unsaved note linking [[Functor]] and [[Nowhere at all]].\n";

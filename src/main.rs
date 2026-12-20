@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ops::{Deref, DerefMut};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -101,6 +101,11 @@ struct Backend {
     client: Client,
     vault: Arc<RwLock<Option<Vault>>>,
     opened_files: Arc<RwLock<HashSet<PathBuf>>>,
+    /// Latest text of every open document, as the editor last sent it. The
+    /// vault is rebuilt from disk on `didChangeWatchedFiles`; these buffers are
+    /// then re-applied so unsaved edits are not lost, and on `didClose` the
+    /// file falls back to its disk contents.
+    open_buffers: Arc<RwLock<HashMap<PathBuf, String>>>,
     settings: Arc<RwLock<Option<Settings>>>,
     /// Monotonic counter bumped on every change, used to debounce diagnostics.
     diag_gen: Arc<AtomicU64>,
@@ -167,6 +172,11 @@ impl Backend {
             return;
         };
 
+        self.open_buffers
+            .write()
+            .await
+            .insert(path.clone(), params.text.clone());
+
         let guard = self
             .bind_vault_mut(|vault| {
                 let text = &params.text;
@@ -202,11 +212,18 @@ impl Backend {
         };
 
         {
+            // Unsaved editor buffers win over the files on disk.
+            let buffers = self.open_buffers.read().await.clone();
             let _ = self
                 .bind_vault_mut(|vault| {
-                    let Ok(new_vault) = Vault::construct_vault(&settings, vault.root_dir()) else {
+                    let Ok(mut new_vault) = Vault::construct_vault(&settings, vault.root_dir())
+                    else {
                         return Err(Error::new(ErrorCode::ServerError(0)));
                     };
+
+                    for (path, text) in &buffers {
+                        Vault::update_vault(&settings, &mut new_vault, (path, text));
+                    }
 
                     *vault = new_vault;
 
@@ -673,6 +690,23 @@ impl LanguageServer for Backend {
             return;
         };
 
+        // Take the vault lock first so requests sent after didClose see the
+        // file as it is on disk, not the discarded buffer.
+        let Ok(settings) = self.bind_settings(|settings| Ok(settings.clone())).await else {
+            return;
+        };
+        let mut vault_guard = self.vault.write().await;
+        self.open_buffers.write().await.remove(&path);
+        if let Some(vault) = vault_guard.as_mut() {
+            // The editor discards unsaved changes on close: fall back to the
+            // file on disk, or drop a buffer that was never saved.
+            tokio::task::block_in_place(|| match std::fs::read_to_string(&path) {
+                Ok(text) => Vault::update_vault(&settings, vault, (&path, &text)),
+                Err(_) => vault.remove_file(&path),
+            });
+        }
+        drop(vault_guard);
+
         let removed_file = self
             .bind_opened_files_mut(|files| Ok(files.take(&path)))
             .await;
@@ -682,6 +716,8 @@ impl LanguageServer for Backend {
                 .log_message(MessageType::LOG, format!("Remove file {:?}", file))
                 .await;
         }
+
+        self.schedule_diagnostics();
     }
 
     async fn did_change(&self, mut params: DidChangeTextDocumentParams) {
@@ -1118,6 +1154,7 @@ async fn main() {
                 client,
                 vault: Arc::new(None.into()),
                 opened_files: Arc::new(HashSet::new().into()),
+                open_buffers: Arc::new(HashMap::new().into()),
                 settings: Arc::new(None.into()),
                 diag_gen: Arc::new(AtomicU64::new(0)),
             });

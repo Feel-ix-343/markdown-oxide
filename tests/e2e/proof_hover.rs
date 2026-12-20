@@ -584,7 +584,6 @@ fn proof_code_lens_counts_follow_buffer_and_disk_edits() {
 }
 
 #[test]
-#[ignore = "BUG: didChangeWatchedFiles rebuilds the vault from disk and drops unsaved open-buffer edits, so code lens counts revert; no issue (same root cause as editing::watched_files_rebuild_keeps_unsaved_buffers)"]
 fn proof_code_lens_counts_survive_rebuild_with_unsaved_buffers() {
     let mut s = hover_vault("ph_lens_unsaved", None);
     s.open(TARGET_REL);

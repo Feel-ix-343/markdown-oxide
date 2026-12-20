@@ -129,6 +129,12 @@ impl Vault {
         })
     }
 
+    /// Forget a file (e.g. an unsaved buffer that was closed).
+    pub fn remove_file(&mut self, path: &Path) {
+        self.md_files.remove(path);
+        self.ropes.remove(path);
+    }
+
     pub fn update_vault(context: &Settings, old: &mut Vault, new_file: (&PathBuf, &str)) {
         let new_rope = Rope::from_str(new_file.1);
         let new_md_file = MDFile::with_rope(context, new_file.1, &new_rope, new_file.0.clone());

@@ -609,7 +609,6 @@ fn c5_source_open_with_unsaved_edits_edit_targets_buffer_and_resolves_after_save
 /// the whole vault from disk, dropping the open buffer's content, so the link
 /// goes unresolved. Open documents should stay authoritative.
 #[test]
-#[ignore = "BUG: didChangeWatchedFiles rebuilds the vault from disk and drops unsaved open buffers (block id from apply_edits lost until the source is saved)"]
 fn bug_c5_rebuild_drops_unsaved_source_buffer_block_id() {
     let (mut s, id, _arg) = c5_setup("c5_bug_rebuild");
     assert_eq!(
