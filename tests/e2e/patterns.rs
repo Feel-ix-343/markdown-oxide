@@ -579,7 +579,6 @@ fn percent_encoded_and_angle_bracket_links_resolve() {
 }
 
 #[test]
-#[ignore = "BUG: a block link [[#^moonrise]] also resolves to the heading '# moonrise' (and the heading link to the block); #153"]
 fn block_id_equal_to_heading_text() {
     let mut s = Server::start_fixture(FIXTURE, "block_vs_heading");
     let rel = "Block id equals heading.md";

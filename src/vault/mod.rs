@@ -1213,6 +1213,8 @@ impl Reference {
                 Footnote(_) => false,
                 LinkRef(_) => false,
             },
+            // Heading links resolve to headings and block links (`#^id`) to
+            // blocks only, even when a block id equals a heading's text (#153).
             &Referenceable::Heading(
                 ..,
                 MDHeading {
@@ -1220,22 +1222,34 @@ impl Reference {
                     ..
                 },
             )
-            | &Referenceable::UnresolvedHeading(.., infile_ref)
-            | &Referenceable::IndexedBlock(
+            | &Referenceable::UnresolvedHeading(.., infile_ref) => match self {
+                WikiHeadingLink(.., file_ref_text, link_infile_ref)
+                | MDHeadingLink(.., file_ref_text, link_infile_ref) => {
+                    matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
+                        && heading_to_slug(&link_infile_ref.to_lowercase())
+                            == heading_to_slug(&infile_ref.to_lowercase())
+                }
+                WikiIndexedBlockLink(..) | MDIndexedBlockLink(..) => false,
+                Tag(_) => false,
+                WikiFileLink(_) => false,
+                MDFileLink(_) => false,
+                Footnote(_) => false,
+                LinkRef(_) => false,
+            },
+            &Referenceable::IndexedBlock(
                 ..,
                 MDIndexedBlock {
                     index: infile_ref, ..
                 },
             )
             | &Referenceable::UnresovledIndexedBlock(.., infile_ref) => match self {
-                WikiHeadingLink(.., file_ref_text, link_infile_ref)
-                | WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
-                | MDHeadingLink(.., file_ref_text, link_infile_ref)
+                WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
                 | MDIndexedBlockLink(.., file_ref_text, link_infile_ref) => {
                     matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
                         && heading_to_slug(&link_infile_ref.to_lowercase())
                             == heading_to_slug(&infile_ref.to_lowercase())
                 }
+                WikiHeadingLink(..) | MDHeadingLink(..) => false,
                 Tag(_) => false,
                 WikiFileLink(_) => false,
                 MDFileLink(_) => false,
