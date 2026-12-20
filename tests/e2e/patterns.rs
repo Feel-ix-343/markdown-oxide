@@ -491,7 +491,9 @@ fn mid_line_hash_is_not_a_heading() {
 #[test]
 fn headings_in_blockquotes_callouts_and_lists() {
     // #487: anchoring the heading regex to line start must still index
-    // headings inside container blocks (CommonMark and Obsidian both do).
+    // headings inside container blocks (CommonMark and Obsidian both do):
+    // quotes, callouts, list items, a quote inside a list item, and an
+    // indented list continuation line.
     let mut s = Server::start_fixture(FIXTURE, "container_headings");
     let rel = "Headings in containers.md";
     let text = s.open(rel);
@@ -507,6 +509,15 @@ fn headings_in_blockquotes_callouts_and_lists() {
             )]
         ),
         sym("List heading", range_of(&text, "# List heading"), vec![]),
+        sym(
+            "Quote in list",
+            range_of(&text, "# Quote in list"),
+            vec![sym(
+                "Continuation heading",
+                range_of(&text, "## Continuation heading"),
+                vec![]
+            )]
+        ),
     ]);
     assert_eq!(s.document_symbols(rel), expected);
 }
@@ -514,13 +525,20 @@ fn headings_in_blockquotes_callouts_and_lists() {
 #[test]
 fn rename_heading_in_blockquote_keeps_prefix() {
     // #487: the heading range starts at the `#` run, so a heading rename
-    // inside a blockquote / callout keeps its `> ` prefix.
+    // inside a blockquote / callout / list keeps its prefix and indent
+    // (and a container heading is renamed as a heading, not as the file).
     let mut s = Server::start_fixture(FIXTURE, "container_heading_rename");
     let rel = "Headings in containers.md";
     let text = s.open(rel);
     for (needle, new_name, new_text) in [
         ("# Quoted heading", "Quoted log", "# Quoted log"),
         ("## Callout heading", "Callout log", "## Callout log"),
+        ("# Quote in list", "Quote log", "# Quote log"),
+        (
+            "## Continuation heading",
+            "Continuation log",
+            "## Continuation log",
+        ),
     ] {
         let edit = s.rename(rel, at(&text, needle, 3), new_name);
         let ops = edit["documentChanges"].as_array().unwrap();

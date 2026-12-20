@@ -392,6 +392,13 @@ pattern(
 > ## Callout heading
 
 - # List heading
+
+- > # Quote in list
+
+- Parent
+  - Child
+
+    ## Continuation heading
 """,
 )
 

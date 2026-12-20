@@ -8,3 +8,10 @@ Upstream: #487 (anchoring must keep blockquote, callout and list-item headings).
 > ## Callout heading
 
 - # List heading
+
+- > # Quote in list
+
+- Parent
+  - Child
+
+    ## Continuation heading
