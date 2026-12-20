@@ -279,9 +279,22 @@ fn issue_419_created_file_resolves_after_did_create_files() {
         })
         .unwrap_or_else(|| panic!("no Create File action in {actions:?}"));
     let new_rel = "nonexistent-note.md";
-    assert_eq!(
-        create["edit"]["documentChanges"],
-        json!([{"kind": "create", "uri": s.uri(new_rel)}])
+    // The create op travels in `edit`, or (since #491, for clients with
+    // showDocument/applyEdit) inside the `moxide.openNote` command; either
+    // way the action must create the linked note.
+    fn has_create(v: &Value, uri: &str) -> bool {
+        match v {
+            Value::Object(m) => {
+                (m.get("kind") == Some(&json!("create")) && m.get("uri") == Some(&json!(uri)))
+                    || m.values().any(|x| has_create(x, uri))
+            }
+            Value::Array(a) => a.iter().any(|x| has_create(x, uri)),
+            _ => false,
+        }
+    }
+    assert!(
+        has_create(create, &s.uri(new_rel)),
+        "Create File does not create {new_rel}: {create}"
     );
 
     // The editor applies the create (no file-watcher event) and notifies the
