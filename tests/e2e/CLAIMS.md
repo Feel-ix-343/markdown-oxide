@@ -4,7 +4,7 @@ Every feature claim in the documentation (oxide.md: Features Index, Configuratio
 
 Status: **proven** = passing tests assert the claim with exact outputs on `main`; **bug** = the claim fails on `main` in part, shown by an `#[ignore = "BUG: ..."]` test (passing tests cover the parts that work). No claim is unproven.
 
-Totals: 109 claims, 99 proven, 10 bug, 0 unproven.
+Totals: 120 claims, 110 proven, 10 bug, 0 unproven.
 
 ## A. Wikilink completion
 
@@ -170,3 +170,21 @@ Totals: 109 claims, 99 proven, 10 bug, 0 unproven.
 | J-cfg:heading_slug | `heading_slug` | **proven** | `proof_dailycfg::cfg_heading_slug`<br>`config::heading_slug_true` |  |
 | J-cfg:callout_completions | `callout_completions` | **proven** | `proof_dailycfg::cfg_callout_completions`<br>`config::callout_completions_false` |  |
 
+## K. Formatting (#509)
+
+| Claim | Feature | Status | Tests | How the assertions prove it / what fails |
+|---|---|---|---|---|
+| K1 | `textDocument/formatting` fixes whitespace (trailing spaces, blank-line runs, blank lines around headings, final newline) and leaves Obsidian syntax untouched. | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax` | Exact list of 5 line-hunk edits and exact resulting buffer; frontmatter, wikilinks, embeds, `^block-id`, `#tags`, `==mark==`, callout, `%%` comment and fenced code byte-identical; second pass returns null. |
+| K2 | An edit reaching the end of a file without a final newline ends at (line count, 0). | **proven** | `proof_format::k2_end_of_file_edit_uses_next_line_start` | Last edit range ends at (30,0) with newText `end\n` (avoids Neovim's extra blank line with 'fixeol'). |
+| K3 | `textDocument/rangeFormatting` changes only the selected lines; code blocks are recognised from the whole file. | **proven** | `proof_format::k3_range_formatting_changes_only_selected_lines` | Exact buffer: only lines 6-8 change (plus the blank after the heading that belongs to line 6); a range inside the fenced block returns null. |
+| K4 | `format_list_marker` normalises unordered bullets. | **proven** | `proof_format::k4_list_marker_config_normalises_bullets` | `"-"`: `* one`/`+ two` become `- one`/`- two`; otherwise identical to K1's result. |
+| K5 | Each rule and formatting as a whole can be switched off. | **proven** | `proof_format::k5_rules_and_formatting_can_be_switched_off` | Rules off: the only edit is the final newline; `formatting = false`: both requests return null. |
+
+| Key | Config | Status | Tests | Notes |
+|---|---|---|---|---|
+| K-cfg:formatting | `formatting` | **proven** | `proof_format::k5_rules_and_formatting_can_be_switched_off`<br>`proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax` | default true; false returns null |
+| K-cfg:format_trim_trailing_whitespace | `format_trim_trailing_whitespace` | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` | 2+ spaces kept as a two-space hard break |
+| K-cfg:format_final_newline | `format_final_newline` | **proven** | `proof_format::k2_end_of_file_edit_uses_next_line_start`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` |  |
+| K-cfg:format_max_blank_lines | `format_max_blank_lines` | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` | default 1; 0 disables |
+| K-cfg:format_heading_blank_lines | `format_heading_blank_lines` | **proven** | `proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax`<br>`proof_format::k5_rules_and_formatting_can_be_switched_off` |  |
+| K-cfg:format_list_marker | `format_list_marker` | **proven** | `proof_format::k4_list_marker_config_normalises_bullets`<br>`proof_format::k1_document_formatting_fixes_whitespace_and_keeps_obsidian_syntax` | default "keep" |

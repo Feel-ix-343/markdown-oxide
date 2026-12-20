@@ -18,7 +18,7 @@ tests unchanged). Every ignored test fails on `main` for the reason in its
 `#[ignore = "BUG: ..."]` (or `"MISSING: ..."`) string.
 
 Every feature claim in the features inventory and every config key and value is
-mapped to the tests that prove it in [`CLAIMS.md`](CLAIMS.md): 109 claims, 99
+mapped to the tests that prove it in [`CLAIMS.md`](CLAIMS.md): 120 claims, 110
 proven, 10 that are bugs on `main` (each with an ignored test showing the
 failure), none unproven.
 
@@ -41,7 +41,7 @@ known-bug test that starts passing is listed as "now passing": remove its
 | `tests/e2e_navigation.rs` → `navigation.rs`, `editing.rs`, `commands.rs`, `config.rs` | Definition, hover, references, symbols, code lens, semantic tokens, inlay hints; editing flows; commands; every `.moxide.toml` option. |
 | `tests/e2e_patterns.rs` → `patterns.rs` | One test per usage pattern reported upstream (patterns vault). |
 | `tests/e2e_layouts.rs` → `layouts.rs` | Vault organisation styles (flat, nested, Zettelkasten, Obsidian daily folders). |
-| `tests/e2e_proof_<area>.rs` → `proof_<area>.rs` | One proof test (or more) per feature claim, by area: `wiki` (wikilink completion), `mdlink`, `blocks`, `tagfoot` (tags, footnotes, callouts), `dailycomp` (daily-date completion), `nav` (definition, references), `hover` (hover, code lens), `edit` (code actions, diagnostics, rename), `struct` (symbols, transclusion), `dailycfg` (daily commands and every config key). See `CLAIMS.md`. |
+| `tests/e2e_proof_<area>.rs` → `proof_<area>.rs` | One proof test (or more) per feature claim, by area: `wiki` (wikilink completion), `mdlink`, `blocks`, `tagfoot` (tags, footnotes, callouts), `dailycomp` (daily-date completion), `nav` (definition, references), `hover` (hover, code lens), `edit` (code actions, diagnostics, rename), `struct` (symbols, transclusion), `dailycfg` (daily commands and every config key), `format` (document and range formatting, #509). See `CLAIMS.md`. |
 | `tests/e2e/CLAIMS.md` | Claim → test matrix. |
 | `tests/e2e/known_bugs.py` | Runs the ignored tests and reports cause + actual failure (non-blocking CI step). |
 | `tests/e2e/vaults/<name>/` | Fixture vaults (generated, committed). |

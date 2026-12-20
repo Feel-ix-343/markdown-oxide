@@ -71,8 +71,8 @@ impl FormatOptions {
 
 /// Format the whole document. Returns `None` when nothing changes.
 pub fn format_document(text: &str, options: &FormatOptions) -> Option<Vec<TextEdit>> {
-    let formatted = format_text(text, options, None);
-    line_edits(text, &formatted)
+    let (old, new) = format_chunks(text, options, None);
+    chunk_edits(&old, &new)
 }
 
 /// Format only the lines touched by `range`. The whole document is still
@@ -83,8 +83,8 @@ pub fn format_range(text: &str, range: Range, options: &FormatOptions) -> Option
     if range.end.character == 0 && range.end.line > range.start.line {
         end_line -= 1;
     }
-    let formatted = format_text(text, options, Some((range.start.line as usize, end_line)));
-    line_edits(text, &formatted)
+    let (old, new) = format_chunks(text, options, Some((range.start.line as usize, end_line)));
+    chunk_edits(&old, &new)
 }
 
 /// Format `text`, optionally restricting changes to the inclusive line range
@@ -94,55 +94,121 @@ pub fn format_text(
     options: &FormatOptions,
     only_lines: Option<(usize, usize)>,
 ) -> String {
-    if text.is_empty() {
-        return String::new();
+    format_chunks(text, options, only_lines).1.concat()
+}
+
+/// Split `text` into its lines (each with its line ending) and compute, for
+/// every input line, the text it becomes (empty when the line is removed,
+/// several lines when blank lines are inserted before it).
+fn format_chunks<'a>(
+    text: &'a str,
+    options: &FormatOptions,
+    only_lines: Option<(usize, usize)>,
+) -> (Vec<&'a str>, Vec<String>) {
+    let old: Vec<&str> = text.split_inclusive('\n').collect();
+    if old.is_empty() {
+        return (old, Vec::new());
     }
 
     let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let had_final_newline = text.ends_with('\n');
-    let mut lines: Vec<&str> = text.split('\n').collect();
-    if had_final_newline {
-        lines.pop();
-    }
-    let lines: Vec<&str> = lines
-        .into_iter()
+    let lines: Vec<&str> = old
+        .iter()
+        .map(|c| c.strip_suffix('\n').unwrap_or(c))
         .map(|l| l.strip_suffix('\r').unwrap_or(l))
         .collect();
 
     let formatted = format_lines(&lines, options);
     let in_scope = |i: usize| only_lines.is_none_or(|(start, end)| i >= start && i <= end);
 
-    let mut out_lines: Vec<String> = Vec::with_capacity(lines.len());
-    for (i, line) in lines.iter().enumerate() {
-        if in_scope(i) {
-            out_lines.extend(formatted[i].iter().cloned());
-        } else {
-            out_lines.push(line.to_string());
-        }
-    }
+    let mut pieces: Vec<Option<Vec<String>>> = formatted
+        .into_iter()
+        .enumerate()
+        .map(|(i, out)| in_scope(i).then_some(out))
+        .collect();
 
-    let last_line_in_scope = in_scope(lines.len().saturating_sub(1));
-    let final_newline_rule = options.final_newline && last_line_in_scope;
-
+    let last = lines.len() - 1;
+    let final_newline_rule = options.final_newline && in_scope(last);
     if final_newline_rule {
-        // Drop blank lines at the end of the file (outside verbatim regions;
+        // Drop blank lines at the end of the file, staying inside the scope.
         // format_lines never blanks a verbatim line, so a blank line here is
-        // a real blank line).
-        while out_lines.last().is_some_and(|l| l.trim().is_empty()) {
-            out_lines.pop();
+        // a real blank line.
+        for piece in pieces.iter_mut().rev() {
+            let Some(out) = piece else { break };
+            while out.last().is_some_and(|l| l.trim().is_empty()) {
+                out.pop();
+            }
+            if !out.is_empty() {
+                break;
+            }
         }
     }
 
-    let mut out = out_lines.join(eol);
+    let mut new: Vec<String> = pieces
+        .iter()
+        .zip(&old)
+        .map(|(piece, orig)| match piece {
+            Some(out) => out.iter().map(|l| format!("{l}{eol}")).collect(),
+            None => orig.to_string(),
+        })
+        .collect();
+
     let end_with_newline = if final_newline_rule {
-        !out.is_empty()
+        true
     } else {
         had_final_newline
     };
-    if end_with_newline {
-        out.push_str(eol);
+    if !end_with_newline && pieces[last].is_some() {
+        if let Some(chunk) = new.iter_mut().rev().find(|c| !c.is_empty()) {
+            chunk.truncate(chunk.len() - eol.len());
+        }
     }
-    out
+
+    (old, new)
+}
+
+/// One edit per run of changed input lines, so editors keep cursors, marks
+/// and folds on the lines that did not change.
+///
+/// Every edit boundary is the start of a line. The end of a document without
+/// a final newline is written as the start of the (non-existent) next line:
+/// the usual LSP convention for end-of-document. Clients clamp it (VS Code,
+/// Helix), and Neovim then also drops the empty last line it would otherwise
+/// keep when 'fixeol' adds its own newline on write. Ending the edit at the
+/// end of the last line instead left an extra blank line in Neovim.
+fn chunk_edits(old: &[&str], new: &[String]) -> Option<Vec<TextEdit>> {
+    let mut edits = Vec::new();
+    let mut i = 0;
+    while i < old.len() {
+        if new[i] == old[i] {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < old.len() && new[i] != old[i] {
+            i += 1;
+        }
+        // A line that only gains blank lines before it (e.g. after a heading)
+        // becomes a pure insertion: drop unchanged whole lines from the end.
+        let mut end = i;
+        let mut new_text = new[start..i].concat();
+        while end > start {
+            let tail = old[end - 1];
+            let Some(rest) = new_text.strip_suffix(tail) else {
+                break;
+            };
+            if !(rest.is_empty() || rest.ends_with('\n')) {
+                break;
+            }
+            new_text.truncate(rest.len());
+            end -= 1;
+        }
+        edits.push(TextEdit {
+            range: Range::new(Position::new(start as u32, 0), Position::new(end as u32, 0)),
+            new_text,
+        });
+    }
+    (!edits.is_empty()).then_some(edits)
 }
 
 /// What kind of region a line belongs to.
@@ -449,76 +515,6 @@ fn frontmatter_end(kinds: &[LineKind], lines: &[&str]) -> usize {
     } else {
         0
     }
-}
-
-/// Turn the formatted text into one edit per changed hunk of lines, so editors
-/// keep cursors, marks and folds on the lines that did not change.
-///
-/// The formatter only edits lines in place and inserts or removes blank lines,
-/// so a greedy alignment with one line of look-ahead finds the hunks. Each
-/// hunk replaces whole lines and ends at a pair of equal lines, so applying
-/// all edits always yields exactly `new`, whatever the alignment chooses.
-pub fn line_edits(old: &str, new: &str) -> Option<Vec<TextEdit>> {
-    if old == new {
-        return None;
-    }
-    let o: Vec<&str> = old.split_inclusive('\n').collect();
-    let n: Vec<&str> = new.split_inclusive('\n').collect();
-
-    // Every edit boundary is the start of an old line. The end of a document
-    // without a final newline is written as the start of the (non-existent)
-    // next line: the usual LSP convention for end-of-document. Clients clamp it
-    // (VS Code, Helix), and Neovim then also drops the empty last line it would
-    // otherwise keep when 'fixeol' adds its own newline on write. Ending the
-    // edit at the end of the last line instead left an extra blank line at the
-    // end of the file in Neovim.
-    let line_start = |i: usize| Position::new(i as u32, 0);
-
-    let mut edits = Vec::new();
-    let mut hunk: Option<(usize, usize)> = None;
-    let (mut i, mut j) = (0, 0);
-    let mut flush = |hunk: &mut Option<(usize, usize)>, i: usize, j: usize| {
-        if let Some((i0, j0)) = hunk.take() {
-            edits.push(TextEdit {
-                range: Range {
-                    start: line_start(i0),
-                    end: line_start(i),
-                },
-                new_text: n[j0..j].concat(),
-            });
-        }
-    };
-
-    while i < o.len() || j < n.len() {
-        if i < o.len() && j < n.len() && o[i] == n[j] {
-            flush(&mut hunk, i, j);
-            i += 1;
-            j += 1;
-            continue;
-        }
-        hunk.get_or_insert((i, j));
-        if i >= o.len() {
-            j += 1;
-        } else if j >= n.len() {
-            i += 1;
-        } else if is_blank(n[j]) && n.get(j + 1) == Some(&o[i]) {
-            j += 1; // blank line inserted
-        } else if is_blank(o[i]) && {
-            let next = (i..o.len()).find(|&k| !is_blank(o[k])).unwrap_or(o.len());
-            o.get(next) == Some(&n[j])
-        } {
-            // a run of blank lines removed
-            while i < o.len() && is_blank(o[i]) {
-                i += 1;
-            }
-        } else {
-            i += 1; // line changed in place
-            j += 1;
-        }
-    }
-    flush(&mut hunk, i, j);
-
-    Some(edits)
 }
 
 #[cfg(test)]
