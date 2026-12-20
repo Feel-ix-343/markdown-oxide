@@ -561,8 +561,9 @@ fn hover_tag_is_null() {
     assert_eq!(s.hover("2025-01-11.md", inside(&d, "#review")), Value::Null);
     // Frontmatter tag.
     assert_eq!(s.hover("2025-01-11.md", inside(&d, "daily")), Value::Null);
-    // Plain text: null as well.
-    assert_eq!(s.hover("2025-01-11.md", (4, 4)), Value::Null);
+    // Plain text: null as well. (Line 4 is the H1 heading, which hover
+    // previews; "Previous:" on line 6 is plain text.)
+    assert_eq!(s.hover("2025-01-11.md", (6, 4)), Value::Null);
 }
 
 // ---------------------------------------------------------------------------

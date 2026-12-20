@@ -236,7 +236,10 @@ fn proof_hover_on_file_body_previews_file_with_backlinks() {
 fn proof_hover_on_targets_returns_null_on_main() {
     let mut s = hover_vault("ph_targets_null", None);
     s.open(TARGET_REL);
-    for needle in ["## Section A", "^blk1", "Beta paragraph.", "# Hover target"] {
+    // Headings and block ids are hoverable (proof_hover_on_heading_line_* and
+    // proof_hover_on_block_id_*); plain text, i.e. the file itself, is not
+    // (see the ignored proof_hover_on_file_body_previews_file_with_backlinks).
+    for needle in ["Beta paragraph."] {
         assert_eq!(
             s.hover(TARGET_REL, inside(TARGET, needle)),
             Value::Null,
