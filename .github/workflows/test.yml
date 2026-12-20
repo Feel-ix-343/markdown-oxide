@@ -29,7 +29,7 @@ jobs:
     - name: Run end-to-end LSP tests
       # Drives the debug server binary over stdio against tests/e2e/vaults/*.
       # Tests marked #[ignore] document known bugs on main.
-      run: cargo test --verbose --test 'e2e_*'
+      run: cargo test --verbose --no-fail-fast --test 'e2e_*'
     - name: Install Node
       uses: actions/setup-node@v4
       with:
