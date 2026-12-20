@@ -559,6 +559,12 @@ fn nested_references_to_subfolder_note() {
             loc_of(&s, "Home.md", "[[Projects/Work/Roadmap]]"),
             loc_of(&s, "Home.md", "[[Roadmap#Q2 goals]]"),
             loc_of(&s, "Home.md", "[[Roadmap]]"),
+            // The relative link `../Roadmap.md` from Meetings/ (#46).
+            loc_of(
+                &s,
+                "Projects/Work/Meetings/Kickoff.md",
+                "[roadmap](../Roadmap.md)"
+            ),
             loc_of(
                 &s,
                 "Projects/Work/Release checklist.md",
