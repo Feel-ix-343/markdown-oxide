@@ -157,7 +157,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: ${{ needs.check-version.outputs.release == 'true' && 'Publish release' || 'Dry run (no release)' }}
+    name: Publish release (dry run checks assets only)
     needs: [check-version, build]
     runs-on: ubuntu-latest
     permissions:
