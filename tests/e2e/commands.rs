@@ -293,19 +293,6 @@ fn raw_initialized(name: &str) -> (TempVault, RawServer) {
 }
 
 #[test]
-fn shutdown_exits_the_process() {
-    // Current behaviour on main, which clients survive: the process ends
-    // promptly after `shutdown` (with or without a reply, see the bug test).
-    let (_vault, mut raw) = raw_initialized("cmd_shutdown_exit");
-    raw.send(json!({"jsonrpc": "2.0", "id": 2, "method": "shutdown"}));
-    let status = raw
-        .exited_within(Duration::from_secs(5))
-        .expect("server exits after shutdown");
-    assert!(status.success());
-}
-
-#[test]
-#[ignore = "BUG: shutdown calls process::exit(0) inside the handler: no response is sent and the process dies before `exit`"]
 fn shutdown_replies_and_waits_for_exit() {
     let (_vault, mut raw) = raw_initialized("cmd_shutdown");
     raw.send(json!({"jsonrpc": "2.0", "id": 2, "method": "shutdown"}));

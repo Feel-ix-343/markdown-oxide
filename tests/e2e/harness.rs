@@ -965,8 +965,8 @@ impl Server {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        // markdown-oxide exits inside its shutdown handler without replying,
-        // so don't wait for the response; just give it a moment to exit.
+        // Send shutdown + exit without waiting for the shutdown reply; the
+        // server exits as soon as it reads `exit`.
         if self.alive() {
             let id = self.next_id;
             self.inner

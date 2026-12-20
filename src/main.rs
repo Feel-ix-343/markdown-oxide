@@ -502,8 +502,11 @@ impl LanguageServer for Backend {
     }
 
     async fn shutdown(&self) -> Result<()> {
-        // TODO: remove all code lenses
-        std::process::exit(0);
+        // Reply to `shutdown` and let tower-lsp end the server on the following
+        // `exit` notification. Calling `process::exit` here dropped the reply, so
+        // clients (e.g. vscode-languageclient on restart) logged "Stopping server
+        // failed/timed out".
+        Ok(())
     }
 
     async fn code_lens(&self, params: CodeLensParams) -> Result<Option<Vec<CodeLens>>> {
@@ -978,6 +981,42 @@ async fn jump_to_specific(
 
 use clap::Parser;
 
+/// End the process as soon as the client sends `exit`.
+///
+/// tower-lsp only notices `exit` when the next message arrives or stdin
+/// closes, so a client that keeps the pipe open after `exit` would leave the
+/// server running. Per the LSP spec the exit code is 0 if `shutdown` was
+/// received first and 1 otherwise. The `shutdown` reply has already been
+/// written by then: clients wait for it before sending `exit`.
+fn exit_on_exit_notification<S>(
+    service: S,
+) -> impl tower::Service<
+    tower_lsp::jsonrpc::Request,
+    Response = S::Response,
+    Error = S::Error,
+    Future = S::Future,
+>
+where
+    S: tower::Service<tower_lsp::jsonrpc::Request>,
+{
+    use std::sync::atomic::AtomicBool;
+    use tower::ServiceExt;
+
+    let shutdown_requested = AtomicBool::new(false);
+    service.map_request(move |req: tower_lsp::jsonrpc::Request| {
+        match req.method() {
+            "shutdown" => shutdown_requested.store(true, Ordering::SeqCst),
+            "exit" => std::process::exit(if shutdown_requested.load(Ordering::SeqCst) {
+                0
+            } else {
+                1
+            }),
+            _ => {}
+        }
+        req
+    })
+}
+
 #[tokio::main]
 async fn main() {
     let cli = cli::Cli::parse();
@@ -1015,7 +1054,7 @@ async fn main() {
             // keeps the server responsive and keeps `$/cancelRequest` enabled.
             Server::new(stdin, stdout, socket)
                 .concurrency_level(MAX_REQUEST_CONCURRENCY)
-                .serve(service)
+                .serve(exit_on_exit_notification(service))
                 .await;
         }
     }

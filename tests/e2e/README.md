@@ -104,9 +104,9 @@ feature claim on top (see `CLAIMS.md` for the per-claim view).
 | Config options (`.moxide.toml`, `.obsidian/*.json`, client capabilities) | config parsing | config.rs: 22 + 1 bug; layouts: Obsidian import, `excluded_folders` |
 | File watching / vault rebuild | none | editing.rs, code_actions.rs (+2 bug) |
 | Large files / long lists / 10k-line cap | none | navigation.rs 2, patterns 4 (1+1 bug each for the cap) |
-| Lifecycle (shutdown/exit, unnamed buffers) | none | commands.rs 2 + 2 bug |
+| Lifecycle (shutdown/exit, unnamed buffers) | none | commands.rs 2 + 1 bug |
 
-## Known bugs on main (79 ignored tests: 58 open, 21 fixed on unmerged branches)
+## Known bugs on main (78 ignored tests: 57 open, 21 fixed on unmerged branches)
 
 Status column: "open" = fails on `main` and on every campaign branch tested;
 otherwise the branch whose build makes the test pass (same suite run with
@@ -138,7 +138,6 @@ documented feature that is not implemented rather than a wrong result.
 | `patterns::long_file_links_after_line_10000` | BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490) | fixed on `perf/large-file-indexing` |
 | `code_actions::bug_append_heading_edit_range_not_inverted` | Append Heading code action edit has an inverted range (start line len+1 > end line len) | open |
 | `code_actions::bug_rebuild_after_create_file_keeps_unsaved_buffer` | didChangeWatchedFiles rebuilds the vault from disk and drops unsaved open-buffer contents (link typed but not saved no longer resolves/exists for the server) | open |
-| `commands::shutdown_replies_and_waits_for_exit` | shutdown calls process::exit(0) inside the handler: no response is sent and the process dies before `exit` | open |
 | `completion::bug_block_completion_drops_other_files_blocks_at_cursor_position` | block completion drops blocks of OTHER files whose line range covers the cursor position (UnindexedBlockCompleter::completables ignores the file) | open |
 | `completion::bug_block_completion_misses_lines_across_rope_chunks` | block completion skips lines that span rope chunks (RopeSlice::as_str() is None); e.g. Reading list items 014, 029 | open |
 | `completion::bug_callout_completion_offers_all_27_types` | callout completion is cut to 20 by the generic take(20); missing..cite (27 defined) are never offered | open |
