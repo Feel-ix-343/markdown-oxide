@@ -42,6 +42,7 @@ known-bug test that starts passing is listed as "now passing": remove its
 | `tests/e2e_patterns.rs` → `patterns.rs` | One test per usage pattern reported upstream (patterns vault). |
 | `tests/e2e_layouts.rs` → `layouts.rs` | Vault organisation styles (flat, nested, Zettelkasten, Obsidian daily folders). |
 | `tests/e2e_proof_<area>.rs` → `proof_<area>.rs` | One proof test (or more) per feature claim, by area: `wiki` (wikilink completion), `mdlink`, `blocks`, `tagfoot` (tags, footnotes, callouts), `dailycomp` (daily-date completion), `nav` (definition, references), `hover` (hover, code lens), `edit` (code actions, diagnostics, rename), `struct` (symbols, transclusion), `dailycfg` (daily commands and every config key). See `CLAIMS.md`. |
+| `tests/e2e_cli_editor.rs` | CLI, not LSP (Unix only): `markdown-oxide config` / `daily` run against a scratch vault with a fake `$EDITOR` that records its argv: arguments and quoting in `EDITOR` (#482), and fallback from an empty `EDITOR` to `VISUAL`. |
 | `tests/e2e/CLAIMS.md` | Claim → test matrix. |
 | `tests/e2e/known_bugs.py` | Runs the ignored tests and reports cause + actual failure (non-blocking CI step). |
 | `tests/e2e/vaults/<name>/` | Fixture vaults (generated, committed). |
