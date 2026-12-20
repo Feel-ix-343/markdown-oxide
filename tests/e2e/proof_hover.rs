@@ -690,7 +690,8 @@ fn proof_hover_backlinks_daily_notes_oldest_first() {
     set_mtime(&vault, "2026-12-16.md", 100);
     set_mtime(&vault, "2026-12-15.md", 200);
     set_mtime(&vault, "2026-12-14.md", 300);
-    set_mtime(&vault, "Project notes.md", 1_797_249_600);
+    // 2026-12-14 12:00 UTC (set_mtime adds its 1_700_000_000 s base).
+    set_mtime(&vault, "Project notes.md", 1_797_249_600 - 1_700_000_000);
     let mut s = Server::spawn(vault, Options::default());
     let index = s.open("Index.md");
     let h = s.hover("Index.md", inside(&index, "[[D14 6]]"));
