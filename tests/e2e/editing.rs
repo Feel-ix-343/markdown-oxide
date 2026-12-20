@@ -472,7 +472,6 @@ fn rename_frontmatter_tag_keeps_yaml_form() {
 }
 
 #[test]
-#[ignore = "BUG: file rename with a dotted new name truncates it (with_extension): 'Riehl 2.1 Exercises' -> 'Riehl 2.md'; like #540"]
 fn rename_file_to_dotted_name() {
     let mut s = Server::start("rename_dotted");
     let r = s.vault.read("Riehl 1.3 Exercises.md");

@@ -1147,7 +1147,7 @@ impl ParseableReferenceConstructor for MDReferenceConstructor {
 /// Returns true if the path ends with a known non-markdown file extension
 /// (images, media, documents, archives, etc.) that should not be treated
 /// as a markdown note reference.
-fn has_non_markdown_extension(path: &str) -> bool {
+pub fn has_non_markdown_extension(path: &str) -> bool {
     static NON_MD_EXT_RE: Lazy<Regex> = Lazy::new(|| {
         Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|html?|css|js|ts|jsx|tsx|py|rb|rs|go|java|c|cpp|h|hpp|cs|php|sh|bash|zsh|bat|ps1|json|xml|ya?ml|toml|ini|cfg|conf|log|sql|db|sqlite)$").unwrap()
     });
@@ -1563,6 +1563,37 @@ pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
     diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
 }
 
+/// Returns true when `name` ends in a real `.md` extension (case-insensitive).
+fn has_md_extension(name: &str) -> bool {
+    name.len() >= 3 && name[name.len() - 3..].eq_ignore_ascii_case(".md")
+}
+
+/// Strips a trailing `.md` extension from a note name, leaving any other dots alone.
+///
+/// `"v1.2 notes.md"` -> `"v1.2 notes"`, `"v1.2 notes"` -> `"v1.2 notes"`.
+pub fn strip_md_extension(name: &str) -> &str {
+    if has_md_extension(name) {
+        &name[..name.len() - 3]
+    } else {
+        name
+    }
+}
+
+/// Turns a note path (possibly without an extension) into the path of its markdown file.
+///
+/// Unlike `Path::with_extension("md")`, this never treats a dot inside the note name as an
+/// extension: `v1.2 notes` becomes `v1.2 notes.md` (not `v1.md`), and `2026.12.15`
+/// becomes `2026.12.15.md`. A path that already ends in `.md` is returned unchanged.
+pub fn note_path_with_md_extension(path: &Path) -> PathBuf {
+    let Some(file_name) = path.file_name().and_then(|name| name.to_str()) else {
+        return path.to_path_buf();
+    };
+    if has_md_extension(file_name) {
+        return path.to_path_buf();
+    }
+    path.with_file_name(format!("{file_name}.md"))
+}
+
 /// Converts heading text to its slug form for use in links.
 /// Spaces are replaced with dashes, matching the behavior of GitHub, Obsidian,
 /// and tools like markdown-toc.
@@ -1817,6 +1848,69 @@ mod vault_tests {
         MDFile, MDFootnote, MDHeading, MDIndexedBlock, MDTag, Reference, Referenceable, Vault,
         MAX_INDEXED_LINES,
     };
+
+    #[test]
+    fn note_path_with_md_extension_keeps_dots() {
+        use super::note_path_with_md_extension as md;
+        assert_eq!(
+            md(Path::new("/v/v1.2 notes")),
+            PathBuf::from("/v/v1.2 notes.md")
+        );
+        assert_eq!(
+            md(Path::new("/v/2026.12.15")),
+            PathBuf::from("/v/2026.12.15.md")
+        );
+        assert_eq!(md(Path::new("/v/a.b.c")), PathBuf::from("/v/a.b.c.md"));
+        assert_eq!(
+            md(Path::new("/v/sub.dir/x.y")),
+            PathBuf::from("/v/sub.dir/x.y.md")
+        );
+        assert_eq!(md(Path::new("/v/file.md")), PathBuf::from("/v/file.md"));
+        assert_eq!(md(Path::new("/v/File.MD")), PathBuf::from("/v/File.MD"));
+        assert_eq!(md(Path::new("/v/plain")), PathBuf::from("/v/plain.md"));
+    }
+
+    #[test]
+    fn strip_md_extension_only_strips_md() {
+        use super::strip_md_extension as strip;
+        assert_eq!(strip("v1.2 notes.md"), "v1.2 notes");
+        assert_eq!(strip("v1.2 notes"), "v1.2 notes");
+        assert_eq!(strip("a.b.c"), "a.b.c");
+        assert_eq!(strip("image.png"), "image.png");
+        assert_eq!(strip(".md"), "");
+    }
+
+    #[test]
+    fn dotted_note_names_are_not_attachments() {
+        use super::has_non_markdown_extension as attachment;
+        assert!(attachment("image.png"));
+        assert!(attachment("folder/scan.PDF"));
+        assert!(!attachment("v1.2 notes"));
+        assert!(!attachment("2026.12.15"));
+        assert!(!attachment("a.b.z"));
+        assert!(!attachment("file.md"));
+    }
+
+    #[test]
+    fn dotted_wiki_links_parse_with_full_name() {
+        let text = "[[v1.2 notes]] [[2026.12.15]] [[a.b.z]] [[v1.2 notes.md]] [[image.png]]";
+        let names = Reference::new(text, "test")
+            .map(|reference| reference.data().reference_text.clone())
+            .collect_vec();
+        assert_eq!(
+            names,
+            vec!["v1.2 notes", "2026.12.15", "a.b.z", "v1.2 notes"]
+        );
+    }
+
+    #[test]
+    fn dotted_file_refname_keeps_full_name() {
+        use super::get_obsidian_ref_path;
+        assert_eq!(
+            get_obsidian_ref_path(Path::new("/v"), Path::new("/v/sub/v1.2 notes.md")).as_deref(),
+            Some("sub/v1.2 notes")
+        );
+    }
 
     fn test_settings() -> Settings {
         Settings::new(Path::new("."), &ClientCapabilities::default()).unwrap()
