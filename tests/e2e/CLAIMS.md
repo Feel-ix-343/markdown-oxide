@@ -1,6 +1,6 @@
 # Feature claims and their end-to-end proof
 
-Every feature claim in the "Markdown Oxide features" note (Dec 19; sourced from oxide.md Features Index, Configuration, index and Setup pages) and every config key in `src/config.rs`, mapped to the e2e tests whose assertions prove it.
+Every feature claim in the documentation (oxide.md: Features Index, Configuration, index and Setup pages) and every config key in `src/config.rs`, mapped to the e2e tests whose assertions prove it.
 
 Status: **proven** = passing tests assert the claim with exact outputs on `main`; **bug** = the claim fails on `main` in part, shown by an `#[ignore = "BUG: ..."]` test (passing tests cover the parts that work). No claim is unproven.
 
