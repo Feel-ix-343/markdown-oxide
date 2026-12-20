@@ -18,7 +18,7 @@ tests unchanged). Every ignored test fails on `main` for the reason in its
 `#[ignore = "BUG: ..."]` (or `"MISSING: ..."`) string.
 
 Every feature claim in the features inventory and every config key and value is
-mapped to the tests that prove it in [`CLAIMS.md`](CLAIMS.md): 120 claims, 110
+mapped to the tests that prove it in [`CLAIMS.md`](CLAIMS.md): 121 claims, 111
 proven, 10 that are bugs on `main` (each with an ignored test showing the
 failure), none unproven.
 

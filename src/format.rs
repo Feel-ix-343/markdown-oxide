@@ -118,7 +118,8 @@ fn format_chunks<'a>(
         .map(|l| l.strip_suffix('\r').unwrap_or(l))
         .collect();
 
-    let formatted = format_lines(&lines, options);
+    let kinds = classify(&lines);
+    let formatted = format_lines(&lines, &kinds, options);
     let in_scope = |i: usize| only_lines.is_none_or(|(start, end)| i >= start && i <= end);
 
     let mut pieces: Vec<Option<Vec<String>>> = formatted
@@ -130,11 +131,14 @@ fn format_chunks<'a>(
     let last = lines.len() - 1;
     let final_newline_rule = options.final_newline && in_scope(last);
     if final_newline_rule {
-        // Drop blank lines at the end of the file, staying inside the scope.
-        // format_lines never blanks a verbatim line, so a blank line here is
-        // a real blank line.
-        for piece in pieces.iter_mut().rev() {
+        // Drop blank lines at the end of the file, staying inside the scope
+        // and stopping at verbatim lines (e.g. blank lines of a code block
+        // that runs to the end of the file).
+        for (piece, kind) in pieces.iter_mut().zip(&kinds).rev() {
             let Some(out) = piece else { break };
+            if *kind == LineKind::Verbatim {
+                break;
+            }
             while out.last().is_some_and(|l| l.trim().is_empty()) {
                 out.pop();
             }
@@ -223,6 +227,10 @@ enum LineKind {
 struct Fence {
     marker: char,
     len: usize,
+    /// Number of `>` markers before the opener. Only a closer at the same
+    /// depth ends the fence; a line with fewer markers ends the quote and with
+    /// it the fence; a line with more is literal code.
+    quote_depth: usize,
 }
 
 /// Classify every line, marking frontmatter, fenced code, comments and math
@@ -257,11 +265,16 @@ fn classify(lines: &[&str]) -> Vec<LineKind> {
         let line = lines[i];
 
         if let Some(open) = fence {
-            kinds[i] = LineKind::Verbatim;
-            if is_closing_fence(line, open) {
-                fence = None;
+            let (depth, _) = split_quote(line);
+            if depth >= open.quote_depth {
+                kinds[i] = LineKind::Verbatim;
+                if depth == open.quote_depth && is_closing_fence(line, open) {
+                    fence = None;
+                }
+                continue;
             }
-            continue;
+            // The quote holding the fence ended; this line is outside it.
+            fence = None;
         }
 
         if in_obsidian_comment || in_html_comment || in_math {
@@ -314,7 +327,103 @@ fn classify(lines: &[&str]) -> Vec<LineKind> {
         }
     }
 
+    mark_indented_code(lines, &mut kinds, start);
     kinds
+}
+
+/// Mark indented code blocks (4+ columns of indentation) as verbatim.
+///
+/// An indented line is code unless it continues a paragraph or belongs to a
+/// list (nested items and continuations are indented too). When unsure, the
+/// line is treated as code, because leaving it alone is always safe. Blank
+/// lines between two code lines are part of the code.
+fn mark_indented_code(lines: &[&str], kinds: &mut [LineKind], start: usize) {
+    let mut in_list = false;
+    let mut prev_is_text = false; // previous line is paragraph text
+    let mut prev_blank = true;
+    let mut in_code = false;
+    let mut pending_blanks: Vec<usize> = Vec::new();
+
+    for i in start..lines.len() {
+        let line = lines[i];
+        if kinds[i] == LineKind::Verbatim {
+            in_code = false;
+            pending_blanks.clear();
+            prev_is_text = false;
+            prev_blank = false;
+            continue;
+        }
+        if is_blank(line) {
+            if in_code {
+                pending_blanks.push(i);
+            }
+            prev_is_text = false;
+            prev_blank = true;
+            continue;
+        }
+
+        let indent = indent_columns(line);
+        if indent >= 4 && (in_code || (!in_list && !prev_is_text)) {
+            kinds[i] = LineKind::Verbatim;
+            for &b in &pending_blanks {
+                kinds[b] = LineKind::Verbatim;
+            }
+            pending_blanks.clear();
+            in_code = true;
+            continue;
+        }
+
+        in_code = false;
+        pending_blanks.clear();
+        let content = line.trim_start();
+        if indent < 4 && list_marker_len(content).is_some() {
+            in_list = true;
+        } else if indent == 0 && (prev_blank || is_atx_heading(content)) {
+            // A paragraph or heading after a blank line ends any list.
+            in_list = false;
+        }
+        prev_is_text = !is_atx_heading(content);
+        prev_blank = false;
+    }
+}
+
+fn indent_columns(line: &str) -> usize {
+    let mut cols = 0;
+    for c in line.chars() {
+        match c {
+            ' ' => cols += 1,
+            '\t' => cols += 4 - cols % 4,
+            _ => break,
+        }
+    }
+    cols
+}
+
+/// Length of a list marker plus its following space (`- `, `* `, `+ `,
+/// `1. `, `12) `) at the start of `s`, if any.
+fn list_marker_len(s: &str) -> Option<usize> {
+    let b = s.as_bytes();
+    let marker_end = match b.first()? {
+        b'-' | b'*' | b'+' => 1,
+        b'0'..=b'9' => {
+            let digits = b.iter().take_while(|c| c.is_ascii_digit()).count();
+            if digits > 9 || !matches!(b.get(digits), Some(b'.') | Some(b')')) {
+                return None;
+            }
+            digits + 1
+        }
+        _ => return None,
+    };
+    match b.get(marker_end) {
+        Some(b' ') | Some(b'\t') => {
+            let spaces = b[marker_end..]
+                .iter()
+                .take_while(|c| **c == b' ' || **c == b'\t')
+                .count();
+            Some(marker_end + spaces)
+        }
+        _ => None,
+    }
 }
 
 /// Remove `inline code` spans so that `%%` or `$$` inside them are ignored.
@@ -338,17 +447,24 @@ fn strip_inline_code(line: &str) -> String {
     }
 }
 
-/// Strip leading indentation and blockquote/callout markers (`> > `).
-fn strip_container_prefix(line: &str) -> &str {
+/// Count and strip leading indentation and blockquote/callout markers
+/// (`> > `), returning the quote depth and the rest of the line.
+fn split_quote(line: &str) -> (usize, &str) {
+    let mut depth = 0;
     let mut rest = line.trim_start();
     while let Some(after) = rest.strip_prefix('>') {
+        depth += 1;
         rest = after.trim_start();
     }
-    rest
+    (depth, rest)
 }
 
 fn opening_fence(line: &str) -> Option<Fence> {
-    let content = strip_container_prefix(line);
+    let (quote_depth, mut content) = split_quote(line);
+    // A list item may start with a fence: `- ```lang`, `1. ~~~`.
+    while let Some(len) = list_marker_len(content) {
+        content = content[len..].trim_start();
+    }
     let marker = content.chars().next()?;
     if marker != '`' && marker != '~' {
         return None;
@@ -361,11 +477,15 @@ fn opening_fence(line: &str) -> Option<Fence> {
     if marker == '`' && content[len..].contains('`') {
         return None;
     }
-    Some(Fence { marker, len })
+    Some(Fence {
+        marker,
+        len,
+        quote_depth,
+    })
 }
 
 fn is_closing_fence(line: &str, open: Fence) -> bool {
-    let content = strip_container_prefix(line);
+    let (_, content) = split_quote(line);
     let len = content.chars().take_while(|c| *c == open.marker).count();
     len >= open.len && content[len..].trim().is_empty()
 }
@@ -422,8 +542,7 @@ fn normalize_list_marker(line: &str, marker: char) -> Option<String> {
 
 /// Format each line; the result has one entry per input line holding the
 /// line(s) it becomes (empty when the line is removed).
-fn format_lines(lines: &[&str], options: &FormatOptions) -> Vec<Vec<String>> {
-    let kinds = classify(lines);
+fn format_lines(lines: &[&str], kinds: &[LineKind], options: &FormatOptions) -> Vec<Vec<String>> {
     let mut result: Vec<Vec<String>> = Vec::with_capacity(lines.len());
 
     // State of the output emitted so far.
@@ -471,7 +590,7 @@ fn format_lines(lines: &[&str], options: &FormatOptions) -> Vec<Vec<String>> {
 
         if options.heading_blank_lines {
             let after_frontmatter =
-                i > 0 && prev_was_verbatim && i == frontmatter_end(&kinds, lines);
+                i > 0 && prev_was_verbatim && i == frontmatter_end(kinds, lines);
             if (heading && emitted_any && blank_run == 0 && !after_frontmatter) || prev_was_heading
             {
                 out.push(String::new());
@@ -729,6 +848,61 @@ mod tests {
         // And the dirt was cleaned up.
         assert!(out.contains("A block paragraph ^block-id\n\n# Heading\n\nbody\n"));
         assert!(out.ends_with("^standalone-block-id\n"));
+    }
+
+    // Regressions from the review of #624: code must never be touched.
+
+    #[test]
+    fn fence_opening_a_list_item_is_code() {
+        let input = "- ```text\n  exact   \n  ```\n1. ~~~\n   kept   \n   ~~~\nafter \n";
+        assert_eq!(
+            fmt(input),
+            "- ```text\n  exact   \n  ```\n1. ~~~\n   kept   \n   ~~~\nafter\n"
+        );
+    }
+
+    #[test]
+    fn quoted_fence_marker_inside_top_level_fence_is_literal() {
+        let input = "```md\n> ```\ncode   \n```\n";
+        assert_eq!(fmt(input), input);
+    }
+
+    #[test]
+    fn quoted_fence_ends_with_its_quote() {
+        let input = "> ```\n> code   \n\nafter \n";
+        assert_eq!(fmt(input), "> ```\n> code   \n\nafter\n");
+    }
+
+    #[test]
+    fn indented_code_is_untouched() {
+        let options = FormatOptions {
+            list_marker: Some('-'),
+            ..Default::default()
+        };
+        let input = "para\n\n    * keep   \n\n\n    more   \n\nend \n";
+        assert_eq!(
+            format_text(input, &options, None),
+            "para\n\n    * keep   \n\n\n    more   \n\nend\n"
+        );
+    }
+
+    #[test]
+    fn indented_list_items_and_continuations_are_still_formatted() {
+        let options = FormatOptions {
+            list_marker: Some('-'),
+            ..Default::default()
+        };
+        assert_eq!(
+            format_text("- a \n\t* b \n\n    * c \n", &options, None),
+            "- a\n\t- b\n\n    - c\n"
+        );
+        assert_eq!(fmt("para\n    cont \n"), "para\n    cont\n");
+    }
+
+    #[test]
+    fn code_block_running_to_eof_keeps_its_blank_lines() {
+        let input = "```text\nhello\n\n\n";
+        assert_eq!(fmt(input), input);
     }
 
     #[test]

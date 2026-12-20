@@ -224,3 +224,25 @@ fn k5_rules_and_formatting_can_be_switched_off() {
     assert!(format(&mut off, "Fmt note.md").is_null());
     assert!(format_range(&mut off, "Fmt note.md", range(0, 0, 5, 0)).is_null());
 }
+
+#[test]
+fn k6_formatting_uses_the_unsaved_buffer_after_a_vault_rebuild() {
+    // Review of #624: a watched-file event rebuilds the vault from disk. The
+    // edits must still come from the open buffer, or applying them would
+    // restore the saved text over unsaved changes.
+    let mut s = start_note("fmt-rebuild", None, "Draft.md", "Draft \nkeep\n");
+    s.open("Draft.md");
+    s.change("Draft.md", "Final draft \nkeep\n"); // not saved
+                                                  // Another file appears on disk (e.g. a note created by a code action).
+    s.vault.write("Other.md", "other\n");
+    let uri = s.uri("Other.md");
+    s.watched_files_changed(vec![json!({"uri": uri, "type": 1})]);
+
+    let result = format(&mut s, "Draft.md");
+    assert_eq!(
+        edits(&result),
+        vec![json!({"range": range(0, 0, 1, 0), "newText": "Final draft\n"})]
+    );
+    let after = apply_and_recheck(&mut s, "Draft.md", &result);
+    assert_eq!(after, "Final draft\nkeep\n");
+}

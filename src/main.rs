@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ops::{Deref, DerefMut};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -69,6 +69,12 @@ struct Backend {
     settings: Arc<RwLock<Option<Settings>>>,
     /// Monotonic counter bumped on every change, used to debounce diagnostics.
     diag_gen: Arc<AtomicU64>,
+    /// Latest text of every open document, exactly as the editor last sent it.
+    /// Formatting reads this rather than the vault ropes, because
+    /// `reconstruct_vault` replaces the ropes with the on-disk text, which may
+    /// be older than an unsaved buffer. Edits computed from that would
+    /// overwrite the user's unsaved changes.
+    open_docs: Arc<RwLock<HashMap<PathBuf, String>>>,
 }
 
 struct TextDocumentItem {
@@ -601,6 +607,13 @@ impl LanguageServer for Backend {
                 })
                 .await;
 
+            if let Ok(path) = params.text_document.uri.to_file_path() {
+                self.open_docs
+                    .write()
+                    .await
+                    .insert(path, params.text_document.text.clone());
+            }
+
             self.client
                 .log_message(MessageType::LOG, "Added file")
                 .await;
@@ -616,6 +629,9 @@ impl LanguageServer for Backend {
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        if let Ok(path) = params.text_document.uri.to_file_path() {
+            self.open_docs.write().await.remove(&path);
+        }
         let removed_file = self
             .bind_opened_files_mut(|files| {
                 let path = params_path!(params)?;
@@ -632,9 +648,13 @@ impl LanguageServer for Backend {
     }
 
     async fn did_change(&self, mut params: DidChangeTextDocumentParams) {
+        let text = params.content_changes.remove(0).text;
+        if let Ok(path) = params.text_document.uri.to_file_path() {
+            self.open_docs.write().await.insert(path, text.clone());
+        }
         self.update_vault(TextDocumentItem {
             uri: params.text_document.uri,
-            text: params.content_changes.remove(0).text,
+            text,
         })
         .await;
     }
@@ -847,14 +867,12 @@ impl LanguageServer for Backend {
             return Ok(None);
         }
         let options = format::FormatOptions::from_settings(&settings);
-        self.bind_vault(|vault| {
-            let path = params_path!(params)?;
-            let Some(rope) = vault.ropes.get(&path) else {
-                return Ok(None);
-            };
-            Ok(format::format_document(&rope.to_string(), &options))
-        })
-        .await
+        let path = params_path!(params)?;
+        // Only open buffers are formatted, from the text the editor sent.
+        let Some(text) = self.open_docs.read().await.get(&path).cloned() else {
+            return Ok(None);
+        };
+        Ok(format::format_document(&text, &options))
     }
 
     async fn range_formatting(
@@ -866,18 +884,11 @@ impl LanguageServer for Backend {
             return Ok(None);
         }
         let options = format::FormatOptions::from_settings(&settings);
-        self.bind_vault(|vault| {
-            let path = params_path!(params)?;
-            let Some(rope) = vault.ropes.get(&path) else {
-                return Ok(None);
-            };
-            Ok(format::format_range(
-                &rope.to_string(),
-                params.range,
-                &options,
-            ))
-        })
-        .await
+        let path = params_path!(params)?;
+        let Some(text) = self.open_docs.read().await.get(&path).cloned() else {
+            return Ok(None);
+        };
+        Ok(format::format_range(&text, params.range, &options))
     }
 
     async fn semantic_tokens_full(
@@ -1051,6 +1062,7 @@ async fn main() {
                 opened_files: Arc::new(HashSet::new().into()),
                 settings: Arc::new(None.into()),
                 diag_gen: Arc::new(AtomicU64::new(0)),
+                open_docs: Arc::new(HashMap::new().into()),
             });
             // The default request concurrency limit is 4. With only 4 slots, a
             // few slow requests fill the server's bounded message queue, which

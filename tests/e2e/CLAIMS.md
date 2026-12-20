@@ -4,7 +4,7 @@ Every feature claim in the documentation (oxide.md: Features Index, Configuratio
 
 Status: **proven** = passing tests assert the claim with exact outputs on `main`; **bug** = the claim fails on `main` in part, shown by an `#[ignore = "BUG: ..."]` test (passing tests cover the parts that work). No claim is unproven.
 
-Totals: 120 claims, 110 proven, 10 bug, 0 unproven.
+Totals: 121 claims, 111 proven, 10 bug, 0 unproven.
 
 ## A. Wikilink completion
 
@@ -179,6 +179,7 @@ Totals: 120 claims, 110 proven, 10 bug, 0 unproven.
 | K3 | `textDocument/rangeFormatting` changes only the selected lines; code blocks are recognised from the whole file. | **proven** | `proof_format::k3_range_formatting_changes_only_selected_lines` | Exact buffer: only lines 6-8 change (plus the blank after the heading that belongs to line 6); a range inside the fenced block returns null. |
 | K4 | `format_list_marker` normalises unordered bullets. | **proven** | `proof_format::k4_list_marker_config_normalises_bullets` | `"-"`: `* one`/`+ two` become `- one`/`- two`; otherwise identical to K1's result. |
 | K5 | Each rule and formatting as a whole can be switched off. | **proven** | `proof_format::k5_rules_and_formatting_can_be_switched_off` | Rules off: the only edit is the final newline; `formatting = false`: both requests return null. |
+| K6 | Formatting uses the open buffer's text, also after a watched-file event rebuilds the vault from disk. | **proven** | `proof_format::k6_formatting_uses_the_unsaved_buffer_after_a_vault_rebuild` | Saved `Draft `, unsaved `Final draft `, rebuild: the edit is `Final draft\n`. The pre-fix build (5824bddb, formatting from vault ropes) returned `Draft\n`, restoring the saved text over the unsaved edit. |
 
 | Key | Config | Status | Tests | Notes |
 |---|---|---|---|---|
