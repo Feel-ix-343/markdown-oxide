@@ -1169,7 +1169,6 @@ fn dots_daily_links_resolve_and_complete() {
 }
 
 #[test]
-#[ignore = "BUG: jump with a dotted daily format truncates the name at the last dot (Daily/DD.MM.md); #610"]
 fn dots_jump_today() {
     let mut s = Server::start_fixture("obsidian_dots", "dots_jump");
     let expected = format!("Daily/{}.md", today().format("%d.%m.%Y"));
@@ -1177,7 +1176,6 @@ fn dots_jump_today() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a dotted daily link truncates the name (Daily/09.01.md); #610 #540"]
 fn dots_create_daily_file() {
     let mut s = Server::start_fixture("obsidian_dots", "dots_create");
     let text = s.open("Home.md");

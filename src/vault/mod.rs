@@ -1,3 +1,4 @@
+mod link_ref_def;
 mod metadata;
 mod parsing;
 
@@ -510,7 +511,18 @@ impl Vault {
         }
 
         match referenceable {
-            Referenceable::Footnote(_, _) | Referenceable::LinkRefDef(..) => {
+            Referenceable::LinkRefDef(..) => {
+                // A definition may wrap across lines; show all of them.
+                let range = referenceable.get_range()?;
+                Some(
+                    (range.start.line..=range.end.line)
+                        .filter_map(|ln| self.select_line(referenceable.get_path(), ln as isize))
+                        .map(String::from_iter)
+                        .join("")
+                        .into(),
+                )
+            }
+            Referenceable::Footnote(_, _) => {
                 let range = referenceable.get_range()?;
                 Some(
                     String::from_iter(
@@ -933,34 +945,50 @@ impl Reference {
                 })
             });
 
-        let link_ref_references: Vec<Reference> = if MDLinkReferenceDefinition::new(text)
-            .collect_vec()
-            .is_empty()
-            .not()
-        {
+        let link_ref_defs = link_ref_def::parse_link_ref_defs(text);
+        let link_ref_references: Vec<Reference> = if link_ref_defs.is_empty().not() {
+            // Shortcut references `[label]`; the label may wrap across lines. Only labels
+            // with a definition in this file are references (as in CommonMark).
             static LINK_REF_RE: Lazy<Regex> = Lazy::new(|| {
-                Regex::new(r"([^\[]|^)(?<full>\[(?<index>[^\^][^\[\] ]+)\])([^\]\(\:]|$)").unwrap()
+                Regex::new(r"([^\[]|^)(?<full>\[(?<index>[^\^\[\]][^\[\]]*)\])([^\]\(\:]|$)")
+                    .unwrap()
             });
 
-            let link_ref_references: Vec<Reference> = LINK_REF_RE
+            let labels: HashSet<String> = link_ref_defs
+                .iter()
+                .map(|def| link_ref_def::normalize_label(&def.label))
+                .collect();
+            let is_in_definition = |pos: usize| {
+                let idx = link_ref_defs.partition_point(|def| def.span.start <= pos);
+                idx > 0 && link_ref_defs[idx - 1].span.contains(&pos)
+            };
+            let rope = Rope::from_str(text);
+
+            LINK_REF_RE
                 .captures_iter(text)
-                .par_bridge()
                 .flat_map(
                     |capture| match (capture.name("full"), capture.name("index")) {
                         (Some(full), Some(index)) => Some((full, index)),
                         _ => None,
                     },
                 )
+                .filter(|(outer, index)| {
+                    !is_in_definition(outer.start())
+                        && !index
+                            .as_str()
+                            .split('\n')
+                            .skip(1)
+                            .any(|line| line.trim().is_empty())
+                        && labels.contains(&link_ref_def::normalize_label(index.as_str()))
+                })
                 .map(|(outer, index)| {
                     LinkRef(ReferenceData {
-                        reference_text: index.as_str().into(),
-                        range: MyRange::from_range(&Rope::from_str(text), outer.range()),
+                        reference_text: link_ref_def::collapse_whitespace(index.as_str()),
+                        range: MyRange::from_range(&rope, outer.range()),
                         display_text: None,
                     })
                 })
-                .collect::<Vec<_>>();
-
-            link_ref_references
+                .collect::<Vec<_>>()
         } else {
             vec![]
         };
@@ -1070,11 +1098,11 @@ impl Reference {
                 MDIndexedBlockLink(_, _, _) => false,
                 Footnote(_) => false,
                 LinkRef(data) => {
-                    Some(data.reference_text.to_lowercase())
+                    Some(link_ref_def::normalize_label(&data.reference_text))
                         == referenceable
                             .get_refname(root_dir)
                             .as_deref()
-                            .map(|string| string.to_lowercase())
+                            .map(|string| link_ref_def::normalize_label(string))
                         && file_path == *path
                 }
             },
@@ -1147,7 +1175,7 @@ impl ParseableReferenceConstructor for MDReferenceConstructor {
 /// Returns true if the path ends with a known non-markdown file extension
 /// (images, media, documents, archives, etc.) that should not be treated
 /// as a markdown note reference.
-fn has_non_markdown_extension(path: &str) -> bool {
+pub fn has_non_markdown_extension(path: &str) -> bool {
     static NON_MD_EXT_RE: Lazy<Regex> = Lazy::new(|| {
         Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|html?|css|js|ts|jsx|tsx|py|rb|rs|go|java|c|cpp|h|hpp|cs|php|sh|bash|zsh|bat|ps1|json|xml|ya?ml|toml|ini|cfg|conf|log|sql|db|sqlite)$").unwrap()
     });
@@ -1512,26 +1540,19 @@ pub struct MDLinkReferenceDefinition {
 }
 
 impl MDLinkReferenceDefinition {
-    fn new(text: &str) -> impl Iterator<Item = MDLinkReferenceDefinition> + '_ {
-        static REGEX: Lazy<Regex> =
-            Lazy::new(|| Regex::new(r"\[(?<index>[^\^][^ \[\]]+)\]\:(?<text>.+)").unwrap());
+    fn new(text: &str) -> impl Iterator<Item = MDLinkReferenceDefinition> {
+        let defs = link_ref_def::parse_link_ref_defs(text);
+        let rope = (!defs.is_empty()).then(|| Rope::from_str(text));
 
-        let result = REGEX
-            .captures_iter(text)
-            .flat_map(|c| match (c.get(0), c.name("index"), c.name("text")) {
-                (Some(full), Some(index), Some(text)) => Some((full, index, text)),
-                _ => None,
-            })
-            .flat_map(|(full, index, url)| {
-                Some(MDLinkReferenceDefinition {
-                    link_ref_name: index.as_str().to_string(),
-                    range: MyRange::from_range(&Rope::from_str(text), full.range()),
-                    url: url.as_str().trim().to_string(),
-                    title: None,
-                })
-            });
-
-        result
+        defs.into_iter().map(move |def| MDLinkReferenceDefinition {
+            link_ref_name: def.label,
+            range: MyRange::from_range(
+                rope.as_ref().expect("rope built when defs exist"),
+                def.span,
+            ),
+            url: def.url,
+            title: def.title,
+        })
     }
 }
 
@@ -1561,6 +1582,37 @@ pub enum Referenceable<'a> {
 /// Utility function
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
     diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+}
+
+/// Returns true when `name` ends in a real `.md` extension (case-insensitive).
+fn has_md_extension(name: &str) -> bool {
+    name.len() >= 3 && name[name.len() - 3..].eq_ignore_ascii_case(".md")
+}
+
+/// Strips a trailing `.md` extension from a note name, leaving any other dots alone.
+///
+/// `"v1.2 notes.md"` -> `"v1.2 notes"`, `"v1.2 notes"` -> `"v1.2 notes"`.
+pub fn strip_md_extension(name: &str) -> &str {
+    if has_md_extension(name) {
+        &name[..name.len() - 3]
+    } else {
+        name
+    }
+}
+
+/// Turns a note path (possibly without an extension) into the path of its markdown file.
+///
+/// Unlike `Path::with_extension("md")`, this never treats a dot inside the note name as an
+/// extension: `v1.2 notes` becomes `v1.2 notes.md` (not `v1.md`), and `2026.12.15`
+/// becomes `2026.12.15.md`. A path that already ends in `.md` is returned unchanged.
+pub fn note_path_with_md_extension(path: &Path) -> PathBuf {
+    let Some(file_name) = path.file_name().and_then(|name| name.to_str()) else {
+        return path.to_path_buf();
+    };
+    if has_md_extension(file_name) {
+        return path.to_path_buf();
+    }
+    path.with_file_name(format!("{file_name}.md"))
 }
 
 /// Converts heading text to its slug form for use in links.
@@ -1817,6 +1869,69 @@ mod vault_tests {
         MDFile, MDFootnote, MDHeading, MDIndexedBlock, MDTag, Reference, Referenceable, Vault,
         MAX_INDEXED_LINES,
     };
+
+    #[test]
+    fn note_path_with_md_extension_keeps_dots() {
+        use super::note_path_with_md_extension as md;
+        assert_eq!(
+            md(Path::new("/v/v1.2 notes")),
+            PathBuf::from("/v/v1.2 notes.md")
+        );
+        assert_eq!(
+            md(Path::new("/v/2026.12.15")),
+            PathBuf::from("/v/2026.12.15.md")
+        );
+        assert_eq!(md(Path::new("/v/a.b.c")), PathBuf::from("/v/a.b.c.md"));
+        assert_eq!(
+            md(Path::new("/v/sub.dir/x.y")),
+            PathBuf::from("/v/sub.dir/x.y.md")
+        );
+        assert_eq!(md(Path::new("/v/file.md")), PathBuf::from("/v/file.md"));
+        assert_eq!(md(Path::new("/v/File.MD")), PathBuf::from("/v/File.MD"));
+        assert_eq!(md(Path::new("/v/plain")), PathBuf::from("/v/plain.md"));
+    }
+
+    #[test]
+    fn strip_md_extension_only_strips_md() {
+        use super::strip_md_extension as strip;
+        assert_eq!(strip("v1.2 notes.md"), "v1.2 notes");
+        assert_eq!(strip("v1.2 notes"), "v1.2 notes");
+        assert_eq!(strip("a.b.c"), "a.b.c");
+        assert_eq!(strip("image.png"), "image.png");
+        assert_eq!(strip(".md"), "");
+    }
+
+    #[test]
+    fn dotted_note_names_are_not_attachments() {
+        use super::has_non_markdown_extension as attachment;
+        assert!(attachment("image.png"));
+        assert!(attachment("folder/scan.PDF"));
+        assert!(!attachment("v1.2 notes"));
+        assert!(!attachment("2026.12.15"));
+        assert!(!attachment("a.b.z"));
+        assert!(!attachment("file.md"));
+    }
+
+    #[test]
+    fn dotted_wiki_links_parse_with_full_name() {
+        let text = "[[v1.2 notes]] [[2026.12.15]] [[a.b.z]] [[v1.2 notes.md]] [[image.png]]";
+        let names = Reference::new(text, "test")
+            .map(|reference| reference.data().reference_text.clone())
+            .collect_vec();
+        assert_eq!(
+            names,
+            vec!["v1.2 notes", "2026.12.15", "a.b.z", "v1.2 notes"]
+        );
+    }
+
+    #[test]
+    fn dotted_file_refname_keeps_full_name() {
+        use super::get_obsidian_ref_path;
+        assert_eq!(
+            get_obsidian_ref_path(Path::new("/v"), Path::new("/v/sub/v1.2 notes.md")).as_deref(),
+            Some("sub/v1.2 notes")
+        );
+    }
 
     fn test_settings() -> Settings {
         Settings::new(Path::new("."), &ClientCapabilities::default()).unwrap()
@@ -3205,6 +3320,71 @@ Continued
         }];
 
         assert_eq!(parsed, expected);
+    }
+
+    #[test]
+    fn wrapped_link_ref_defs_resolve() {
+        let text = "See [Foo  Bar] and [ref], not [other].\n\n[ref]:\n  https://example.com/long\n  \"Title\"\n\n[foo\n bar]: /x\n";
+        let path = PathBuf::from("/vault/note.md");
+        let file = MDFile::new(&test_settings(), text, path.clone());
+
+        let defs = &file.link_reference_definitions;
+        assert_eq!(defs.len(), 2);
+        assert_eq!(defs[0].link_ref_name, "ref");
+        assert_eq!(defs[0].url, "https://example.com/long");
+        assert_eq!(defs[0].title.as_deref(), Some("Title"));
+        assert_eq!(
+            *defs[0].range,
+            Range {
+                start: Position {
+                    line: 2,
+                    character: 0
+                },
+                end: Position {
+                    line: 4,
+                    character: 9
+                },
+            }
+        );
+        assert_eq!(defs[1].link_ref_name, "foo bar");
+        assert_eq!(
+            defs[1].range.start,
+            Position {
+                line: 6,
+                character: 0
+            }
+        );
+
+        let link_refs = file
+            .references
+            .iter()
+            .filter(|r| matches!(r, LinkRef(..)))
+            .collect_vec();
+        // `[other]` has no definition, and the definitions' own labels are not references.
+        assert_eq!(
+            link_refs
+                .iter()
+                .map(|r| r.data().reference_text.as_str())
+                .collect_vec(),
+            vec!["Foo Bar", "ref"]
+        );
+
+        let root = Path::new("/vault");
+        let ref_def = Referenceable::LinkRefDef(&path, &defs[0]);
+        let foo_bar_def = Referenceable::LinkRefDef(&path, &defs[1]);
+        assert!(link_refs[0].references(root, &path, &foo_bar_def));
+        assert!(!link_refs[0].references(root, &path, &ref_def));
+        assert!(link_refs[1].references(root, &path, &ref_def));
+        // Definitions only resolve within their own file.
+        assert!(!link_refs[1].references(root, Path::new("/vault/other.md"), &ref_def));
+    }
+
+    #[test]
+    fn link_ref_def_in_code_fence_ignored() {
+        let text = "See [ref].\n\n```\n[ref]:\n  https://example.com\n```\n";
+        let file = MDFile::new(&test_settings(), text, PathBuf::from("/vault/note.md"));
+        assert!(file.link_reference_definitions.is_empty());
+        assert!(!file.references.iter().any(|r| matches!(r, LinkRef(..))));
     }
 
     #[test]

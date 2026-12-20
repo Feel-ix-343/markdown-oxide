@@ -322,7 +322,6 @@ fn bug_append_heading_edit_range_not_inverted() {
 
 /// `set_extension("md")` replaces everything after the last dot.
 #[test]
-#[ignore = "BUG: Create File truncates dotted names: [[Mac Lane 3.4 exercises]] creates 'Mac Lane 3.md'; #540"]
 fn bug_create_file_for_dotted_name() {
     let mut s = start("ca_dotted");
     let link = "[[Mac Lane 3.4 exercises]]";
