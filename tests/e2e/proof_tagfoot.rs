@@ -601,7 +601,6 @@ fn footnote_completion_documentation_shows_text() {
 /// D7 (bug): `> ` must offer every callout type and alias the server defines
 /// (27), each with its alias label detail.
 #[test]
-#[ignore = "BUG: callout completion is cut to 20 by the generic take(20) in run_completer; missing, danger, error, bug, example, quote, cite are never offered"]
 fn bug_callout_completion_offers_every_type_and_alias() {
     let mut s = start("tf_callout_all");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
@@ -762,7 +761,10 @@ fn callout_completions_config_both_values() {
         let mut s = start_with(name, cfg, &[]);
         let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
         for step in &steps {
-            assert_eq!(items_of(&step.resp).len(), 20, "{name}");
+            // 20 on main (truncation bug), all 27 once fixed, as in
+            // callout_completion_types_and_aliases_offered_on_main.
+            let n = items_of(&step.resp).len();
+            assert!(n == 20 || n == ALL_CALLOUTS.len(), "{name}: {n}");
         }
         let last = steps.last().unwrap();
         let note = find_item(&items_of(&last.resp), "note").clone();
@@ -876,7 +878,6 @@ fn tags_in_codeblocks_true_indexes_code() {
 /// `#garden/veg/tomato` at line 2, chars 9..27; typing `#garden/v` on line 2
 /// of Scratch.md puts the cursor at (2, 9) and the tag vanishes from the list.
 #[test]
-#[ignore = "BUG: TagCompleter::completions filters out tags of OTHER files whose range covers the cursor position (path not compared); e.g. #garden/v offers nothing"]
 fn bug_tag_completion_drops_other_files_tags_at_cursor_position() {
     let garden_b = "# Garden B\n\nTomatoes #garden/veg/tomato ripening.\n";
     let mut s = start_with("tf_tag_pos_bug", None, &[("Garden B.md", garden_b)]);
@@ -908,7 +909,6 @@ fn bug_tag_completion_drops_other_files_tags_at_cursor_position() {
 /// tag reference is still dropped by the separate references_in_codeblocks
 /// filter.
 #[test]
-#[ignore = "BUG: tags_in_codeblocks=true indexes code-block tags but not their uses (0 references, No Backlinks, references []) unless references_in_codeblocks=true too"]
 fn bug_tags_in_codeblocks_true_counts_no_uses() {
     let mut s = start_with("tf_tic_refs_bug", Some("tags_in_codeblocks = true\n"), &[]);
     let cs = s.vault.read("Code snippets.md");

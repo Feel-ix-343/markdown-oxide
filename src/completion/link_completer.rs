@@ -114,7 +114,7 @@ pub trait LinkCompleter<'a>: Completer<'a> {
 
         // Get daily notes for convienience
         let today = chrono::Local::now().date_naive();
-        let days = (-7..=7)
+        let days = (-8..=8)
             .flat_map(|i| Some(today + Duration::try_days(i)?))
             .flat_map(|date| MDDailyNote::from_date(date, self))
             .filter(|date| !refnames.contains(&date.ref_name))
@@ -247,7 +247,7 @@ impl<'a> Completer<'a> for MarkdownLinkCompleter<'a> {
         let file_name = context
             .path
             .file_stem()
-            .expect("File name is not valid")
+            .unwrap_or_default()
             .to_string_lossy();
         let reference_under_cursor = Reference::new(&line_string, &file_name).find(|reference| {
             reference.range.start.character <= character as u32
@@ -382,7 +382,9 @@ pub struct WikiLinkCompleter<'a> {
     line: u32,
     context_path: &'a Path,
     settings: &'a Settings,
-    chars_in_line: u32,
+    /// End of the text edit: the cursor plus any auto-paired `]` / `]]`
+    /// directly after it (never ordinary text, never past the line end).
+    edit_end: u32,
 }
 
 impl<'a> LinkCompleter<'a> for WikiLinkCompleter<'a> {
@@ -429,7 +431,7 @@ impl<'a> LinkCompleter<'a> for WikiLinkCompleter<'a> {
                 },
                 end: Position {
                     line: self.line,
-                    character: (self.chars_in_line - 1).min(self.character + 2_u32), // TODO: in zed, you cannot zed end to be out of the line count index
+                    character: self.edit_end,
                 },
             },
 
@@ -463,6 +465,9 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
         } = context;
 
         let line_chars = vault.select_line(path, line as isize)?;
+        if line_chars.is_empty() {
+            return None;
+        }
 
         let index = line_chars
             .get(0..=(character.min(line_chars.len() - 1)))? // select only the characters up to the cursor
@@ -485,6 +490,14 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
 
         index.and_then(|index| {
             let cmp_text = line_chars.get(index + 1..character)?;
+            // Swallow the auto-paired closing brackets, but nothing else.
+            let closing = line_chars
+                .get(character..)
+                .unwrap_or_default()
+                .iter()
+                .take(2)
+                .take_while(|&&c| c == ']')
+                .count();
 
             Some(WikiLinkCompleter {
                 vault,
@@ -495,7 +508,7 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
                 line: line as u32,
                 context_path: context.path,
                 settings: context.settings,
-                chars_in_line: line_chars.len() as u32,
+                edit_end: (character + closing) as u32,
             })
         })
     }
@@ -556,7 +569,46 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
             ref filter_text @ [..] if !filter_text.contains(&']') => {
                 let filter_text = &self.cmp_text;
 
-                let link_completions = self.link_completions();
+                let mut link_completions = self.link_completions();
+
+                // A folder-qualified query (`[[Limits/Pu`) matches and inserts
+                // notes by their path from the vault root. Only once a name
+                // follows the last `/`: a bare `[[Folder/` stays unmatched.
+                let typed = String::from_iter(filter_text.iter());
+                if typed
+                    .rsplit_once('/')
+                    .is_some_and(|(_, name)| !name.is_empty())
+                {
+                    let root = vault.root_dir();
+                    for completion in &mut link_completions {
+                        if let File {
+                            match_string,
+                            referenceable,
+                            ..
+                        }
+                        | Heading {
+                            match_string,
+                            referenceable,
+                            ..
+                        }
+                        | Block {
+                            match_string,
+                            referenceable,
+                            ..
+                        } = completion
+                        {
+                            let folder = referenceable
+                                .get_path()
+                                .parent()
+                                .and_then(|parent| parent.strip_prefix(root).ok())
+                                .and_then(|folder| folder.to_str())
+                                .filter(|folder| !folder.is_empty());
+                            if let Some(folder) = folder {
+                                *match_string = format!("{folder}/{match_string}");
+                            }
+                        }
+                    }
+                }
 
                 let matches = fuzzy_match_completions(
                     &String::from_iter(filter_text),
@@ -835,12 +887,20 @@ impl<'a> Completable<'a, MarkdownLinkCompleter<'a>> for LinkCompletion<'a> {
 
 impl<'a> Completable<'a, WikiLinkCompleter<'a>> for LinkCompletion<'a> {
     fn completions(&self, completer: &WikiLinkCompleter<'a>) -> Option<CompletionItem> {
-        let refname = self.refname();
+        let mut refname = self.refname();
         let match_text = self.match_string();
 
         let wikilink_display_text = match self {
             File { .. } => None,
             Alias { match_string, .. } => Some(format!("${{1:{}}}", match_string)),
+            // `link_filenames_only`: complete by heading but link the file,
+            // keeping the heading as display text (as markdown links do).
+            Heading { heading, .. } if completer.settings().link_filenames_only => {
+                if let Some(pos) = refname.find('#') {
+                    refname.truncate(pos);
+                }
+                Some(format!("${{1:{}}}", heading.heading_text))
+            }
             Heading { .. } => None,
             Block { .. } => None,
             Unresolved { .. } => None,
@@ -895,25 +955,14 @@ impl MDDailyNote<'_> {
     }
 
     pub fn get_self_date<'a>(&self, completer: &impl LinkCompleter<'a>) -> Option<NaiveDate> {
-        let dailynote_format = &completer.settings().dailynote;
+        // Daily notes are linked by name; the format may also hold folders.
+        let dailynote_format = completer.settings().daily_note_name_format();
 
         chrono::NaiveDate::parse_from_str(&self.ref_name, dailynote_format).ok()
     }
 
     fn relative_date_string(date: NaiveDate) -> Option<String> {
-        let today = chrono::Local::now().date_naive();
-
-        if today == date {
-            Some("today".to_string())
-        } else {
-            match (date - today).num_days() {
-                1 => Some("tomorrow".to_string()),
-                2..=7 => Some(format!("next {}", date.format("%A"))),
-                -1 => Some("yesterday".to_string()),
-                -7..=-1 => Some(format!("last {}", date.format("%A"))),
-                _ => None,
-            }
-        }
+        crate::daily::relative_name(chrono::Local::now().date_naive(), date)
     }
 
     /// The refname used for fuzzy matching a completion - not the actual inserted text
@@ -924,7 +973,7 @@ impl MDDailyNote<'_> {
         let (filerefname, filter_refname) = (match referenceable {
             Referenceable::File(&ref path, _) | Referenceable::UnresovledFile(ref path, _) => {
                 let filename = path.file_name();
-                let dailynote_format = &completer.settings().dailynote;
+                let dailynote_format = completer.settings().daily_note_name_format();
                 let (date, filename) = filename.and_then(|filename| {
                     let filename = filename.to_str()?;
                     let filename = crate::vault::strip_md_extension(filename).to_string();
@@ -951,7 +1000,9 @@ impl MDDailyNote<'_> {
         date: NaiveDate,
         completer: &impl LinkCompleter<'a>,
     ) -> Option<MDDailyNote<'a>> {
-        let filerefname = date.format(&completer.settings().dailynote).to_string();
+        let filerefname = date
+            .format(completer.settings().daily_note_name_format())
+            .to_string();
         let match_string = format!("{}: {}", Self::relative_date_string(date)?, filerefname);
 
         // path on unresolved file is useless

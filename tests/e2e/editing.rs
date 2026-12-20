@@ -83,8 +83,16 @@ fn daily_note_initial_diagnostics_exact() {
 fn unresolved_used_n_times_message() {
     let mut s = Server::start("diag_used_n");
     let d = s.open("2025-01-11.md");
-    let n = occurrences(&s, &["[[Homotopy type theory]]"]).len();
-    assert_eq!(n, 11);
+    // Wikilinks and markdown links to the missing note both count.
+    let n = occurrences(
+        &s,
+        &[
+            "[[Homotopy type theory]]",
+            "[Homotopy type theory](<Homotopy type theory.md>)",
+        ],
+    )
+    .len();
+    assert_eq!(n, 12);
     let got = s.wait_diagnostics("2025-01-11.md", "published", |_| true);
     assert_eq!(
         got,
@@ -160,7 +168,6 @@ fn no_diagnostics_or_references_inside_code() {
 }
 
 #[test]
-#[ignore = "BUG: fence indented inside a list item is not treated as code; its [[...]] gives Unresolved Reference; #471"]
 fn no_diagnostic_for_link_in_list_indented_fence() {
     let mut s = Server::start("diag_list_fence");
     s.open("Code snippets.md");
@@ -169,7 +176,6 @@ fn no_diagnostic_for_link_in_list_indented_fence() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ tilde fences are not recognised as code blocks; [[Monad]] inside one counts as a reference (no issue found)"]
 fn tilde_fence_links_are_not_references() {
     let mut s = Server::start("tilde_fence");
     let m = s.open("Monad.md");
@@ -233,7 +239,8 @@ fn creating_target_by_watched_files_clears_diagnostic() {
         left,
         vec![diag(
             range_of(text, "[[Galois connection]]"),
-            "Unresolved Reference"
+            // Preorder.md also links it: `[Galois connection](<Galois connection.md>)`.
+            "Unresolved Reference used 2 times"
         )]
     );
     let res = s.definition("Draft.md", inside(text, "[[Spectral"));
@@ -457,7 +464,6 @@ fn rename_body_tag() {
 }
 
 #[test]
-#[ignore = "BUG: renaming a frontmatter tag inserts '#' into the YAML list (tags: [#ct/kleisli]); no issue found"]
 fn rename_frontmatter_tag_keeps_yaml_form() {
     let mut s = Server::start("rename_fm_tag");
     let m = s.open("Monad.md");
@@ -482,7 +488,6 @@ fn rename_file_to_dotted_name() {
 }
 
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new)` (stray '|') in src/rename.rs"]
 fn rename_file_markdown_link_output() {
     let mut s = Server::start("rename_mdlink");
     let iso = s.vault.read("Isomorphism.md");
@@ -502,7 +507,6 @@ fn rename_file_markdown_link_output() {
 }
 
 #[test]
-#[ignore = "BUG: heading rename does not touch markdown-style heading links (duplicate unreachable match arm in src/rename.rs)"]
 fn rename_heading_updates_markdown_heading_links() {
     let mut s = Server::start("rename_md_heading");
     let text = "See [the examples](<Adjoint functors#Examples>).\n";
@@ -529,7 +533,6 @@ fn rename_heading_updates_markdown_heading_links() {
 }
 
 #[test]
-#[ignore = "BUG: didChangeWatchedFiles rebuilds the vault from disk only, dropping unsaved open buffers (their links vanish until the next edit); no issue found"]
 fn watched_files_rebuild_keeps_unsaved_buffers() {
     let mut s = Server::start("rebuild_unsaved");
     let text = "Unsaved note linking [[Functor]] and [[Nowhere at all]].\n";

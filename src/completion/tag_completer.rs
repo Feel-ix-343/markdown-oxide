@@ -53,7 +53,7 @@ impl<'a> Completer<'a> for TagCompleter<'a> {
                 let (full, tag_text) = (captures.get(0)?, captures.name("text")?);
 
                 // check if the cursor is in the tag
-                let preceding_character = character - 1; // User is inserting into the position after the character they are looking at; "#tag|"  cursor is a position 4; I want pos 3; the end of the tag
+                let preceding_character = character.checked_sub(1)?; // User is inserting into the position after the character they are looking at; "#tag|"  cursor is a position 4; I want pos 3; the end of the tag
                 if preceding_character >= full.range().start
                     && preceding_character < full.range().end
                 {
@@ -83,7 +83,10 @@ impl<'a> Completer<'a> for TagCompleter<'a> {
             .into_par_iter()
             .flat_map(TagCompletable::from_referenceable)
             .filter(|tag| {
-                !(tag.tag.1.range.start.line <= self.line as u32
+                // Skip the tag being typed (in this file), not other files'
+                // tags that sit at the same position.
+                !(tag.tag.0 == self.context.path
+                    && tag.tag.1.range.start.line <= self.line as u32
                     && tag.tag.1.range.start.character <= self.character as u32
                     && tag.tag.1.range.end.line >= self.line as u32
                     && tag.tag.1.range.end.character >= self.character as u32)

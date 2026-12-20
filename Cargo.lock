@@ -932,8 +932,8 @@ dependencies = [
  "serde_yaml",
  "shellexpand",
  "tokio",
- "tower",
  "tower-lsp",
+ "tower-service",
  "urlencoding",
  "walkdir",
 ]
