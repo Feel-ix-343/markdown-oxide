@@ -54,8 +54,8 @@ pub const ADVERTISED_COMMANDS: &[&str] = &[
 ];
 
 /// Date commands accepted by dispatch (`main`'s list): every advertised relative name. Bare
-/// weekdays open the next one on or after today; `next/last <weekday>` the one 2..=8 days
-/// ahead/back, as completion names it (#420).
+/// weekdays open the next one on or after today; `next/last <weekday>` the closest one 1..=7
+/// days ahead/back (#204, #335), as completion names it 2..=7 days away (#420).
 pub const DATE_COMMANDS: &[&str] = &[
     "tomorrow",
     "today",
@@ -245,7 +245,7 @@ pub async fn jump(
                 .map(|success| Some(success.into()))
         }
         None => {
-            let parsed = jump_to.map(fuzzydate::parse);
+            let parsed = jump_to.map(daily::fuzzy_parse);
             client
                 .log_message(
                     MessageType::ERROR,

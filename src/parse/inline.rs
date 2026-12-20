@@ -32,9 +32,19 @@ pub(crate) static WIKI_LINK_RE: Lazy<Regex> = Lazy::new(|| {
         .expect("wikilink regex")
 });
 
+/// main's markdown link pattern (#633). Two destination forms: `<...>` may contain spaces and
+/// parentheses (#591); a bare destination allows only balanced parentheses, so `[]()`
+/// followed by `)` stays an empty link (#289). Neither destination spans lines. The `<...>`
+/// form captures under `a`-prefixed names.
 static MD_LINK_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"\[(?<display>[^\[\]]*?)\]\(<?(?<filepath>(\.?\/)?[^\[\]\|\#<>]+?)?(?<ending>\.md)?(\#(?<infileref>[^\[\]\|<>]+?))?>?\)")
-        .expect("md link regex")
+    Regex::new(concat!(
+        r"\[(?<display>[^\[\]]*?)\]\(",
+        r"(?:<(?<afilepath>(\.?\/)?[^\[\]\|\#<>\n]+?)?(?<aending>\.md)?(\#(?<ainfileref>[^\[\]\|<>\n]+?))?>",
+        r"|(?<filepath>(\.?\/)?(?:[^\[\]\|\#<>()\n]|\([^\[\]\|\#<>()\n]*\))+?)?(?<ending>\.md)?",
+        r"(\#(?<infileref>(?:[^\[\]\|<>()\n]|\([^\[\]\|<>()\n]*\))+?))?)",
+        r"\)"
+    ))
+    .expect("md link regex")
 });
 
 static TAG_RE: Lazy<Regex> = Lazy::new(|| {
@@ -63,11 +73,13 @@ pub(crate) static BLOCK_ID_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r".+ (\^(?<index>\w+))").expect("block id regex"));
 
 static NON_MD_EXT_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|html?|css|js|ts|jsx|tsx|py|rb|rs|go|java|c|cpp|h|hpp|cs|php|sh|bash|zsh|bat|ps1|json|xml|ya?ml|toml|ini|cfg|conf|log|sql|db|sqlite)$")
+    Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|odt|ods|odp|epub|db|sqlite)$")
         .expect("extension regex")
 });
 
-/// True if `path` ends with a known non-markdown extension (attachments, media, code...).
+/// True if `path` ends with a known non-markdown extension (attachments, media, documents,
+/// archives), main's list since #633. Source-code and text extensions are not listed: dotted
+/// note names like `meeting.log` or `notes.py` are common (#292).
 pub fn has_non_markdown_extension(path: &str) -> bool {
     NON_MD_EXT_RE.is_match(path)
 }
@@ -167,12 +179,13 @@ pub(crate) fn md_links(text: &str, file_stem: &str, out: &mut Vec<RawRef>) {
     }
     for c in MD_LINK_RE.captures_iter(text) {
         let Some(full) = c.get(0) else { continue };
+        let group = |name: &str, angle: &str| c.name(name).or_else(|| c.name(angle));
         if let Some(r) = link(
             full.range(),
             [RefKind::MdFile, RefKind::MdHeading, RefKind::MdBlock],
-            c.name("filepath").map(|m| m.as_str()),
-            c.name("ending").is_some(),
-            c.name("infileref").map(|m| m.as_str()),
+            group("filepath", "afilepath").map(|m| m.as_str()),
+            group("ending", "aending").is_some(),
+            group("infileref", "ainfileref").map(|m| m.as_str()),
             c.name("display").map(|m| m.as_str()),
             file_stem,
         ) {
@@ -205,6 +218,11 @@ fn link(
     display: Option<&str>,
     file_stem: &str,
 ) -> Option<RawRef> {
+    // `[[ note | Custom ]]`: whitespace around the parts is not part of the name (#418, as
+    // main since #633). An all-blank file part is the current file.
+    let file_path = file_path.map(str::trim).filter(|p| !p.is_empty());
+    let infile = infile.map(str::trim);
+    let display = display.map(str::trim);
     if let Some(path) = file_path {
         if path.starts_with("http://") || path.starts_with("https://") || path.starts_with("data:")
         {

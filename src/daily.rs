@@ -15,6 +15,29 @@ use chrono::{Datelike, Days, Months, NaiveDate, NaiveDateTime, Weekday};
 
 use crate::config::Settings;
 
+/// Overrides the current date (`YYYY-MM-DD`) for every relative-date feature: daily-note
+/// completion, the `today`/`next <weekday>`/`jump` commands and the CLI `daily` command.
+/// Lets tests use fixed dates; unset in normal use.
+pub const TODAY_ENV: &str = "MOXIDE_TODAY";
+
+/// Today's date: `$MOXIDE_TODAY` when set to a valid date, else the local date.
+pub fn today() -> NaiveDate {
+    std::env::var(TODAY_ENV)
+        .ok()
+        .and_then(|s| NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok())
+        .unwrap_or_else(|| Local::now().date_naive())
+}
+
+/// The current local date and time, on the date of [`today`].
+pub fn now() -> NaiveDateTime {
+    today().and_time(Local::now().time())
+}
+
+/// fuzzydate, relative to [`now`] (so `$MOXIDE_TODAY` applies to its phrases too).
+pub fn fuzzy_parse(input: &str) -> fuzzydate::NaiveOutput {
+    fuzzydate::parse_relative_to(input, now())
+}
+
 /// Relative day offsets: `prev` = -1, `next` = +1, `+N`, `-N`, `N`.
 pub fn parse_relative_directive(input: &str) -> Option<i64> {
     let trimmed = input.trim();
@@ -36,7 +59,7 @@ pub fn parse_relative_directive(input: &str) -> Option<i64> {
 
 /// `today` shifted by `offset` days.
 pub fn offset_date(offset: i64) -> Option<NaiveDate> {
-    let today = Local::now().date_naive();
+    let today = today();
     if offset >= 0 {
         today.checked_add_days(Days::new(offset as u64))
     } else {
@@ -69,20 +92,23 @@ fn try_format(item: impl Display) -> Option<String> {
     Some(s)
 }
 
-/// How far `next <weekday>` / `last <weekday>` reach: 2 to 8 days, so every weekday has one
-/// of each (tomorrow's weekday is `next` at +8, #420).
-const WEEKDAY_WINDOW: std::ops::RangeInclusive<i64> = 2..=8;
+/// `next <weekday>` / `last <weekday>` is the closest such weekday after / before today, 1 to
+/// 7 days away: on a Sunday `next Monday` is tomorrow (#204, #335). Completion names the days
+/// 2..=7 away that way; the days 1 away are `tomorrow` / `yesterday`, which the commands also
+/// accept (#420).
+const WEEKDAY_WINDOW: std::ops::RangeInclusive<i64> = 1..=7;
+const NAMED_WEEKDAY_WINDOW: std::ops::RangeInclusive<i64> = 2..=7;
 
 /// The relative name of `date` seen from `today`, shared by daily-note completion and the
 /// workspace commands of the same names (#420): `today`, `tomorrow`, `yesterday`,
-/// `next <Weekday>` (2..=8 days ahead), `last <Weekday>` (2..=8 days back).
+/// `next <Weekday>` (2..=7 days ahead), `last <Weekday>` (2..=7 days back).
 pub fn relative_name(today: NaiveDate, date: NaiveDate) -> Option<String> {
     match (date - today).num_days() {
         0 => Some("today".to_string()),
         1 => Some("tomorrow".to_string()),
         -1 => Some("yesterday".to_string()),
-        n if WEEKDAY_WINDOW.contains(&n) => Some(format!("next {}", date.format("%A"))),
-        n if WEEKDAY_WINDOW.contains(&-n) => Some(format!("last {}", date.format("%A"))),
+        n if NAMED_WEEKDAY_WINDOW.contains(&n) => Some(format!("next {}", date.format("%A"))),
+        n if NAMED_WEEKDAY_WINDOW.contains(&-n) => Some(format!("last {}", date.format("%A"))),
         _ => None,
     }
 }
@@ -164,12 +190,12 @@ pub fn parse_relative_phrase(today: NaiveDate, input: &str) -> Option<NaiveDate>
 /// anything else -> fuzzydate.
 pub fn resolve_moment(directive: Option<&str>) -> Option<DailyMoment> {
     match directive {
-        None => Some(DailyMoment::DateTime(Local::now().naive_local())),
+        None => Some(DailyMoment::DateTime(now())),
         Some(s) => match parse_relative_directive(s) {
             Some(offset) => offset_date(offset).map(DailyMoment::Date),
-            None => match parse_relative_phrase(Local::now().date_naive(), s) {
+            None => match parse_relative_phrase(today(), s) {
                 Some(date) => Some(DailyMoment::Date(date)),
-                None => fuzzydate::parse(s).ok().map(DailyMoment::DateTime),
+                None => fuzzy_parse(s).ok().map(DailyMoment::DateTime),
             },
         },
     }
@@ -180,7 +206,7 @@ pub fn resolve_date(date_str: &str) -> Result<NaiveDate> {
     if let Some(offset) = parse_relative_directive(date_str) {
         offset_date(offset).ok_or_else(|| anyhow!("Invalid date offset: {}", date_str))
     } else {
-        fuzzydate::parse(date_str)
+        fuzzy_parse(date_str)
             .map(|dt| dt.date())
             .map_err(|_| anyhow!("Could not parse date: {}", date_str))
     }
@@ -282,15 +308,38 @@ mod tests {
             }
         }
         assert_eq!(
-            relative_name(sunday, d("2026-12-28")).unwrap(),
-            "next Monday"
+            relative_name(sunday, d("2026-12-27")).unwrap(),
+            "next Sunday"
         );
         assert_eq!(
-            relative_name(sunday, d("2026-12-12")).unwrap(),
-            "last Saturday"
+            relative_name(sunday, d("2026-12-13")).unwrap(),
+            "last Sunday"
         );
-        assert_eq!(relative_name(sunday, d("2026-12-29")), None);
-        assert_eq!(relative_name(sunday, d("2026-12-11")), None);
+        assert_eq!(relative_name(sunday, d("2026-12-28")), None);
+        assert_eq!(relative_name(sunday, d("2026-12-12")), None);
+    }
+
+    /// #204, #335: `next <weekday>` is the closest such weekday after today.
+    #[test]
+    fn next_weekday_is_the_closest_one() {
+        let sunday = d("2026-12-20");
+        assert_eq!(
+            parse_relative_phrase(sunday, "next monday"),
+            Some(d("2026-12-21"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "next sunday"),
+            Some(d("2026-12-27"))
+        );
+        assert_eq!(
+            parse_relative_phrase(sunday, "last saturday"),
+            Some(d("2026-12-19"))
+        );
+        let saturday = d("2026-01-10");
+        assert_eq!(
+            parse_relative_phrase(saturday, "next monday"),
+            Some(d("2026-01-12"))
+        );
     }
 
     #[test]
@@ -329,7 +378,7 @@ mod tests {
 
     #[test]
     fn test_resolve_moment() {
-        let today = Local::now().date_naive();
+        let today = today();
         assert_eq!(resolve_moment(Some("+0")), Some(DailyMoment::Date(today)));
         assert_eq!(
             resolve_moment(Some("prev")),

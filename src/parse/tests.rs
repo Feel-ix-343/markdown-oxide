@@ -1702,3 +1702,103 @@ fn max_indexed_lines_parses_only_the_first_lines() {
     assert_eq!(all.references.len(), 4);
     assert_eq!(all.headings.len(), 1);
 }
+
+// ---------------------------------------------------------------------------------------
+// main #633 link parsing fixes (#289, #292, #418, #591)
+// ---------------------------------------------------------------------------------------
+
+#[test]
+fn empty_md_link_does_not_swallow_following_paren() {
+    // #289: `[]()` is a complete link to the note itself; a later `)` is not part of it.
+    let doc =
+        p("An empty link: []()\nand a closing paren on the next line)\n\nInside ([]()) too.\n");
+    assert_eq!(
+        doc.references,
+        vec![
+            link(RefKind::MdFile, "test", r(0, 15, 0, 19)),
+            link(RefKind::MdFile, "test", r(3, 8, 3, 12)),
+        ]
+        .into_iter()
+        .map(|l| with_display(l, ""))
+        .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn bare_md_link_destination_allows_balanced_parens_only() {
+    let doc = p("[a](foo(bar)) [b](x#h (1)) [c](unbalanced(paren)\n");
+    assert_eq!(ref_texts(&doc), vec!["foo(bar)", "x#h (1)"]);
+}
+
+#[test]
+fn md_link_destination_does_not_span_lines() {
+    assert_eq!(
+        ref_texts(&p("[a](first\nsecond)\n[b](<first\nsecond>)\n")),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn angle_md_link_destination_allows_spaces_and_parens() {
+    // #591: `[golang](<#original (golang)>)` targets the heading `original (golang)`.
+    let doc = p("[golang](<#original (golang)>) [n](<my note.md#Sec (2)>) [m](<other note>)\n");
+    assert_eq!(
+        doc.references,
+        vec![
+            with_display(
+                link(RefKind::MdHeading, "test#original (golang)", r(0, 0, 0, 30)),
+                "golang"
+            ),
+            with_display(
+                link(RefKind::MdHeading, "my note#Sec (2)", r(0, 31, 0, 56)),
+                "n"
+            ),
+            with_display(link(RefKind::MdFile, "other note", r(0, 57, 0, 74)), "m"),
+        ]
+    );
+}
+
+#[test]
+fn dotted_names_with_code_extensions_are_notes() {
+    // #292: `[[meeting.log]]` links the note `meeting.log.md`; only attachment types are
+    // dropped.
+    let doc = p("[[meeting.log]] [[notes.py]] [x](config.yaml) [[scan.pdf]] [[doc.odt]]\n");
+    assert_eq!(
+        ref_texts(&doc),
+        vec!["meeting.log", "notes.py", "config.yaml"]
+    );
+    for note in [
+        "meeting.log",
+        "notes.py",
+        "a.rs",
+        "b.json",
+        "c.html",
+        "d.toml",
+    ] {
+        assert!(!has_non_markdown_extension(note), "{note}");
+    }
+    for attachment in ["a.png", "b.PDF", "c.odt", "d.epub", "e.sqlite", "f.zip"] {
+        assert!(has_non_markdown_extension(attachment), "{attachment}");
+    }
+}
+
+#[test]
+fn link_parts_are_trimmed() {
+    // #418: `[[note | Custom]]` and `[[ note ]]` link `note`, as in Obsidian.
+    let doc = p("[[note|Custom]] [[note | Custom]] [[ note ]] [[ note # Head | D ]] [[ ]]\n");
+    let got: Vec<_> = doc
+        .references
+        .iter()
+        .map(|r| (r.text.as_str(), r.infile.as_deref(), r.display.as_deref()))
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            ("note", None, Some("Custom")),
+            ("note", None, Some("Custom")),
+            ("note", None, None),
+            ("note#Head", Some("Head"), Some("D")),
+            ("test", None, None),
+        ]
+    );
+}

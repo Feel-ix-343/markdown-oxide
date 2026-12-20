@@ -906,6 +906,22 @@ fn parallel_discover_matches_walkdir() {
         std::os::unix::fs::symlink(outside.join("o.md"), root.join("link.md")).ok();
         std::os::unix::fs::symlink(&outside, root.join("dirlink.md")).ok();
         std::os::unix::fs::symlink(dir.join("missing"), root.join("broken.md")).ok();
+        // A link back to an ancestor is a loop: skipped, the walk ends (#522).
+        std::os::unix::fs::symlink(&root, root.join("many/back")).ok();
+        std::os::unix::fs::symlink(root.join("many"), outside.join("tomany")).ok();
+    }
+    // Symlinked folders are followed (#522).
+    #[cfg(unix)]
+    {
+        let found = discover_with(&root, &[]);
+        for f in ["linkdir/o.md", "dirlink.md/o.md", "link.md"] {
+            assert!(found.contains(&root.join(f)), "{f} not discovered");
+        }
+        assert!(!found.iter().any(|p| p.starts_with(root.join("many/back"))));
+        assert!(found.contains(&root.join("linkdir/tomany/d0/n0.md")));
+        assert!(!found
+            .iter()
+            .any(|p| p.starts_with(root.join("linkdir/tomany/back"))));
     }
     for ex in [
         vec![],

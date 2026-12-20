@@ -265,7 +265,7 @@ impl LinkCompleter<'_> {
                         end: Position::new(cx.line, w.edit_end(cx)),
                     },
                     new_text: format!(
-                        "{}{}]]${{2:}}",
+                        "{}{}]]$0",
                         formatted,
                         display.map(|d| format!("|{d}")).unwrap_or_default()
                     ),
@@ -318,7 +318,7 @@ fn file_stem(cx: &Cx, file: FileId) -> Option<String> {
 
 /// `main`'s `relative_date_string`: the relative name shared with the date commands (#420).
 fn relative_date_string(date: NaiveDate) -> Option<String> {
-    crate::daily::relative_name(chrono::Local::now().date_naive(), date)
+    crate::daily::relative_name(crate::daily::today(), date)
 }
 
 /// `date.format(fmt).to_string()` without panicking on an invalid format string.
@@ -615,7 +615,7 @@ impl LinkKey {
             heading_slug: s.heading_slug,
             heading_completions: s.heading_completions,
             dailynote: s.dailynote.clone(),
-            today: chrono::Local::now().date_naive(),
+            today: crate::daily::today(),
         }
     }
 }
@@ -973,8 +973,8 @@ fn link_snapshot(cx: &Cx) -> Arc<LinkSnap> {
     let unresolved = unresolved.clone();
     st.unresolved_dirty = Some(HashSet::default());
 
-    let today = chrono::Local::now().date_naive();
-    let mut days: Vec<DayCand> = (-8..=8)
+    let today = crate::daily::today();
+    let mut days: Vec<DayCand> = (-7..=7)
         .filter_map(|i| today.checked_add_signed(Duration::try_days(i)?))
         .filter_map(|date| DailyNote::from_date(cx, date))
         .map(|d| DayCand {

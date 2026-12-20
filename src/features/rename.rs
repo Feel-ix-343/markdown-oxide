@@ -1,10 +1,12 @@
 //! textDocument/rename. Owner: features worker.
 //!
-//! Renames the heading, file or tag under the cursor (`main`'s rename.rs). Edits for the
+//! Renames the heading, file or tag under the cursor, else the target of the link under the
+//! cursor, else the file itself (`main`'s rename.rs). Edits for the
 //! references come first, then the target's own change (heading edit / file rename): order
 //! matters to clients applying the operations in sequence.
 use super::code_actions::{note_path_with_md_extension, strip_md_extension};
 use super::Ctx;
+use crate::index::{FileId, Vault};
 use crate::model::{ParsedDoc, RefKind};
 use crate::query::{self, Target};
 use std::path::Path;
@@ -23,7 +25,9 @@ fn range_text(doc: &ParsedDoc, range: &Range) -> Option<String> {
 pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<WorkspaceEdit> {
     let vault = ctx.vault;
     let file = ctx.file(path)?;
-    let target = query::target_at(vault, file, pos);
+    let target = rename_target(vault, file, pos);
+    // Wikilinks name the note by its vault path when the new name moves it into another folder.
+    let mut wiki_ref_name: Option<String> = None;
 
     let (target_change, new_ref_name): (Option<DocumentChangeOperation>, String) = match &target {
         Target::Heading(f, i) => {
@@ -55,12 +59,18 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                 options: None,
                 annotation_id: None,
             }));
+            // #303: `subdir/note` moves the note into a subfolder; a bare `[[subdir/note]]`
+            // would not resolve, so wikilinks use the moved note's path from the vault root.
+            if name.contains('/') {
+                wiki_ref_name = query::rel_path(vault, &new_path);
+            }
             (Some(change), name.to_string())
         }
         Target::Tag(..) => (None, new_name.to_string()),
         _ => return None,
     };
 
+    let wiki_ref_name = wiki_ref_name.as_deref().unwrap_or(&new_ref_name);
     let is_file = matches!(target, Target::File(..));
     let is_heading = matches!(target, Target::Heading(..));
     let target_refname = query::refname(vault, &target).map(|r| r.full);
@@ -73,15 +83,6 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                 .doc(loc.file)
                 .and_then(|d| range_text(d, &reference.range))
                 .unwrap_or_default();
-            // Fix: keep an angle-bracket destination (`[t](<a b#c>)`) in that form; `main`
-            // dropped the brackets, which breaks destinations with spaces.
-            let md_dest = |dest: String| {
-                if raw.contains("](<") && raw.ends_with(">)") {
-                    format!("<{dest}>")
-                } else {
-                    dest
-                }
-            };
             let wiki_display = || {
                 reference
                     .display
@@ -89,8 +90,6 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                     .map(|d| format!("|{d}"))
                     .unwrap_or_default()
             };
-            // Fix: `main` wrote `[|display](new)` for md links; the display is kept as is.
-            let md_display = || reference.display.clone().unwrap_or_default();
             // The `#...` part of a heading / block link (block links keep their `^`).
             let infile = || match reference.kind {
                 RefKind::WikiBlock | RefKind::MdBlock => {
@@ -99,9 +98,9 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                 _ => reference.infile.clone().unwrap_or_default(),
             };
             let new_text = match reference.kind {
-                RefKind::WikiFile if is_file => format!("[[{}{}]]", new_ref_name, wiki_display()),
+                RefKind::WikiFile if is_file => format!("[[{}{}]]", wiki_ref_name, wiki_display()),
                 RefKind::WikiHeading | RefKind::WikiBlock if is_file => {
-                    format!("[[{}#{}{}]]", new_ref_name, infile(), wiki_display())
+                    format!("[[{}#{}{}]]", wiki_ref_name, infile(), wiki_display())
                 }
                 RefKind::WikiHeading if is_heading => {
                     format!("[[{}{}]]", new_ref_name, wiki_display())
@@ -119,19 +118,21 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                         renamed
                     }
                 }
-                RefKind::MdFile if is_file => {
-                    format!("[{}]({})", md_display(), md_dest(new_ref_name.clone()))
+                // #331: the destination keeps its folder prefix, `.md`, URL encoding and
+                // angle brackets; only the note name changes.
+                RefKind::MdFile | RefKind::MdHeading | RefKind::MdBlock if is_file => {
+                    rewrite_markdown_link(&raw, |file, infile| {
+                        (
+                            replace_file_name(file, &new_ref_name),
+                            infile.map(str::to_string),
+                        )
+                    })?
                 }
-                RefKind::MdHeading | RefKind::MdBlock if is_file => format!(
-                    "[{}]({})",
-                    md_display(),
-                    md_dest(format!("{}#{}", new_ref_name, infile()))
-                ),
                 // Fix: `main`'s md-heading arm was unreachable (it matched WikiHeadingLink
                 // twice), so md links to a renamed heading were left stale.
-                RefKind::MdHeading if is_heading => {
-                    format!("[{}]({})", md_display(), md_dest(new_ref_name.clone()))
-                }
+                RefKind::MdHeading if is_heading => rewrite_markdown_link(&raw, |file, _| {
+                    (file.to_string(), Some(new_name.to_string()))
+                })?,
                 _ => return None,
             };
             Some(DocumentChangeOperation::Edit(TextDocumentEdit {
@@ -152,6 +153,83 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
         )),
         ..Default::default()
     })
+}
+
+/// What a rename at `pos` renames: the heading, block id, tag, ... defined under the cursor;
+/// else the target of the link under the cursor (`[[file]]` renames that file (#124), the
+/// heading part of `[[file#heading]]` that heading (#162)); else the file itself.
+fn rename_target(vault: &Vault, file: FileId, pos: Position) -> Target {
+    let target = query::target_at(vault, file, pos);
+    if !matches!(target, Target::File(..)) {
+        return target;
+    }
+    query::reference_at(vault, file, pos)
+        .filter(|(_, r)| r.kind != RefKind::Tag)
+        .and_then(|(_, r)| {
+            query::resolve_resolved(vault, file, r)
+                .into_iter()
+                .find(|t| match (r.kind, t) {
+                    (RefKind::WikiFile | RefKind::MdFile, Target::File(..)) => true,
+                    (RefKind::WikiHeading | RefKind::MdHeading, Target::Heading(..)) => true,
+                    _ => false,
+                })
+        })
+        .unwrap_or(target)
+}
+
+/// Rewrites the destination of a markdown link `[display](dest)`, keeping its display text,
+/// angle brackets, `.md` extension and `%20` encoding (`main`'s `rewrite_markdown_link`). `f`
+/// gets the file part (without `.md`) and the in-file part after `#` (if any) and returns their
+/// replacements.
+fn rewrite_markdown_link(
+    original: &str,
+    f: impl FnOnce(&str, Option<&str>) -> (String, Option<String>),
+) -> Option<String> {
+    let close = original.rfind("](")?;
+    let (head, dest) = (&original[..close], &original[close + 2..]);
+    let dest = dest.strip_suffix(')')?;
+    let (dest, angle) = match dest.strip_prefix('<').and_then(|d| d.strip_suffix('>')) {
+        Some(inner) => (inner, true),
+        None => (dest, false),
+    };
+    let encoded = dest.contains("%20");
+    let dest = dest.replace("%20", " ");
+    let (file, infile) = match dest.split_once('#') {
+        Some((file, infile)) => (file, Some(infile)),
+        None => (dest.as_str(), None),
+    };
+    let ext_len = if file.len() >= 3
+        && file.is_char_boundary(file.len() - 3)
+        && file[file.len() - 3..].eq_ignore_ascii_case(".md")
+    {
+        3
+    } else {
+        0
+    };
+    let (stem, ext) = file.split_at(file.len() - ext_len);
+    let (new_file, new_infile) = f(stem, infile);
+    let mut new_dest = format!("{new_file}{ext}");
+    if let Some(infile) = new_infile {
+        new_dest = format!("{new_dest}#{infile}");
+    }
+    // Difference from `main`: a plain destination that gains a space is not wrapped in `<>`
+    // (kept as this rewrite wrote it before; the parser reads `[t](a b)` as a link).
+    let new_dest = if encoded {
+        new_dest.replace(' ', "%20")
+    } else if angle {
+        format!("<{new_dest}>")
+    } else {
+        new_dest
+    };
+    Some(format!("{head}]({new_dest})"))
+}
+
+/// Replaces the note name in a link's file part, keeping any folder prefix.
+fn replace_file_name(file: &str, new_name: &str) -> String {
+    match file.rfind('/') {
+        Some(slash) => format!("{}/{}", &file[..slash], new_name),
+        None => new_name.to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -266,5 +344,60 @@ mod tests {
         let (mut texts, _) = run(&tv, "a.md", Position::new(1, 0), "c d");
         texts.sort();
         assert_eq!(texts, vec!["[f](<c d>)", "[t](<c d#Old Name>)"]);
+    }
+
+    #[test]
+    fn rename_on_file_link_renames_link_target() {
+        let tv = TestVault::new(&[("file1.md", "# t\n\n[[file2]]\n"), ("file2.md", "# t\n")]);
+        let (texts, renamed) = run(&tv, "file1.md", Position::new(2, 4), "aaa");
+        assert_eq!(renamed, Some(tv.path("aaa.md")));
+        assert_eq!(texts, vec!["[[aaa]]"]);
+    }
+
+    #[test]
+    fn rename_on_heading_link_renames_heading() {
+        let tv = TestVault::new(&[
+            ("foo.md", "# foo\n\n## bar\n"),
+            ("note.md", "See [[foo#bar]].\n"),
+        ]);
+        let (texts, renamed) = run(&tv, "note.md", Position::new(0, 11), "baz");
+        assert!(renamed.is_none());
+        assert_eq!(texts, vec!["[[foo#baz]]", "## baz"]);
+    }
+
+    #[test]
+    fn rename_into_subfolder_links_by_vault_path() {
+        let tv = TestVault::new(&[
+            ("dir1/note.md", "# Note\n"),
+            ("ref.md", "[[dir1/note.md]] [n](dir1/note.md)\n"),
+        ]);
+        let (mut texts, renamed) = run(&tv, "dir1/note.md", Position::new(1, 0), "subdir/note");
+        assert_eq!(renamed, Some(tv.path("dir1/subdir/note.md")));
+        texts.sort();
+        assert_eq!(
+            texts,
+            vec!["[[dir1/subdir/note]]", "[n](dir1/subdir/note.md)"]
+        );
+    }
+
+    #[test]
+    fn rename_keeps_md_link_folder_extension_and_encoding() {
+        let tv = TestVault::new(&[
+            ("\u{1F300} General/Lorem Ipsum.md", "# Lorem\n"),
+            (
+                "Index.md",
+                "[L](./%F0%9F%8C%80%20General/Lorem%20Ipsum.md)\n",
+            ),
+        ]);
+        let (texts, _) = run(
+            &tv,
+            "\u{1F300} General/Lorem Ipsum.md",
+            Position::new(1, 0),
+            "Hello World",
+        );
+        assert_eq!(
+            texts,
+            vec!["[L](./%F0%9F%8C%80%20General/Hello%20World.md)"]
+        );
     }
 }

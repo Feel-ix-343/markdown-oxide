@@ -7,8 +7,6 @@
 //! follows them.
 use std::path::{Path, PathBuf};
 
-use once_cell::sync::Lazy;
-use regex::Regex;
 use tower_lsp::lsp_types::{
     CodeAction, CodeActionOrCommand, Command, CreateFile, CreateFileOptions,
     DocumentChangeOperation, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier,
@@ -18,6 +16,7 @@ use tower_lsp::lsp_types::{
 use super::Ctx;
 use crate::config::Settings;
 use crate::model::RefKind;
+use crate::parse::has_non_markdown_extension;
 
 /// Server command that creates a note and opens it in the editor (main #618, #491).
 /// Arguments: `[uri, edit]`. The server applies `edit` with `workspace/applyEdit` and, once
@@ -86,15 +85,6 @@ pub(crate) fn note_path_with_md_extension(path: &Path) -> PathBuf {
         return path.to_path_buf();
     }
     path.with_file_name(format!("{file_name}.md"))
-}
-
-/// Links ending in a known non-markdown extension (attachments), same list as `main`.
-pub(crate) fn has_non_markdown_extension(path: &str) -> bool {
-    static NON_MD_EXT_RE: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|html?|css|js|ts|jsx|tsx|py|rb|rs|go|java|c|cpp|h|hpp|cs|php|sh|bash|zsh|bat|ps1|json|xml|ya?ml|toml|ini|cfg|conf|log|sql|db|sqlite)$")
-            .expect("static regex")
-    });
-    NON_MD_EXT_RE.is_match(path)
 }
 
 /// Path of the note a code action creates for an unresolved link. None for attachment links

@@ -284,7 +284,9 @@ fn load_path(
     path: &Path,
 ) -> Vec<(PathBuf, ParsedDoc, SystemTime)> {
     let paths: Vec<PathBuf> = if path.is_dir() {
+        // Symlinked folders are followed like the startup walk (#522).
         walkdir::WalkDir::new(path)
+            .follow_links(true)
             .into_iter()
             .flatten()
             .filter(|e| e.file_type().is_file())

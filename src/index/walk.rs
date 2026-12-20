@@ -28,7 +28,8 @@ pub fn discover(root: &Path, settings: &Settings) -> Vec<PathBuf> {
 /// `discover` with an explicit excluded-folder list.
 pub fn discover_with(root: &Path, excluded_folders: &[String]) -> Vec<PathBuf> {
     if root.is_dir() {
-        let out = walk_dir(root, excluded_folders);
+        let real = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+        let out = walk_dir(root, excluded_folders, &Ancestors::Root(&real));
         debug_assert!(out.is_sorted());
         out
     } else {
@@ -38,24 +39,65 @@ pub fn discover_with(root: &Path, excluded_folders: &[String]) -> Vec<PathBuf> {
     }
 }
 
+/// Real (canonical) paths of the directories being walked, innermost first: a symlinked
+/// directory whose target is one of them would loop and is skipped (as `walkdir` reports a
+/// loop with `follow_links`).
+enum Ancestors<'a> {
+    Root(&'a Path),
+    Dir(&'a Path, &'a Ancestors<'a>),
+}
+
+impl Ancestors<'_> {
+    fn real(&self) -> &Path {
+        match self {
+            Ancestors::Root(p) | Ancestors::Dir(p, _) => p,
+        }
+    }
+
+    fn contains(&self, real: &Path) -> bool {
+        match self {
+            Ancestors::Root(p) => *p == real,
+            Ancestors::Dir(p, up) => *p == real || up.contains(real),
+        }
+    }
+}
+
 /// Parallel directory walk (one rayon task per directory), same rules as
-/// [`discover_walkdir`]: symlinks are not followed below the root, and an entry whose type
-/// cannot be read is skipped.
+/// [`discover_walkdir`]: symlinks are followed like main does since #522 (a symlinked
+/// directory is walked unless it points back at a directory being walked; a broken link is
+/// skipped), and an entry whose type cannot be read is skipped.
 ///
 /// The result is already in `Path` order (sorting 50k `PathBuf`s, compared component by
 /// component, took longer than the walk): every directory's entries are sorted by name, and a
 /// subdirectory's files take that directory's place. All paths are `dir.join(name)` with
 /// plain names, so this is exactly the component-wise order.
-fn walk_dir(dir: &Path, excluded_folders: &[String]) -> Vec<PathBuf> {
+fn walk_dir(dir: &Path, excluded_folders: &[String], up: &Ancestors) -> Vec<PathBuf> {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
-    // (name, is_dir)
-    let mut entries: Vec<(std::ffi::OsString, bool)> = Vec::new();
+    // (name, is_dir, real path of a symlinked directory)
+    let mut entries: Vec<(std::ffi::OsString, bool, Option<PathBuf>)> = Vec::new();
     for e in rd.flatten() {
-        let Ok(ft) = e.file_type() else {
+        let Ok(mut ft) = e.file_type() else {
             continue;
         };
+        let mut link_target = None;
+        if ft.is_symlink() {
+            // Follow the link (#522); a broken link is skipped.
+            let Ok(meta) = std::fs::metadata(e.path()) else {
+                continue;
+            };
+            ft = meta.file_type();
+            if ft.is_dir() {
+                let Ok(real) = std::fs::canonicalize(e.path()) else {
+                    continue;
+                };
+                if up.contains(&real) {
+                    continue;
+                }
+                link_target = Some(real);
+            }
+        }
         let name = e.file_name();
         if let Some(n) = name.to_str() {
             if ft.is_dir() && excluded_folders.iter().any(|x| x == n) {
@@ -66,20 +108,27 @@ fn walk_dir(dir: &Path, excluded_folders: &[String]) -> Vec<PathBuf> {
             }
         }
         if ft.is_dir() {
-            entries.push((name, true));
+            entries.push((name, true, link_target));
         } else if Path::new(&name).extension().and_then(|x| x.to_str()) == Some("md") {
-            entries.push((name, false));
+            entries.push((name, false, None));
         }
     }
     entries.sort_unstable();
     let mut subs: Vec<Vec<PathBuf>> = entries
         .par_iter()
         .filter(|e| e.1)
-        .map(|(name, _)| walk_dir(&dir.join(name), excluded_folders))
+        .map(|(name, _, link_target)| {
+            let real = link_target.clone().unwrap_or_else(|| up.real().join(name));
+            walk_dir(
+                &dir.join(name),
+                excluded_folders,
+                &Ancestors::Dir(&real, up),
+            )
+        })
         .collect::<Vec<_>>();
     let mut out = Vec::with_capacity(entries.len() + subs.iter().map(|s| s.len()).sum::<usize>());
     let mut subs = subs.drain(..);
-    for (name, is_dir) in entries {
+    for (name, is_dir, _) in entries {
         if is_dir {
             out.extend(subs.next().expect("one walk per directory"));
         } else {
@@ -92,7 +141,10 @@ fn walk_dir(dir: &Path, excluded_folders: &[String]) -> Vec<PathBuf> {
 /// Serial `walkdir` discovery (the reference rules; used when `root` is not a directory).
 /// Unsorted.
 fn discover_walkdir(root: &Path, excluded_folders: &[String]) -> Vec<PathBuf> {
+    // Follow symlinked folders (#522); walkdir reports symlink loops (and broken links) as
+    // errors, which `flatten` skips.
     walkdir::WalkDir::new(root)
+        .follow_links(true)
         .into_iter()
         .filter_entry(|e| {
             if e.path() == root {

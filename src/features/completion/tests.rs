@@ -136,7 +136,7 @@ fn wikilink_file_completion() {
         .expect("file item");
     assert_eq!(item.kind, Some(CompletionItemKind::FILE));
     // `[[` at 4..6, cursor 10; range 6..min(len-1, 12) = 6..10 (line "see [[othe\n" has 11 chars)
-    assert_eq!(edit(item), (6, 10, "other]]${2:}"));
+    assert_eq!(edit(item), (6, 10, "other]]$0"));
     assert_eq!(item.filter_text.as_deref(), Some("other"));
     assert_eq!(best(&items).label, "other");
     assert!(items.len() <= 20);
@@ -175,7 +175,7 @@ fn wikilink_alias() {
         item.label_details.as_ref().unwrap().description.as_deref(),
         Some("Alias: person")
     );
-    assert_eq!(edit(item).2, "person|${1:Nickname}]]${2:}");
+    assert_eq!(edit(item).2, "person|${1:Nickname}]]$0");
 }
 
 #[test]
@@ -247,7 +247,7 @@ fn markdown_link_spaces_and_closing_paren() {
 
 #[test]
 fn daily_notes_relative() {
-    let today = chrono::Local::now().date_naive();
+    let today = crate::daily::today();
     let name = today.format("%Y-%m-%d").to_string();
     let items = complete(&[("a.md", "[[toda|\n")], "a.md");
     let item = items
@@ -255,7 +255,7 @@ fn daily_notes_relative() {
         .find(|i| i.label == format!("today: {name}"))
         .expect("today");
     assert_eq!(item.kind, Some(CompletionItemKind::EVENT));
-    assert_eq!(edit(item).2, format!("{name}]]${{2:}}"));
+    assert_eq!(edit(item).2, format!("{name}]]$0"));
     let all = complete(&[("a.md", "[[ay|\n")], "a.md");
     assert!(labels(&all).iter().any(|l| l.starts_with("yesterday: ")));
 }
@@ -279,7 +279,7 @@ fn unindexed_block_completion() {
     assert_eq!(cmd.command, "apply_edits");
     let (_, _, text) = edit(fox);
     assert!(
-        text.starts_with("b#^") && text.ends_with("|${1:quick}]]${2:}"),
+        text.starts_with("b#^") && text.ends_with("|${1:quick}]]$0"),
         "{text}"
     );
     let id = &text[3..8];
@@ -388,7 +388,7 @@ fn caches_follow_edits() {
     use crate::features::Ctx;
 
     let day = |d: i64| {
-        (chrono::Local::now().date_naive() + chrono::Duration::days(d))
+        (crate::daily::today() + chrono::Duration::days(d))
             .format("%Y-%m-%d")
             .to_string()
     };

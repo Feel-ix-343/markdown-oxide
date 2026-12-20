@@ -168,7 +168,6 @@ pub fn run_config(root_dir: &Path) -> Result<()> {
 mod tests {
     use super::*;
     use crate::daily::parse_relative_directive;
-    use chrono::offset::Local;
     use chrono::{Days, NaiveDate};
 
     #[test]
@@ -184,13 +183,13 @@ mod tests {
 
     #[test]
     fn test_resolve_date_today() {
-        let today = Local::now().date_naive();
+        let today = crate::daily::today();
         assert_eq!(resolve_date("today").unwrap(), today);
     }
 
     #[test]
     fn test_resolve_date_relative() {
-        let today = Local::now().date_naive();
+        let today = crate::daily::today();
         let tomorrow = today.checked_add_days(Days::new(1)).unwrap();
         let yesterday = today.checked_sub_days(Days::new(1)).unwrap();
 
