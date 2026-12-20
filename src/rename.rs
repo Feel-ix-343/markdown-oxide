@@ -7,7 +7,8 @@ use tower_lsp::lsp_types::{
 };
 
 use crate::vault::{
-    note_path_with_md_extension, strip_md_extension, Reference, Referenceable, Vault,
+    has_md_extension, note_path_with_md_extension, strip_md_extension, Reference, Referenceable,
+    Vault,
 };
 
 pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<WorkspaceEdit> {
@@ -257,7 +258,7 @@ fn rewrite_markdown_link(
         Some((file, infile)) => (file, Some(infile)),
         None => (dest.as_str(), None),
     };
-    let ext = if file.len() >= 3 && file[file.len() - 3..].eq_ignore_ascii_case(".md") {
+    let ext = if has_md_extension(file) {
         &file[file.len() - 3..]
     } else {
         ""

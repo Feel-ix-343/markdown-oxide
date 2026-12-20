@@ -8,3 +8,6 @@ mod completion;
 
 #[path = "e2e/code_actions.rs"]
 mod code_actions;
+
+#[path = "e2e/unicode_names.rs"]
+mod unicode_names;

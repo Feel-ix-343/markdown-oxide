@@ -1855,8 +1855,14 @@ pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
 }
 
 /// Returns true when `name` ends in a real `.md` extension (case-insensitive).
-fn has_md_extension(name: &str) -> bool {
-    name.len() >= 3 && name[name.len() - 3..].eq_ignore_ascii_case(".md")
+///
+/// Compares bytes, not a `&str` slice: the last three bytes of a name can start
+/// inside a multi-byte character (`東京a`, `Reise 😀`), where slicing the `str`
+/// panics. When this returns true the suffix is ASCII, so `name.len() - 3` is a
+/// char boundary and callers may slice there.
+pub(crate) fn has_md_extension(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    bytes.len() >= 3 && bytes[bytes.len() - 3..].eq_ignore_ascii_case(b".md")
 }
 
 /// Strips a trailing `.md` extension from a note name, leaving any other dots alone.
@@ -2316,6 +2322,36 @@ mod vault_tests {
         assert_eq!(strip("a.b.c"), "a.b.c");
         assert_eq!(strip("image.png"), "image.png");
         assert_eq!(strip(".md"), "");
+    }
+
+    /// Names whose last three bytes start inside a multi-byte character used to
+    /// panic with "start byte index N is not a char boundary".
+    #[test]
+    fn md_extension_checks_multibyte_names() {
+        use super::note_path_with_md_extension as md;
+        use super::strip_md_extension as strip;
+        let names = [
+            "東京a",           // last char ASCII after a 3-byte CJK char
+            "Reise 😀",        // 4-byte emoji (UTF-16 surrogate pair)
+            "😀",              // emoji alone, 4 bytes
+            "Ärger öé",        // 2-byte char after a 2-byte char
+            "Résumé\u{301}",   // combining acute after é
+            "e\u{301}\u{301}", // stacked combining marks
+            "日本",            // 3-byte boundary case
+            "é",               // shorter than ".md"
+        ];
+        for name in names {
+            assert_eq!(strip(name), name, "{name:?}");
+            assert_eq!(strip(&format!("{name}.md")), name, "{name:?}.md");
+            assert_eq!(strip(&format!("{name}.MD")), name, "{name:?}.MD");
+            assert_eq!(
+                md(Path::new(&format!("/v/{name}"))),
+                PathBuf::from(format!("/v/{name}.md")),
+                "{name:?}"
+            );
+        }
+        // A multi-byte char can never look like ".md".
+        assert_eq!(strip("x.mé"), "x.mé");
     }
 
     #[test]
