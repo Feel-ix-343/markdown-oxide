@@ -384,6 +384,23 @@ excluded_folders = []
 # Only parse the first N lines of each file for links, headings, tags, footnotes and block ids
 # 0 (the default) indexes every line, however long the file is
 max_indexed_lines = 0
+
+# Document formatting (textDocument/formatting and rangeFormatting).
+# The formatter only changes whitespace and line structure; it never rewrites
+# inline content, and passes frontmatter, code blocks, %%comments%%,
+# <!-- comments --> and $$math$$ through untouched, so Obsidian syntax is safe.
+# Set to false to stop advertising formatting to the editor.
+formatting = true
+# Remove trailing whitespace (a 2+ space hard line break is kept as two spaces)
+format_trim_trailing_whitespace = true
+# End the file with exactly one newline
+format_final_newline = true
+# Collapse runs of blank lines to at most this many (0 = don't collapse)
+format_max_blank_lines = 1
+# Surround `# headings` with blank lines
+format_heading_blank_lines = true
+# Normalise unordered list bullets: "keep", "-", "*" or "+"
+format_list_marker = "keep"
 ```
 
 ### Daily Note Format Config Option

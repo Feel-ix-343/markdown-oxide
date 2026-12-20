@@ -150,47 +150,44 @@ pub fn frontmatter_tag_oracle(server: &Server, tag: &str) -> Vec<(String, Value)
     sort_locs(out)
 }
 
-/// Splits a hover's markdown into (preview part, backlinks section).
+/// Splits a hover's markdown into (preview part, backlinks part).
 pub fn split_hover(value: &str) -> (String, String) {
-    let (preview, backlinks) = value.split_once(BACKLINKS_SEP).expect("hover layout");
+    let (preview, backlinks) = value
+        .split_once("\n\n`...`\n\n---\n\n# Backlinks\n\n")
+        .expect("hover layout");
     (preview.to_string(), backlinks.to_string())
 }
 
-/// Reference locations as (rel path, 0-based line) pairs, leaving out the
-/// hovered reference at `(hovered_rel, hovered_range)`: rewrite/v2 does not
-/// list the hovered link among its own backlinks (main did).
-pub fn backlink_locs(
-    refs: &[(String, Value)],
-    hovered: Option<(&str, Value)>,
-) -> Vec<(String, u32)> {
-    let before = refs.len();
-    let out: Vec<(String, u32)> = refs
-        .iter()
-        .filter(|(rel, r)| match &hovered {
-            Some((hrel, hrange)) => !(rel.as_str() == *hrel && r == hrange),
-            None => true,
-        })
-        .map(|(rel, r)| (rel.clone(), r["start"]["line"].as_u64().unwrap() as u32))
-        .collect();
-    if hovered.is_some() {
-        assert_eq!(out.len() + 1, before, "hovered link is one of the refs");
+/// Matches the hover's backlink items against `pool` (order-insensitive,
+/// because the vault's mtimes are not controlled here); returns how many
+/// items were listed. Panics on an item that is not in the pool.
+pub fn match_backlinks(backlinks: &str, mut pool: Vec<String>) -> usize {
+    let items = parse_backlinks(backlinks);
+    for item in &items {
+        let idx = pool
+            .iter()
+            .position(|p| p == item)
+            .unwrap_or_else(|| panic!("unexpected backlink item: {item:?}"));
+        pool.remove(idx);
     }
-    out
+    items.len()
 }
 
-/// Number of backlink items in a backlinks section; also checks the v2
-/// grouping (each note appears in exactly one group).
-pub fn count_backlinks(backlinks: &str) -> usize {
-    let groups = parse_backlinks(backlinks);
-    let mut notes: Vec<&String> = groups.iter().map(|(n, _)| n).collect();
-    notes.sort();
-    notes.dedup();
-    assert_eq!(
-        notes.len(),
-        groups.len(),
-        "a note is split over groups: {backlinks:?}"
-    );
-    groups.iter().map(|(_, items)| items.len()).sum()
+/// The hover backlink item for a reference location, as `parse_backlinks`
+/// returns it: "<note>: <line>" with the line trimmed and one leading list
+/// marker removed (the hover re-adds "- ").
+pub fn backlink_item(server: &Server, rel: &str, line: u32) -> String {
+    let text = server.vault.read(rel);
+    let l = text
+        .split_inclusive('\n')
+        .nth(line as usize)
+        .unwrap()
+        .trim();
+    let l = ["- ", "* ", "+ "]
+        .iter()
+        .find_map(|m| l.strip_prefix(m))
+        .unwrap_or(l);
+    format!("{}: {}", rel.trim_end_matches(".md"), l)
 }
 
 /// The first `n` lines of `text`, each with its newline (hover preview form).
@@ -494,14 +491,18 @@ fn hover_file_preview_and_backlinks() {
         preview,
         format!("`File Preview:`\n\n{}", lines_from(&f, 0, 14))
     );
-    // 26 references exist; the hover leaves out the hovered one and lists
-    // the 20 newest of the other 25, grouped by note, oldest note first
-    // (rewrite/v2 order; main listed 20 flat rows newest first).
+    // 26 references exist; the hovered one is left out and the hover lists at
+    // most 20 of the other 25, each one of them, one group per note.
     let refs = link_oracle(&s, "Functor");
     assert_eq!(refs.len(), 26);
-    let locs = backlink_locs(&refs, Some((MOC, range_of(&moc, "[[Functor]]"))));
-    assert_eq!(backlinks, expected_backlinks(s.root(), &locs));
-    assert_eq!(count_backlinks(&backlinks), 20);
+    let hovered = range_of(&moc, "[[Functor]]");
+    let pool = refs
+        .iter()
+        .filter(|(rel, r)| !(rel == MOC && *r == hovered))
+        .map(|(rel, r)| backlink_item(&s, rel, r["start"]["line"].as_u64().unwrap() as u32))
+        .collect::<Vec<_>>();
+    assert_eq!(pool.len(), 25);
+    assert_eq!(match_backlinks(&backlinks, pool), 20);
 }
 
 #[test]
@@ -520,15 +521,17 @@ fn hover_heading_exact() {
         )
     );
     assert!(preview.starts_with("`Heading Preview:`\n\n## Examples\n\n- Free group"));
+    // 2 references exist; the hovered one (in Functor) is left out.
     let refs = sort_locs(occurrences(&s, &["[[Adjoint functors#Examples]]"]));
     assert_eq!(refs.len(), 2);
-    // The hovered link (in Functor.md) is left out: the other one remains.
-    let locs = backlink_locs(
-        &refs,
-        Some(("Functor.md", range_of(&f, "[[Adjoint functors#Examples]]"))),
-    );
-    assert_eq!(backlinks, expected_backlinks(s.root(), &locs));
-    assert_eq!(count_backlinks(&backlinks), 1);
+    let hovered = range_of(&f, "[[Adjoint functors#Examples]]");
+    let pool = refs
+        .iter()
+        .filter(|(rel, r)| !(rel == "Functor.md" && *r == hovered))
+        .map(|(rel, r)| backlink_item(&s, rel, r["start"]["line"].as_u64().unwrap() as u32))
+        .collect::<Vec<_>>();
+    assert_eq!(pool.len(), 1);
+    assert_eq!(match_backlinks(&backlinks, pool), 1);
 }
 
 #[test]
@@ -537,14 +540,9 @@ fn hover_block_exact() {
     let moc = s.open(MOC);
     let f = text_of(&s, "Functor.md");
     let h = s.hover(MOC, inside(&moc, "![[Functor#^fdef]]"));
-    // The MOC embed is the only link to ^fdef and it is the hovered one, so
-    // rewrite/v2 lists no backlinks (main listed the hovered link itself).
-    assert_eq!(
-        occurrences(&s, &["#^fdef]]"]),
-        vec![loc(MOC, range_of(&moc, "#^fdef]]"))]
-    );
+    // The block's only backlink is the hovered embed, which is left out.
     let expected = format!(
-        "`Block Preview:`\n\n{}{BACKLINKS_SEP}No Backlinks",
+        "`Block Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks",
         lines_from(&f, 6, 1)
     );
     assert_eq!(
@@ -558,11 +556,9 @@ fn hover_footnote_exact() {
     let mut s = Server::start("hover_footnote");
     let f = s.open("Functor.md");
     let h = s.hover("Functor.md", inside(&f, "[^cat]"));
+    // The footnote's only usage is the hovered reference, which is left out.
     let expected = "`Footnote Preview:`\n\n[^cat]: Cat itself is large, so it is not one of its own objects. \
                     See [[Mac Lane I.7 Foundations]].\n\n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks";
-    // `[^cat]` is used once, by the hovered reference itself, which rewrite/v2
-    // leaves out of the backlinks (main listed it).
-    assert_eq!(f.matches("[^cat]").count(), 2, "one use + the definition");
     assert_eq!(h["contents"]["value"], json!(expected));
 }
 

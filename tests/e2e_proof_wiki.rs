@@ -1,4 +1,4 @@
-//! End-to-end proof tests: wiki (see tests/e2e/README.md).
+//! End-to-end proof tests: wiki.
 #[path = "e2e/harness.rs"]
 mod harness;
 #[path = "e2e/proof_wiki.rs"]

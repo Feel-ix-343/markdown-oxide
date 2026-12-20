@@ -633,13 +633,15 @@ fn a8_documentation_previews_target_and_backlinks() {
             .unwrap()
             .to_string()
     };
-    // Backlinks (rewrite/v2 format): grouped by note, notes oldest first,
-    // lines in file order (main: flat "- `<note>`: `<line>\n`" rows, newest
-    // first, last line first within a note). All are from Ranger log here.
-    let bl = |lines: &[&str]| backlink_groups(&[("Ranger log", lines.to_vec())]);
+    // Backlinks: one "### <note>" group per note, lines in file order (here
+    // all from Ranger log).
+    let bl = |lines: &[&str]| {
+        let items: Vec<String> = lines.iter().map(|l| format!("- {l}")).collect();
+        format!("### Ranger log\n\n{}", items.join("\n"))
+    };
     let saw = "Saw three animals, see [[Quokka field guide]].";
     let ate = "They ate, as in [[Quokka field guide#Diet]].";
-    let todo = bl(&["Todo: start a [[Quokka census]]."]);
+    let todo = "Todo: start a [[Quokka census]].";
     let open = "Open question: [[Quokka field guide#Predators]].";
 
     let file_doc = format!(
@@ -673,7 +675,7 @@ fn a8_documentation_previews_target_and_backlinks() {
     );
     assert_eq!(
         doc("Quokka census"),
-        format!("No Preview{BACKLINKS_HEAD}{todo}")
+        format!("No Preview{BACKLINKS_HEAD}{}", bl(&[todo]))
     );
     assert_eq!(
         doc("Quokka field guide#Predators"),

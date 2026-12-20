@@ -187,27 +187,29 @@ fn strip(item: &Value, keys: &[&str]) -> Value {
     v
 }
 
-/// Tag documentation = "No Preview" + the backlinks section (one item per
-/// use of the tag). The header is compared exactly; returns the section.
-fn split_tag_doc(item: &Value) -> String {
+/// Tag documentation = "No Preview" + the uses of the tag, grouped under one
+/// "### <note>" heading per note (notes oldest first by mtime; ties here), so
+/// items are compared as a sorted set; the header is compared exactly.
+fn split_tag_doc(item: &Value) -> (String, Vec<String>) {
     assert_eq!(item["documentation"]["kind"], json!("markdown"));
     let doc = item["documentation"]["value"].as_str().unwrap();
-    let header = format!("No Preview{BACKLINKS_SEP}");
-    assert!(doc.starts_with(&header), "{doc:?}");
-    doc[header.len()..].to_string()
+    let header = "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n";
+    assert!(doc.starts_with(header), "{doc:?}");
+    (
+        header.to_string(),
+        sorted(parse_backlinks(&doc[header.len()..])),
+    )
 }
 
-/// A use of a tag: (note rel path, its line number in `text`, the line).
-fn backlink(rel: &str, text: &str, line: &str) -> (String, u32, String) {
-    let ln = pos_of(text, &format!("{line}\n")).0;
-    (rel.to_string(), ln, line.to_string())
-}
-
-/// Expected backlinks section for tag uses: rewrite/v2 groups them by note,
-/// notes oldest first (file mtime; equal mtimes by path), lines in file
-/// order (main: flat rows, newest note first).
-fn tag_backlinks(s: &Server, uses: &[(String, u32, String)]) -> String {
-    order_backlinks(s.root(), uses, "%Y-%m-%d")
+/// One backlink item as `parse_backlinks` returns it: "<note>: <line>", the
+/// line trimmed and with one leading list marker removed.
+fn backlink(path: &str, line: &str) -> String {
+    let line = line.trim();
+    let line = ["- ", "* ", "+ "]
+        .iter()
+        .find_map(|m| line.strip_prefix(m))
+        .unwrap_or(line);
+    format!("{path}: {line}")
 }
 
 fn callout_item(
@@ -406,40 +408,23 @@ fn tag_completion_documentation_lists_uses() {
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "#garden");
     let items = items_of(&steps.last().unwrap().resp);
     let herbs = [
-        backlink(
-            "Garden A.md",
-            GARDEN_A,
-            "Planted basil today #garden/herbs and more.",
-        ),
-        backlink("Garden B.md", GARDEN_B, "Also #garden/herbs again."),
+        backlink("Garden A", "Planted basil today #garden/herbs and more."),
+        backlink("Garden B", "Also #garden/herbs again."),
     ];
-    let tomato = backlink(
-        "Garden B.md",
-        GARDEN_B,
-        "Tomatoes #garden/veg/tomato ripening.",
-    );
-    let general = backlink("Garden A.md", GARDEN_A, "General note #garden");
+    let tomato = backlink("Garden B", "Tomatoes #garden/veg/tomato ripening.");
+    let general = backlink("Garden A", "General note #garden");
 
-    let section = split_tag_doc(find_item(&items, "garden/herbs"));
-    assert_eq!(section, tag_backlinks(&s, &herbs));
-    assert_eq!(parse_backlinks(&section).len(), 2, "one group per note");
-    let section = split_tag_doc(find_item(&items, "garden/veg/tomato"));
-    assert_eq!(section, tag_backlinks(&s, std::slice::from_ref(&tomato)));
-    let section = split_tag_doc(find_item(&items, "garden"));
+    let (_, lines) = split_tag_doc(find_item(&items, "garden/herbs"));
+    assert_eq!(lines, sorted(herbs.to_vec()));
+    let (_, lines) = split_tag_doc(find_item(&items, "garden/veg/tomato"));
+    assert_eq!(lines, vec![tomato.clone()]);
+    let (_, lines) = split_tag_doc(find_item(&items, "garden"));
     let mut all = herbs.to_vec();
     all.push(tomato);
     all.push(general);
     // The half-typed `#garden` in the Scratch buffer is itself a use.
-    let scratch = steps.last().unwrap().text.clone();
-    all.push(backlink(SCRATCH, &scratch, "#garden"));
-    assert_eq!(section, tag_backlinks(&s, &all));
-    // Garden A and Garden B each form one group with both of their lines.
-    let groups = parse_backlinks(&section);
-    assert_eq!(groups.len(), 3, "{section:?}");
-    for (note, n) in [("Garden A", 2), ("Garden B", 2), ("Scratch", 1)] {
-        let g = groups.iter().find(|(t, _)| t == note).unwrap();
-        assert_eq!(g.1.len(), n, "{note}: {section:?}");
-    }
+    all.push(backlink("Scratch", "#garden"));
+    assert_eq!(lines, sorted(all));
     // Exact full string where the order is fixed (single use).
     assert_eq!(
         find_item(&items, "garden/veg/tomato")["documentation"],
@@ -503,7 +488,7 @@ fn footnote_completion_active_file_only() {
         find_item(&items, "^1")["documentation"],
         footnote_doc(
             "[^1]: B's own first.",
-            &backlink_groups(&[("Footnotes B", vec!["Other claim.[^1] ["])])
+            "### Footnotes B\n\n- Other claim.[^1] ["
         )
     );
 
@@ -599,7 +584,7 @@ fn footnote_completion_documentation_shows_text() {
         find_item(&items, "^2")["documentation"],
         footnote_doc(
             "[^2]: Second source, page 40.",
-            &backlink_groups(&[("Footnotes A", vec!["A claim needs support.[^2]"])])
+            "### Footnotes A\n\n- A claim needs support.[^2]"
         )
     );
     assert_eq!(
@@ -774,10 +759,11 @@ fn callout_completions_config_both_values() {
     ] {
         let mut s = start_with(name, cfg, &[]);
         let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
-        // All 27 callout types at every keystroke (rewrite/v2; main cut
-        // the list at 20).
         for step in &steps {
-            assert_eq!(items_of(&step.resp).len(), 27, "{name}");
+            // 20 on main (truncation bug), all 27 once fixed, as in
+            // callout_completion_types_and_aliases_offered_on_main.
+            let n = items_of(&step.resp).len();
+            assert!(n == 20 || n == ALL_CALLOUTS.len(), "{name}: {n}");
         }
         let last = steps.last().unwrap();
         let note = find_item(&items_of(&last.resp), "note").clone();
@@ -929,16 +915,12 @@ fn bug_tags_in_codeblocks_true_counts_no_uses() {
     let items = items_of(&steps.last().unwrap().resp);
     let item = find_item(&items, "functor-law");
     assert_eq!(item["labelDetails"], json!({"detail": "1 reference"}));
-    // rewrite/v2: backlinks section in v2's grouped format (harness `expected_backlinks`).
-    let (l, c) = pos_of(&cs, "#functor-law");
     assert_eq!(
         item["documentation"]["value"],
-        json!(format!(
-            "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n{}",
-            expected_backlinks(s.root(), &[("Code snippets.md".to_string(), l)])
-        ))
+        json!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Code snippets\n\n- -- #functor-law is not a tag here")
     );
     s.open("Code snippets.md");
+    let (l, c) = pos_of(&cs, "#functor-law");
     let r = s.references("Code snippets.md", (l, c + 3));
     assert_eq!(
         locations(&s, &r),

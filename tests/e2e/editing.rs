@@ -298,26 +298,24 @@ fn backlinks_references_and_lens_follow_interactive_edits() {
         locations(&s, &lens["command"]["arguments"][0]["locations"]),
         vec![link]
     );
-    // Hover on the new link: rewrite/v2 leaves the hovered link out of the
-    // backlinks, and it is the only one, so "No Backlinks" (main listed
-    // "- `Scratch`: `See [[Reading list]]\n`"). The new link shows up as a
-    // backlink in the file completion documentation instead (no hovered link
-    // to exclude there).
+    // Hovering the new link: its only backlink is itself, which is left out.
     let h = s.hover("Scratch.md", (0, 8));
     let preview = format!(
-        "`File Preview:`\n\n{}",
+        "`File Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\n",
         crate::navigation::lines_from(&target, 0, 14)
     );
-    let expected = format!("{preview}{BACKLINKS_SEP}No Backlinks");
-    assert_eq!(h["contents"]["value"], json!(expected));
-    let items = s.completion("Scratch.md", (0, 18));
     assert_eq!(
-        find_item(&items, "Reading list")["documentation"]["value"],
-        json!(format!(
-            "{preview}{BACKLINKS_SEP}{}",
-            backlink_groups(&[("Scratch", vec!["See [[Reading list]]"])])
-        ))
+        h["contents"]["value"],
+        json!(format!("{preview}No Backlinks"))
     );
+    // Hovering the same target from a second note lists the typed link.
+    s.open_with("Scratch two.md", "Also [[Reading list]]\n");
+    let h = s.hover("Scratch two.md", (0, 9));
+    assert_eq!(
+        h["contents"]["value"],
+        json!(format!("{preview}### Scratch\n\n- See [[Reading list]]"))
+    );
+    s.change("Scratch two.md", "Also \n");
 
     // Delete the link again, one backspace at a time.
     let mut t = text.clone();

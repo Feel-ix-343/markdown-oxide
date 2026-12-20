@@ -1217,148 +1217,25 @@ pub fn today() -> chrono::NaiveDate {
     chrono::Local::now().date_naive()
 }
 
-// ---------------------------------------------------------------------------
-// Backlinks section (hover contents and completion documentation)
-// ---------------------------------------------------------------------------
-//
-// rewrite/v2 changed this section on purpose (REWRITE.md "Behaviour
-// differences", Hover): backlinks are grouped by note, notes oldest first
-// (daily-note date from the file name when it parses with the daily format,
-// else the file mtime), lines in file order, at most the 20 newest lines.
-// Each line is the source line trimmed, a leading list marker (`- `, `* `,
-// `+ `) stripped, rendered as `- {line}`; each group is
-// `### {note rel path without .md}\n\n{items}`, groups joined by a blank line.
-// Hover on a reference leaves the hovered link out. `main` printed flat
-// "- `note`: `line\n`" rows, newest note first, including the hovered link.
-
-/// Separator between the preview and the backlinks section.
-pub const BACKLINKS_SEP: &str = "\n\n`...`\n\n---\n\n# Backlinks\n\n";
-
-/// Maximum number of backlink lines the server shows.
-pub const MAX_BACKLINKS: usize = 20;
-
-/// One backlink item as v2 renders it from a source line (newline optional).
-pub fn backlink_line(line: &str) -> String {
-    let line = line.trim();
-    let line = ["- ", "* ", "+ "]
-        .iter()
-        .find_map(|m| line.strip_prefix(m))
-        .unwrap_or(line);
-    format!("- {line}")
-}
-
-/// The backlinks section for groups already in display order: each group is
-/// (note rel path without `.md`, its source lines in file order). Empty:
-/// "No Backlinks".
-pub fn backlink_groups<N: AsRef<str>, L: AsRef<str>>(groups: &[(N, Vec<L>)]) -> String {
-    if groups.is_empty() {
-        return "No Backlinks".to_string();
-    }
-    groups
-        .iter()
-        .map(|(note, lines)| {
-            assert!(!lines.is_empty(), "empty backlink group {}", note.as_ref());
-            let items: Vec<String> = lines.iter().map(|l| backlink_line(l.as_ref())).collect();
-            format!("### {}\n\n{}", note.as_ref(), items.join("\n"))
-        })
-        .collect::<Vec<_>>()
-        .join("\n\n")
-}
-
-/// Parse a backlinks section back into (note, items) groups; items keep their
-/// `- ` prefix. "No Backlinks" gives no groups. Panics on any other layout.
-pub fn parse_backlinks(section: &str) -> Vec<(String, Vec<String>)> {
-    if section == "No Backlinks" {
-        return vec![];
-    }
-    section
-        .split("\n\n### ")
-        .enumerate()
-        .map(|(i, group)| {
-            let group = if i == 0 {
-                group
-                    .strip_prefix("### ")
-                    .unwrap_or_else(|| panic!("backlinks section layout: {section:?}"))
-            } else {
-                group
-            };
-            let (note, items) = group
-                .split_once("\n\n")
-                .unwrap_or_else(|| panic!("backlink group layout: {group:?}"));
-            let items: Vec<String> = items.split('\n').map(str::to_string).collect();
-            for item in &items {
-                assert!(item.starts_with("- "), "backlink item layout: {item:?}");
-            }
-            (note.to_string(), items)
-        })
-        .collect()
-}
-
-/// Age key of a note as v2 orders backlinks: midnight UTC of the daily-note
-/// date in the file stem if it parses with `dailynote`, else the file's mtime
-/// on disk in seconds (a file not on disk counts as newest).
-pub fn note_age(root: &Path, rel: &str, dailynote: &str) -> i64 {
-    let stem = Path::new(rel).file_stem().unwrap().to_string_lossy();
-    if let Ok(date) = chrono::NaiveDate::parse_from_str(&stem, dailynote) {
-        return date.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp();
-    }
-    std::fs::metadata(root.join(rel))
-        .and_then(|m| m.modified())
-        .map(|t| {
-            t.duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_secs() as i64)
-                .unwrap_or(i64::MAX)
-        })
-        .unwrap_or(i64::MAX)
-}
-
-/// The expected backlinks section for references at `locs` (rel path with
-/// `.md`, 0-based line of the reference; one entry per reference, so two links
-/// on one line give two items), with the default daily format `%Y-%m-%d`:
-/// the 20 newest lines, notes oldest first, file order within a note. Line
-/// text is read from disk.
-pub fn expected_backlinks(root: &Path, locs: &[(String, u32)]) -> String {
-    expected_backlinks_with(root, locs, "%Y-%m-%d")
-}
-
-/// `expected_backlinks` with an explicit daily-note format.
-pub fn expected_backlinks_with(root: &Path, locs: &[(String, u32)], dailynote: &str) -> String {
-    let lines: Vec<(String, u32, String)> = locs
-        .iter()
-        .map(|(rel, line)| {
-            let text = std::fs::read_to_string(root.join(rel)).unwrap();
-            let l = text.split_inclusive('\n').nth(*line as usize).unwrap();
-            (rel.clone(), *line, l.to_string())
-        })
-        .collect();
-    order_backlinks(root, &lines, dailynote)
-}
-
-/// The backlinks section for explicit (rel path with `.md`, 0-based line,
-/// line text) entries, e.g. lines of unsaved buffers: ordered by note age
-/// (see `note_age`, mtime read from disk), then path, then line; the 20
-/// newest kept; grouped by note.
-pub fn order_backlinks(root: &Path, lines: &[(String, u32, String)], dailynote: &str) -> String {
-    let mut keyed: Vec<(i64, &str, u32, &str)> = lines
-        .iter()
-        .map(|(rel, line, text)| {
-            (
-                note_age(root, rel, dailynote),
-                rel.as_str(),
-                *line,
-                text.as_str(),
-            )
-        })
-        .collect();
-    keyed.sort();
-    let skip = keyed.len().saturating_sub(MAX_BACKLINKS);
-    let mut groups: Vec<(String, Vec<&str>)> = vec![];
-    for (_, rel, _, text) in keyed.into_iter().skip(skip) {
-        let note = rel.trim_end_matches(".md").to_string();
-        match groups.last_mut() {
-            Some((n, texts)) if *n == note => texts.push(text),
-            _ => groups.push((note, vec![text])),
+/// Parses the grouped backlinks part ("### <note>" then "- <line>" items,
+/// groups separated by a blank line) into "<note>: <line>" items. Panics if a
+/// note heading appears twice (each note must be one group).
+#[allow(dead_code)]
+pub fn parse_backlinks(backlinks: &str) -> Vec<String> {
+    let mut items = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for group in backlinks.split("\n\n### ") {
+        let group = group.strip_prefix("### ").unwrap_or(group);
+        let (note, lines) = group
+            .split_once("\n\n")
+            .unwrap_or_else(|| panic!("backlink group layout: {group:?}"));
+        assert!(seen.insert(note.to_string()), "note listed twice: {note}");
+        for line in lines.split('\n') {
+            let line = line
+                .strip_prefix("- ")
+                .unwrap_or_else(|| panic!("backlink item layout: {line:?}"));
+            items.push(format!("{note}: {line}"));
         }
     }
-    backlink_groups(&groups)
+    items
 }

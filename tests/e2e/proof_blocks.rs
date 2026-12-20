@@ -111,8 +111,7 @@ fn unindexed_doc(prev: &str, line: &str, next: Option<&str>) -> Value {
     json!({"kind": "markdown", "value": format!("{prev}\n**{line}**\n{next}")})
 }
 
-/// Indexed-block preview (`preview_referenceable`); `backlinks` is the
-/// backlinks section (rewrite/v2 grouped format, see `backlink_groups`).
+/// Indexed-block preview (`preview_referenceable`).
 fn indexed_doc(line: &str, backlinks: &str) -> Value {
     json!({
         "kind": "markdown",
@@ -324,10 +323,7 @@ fn c2_unindexed_block_inserts_link_and_appends_id_to_source_on_disk() {
     );
     assert_eq!(
         again["documentation"],
-        indexed_doc(
-            &indexed_label,
-            &backlink_groups(&[("Scratch", vec![link.as_str()])])
-        )
+        indexed_doc(&indexed_label, &format!("### Scratch\n\n- {link}"))
     );
 }
 
@@ -368,7 +364,7 @@ fn c3_indexed_block_completes_to_existing_id_without_modifying_source() {
             "label": FDEF,
             "kind": 18,
             "labelDetails": {"detail": "Indexed Block"},
-            "documentation": indexed_doc(FDEF, &backlink_groups(&[("MOCs/Category theory MOC", vec!["![[Functor#^fdef]]"])])),
+            "documentation": indexed_doc(FDEF, "### MOCs/Category theory MOC\n\n- ![[Functor#^fdef]]"),
             "textEdit": {"range": range(2, 2, 2, 32), "newText": "Functor#^fdef|${1:right notion of a map between}]]${2:}"},
             "filterText": " right notion of a map between",
             "insertTextFormat": 2,
