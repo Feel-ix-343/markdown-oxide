@@ -12,7 +12,8 @@
 pub mod bench;
 mod walk;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
+use std::hash::BuildHasher;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
@@ -21,6 +22,10 @@ use crate::config::Settings;
 use crate::model::{ParseOptions, ParsedDoc, RefKind};
 
 pub use walk::{discover, discover_with};
+
+/// Hash maps of the index: Fx hashing (non-cryptographic; keys are local vault data).
+pub(crate) type HashMap<K, V> = rustc_hash::FxHashMap<K, V>;
+pub(crate) type HashSet<K> = rustc_hash::FxHashSet<K>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FileId(pub u32);
@@ -75,12 +80,34 @@ pub struct Vault {
 /// Lowercase key of a link's file part, as stored in `link_refs`: for path links (`/`) the
 /// last segment after `%20`/`\ ` normalization, otherwise the whole file part.
 pub fn link_key(file_part: &str) -> String {
-    if file_part.contains('/') {
-        let norm = normalize_path_link(file_part);
-        let last = norm.rsplit('/').next().unwrap_or("");
-        last.to_lowercase()
+    let mut s = String::new();
+    push_link_key(&mut s, file_part);
+    s
+}
+
+/// Append [`link_key`]`(file_part)` to `out` (no allocation unless the key is non-ASCII or
+/// needs `%20` / `\ ` normalization).
+pub(crate) fn push_link_key(out: &mut String, file_part: &str) {
+    let norm;
+    let part = if file_part.contains('/') {
+        norm = normalize_path_link(file_part);
+        norm.rsplit('/').next().unwrap_or("")
     } else {
-        file_part.to_lowercase()
+        file_part
+    };
+    push_lowercase(out, part);
+}
+
+/// Append `s.to_lowercase()` to `out`.
+fn push_lowercase(out: &mut String, s: &str) {
+    if s.is_ascii() {
+        let start = out.len();
+        out.push_str(s);
+        // ASCII-only range, so this keeps `out` valid UTF-8.
+        out[start..].make_ascii_lowercase();
+    } else {
+        // Full Unicode rules (e.g. final sigma) need the whole string.
+        out.push_str(&s.to_lowercase());
     }
 }
 
@@ -131,9 +158,9 @@ struct UnresolvedCache {
     /// bulk build); until then mutations do no bookkeeping.
     built: bool,
     /// Groups whose text summary must be rebuilt from `link_refs`.
-    rescan: std::collections::HashSet<String>,
+    rescan: HashSet<String>,
     /// Groups whose texts' resolution status must be re-evaluated.
-    recheck: std::collections::HashSet<String>,
+    recheck: HashSet<String>,
     groups: HashMap<String, Group>,
 }
 
@@ -166,35 +193,80 @@ pub(crate) struct Contrib {
     linkref_texts: Vec<String>,
 }
 
-impl Contrib {
-    pub(crate) fn compute(path: &Path, rel: &str, doc: &ParsedDoc) -> Contrib {
-        let stem = file_stem(path);
-        let mut c = Contrib {
-            key: stem.to_lowercase(),
+/// The per-file (not per-posting) part of a [`Contrib`].
+#[derive(Debug, Default)]
+pub(crate) struct FileKeys {
+    key: String,
+    rel_lower: String,
+    odd_keys: Vec<String>,
+    linkref_texts: Vec<String>,
+}
+
+impl FileKeys {
+    pub(crate) fn compute(path: &Path, rel: &str, doc: &ParsedDoc) -> FileKeys {
+        let mut c = FileKeys {
+            key: file_stem(path).to_lowercase(),
             rel_lower: rel.to_lowercase(),
             ..Default::default()
         };
-        for (i, r) in doc.references.iter().enumerate() {
-            let i = i as u32;
+        for r in &doc.references {
             match r.kind {
-                RefKind::Tag => {
-                    let name = r.text.strip_prefix('#').unwrap_or(&r.text);
-                    c.tag_refs.push((name.to_string(), i));
-                }
+                RefKind::Tag | RefKind::Footnote => {}
                 RefKind::LinkRef => c.linkref_texts.push(r.text.clone()),
-                RefKind::Footnote => {}
                 _ => {
-                    let k = link_key(&r.file);
-                    if r.file.contains('/') && k != last_segment(&r.file).to_lowercase() {
-                        c.odd_keys.push(k.clone());
+                    if r.file.contains('/') {
+                        let k = link_key(&r.file);
+                        if k != last_segment(&r.file).to_lowercase() {
+                            c.odd_keys.push(k);
+                        }
                     }
-                    c.link_keys.push((k, i))
                 }
             }
         }
-        for (i, t) in doc.tags.iter().enumerate() {
-            c.tag_defs.push((t.name.clone(), i as u32));
+        c
+    }
+}
+
+/// The posting keys of `doc`, each group in order: `link(file_part, idx)` for every link
+/// reference (its key is `link_key(file_part)`), `tag_ref(name, idx)` for every tag reference
+/// (name without `#`), and `tag_def(name, idx)` for every entry of `doc.tags`. `idx` indexes
+/// `doc.references` resp. `doc.tags`. Shared by [`Contrib::compute`] and the parallel bulk
+/// build so that both derive the same keys.
+pub(crate) fn visit_posting_keys(
+    doc: &ParsedDoc,
+    mut link: impl FnMut(&str, u32),
+    mut tag_ref: impl FnMut(&str, u32),
+    mut tag_def: impl FnMut(&str, u32),
+) {
+    for (i, r) in doc.references.iter().enumerate() {
+        let i = i as u32;
+        match r.kind {
+            RefKind::Tag => tag_ref(r.text.strip_prefix('#').unwrap_or(&r.text), i),
+            RefKind::LinkRef | RefKind::Footnote => {}
+            _ => link(&r.file, i),
         }
+    }
+    for (i, t) in doc.tags.iter().enumerate() {
+        tag_def(&t.name, i as u32);
+    }
+}
+
+impl Contrib {
+    pub(crate) fn compute(path: &Path, rel: &str, doc: &ParsedDoc) -> Contrib {
+        let f = FileKeys::compute(path, rel, doc);
+        let mut c = Contrib {
+            key: f.key,
+            rel_lower: f.rel_lower,
+            odd_keys: f.odd_keys,
+            linkref_texts: f.linkref_texts,
+            ..Default::default()
+        };
+        visit_posting_keys(
+            doc,
+            |file, i| c.link_keys.push((link_key(file), i)),
+            |name, i| c.tag_refs.push((name.to_string(), i)),
+            |name, i| c.tag_defs.push((name.to_string(), i)),
+        );
         c
     }
 }
@@ -426,7 +498,11 @@ impl Vault {
                 }
             }
         }
-        fn drop_id<K: std::hash::Hash + Eq>(m: &mut HashMap<K, Vec<FileId>>, k: &K, id: FileId) {
+        fn drop_id<K: std::hash::Hash + Eq, S: BuildHasher>(
+            m: &mut std::collections::HashMap<K, Vec<FileId>, S>,
+            k: &K,
+            id: FileId,
+        ) {
             if let Some(v) = m.get_mut(k) {
                 remove_from_vec(v, |x| *x == id);
                 if v.is_empty() {
@@ -632,7 +708,7 @@ impl Vault {
     /// unspecified. Scans every link reference (O(links in vault)); for the unresolved subset
     /// use the incrementally maintained [`Vault::unresolved_link_texts`].
     pub fn distinct_link_texts(&self) -> Vec<RefLoc> {
-        let mut best: HashMap<&str, RefLoc> = HashMap::new();
+        let mut best: HashMap<&str, RefLoc> = HashMap::default();
         for locs in self.link_refs.values() {
             for l in locs {
                 let Some(r) = self.reference(*l) else {
@@ -717,12 +793,13 @@ impl Vault {
             .flat_map(|g| g.unresolved.iter())
             .filter_map(|l| Some((self.reference(*l)?.text.as_str(), *l)))
             .collect();
-        out.sort_unstable();
+        // (text, RefLoc) pairs are distinct, so any sort gives the same order.
+        out.par_sort_unstable();
         out.into_iter().map(|(_, l)| l).collect()
     }
 
     fn group_texts(&self, key: &str) -> GroupTexts {
-        let mut texts: HashMap<String, (u32, RefLoc)> = HashMap::new();
+        let mut texts: GroupTexts = HashMap::default();
         for l in self.link_refs_by_key(key) {
             let Some(r) = self.reference(*l) else {
                 continue;
@@ -942,7 +1019,7 @@ fn drop_file_run<V: HasFile>(v: &mut Vec<V>, id: FileId) {
 trait PostingMap<V> {
     fn drop_file(&mut self, k: &str, id: FileId);
 }
-impl<V: HasFile> PostingMap<V> for HashMap<String, Vec<V>> {
+impl<V: HasFile, S: BuildHasher> PostingMap<V> for std::collections::HashMap<String, Vec<V>, S> {
     fn drop_file(&mut self, k: &str, id: FileId) {
         if let Some(v) = self.get_mut(k) {
             drop_file_run(v, id);

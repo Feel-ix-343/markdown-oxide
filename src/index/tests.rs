@@ -665,6 +665,220 @@ fn parsed_rename_reparses_selflinks() {
     assert!(v.link_refs_by_key("a").is_empty());
 }
 
+// ---- parallel bulk build == one-by-one inserts ----
+
+/// Exact equality of two vaults' indexes, FileIds included (stricter than `debug_snapshot`).
+fn assert_same_index(a: &Vault, b: &Vault) {
+    assert_eq!(a.debug_snapshot(), b.debug_snapshot());
+    assert_eq!(a.slots.len(), b.slots.len());
+    for (x, y) in a.slots.iter().zip(&b.slots) {
+        match (x, y) {
+            (None, None) => {}
+            (Some(x), Some(y)) => {
+                assert_eq!(
+                    (&x.path, &x.rel, &x.key, x.mtime),
+                    (&y.path, &y.rel, &y.key, y.mtime)
+                );
+                assert!(Arc::ptr_eq(&x.doc, &y.doc) || x.doc.text == y.doc.text);
+            }
+            _ => panic!("slot occupancy differs"),
+        }
+    }
+    assert_eq!(a.by_path, b.by_path);
+    assert_eq!(a.by_key, b.by_key);
+    assert_eq!(a.by_rel, b.by_rel);
+    assert_eq!(a.link_refs, b.link_refs);
+    assert_eq!(a.tag_refs, b.tag_refs);
+    assert_eq!(a.tag_defs, b.tag_defs);
+    assert_eq!(a.linkref_counts, b.linkref_counts);
+    assert_eq!(a.odd_groups, b.odd_groups);
+    assert_eq!(
+        (a.live, &a.free, a.generation),
+        (b.live, &b.free, b.generation)
+    );
+    a.check_invariants();
+    b.check_invariants();
+}
+
+/// Build both ways from the same parsed docs (`None` = an unreadable file) and compare.
+fn check_parallel_assemble(docs: Vec<Option<(PathBuf, ParsedDoc, SystemTime)>>) -> Vault {
+    let r = root();
+    let mk = |docs: &Vec<Option<(PathBuf, ParsedDoc, SystemTime)>>| -> Vec<Option<walk::Loaded>> {
+        docs.iter()
+            .map(|d| {
+                d.as_ref()
+                    .map(|(p, doc, t)| walk::Loaded::new(&r, p.clone(), doc.clone(), *t))
+            })
+            .collect()
+    };
+    let par = walk::assemble(&r, ParseOptions::default(), mk(&docs));
+    let ser = walk::assemble_serial(
+        &r,
+        ParseOptions::default(),
+        mk(&docs).into_iter().flatten().collect(),
+    );
+    assert_same_index(&par, &ser);
+    crate::query::tests::compare_queries(&par, &ser, 0, 0);
+    // The one-by-one public path agrees too.
+    let mut inc = vault();
+    for (p, doc, t) in docs.into_iter().flatten() {
+        inc.insert_parsed(&p, doc, t);
+    }
+    assert_eq!(par.debug_snapshot(), inc.debug_snapshot());
+    assert_eq!(par.unresolved_link_texts(), inc.unresolved_link_texts());
+    par
+}
+
+#[test]
+fn parallel_assemble_matches_serial_random() {
+    let mut odd = 0;
+    for seed in 1..=12u64 {
+        let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        // Sizes on both sides of the group-by chunk size (32) and of several chunks.
+        let n = [0, 1, 5, 31, 33, 200, 700][seed as usize % 7];
+        let docs = (0..n)
+            .map(|i| {
+                if rng.below(20) == 0 {
+                    return None;
+                }
+                let base = rng.pick(NAMES);
+                let name = format!(
+                    "{base}{}",
+                    if i < NAMES.len() {
+                        String::new()
+                    } else {
+                        format!(" {i}")
+                    }
+                );
+                let doc = random_doc(&mut rng, &name);
+                Some((p(&name), doc, t(rng.below(5) as u64)))
+            })
+            .collect();
+        odd += check_parallel_assemble(docs).odd_groups.len();
+    }
+    assert!(odd > 0);
+}
+
+#[test]
+fn parallel_assemble_matches_serial_parsed() {
+    let texts = [
+        "---\ntags: [fm, Fm/Ä]\naliases: [Al]\n---\n# Σίσυφος\n[[ΣΑΣ]] [[Ünïcode Note#Σίσυφος]] #tag/Ä #tag\n",
+        "[x](dir/My%20Note.md) [y](a\\ b/c.md) [z](./dir/a.md) [[dir/My Note]] [[#H]]\n# H\n",
+        "[label] and [Label] again [label]\n\n[label]: http://x \"t\"\n[^1]\n\n[^1]: fn\n",
+        "```\n[[in code]] #nottag\n```\n`[[span]]` [[ok]] ^blk\ntext ^b2\n[[ok#^blk]]\n",
+        "",
+        "#a #a/b #a/b/c [[Ghost]] [[ghost]] [[GHOST|disp]] ![[emb]]\n",
+    ];
+    let mut docs = Vec::new();
+    for i in 0..300usize {
+        let name = match i % 5 {
+            0 => format!("Ünïcode Note {i}"),
+            1 => format!("dir/My Note {i}"),
+            2 => format!("ΣΑΣ{i}"),
+            3 => format!("a b/c{i}"),
+            _ => format!("n{i}"),
+        };
+        let text = texts[i % texts.len()];
+        let stem = name.rsplit('/').next().unwrap();
+        let doc = crate::parse::parse(text, stem, &ParseOptions::default());
+        docs.push(Some((p(&name), doc, t(i as u64))));
+    }
+    // Some exact-name files so links resolve.
+    for name in ["ΣΑΣ", "Ünïcode Note", "dir/My Note", "a b/c", "ok", "dir/a"] {
+        let doc = crate::parse::parse(
+            "# Σίσυφος\n# H\n^blk\n",
+            name.rsplit('/').next().unwrap(),
+            &ParseOptions::default(),
+        );
+        docs.push(Some((p(name), doc, t(7))));
+    }
+    let v = check_parallel_assemble(docs);
+    assert!(!v.linkref_counts.is_empty());
+}
+
+#[test]
+fn parallel_assemble_duplicate_paths_fall_back() {
+    let mut rng = Rng(42);
+    let docs = (0..80)
+        .map(|i| {
+            let name = NAMES[i % NAMES.len()];
+            Some((p(name), random_doc(&mut rng, name), t(i as u64)))
+        })
+        .collect();
+    let v = check_parallel_assemble(docs);
+    assert_eq!(v.len(), NAMES.len());
+}
+
+#[test]
+fn parallel_discover_matches_walkdir() {
+    let dir = tempdir("pdiscover");
+    let root = dir.join("vault");
+    for f in [
+        "a.md",
+        "sub/b.md",
+        ".hidden/c.md",
+        "logseq/d.md",
+        "Archive/e.md",
+        "sub/Archive/f.md",
+        ".g.md",
+        "h.txt",
+        "i.MD",
+        "deep/er/j.md",
+        "deep/er/est/k.md",
+        "x.md/l.md",
+        "Archive.md",
+        "o/a.md",
+        "o/a/b.md",
+        "o/a-b.md",
+        "o/a b.md",
+        "o/a.md.d/x.md",
+        "o/A.md",
+        "o/Ä.md",
+        "o/z.md",
+        "o/a0/c.md",
+    ] {
+        let path = root.join(f);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "x\n").unwrap();
+    }
+    for i in 0..50 {
+        let path = root.join(format!("many/d{}/n{i}.md", i % 7));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "x\n").unwrap();
+    }
+    let outside = dir.join("outside");
+    std::fs::create_dir_all(&outside).unwrap();
+    std::fs::write(outside.join("o.md"), "x\n").unwrap();
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(&outside, root.join("linkdir")).ok();
+        std::os::unix::fs::symlink(outside.join("o.md"), root.join("link.md")).ok();
+        std::os::unix::fs::symlink(&outside, root.join("dirlink.md")).ok();
+        std::os::unix::fs::symlink(dir.join("missing"), root.join("broken.md")).ok();
+    }
+    for ex in [
+        vec![],
+        vec!["Archive".to_string()],
+        vec!["sub".to_string(), "er".to_string()],
+    ] {
+        assert_eq!(
+            discover_with(&root, &ex),
+            walk::discover_reference(&root, &ex)
+        );
+    }
+    // A symlinked root is followed, as walkdir does.
+    #[cfg(unix)]
+    {
+        let lr = dir.join("rootlink");
+        std::os::unix::fs::symlink(&root, &lr).ok();
+        assert_eq!(discover_with(&lr, &[]), walk::discover_reference(&lr, &[]));
+    }
+    // A file root.
+    let f = root.join("a.md");
+    assert_eq!(discover_with(&f, &[]), walk::discover_reference(&f, &[]));
+    std::fs::remove_dir_all(&dir).ok();
+}
+
 // ---- timing / bench helpers ----
 
 pub(crate) fn tempdir(tag: &str) -> PathBuf {
@@ -687,25 +901,83 @@ fn timing_build_and_reindex() {
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(2000);
-    if !dir.join("note0.md").exists() {
+    // An existing non-generated vault (MOXIDE_BENCH_DIR pointing at a real vault) is used as is.
+    let existing = !dir.join("note0.md").exists()
+        && std::fs::read_dir(&dir).is_ok_and(|mut d| d.next().is_some());
+    if !existing && !dir.join("note0.md").exists() {
         super::bench::generate_vault(&dir, n, 200);
     }
-    let t0 = std::time::Instant::now();
-    let (v, phases) = super::bench::time_build_phases(&dir, ParseOptions::default());
-    let build = t0.elapsed();
-    eprintln!("index timing phases (discover, read+parse, merge): {phases:?}");
+    // MOXIDE_BENCH_REPS=N: N cold builds, phases printed per rep and as medians.
+    let reps: usize = std::env::var("MOXIDE_BENCH_REPS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1)
+        .max(1);
+    let mut all_phases = Vec::new();
+    let mut builds = Vec::new();
+    let mut v = None;
+    for _ in 0..reps {
+        drop(v.take());
+        let load = std::fs::read_to_string("/proc/loadavg").unwrap_or_default();
+        let t0 = std::time::Instant::now();
+        let (vv, phases) = super::bench::time_build_phases(&dir, ParseOptions::default());
+        let b = t0.elapsed();
+        eprintln!(
+            "index timing phases (discover, read+parse, merge): {phases:?} total {b:?} (loadavg {})",
+            load.trim()
+        );
+        all_phases.push(phases);
+        builds.push(b);
+        v = Some(vv);
+    }
+    let med = |mut xs: Vec<Duration>| {
+        xs.sort();
+        xs[xs.len() / 2]
+    };
+    let build = med(builds.clone());
+    if reps > 1 {
+        eprintln!(
+            "index timing MEDIAN of {reps}: discover {:?}, read+parse {:?}, merge {:?}, total {build:?}",
+            med(all_phases.iter().map(|p| p[0]).collect()),
+            med(all_phases.iter().map(|p| p[1]).collect()),
+            med(all_phases.iter().map(|p| p[2]).collect()),
+        );
+    }
+    let mut v = v.unwrap();
+    eprintln!(
+        "index sizes: files {}, link keys {} ({} postings), tag_refs {} ({}), tag_defs {} ({}), \
+         linkref texts {}, by_key {}, odd {}",
+        v.len(),
+        v.link_refs.len(),
+        v.link_refs.values().map(|x| x.len()).sum::<usize>(),
+        v.tag_refs.len(),
+        v.tag_refs.values().map(|x| x.len()).sum::<usize>(),
+        v.tag_defs.len(),
+        v.tag_defs.values().map(|x| x.len()).sum::<usize>(),
+        v.linkref_counts.len(),
+        v.by_key.len(),
+        v.odd_groups.len(),
+    );
     if reuse.is_none() {
         assert_eq!(v.len(), n);
     }
-    let mut v = v;
-    let path = dir.join("note0.md");
+    let path = if existing {
+        let ps = super::discover_with(&dir, &[]);
+        ps.iter()
+            .find(|p| !p.to_string_lossy().contains("huge"))
+            .cloned()
+            .unwrap_or_else(|| ps[0].clone())
+    } else {
+        dir.join("note0.md")
+    };
+    let stem = file_stem(&path);
     let text = std::fs::read_to_string(&path).unwrap();
     let t1 = std::time::Instant::now();
     v.upsert(&path, &text);
     let reindex = t1.elapsed();
     for _ in 0..3 {
         let t = std::time::Instant::now();
-        let doc = crate::parse::parse(&text, "note0", &ParseOptions::default());
+        let doc = crate::parse::parse(&text, &stem, &ParseOptions::default());
         let tp = t.elapsed();
         let t = std::time::Instant::now();
         v.insert_parsed(&path, doc, SystemTime::now());
@@ -714,6 +986,15 @@ fn timing_build_and_reindex() {
             t.elapsed()
         );
     }
+    // First unresolved computation after a build (groups built lazily; first diagnostics).
+    let t6 = std::time::Instant::now();
+    let u = v.unresolved_link_texts();
+    eprintln!(
+        "unresolved_link_texts first call ({}): {:?}",
+        u.len(),
+        t6.elapsed()
+    );
+    v.mark_all_dirty();
     let t6 = std::time::Instant::now();
     let d = v.distinct_link_texts();
     eprintln!("distinct_link_texts ({}): {:?}", d.len(), t6.elapsed());
@@ -746,7 +1027,7 @@ fn timing_build_and_reindex() {
     let q = t3.elapsed();
     let big: String = text.repeat(100_000 / 200);
     let t5 = std::time::Instant::now();
-    let _ = crate::parse::parse(&big, "note0", &ParseOptions::default());
+    let _ = crate::parse::parse(&big, &stem, &ParseOptions::default());
     eprintln!("parse alone of 100k-line note: {:?}", t5.elapsed());
     let t4 = std::time::Instant::now();
     v.upsert(&path, &big);
