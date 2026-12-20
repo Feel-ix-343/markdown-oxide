@@ -136,18 +136,60 @@ impl<'a> Completer<'a> for UnindexedBlockCompleter<'a, WikiLinkCompleter<'a>> {
     }
 }
 
+/// The block's line in bold between its neighbours.
+fn preview_unindexed<'a, T: LinkCompleter<'a>>(
+    completer: &UnindexedBlockCompleter<'a, T>,
+    block: &Block<'a>,
+) -> Option<Documentation> {
+    Some(Documentation::MarkupContent(MarkupContent {
+        kind: MarkupKind::Markdown,
+        value: (block.range.start.line as isize - 1..=block.range.start.line as isize + 1)
+            .flat_map(|i| Some((completer.link_completer.vault().select_line(block.file, i)?, i)))
+            .map(|(iter, ln)| {
+                if ln == block.range.start.line as isize {
+                    // highlight the block to be referenced
+                    format!("**{}**\n", String::from_iter(iter).trim())
+                } else {
+                    String::from_iter(iter)
+                }
+            })
+            .join(""),
+    }))
+}
+
 struct UnindexedBlock<'a>(Block<'a>);
 
 impl<'a> UnindexedBlock<'a> {
     /// Return the refname and completion item
+    ///
+    /// Wikilinks name the target by file name, like every other wikilink
+    /// completion, unless another note shares that name (#421); markdown links
+    /// use its path from the vault root.
+    /// A markdown link with `link_filenames_only` carries no block id, so an
+    /// unindexed block is then linked without writing an id into it (#485).
     fn partial_completion<T: LinkCompleter<'a>>(
         &self,
         completer: &'a UnindexedBlockCompleter<'a, T>,
+        wiki: bool,
     ) -> Option<(String, CompletionItem)> {
         let rand_id = &completer.new_id;
 
-        let path_ref =
-            get_obsidian_ref_path(completer.link_completer.vault().root_dir(), self.0.file)?;
+        let vault = completer.link_completer.vault();
+        let stem = self.0.file.file_stem()?;
+        let stem_is_unique = || {
+            vault
+                .md_files
+                .keys()
+                .filter(|path| path.file_stem() == Some(stem))
+                .nth(1)
+                .is_none()
+        };
+        let path_ref = if wiki && stem_is_unique() {
+            stem.to_str()?.to_string()
+        } else {
+            get_obsidian_ref_path(completer.link_completer.vault().root_dir(), self.0.file)?
+        };
+        let needs_id = wiki || !completer.link_completer.settings().link_filenames_only;
         let url = Url::from_file_path(self.0.file).ok()?;
 
         let block = &self.0;
@@ -181,30 +223,15 @@ impl<'a> UnindexedBlock<'a> {
                 }),
                 format!("{}#^{}", path_ref, indexed_block.index),
             ),
+            _ if !needs_id => (
+                preview_unindexed(completer, block),
+                None,
+                CompletionItemKind::TEXT,
+                None,
+                path_ref.clone(),
+            ),
             _ => (
-                Some(Documentation::MarkupContent(MarkupContent {
-                    kind: MarkupKind::Markdown,
-                    value: (block.range.start.line as isize - 1
-                        ..=block.range.start.line as isize + 1)
-                        .flat_map(|i| {
-                            Some((
-                                completer
-                                    .link_completer
-                                    .vault()
-                                    .select_line(block.file, i)?,
-                                i,
-                            ))
-                        })
-                        .map(|(iter, ln)| {
-                            if ln == block.range.start.line as isize {
-                                format!("**{}**\n", String::from_iter(iter).trim())
-                                // highlight the block to be references
-                            } else {
-                                String::from_iter(iter)
-                            }
-                        })
-                        .join(""),
-                })),
+                preview_unindexed(completer, block),
                 Some(Command {
                     title: "Insert Block Reference Into File".into(),
                     command: "apply_edits".into(),
@@ -264,7 +291,7 @@ impl<'a> Completable<'a, UnindexedBlockCompleter<'a, MarkdownLinkCompleter<'a>>>
         &self,
         completer: &UnindexedBlockCompleter<'a, MarkdownLinkCompleter<'a>>,
     ) -> Option<CompletionItem> {
-        let (refname, partial_completion) = self.partial_completion(completer)?;
+        let (refname, partial_completion) = self.partial_completion(completer, false)?;
 
         let binding = completer.link_completer.entered_refname();
         let display = &binding.trim();
@@ -291,7 +318,7 @@ impl<'a> Completable<'a, UnindexedBlockCompleter<'a, WikiLinkCompleter<'a>>>
         &self,
         completer: &UnindexedBlockCompleter<'a, WikiLinkCompleter<'a>>,
     ) -> Option<CompletionItem> {
-        let (refname, partial_completion) = self.partial_completion(completer)?;
+        let (refname, partial_completion) = self.partial_completion(completer, true)?;
 
         let binding = completer.link_completer.entered_refname();
         let display = &binding.trim();

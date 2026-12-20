@@ -848,12 +848,20 @@ impl<'a> Completable<'a, MarkdownLinkCompleter<'a>> for LinkCompletion<'a> {
 
 impl<'a> Completable<'a, WikiLinkCompleter<'a>> for LinkCompletion<'a> {
     fn completions(&self, completer: &WikiLinkCompleter<'a>) -> Option<CompletionItem> {
-        let refname = self.refname();
+        let mut refname = self.refname();
         let match_text = self.match_string();
 
         let wikilink_display_text = match self {
             File { .. } => None,
             Alias { match_string, .. } => Some(format!("${{1:{}}}", match_string)),
+            // `link_filenames_only`: complete by heading but link the file,
+            // keeping the heading as display text (as markdown links do).
+            Heading { heading, .. } if completer.settings().link_filenames_only => {
+                if let Some(pos) = refname.find('#') {
+                    refname.truncate(pos);
+                }
+                Some(format!("${{1:{}}}", heading.heading_text))
+            }
             Heading { .. } => None,
             Block { .. } => None,
             Unresolved { .. } => None,

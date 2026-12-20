@@ -185,7 +185,6 @@ fn link_filenames_only_markdown_links() {
 }
 
 #[test]
-#[ignore = "BUG/discrepancy: link_filenames_only only affects markdown links; wikilink completion still inserts file#heading (docs do not say md-only)"]
 fn link_filenames_only_wikilinks() {
     let mut s = with_config("cfg_filenames_only_wiki", "link_filenames_only = true\n");
     let items = complete_line(&mut s, "A.md", "x [[Functor#Defin");

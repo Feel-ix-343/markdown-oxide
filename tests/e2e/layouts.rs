@@ -892,7 +892,9 @@ fn zk_wikilink_completion_by_alias_title() {
 
 #[test]
 fn zk_wikilink_completion_by_h1_title_without_alias() {
-    // #169: without an alias only the H1 heading matches the title; it inserts a heading link.
+    // #169: without an alias only the H1 heading matches the title. With the
+    // fixture's link_filenames_only the link names the file and keeps the
+    // heading as display text, as markdown links do.
     let mut s = Server::start_fixture("zettelkasten", "zk_title");
     let (items, cursor) = type_on_new_line(&mut s, "Index.md", "[[Knife gr");
     assert!(
@@ -902,10 +904,10 @@ fn zk_wikilink_completion_by_h1_title_without_alias() {
     );
     let item = find_item(&items, "202501061500#Knife grip");
     assert_eq!(item["kind"], json!(18));
-    assert_eq!(new_text(item), "202501061500#Knife grip]]${2:}");
+    assert_eq!(new_text(item), "202501061500|${1:Knife grip}]]${2:}");
     assert_eq!(
         accept(&mut s, "Index.md", item, cursor),
-        "[[202501061500#Knife grip]]"
+        "[[202501061500|Knife grip]]"
     );
 }
 
@@ -934,8 +936,8 @@ fn zk_markdown_heading_completion_drops_heading_with_filenames_only() {
 }
 
 #[test]
-fn zk_block_completion_inserts_vault_path() {
-    // Current behaviour (#421 asks for filename-only): the indexed block ref is folder-qualified.
+fn zk_block_completion_link_resolves() {
+    // #421: the indexed block ref names the file only, and resolves.
     let mut s = Server::start_fixture("zettelkasten", "zk_block");
     let (items, cursor) = type_on_new_line(&mut s, "Index.md", "[[ spoilage");
     let label = "Two percent salt by weight keeps spoilage organisms away. ^z02";
@@ -945,18 +947,17 @@ fn zk_block_completion_inserts_vault_path() {
     // The typed query (trimmed) becomes the display text.
     assert_eq!(
         new_text(item),
-        "Zettels/202501061230#^z02|${1:spoilage}]]${2:}"
+        "202501061230#^z02|${1:spoilage}]]${2:}"
     );
     let line = accept(&mut s, "Index.md", item, cursor);
-    assert_eq!(line, "[[Zettels/202501061230#^z02|spoilage]]");
+    assert_eq!(line, "[[202501061230#^z02|spoilage]]");
     assert_eq!(
-        def_at(&mut s, "Index.md", "[[Zettels/202501061230#^z02"),
+        def_at(&mut s, "Index.md", "[[202501061230#^z02"),
         vec![loc_of(&s, SALT, "^z02")]
     );
 }
 
 #[test]
-#[ignore = "BUG/FR: block completion inserts the vault path (Zettels/ID#^id) instead of the file name; #421"]
 fn zk_block_completion_inserts_filename_only() {
     let mut s = Server::start_fixture("zettelkasten", "zk_block_fr");
     let (items, _) = type_on_new_line(&mut s, "Index.md", "[[ spoilage");
@@ -969,25 +970,15 @@ fn zk_block_completion_inserts_filename_only() {
 
 #[test]
 fn zk_markdown_block_completion_with_filenames_only() {
-    // #485: with link_filenames_only the markdown link drops the block id, but an
-    // unindexed block still gets an id appended to the target file (apply_edits command).
+    // #485: with link_filenames_only the markdown link drops the block id, so an
+    // unindexed block gets no id appended to the target file (no command).
     let mut s = Server::start_fixture("zettelkasten", "zk_mdblock");
     let (items, cursor) = type_on_new_line(&mut s, "Index.md", "[](  sour vege");
     let label = "They thrive without oxygen and sour vegetables.";
     let item = find_item(&items, label);
     assert_eq!(item["kind"], json!(1));
     assert_eq!(new_text(item), "[${1:sour vege}](Zettels/202501061215)");
-    assert_eq!(item["command"]["command"], json!("apply_edits"));
-    let edit = &item["command"]["arguments"][0];
-    let changes = edit["changes"].as_object().unwrap();
-    assert_eq!(changes.len(), 1);
-    let (uri, e) = changes.iter().next().unwrap();
-    assert_eq!(rel_of(&s, uri), "Zettels/202501061215.md");
-    let appended = e[0]["newText"].as_str().unwrap();
-    assert!(
-        appended.starts_with("   ^") && appended.len() == 9,
-        "{appended}"
-    );
+    assert!(item.get("command").is_none(), "{}", item["command"]);
     let line = accept(&mut s, "Index.md", item, cursor);
     assert_eq!(line, "[sour vege](Zettels/202501061215)");
 }
