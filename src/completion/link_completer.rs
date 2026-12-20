@@ -382,7 +382,9 @@ pub struct WikiLinkCompleter<'a> {
     line: u32,
     context_path: &'a Path,
     settings: &'a Settings,
-    chars_in_line: u32,
+    /// End of the text edit: the cursor plus any auto-paired `]` / `]]`
+    /// directly after it (never ordinary text, never past the line end).
+    edit_end: u32,
 }
 
 impl<'a> LinkCompleter<'a> for WikiLinkCompleter<'a> {
@@ -429,7 +431,7 @@ impl<'a> LinkCompleter<'a> for WikiLinkCompleter<'a> {
                 },
                 end: Position {
                     line: self.line,
-                    character: (self.chars_in_line - 1).min(self.character + 2_u32), // TODO: in zed, you cannot zed end to be out of the line count index
+                    character: self.edit_end,
                 },
             },
 
@@ -463,6 +465,9 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
         } = context;
 
         let line_chars = vault.select_line(path, line as isize)?;
+        if line_chars.is_empty() {
+            return None;
+        }
 
         let index = line_chars
             .get(0..=(character.min(line_chars.len() - 1)))? // select only the characters up to the cursor
@@ -485,6 +490,14 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
 
         index.and_then(|index| {
             let cmp_text = line_chars.get(index + 1..character)?;
+            // Swallow the auto-paired closing brackets, but nothing else.
+            let closing = line_chars
+                .get(character..)
+                .unwrap_or_default()
+                .iter()
+                .take(2)
+                .take_while(|&&c| c == ']')
+                .count();
 
             Some(WikiLinkCompleter {
                 vault,
@@ -495,7 +508,7 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
                 line: line as u32,
                 context_path: context.path,
                 settings: context.settings,
-                chars_in_line: line_chars.len() as u32,
+                edit_end: (character + closing) as u32,
             })
         })
     }

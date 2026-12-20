@@ -1316,7 +1316,6 @@ fn bug_callout_completion_offers_all_27_types() {
 /// At the end of a file without a trailing newline the edit ends at
 /// `chars_in_line - 1`, one before the cursor.
 #[test]
-#[ignore = "BUG: wikilink completion on the last line without a trailing newline ends the textEdit before the cursor (min(chars_in_line-1, cursor+2)), leaving typed chars behind"]
 fn bug_wikilink_completion_at_eof_without_newline() {
     let mut s = start_with_scratch("bug_eof", "Study plan for the week.\n\n");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "[[Fun");
@@ -1330,7 +1329,6 @@ fn bug_wikilink_completion_at_eof_without_newline() {
 }
 
 #[test]
-#[ignore = "BUG: at EOF without a trailing newline the edit covers only one of the auto-paired ]] (#278 variant): [[Fun]] -> [[Functor]]]"]
 fn bug_wikilink_autopaired_at_eof_without_newline() {
     let mut s = start_with_scratch("bug_eof_pair", "Study plan for the week.\n\n[[]]");
     let steps = type_steps(&mut s, SCRATCH, (2, 2), "Fun");
@@ -1343,7 +1341,6 @@ fn bug_wikilink_autopaired_at_eof_without_newline() {
 /// The wikilink edit always extends two characters past the cursor (to
 /// swallow auto-paired `]]`), even when what follows is ordinary text.
 #[test]
-#[ignore = "BUG: wikilink textEdit end is cursor+2 without checking for ]], so completing before existing text swallows two characters (cf. #278)"]
 fn bug_wikilink_completion_swallows_following_text() {
     let mut s = start_with_scratch(
         "bug_swallow",
@@ -1502,7 +1499,6 @@ fn completion_answers(s: &mut Server, pos: (u32, u32)) -> Option<Value> {
 /// Debug builds (overflow checks on, as in `cargo test`): `character - 1` in
 /// the tag completer underflows at column 0 and the handler panics.
 #[test]
-#[ignore = "BUG (debug builds): completion at column 0 of a line containing '#' never answers: usize underflow `character - 1` in TagCompleter::construct panics"]
 fn bug_completion_at_column_zero_of_heading_line() {
     let mut s = start_with_scratch("bug_col0", "# Study plan\n\n\n");
     let resp = completion_answers(&mut s, (0, 0));
@@ -1513,7 +1509,6 @@ fn bug_completion_at_column_zero_of_heading_line() {
 /// Debug builds: on the empty last line (after the final newline)
 /// `line_chars.len() - 1` underflows in the wikilink completer.
 #[test]
-#[ignore = "BUG (debug builds): completion on the empty last line of a file panics (usize underflow `line_chars.len() - 1` in WikiLinkCompleter::construct); no response, server exits"]
 fn bug_completion_on_empty_last_line() {
     let mut s = start("bug_last_line");
     let resp = completion_answers(&mut s, (3, 0));
