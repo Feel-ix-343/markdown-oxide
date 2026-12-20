@@ -556,7 +556,7 @@ fn wikilink_alias() {
 fn wikilink_unresolved_candidate() {
     let mut s = start("wl_unresolved");
     let uses = occurrences(&s, &["[[Homotopy type theory]]"]).len();
-    assert_eq!(uses, 11); // cross-check: 10 daily notes + Curry–Howard–Lambek correspondence
+    assert_eq!(uses, 11); // cross-check: 10 daily notes + Higher/Higher category theory (the markdown link in Curry–Howard–Lambek correspondence is not a wikilink use)
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "[[Homot");
     for step in &steps[2..] {
         check_wiki_step(step, 0, step.cursor.1);

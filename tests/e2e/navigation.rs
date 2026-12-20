@@ -943,21 +943,23 @@ fn code_lens_functor_exact() {
 #[test]
 fn code_lens_single_file_reference_title() {
     let mut s = Server::start("lens_single");
-    // Nerve of a category is linked once (from Simplicial set).
-    s.open("Higher/Nerve of a category.md");
-    let expected = link_oracle(&s, "Higher/Nerve of a category");
-    let lenses = s.code_lens("Higher/Nerve of a category.md");
+    // Limits MOC has exactly one backlink (from the Category theory MOC).
+    let rel = "MOCs/Limits MOC.md";
+    s.open(rel);
+    let expected = link_oracle(&s, "MOCs/Limits MOC");
+    assert_eq!(
+        expected.len(),
+        1,
+        "fixture: Limits MOC should have one backlink"
+    );
+    assert_eq!(expected[0].0, "MOCs/Category theory MOC.md");
+    let lenses = s.code_lens(rel);
     let file_lens = lenses
         .iter()
         .find(|l| l["range"] == range(0, 0, 0, 1))
         .expect("file lens");
-    let n = expected.len();
-    let title = if n == 1 {
-        "1 reference to file".to_string()
-    } else {
-        format!("{n} references to file ")
-    };
-    assert_eq!(file_lens["command"]["title"], json!(title));
+    // Singular title has no trailing space, unlike "N references to file ".
+    assert_eq!(file_lens["command"]["title"], json!("1 reference to file"));
     assert_eq!(
         locations(&s, &file_lens["command"]["arguments"][0]["locations"]),
         expected
