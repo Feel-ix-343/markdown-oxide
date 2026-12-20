@@ -340,8 +340,17 @@ fn block_transclusion_length_partial() {
         .iter()
         .map(|h| h["label"].as_str().unwrap())
         .collect();
-    // preview.get(0..=10): the first 11 characters, then "...".
-    assert_eq!(labels, vec!["A functor i...", "For a local..."]);
+    // Correct: the first 10 characters, then "...". Main keeps 11 (byte slice
+    // with an inclusive end); that bug is pinned by the ignored
+    // proof_struct::bug_partial_truncates_to_exactly_n_chars, so accept both
+    // here and keep this test green when the fix lands.
+    let ok = |got: &str, full: &str| {
+        let cut = |n: usize| format!("{}...", full.chars().take(n).collect::<String>());
+        got == cut(10) || got == cut(11)
+    };
+    assert_eq!(labels.len(), 2, "{labels:?}");
+    assert!(ok(labels[0], "A functor is"), "{labels:?}");
+    assert!(ok(labels[1], "For a locally"), "{labels:?}");
     assert_eq!(hints[0]["position"], position(40, 18));
 }
 

@@ -3,7 +3,7 @@
 
 Writes `tests/e2e/vaults/study/`:
 
-* 100 topic notes: personal study notes on category theory topics (as if taken
+* 100 topic notes: synthetic study notes on category theory topics (as if taken
   while reading the Wikipedia articles), written for this fixture. A handful of
   "anchor" notes (Category, Functor, Natural transformation, Yoneda lemma,
   Adjoint functors, Monad, Limits/Pullback) are written out in full, because the
