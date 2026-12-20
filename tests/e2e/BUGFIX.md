@@ -1,6 +1,6 @@
 # Ignored e2e tests: fix catalogue
 
-Branch `fix/e2e-ignored-bugs`, started from `test/e2e-lsp` at `6f7cf561` with
+Branch `fix/e2e-ignored-bugs`, started from `test/e2e-lsp` at `6f7cf561` (test files later synced to `0d2ebe03`) with
 the e2e worktree's uncommitted test files imported as of 2026-12-20 04:08 UTC
 (`279618a6`). The 79 tests below were `#[ignore]`d there. Local only: nothing
 pushed or merged.
