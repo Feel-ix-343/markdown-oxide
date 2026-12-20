@@ -104,7 +104,10 @@ fn range_contains_position(range: &tower_lsp::lsp_types::Range, position: Positi
 impl Vault {
     pub fn construct_vault(context: &Settings, root_dir: &Path) -> Result<Vault, std::io::Error> {
         let excluded_folders = &context.excluded_folders;
+        // Follow symlinked folders (#522); walkdir reports symlink loops as
+        // errors, which are skipped below.
         let md_file_paths = WalkDir::new(root_dir)
+            .follow_links(true)
             .into_iter()
             .filter_entry(|e| {
                 // Allow the root directory itself even if it starts with '.'
@@ -1054,19 +1057,22 @@ impl Reference {
         };
 
         static MD_LINK_RE: Lazy<Regex> = Lazy::new(|| {
-            Regex::new(r"\[(?<display>[^\[\]]*?)\]\(<?(?<filepath>(\.?\/)?[^\[\]\|\#<>]+?)?(?<ending>\.md)?(\#(?<infileref>[^\[\]\|<>]+?))?>?\)")
-                .expect("MD Link Not Constructing")
-        }); // [display](relativePath)
+            // Two destination forms: `<...>` may contain spaces and parentheses
+            // (#591); a bare destination allows only balanced parentheses, so
+            // `[]()` followed by `)` stays an empty link (#289). Neither spans lines.
+            Regex::new(concat!(
+                r"\[(?<display>[^\[\]]*?)\]\(",
+                r"(?:<(?<afilepath>(\.?\/)?[^\[\]\|\#<>\n]+?)?(?<aending>\.md)?(\#(?<ainfileref>[^\[\]\|<>\n]+?))?>",
+                r"|(?<filepath>(\.?\/)?(?:[^\[\]\|\#<>()\n]|\([^\[\]\|\#<>()\n]*\))+?)?(?<ending>\.md)?",
+                r"(\#(?<infileref>(?:[^\[\]\|<>()\n]|\([^\[\]\|<>()\n]*\))+?))?)",
+                r"\)"
+            ))
+            .expect("MD Link Not Constructing")
+        }); // [display](relativePath) or [display](<relative path>)
 
         let md_links = || {
             MD_LINK_RE
                 .captures_iter(text)
-                .filter(|captures| {
-                    matches!(
-                        captures.name("ending").map(|ending| ending.as_str()),
-                        Some(".md") | None
-                    )
-                })
                 .flat_map(RegexTuple::new)
                 .flat_map(|regextuple| {
                     generic_link_constructor::<MDReferenceConstructor>(rope, file_name, regextuple)
@@ -1307,11 +1313,17 @@ struct RegexTuple<'a> {
 
 impl RegexTuple<'_> {
     fn new(capture: Captures) -> Option<RegexTuple> {
-        let has_md_ending = capture.name("ending").is_some();
+        // Markdown links capture an `<...>` destination under `a`-prefixed names.
+        let group = |name: &str| {
+            capture
+                .name(name)
+                .or_else(|| capture.name(&format!("a{name}")))
+        };
+        let has_md_ending = group("ending").is_some();
         match (
             capture.get(0),
-            capture.name("filepath"),
-            capture.name("infileref"),
+            group("filepath"),
+            group("infileref"),
             capture.name("display"),
         ) {
             (Some(range), file_path, infile_ref, display_text) => Some(RegexTuple {
@@ -1361,10 +1373,11 @@ impl ParseableReferenceConstructor for MDReferenceConstructor {
 
 /// Returns true if the path ends with a known non-markdown file extension
 /// (images, media, documents, archives, etc.) that should not be treated
-/// as a markdown note reference.
+/// as a markdown note reference. Source-code and text extensions are not
+/// listed: dotted note names like `meeting.log` or `notes.py` are common (#292).
 pub fn has_non_markdown_extension(path: &str) -> bool {
     static NON_MD_EXT_RE: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|html?|css|js|ts|jsx|tsx|py|rb|rs|go|java|c|cpp|h|hpp|cs|php|sh|bash|zsh|bat|ps1|json|xml|ya?ml|toml|ini|cfg|conf|log|sql|db|sqlite)$").unwrap()
+        Regex::new(r"(?i)\.(png|jpe?g|gif|svg|bmp|webp|ico|tiff?|pdf|mp[34]|webm|mov|avi|mkv|flac|wav|ogg|mp3|aac|zip|tar|gz|bz2|xz|rar|7z|exe|dll|so|wasm|csv|xlsx?|docx?|pptx?|odt|ods|odp|epub|db|sqlite)$").unwrap()
     });
     NON_MD_EXT_RE.is_match(path)
 }
@@ -1393,50 +1406,59 @@ fn generic_link_constructor<T: ParseableReferenceConstructor>(
         has_md_ending,
     }: RegexTuple,
 ) -> Option<Reference> {
-    if file_path.is_some_and(|path| is_external_uri(path.as_str())) {
+    // `[[ note | Custom ]]`: whitespace around the parts is not part of the name (#418).
+    let file_path = file_path
+        .map(|path| path.as_str().trim())
+        .filter(|path| !path.is_empty());
+    let infile_ref = infile_ref.map(|infile| infile.as_str().trim());
+    let display_text = display_text.map(|display| display.as_str().trim());
+
+    if file_path.is_some_and(is_external_uri) {
         return None;
     }
 
     // Filter out file paths that end with known non-markdown extensions
     // (e.g., .png, .pdf, .jpg). These are attachment/media references, not note links.
     // Skip this check if .md was explicitly present (e.g., [[image.png.md]] is a valid note).
-    if !has_md_ending && file_path.is_some_and(|path| has_non_markdown_extension(path.as_str())) {
+    if !has_md_ending && file_path.is_some_and(has_non_markdown_extension) {
         return None;
     }
 
+    // Percent-encoded paths and headings (`#Some%20Heading`) are decoded (#412).
+    let decode =
+        |text: &str| urlencoding::decode(text).map_or_else(|_| text.to_string(), |d| d.to_string());
     let decoded_filepath = file_path
-        .map(|file_path| {
-            let file_path = file_path.as_str();
-            urlencoding::decode(file_path).map_or_else(|_| file_path.to_string(), |d| d.to_string())
-        })
+        .map(decode)
         .unwrap_or_else(|| file_name.to_string());
+    let infile_ref = infile_ref.map(decode);
+    let infile_ref = infile_ref.as_deref();
 
     match (range, decoded_filepath.as_str(), infile_ref, display_text) {
         // Pure file reference as there is no infileref such as #... for headings or #^... for indexed blocks
         (full, filepath, None, display) => Some(T::new_file_link(ReferenceData {
             reference_text: filepath.into(),
             range: MyRange::from_range(rope, full.range()),
-            display_text: display.map(|d| d.as_str().into()),
+            display_text: display.map(|d| d.into()),
         })),
-        (full, filepath, Some(infile), display) if infile.as_str().get(0..1) == Some("^") => {
+        (full, filepath, Some(infile), display) if infile.get(0..1) == Some("^") => {
             Some(T::new_indexed_block_link(
                 ReferenceData {
-                    reference_text: format!("{}#{}", filepath, infile.as_str()),
+                    reference_text: format!("{}#{}", filepath, infile),
                     range: MyRange::from_range(rope, full.range()),
-                    display_text: display.map(|d| d.as_str().into()),
+                    display_text: display.map(|d| d.into()),
                 },
                 filepath,
-                &infile.as_str()[1..], // drop the ^ for the index
+                &infile[1..], // drop the ^ for the index
             ))
         }
         (full, filepath, Some(infile), display) => Some(T::new_heading(
             ReferenceData {
-                reference_text: format!("{}#{}", filepath, infile.as_str()),
+                reference_text: format!("{}#{}", filepath, infile),
                 range: MyRange::from_range(rope, full.range()),
-                display_text: display.map(|d| d.as_str().into()),
+                display_text: display.map(|d| d.into()),
             },
             filepath,
-            infile.as_str(),
+            infile,
         )),
     }
 }
