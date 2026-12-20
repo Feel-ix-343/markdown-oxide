@@ -641,7 +641,6 @@ fn reference_link_without_spaces_resolves() {
 }
 
 #[test]
-#[ignore = "BUG: shortcut reference links whose label contains spaces are not recognised (valid CommonMark); #145"]
 fn reference_link_with_spaces_resolves() {
     let mut s = Server::start_fixture(FIXTURE, "reflink_spaces");
     let rel = "Reference links with spaces.md";
@@ -671,7 +670,6 @@ fn one_line_reference_definition_resolves() {
 }
 
 #[test]
-#[ignore = "BUG: a link reference definition with the destination on the next line is not recognised; #535"]
 fn wrapped_reference_definition_resolves() {
     let mut s = Server::start_fixture(FIXTURE, "refdef_wrapped");
     let rel = "Wrapped reference definition.md";
@@ -680,6 +678,53 @@ fn wrapped_reference_definition_resolves() {
     assert_eq!(got.len(), 1, "{got:?}");
     assert_eq!(got[0].0, rel);
     assert_eq!(got[0].1["start"], json!({"line": 4, "character": 0}));
+}
+
+#[test]
+fn prettier_wrapped_reference_definitions_with_titles() {
+    // #535: the shapes Prettier (proseWrap: always) and CommonMark allow: the
+    // destination and the title on their own lines, a label wrapped across
+    // lines, an <angle> destination with the title on the next line. Labels
+    // match case-insensitively with whitespace collapsed.
+    let vault = TempVault::from_fixture(FIXTURE, "refdef_prettier");
+    let rel = "Prettier wrapped definitions.md";
+    vault.write(
+        rel,
+        "See the [Night Sky Atlas] and the [moon  PHASES].\n\
+         \n\
+         [night sky\n\
+         atlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
+         \n\
+         [moon phases]: <https://example.org/moon phases>\n  'Moon phases'\n",
+    );
+    let mut s = Server::spawn(
+        vault,
+        Options {
+            fixture: FIXTURE,
+            ..Options::default()
+        },
+    );
+    let text = s.open(rel);
+
+    let atlas_def = vec![loc(rel, range(2, 0, 5, 19))];
+    let moon_def = vec![loc(rel, range(7, 0, 8, 15))];
+    assert_eq!(def(&mut s, rel, at(&text, "[Night Sky", 3)), atlas_def);
+    assert_eq!(def(&mut s, rel, at(&text, "[moon  PHASES]", 8)), moon_def);
+
+    // References from the definition find the shortcut reference.
+    assert_eq!(
+        refs(&mut s, rel, (2, 3)),
+        vec![loc(rel, range_of(&text, "[Night Sky Atlas]"))]
+    );
+
+    // Hover previews the whole wrapped definition.
+    let hover = s.hover(rel, at(&text, "[Night Sky", 3));
+    assert_eq!(
+        hover["contents"]["value"].as_str().unwrap(),
+        "`Preview:`\n[night sky\natlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
+         \n\n`...`\n\n---\n\n# Backlinks\n\n\
+         - `Prettier wrapped definitions`: `See the [Night Sky Atlas] and the [moon  PHASES].\n`"
+    );
 }
 
 #[test]
