@@ -1,0 +1,4 @@
+# Areas
+
+- [[Running]]
+- [[Budget]]
