@@ -328,10 +328,11 @@ fn proof_hover_backlinks_ordered_oldest_first_lens_newest_first() {
             .iter()
             .map(|n| format!("{n} links [[Order target]]"))
             .collect();
+        let line_refs: Vec<[&str; 1]> = lines.iter().map(|l| [l.as_str()]).collect();
         let gs: Vec<(&str, &[&str])> = order
             .iter()
-            .zip(lines.iter())
-            .map(|(n, l)| (*n, std::slice::from_ref(&l.as_str())))
+            .zip(line_refs.iter())
+            .map(|(n, l)| (*n, &l[..]))
             .collect();
         format!(
             "`File Preview:`\n\n# Order target\n\nBody.\n{HOVER_SEP}{}",
