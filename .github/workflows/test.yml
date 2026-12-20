@@ -30,6 +30,18 @@ jobs:
       # Drives the debug server binary over stdio against tests/e2e/vaults/*.
       # Tests marked #[ignore] document known bugs on main; see tests/e2e/README.md.
       run: cargo test --verbose --test 'e2e_*'
+    - name: Install Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: VS Code extension activation test
+      # Activates the compiled extension (real vscode-languageclient, stubbed
+      # `vscode` API) against the debug server found on PATH; see #569.
+      working-directory: vscode-extension
+      run: |
+        npm ci
+        npm run compile
+        PATH="$GITHUB_WORKSPACE/target/debug:$PATH" npm run test:activation
     - name: Known bugs (non-blocking)
       # Runs the #[ignore]d known-bug tests and reports each one's cause and
       # actual failure in the job summary and as warnings. Never fails the job.

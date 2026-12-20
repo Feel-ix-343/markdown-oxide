@@ -26,7 +26,8 @@
 		"watch": "tsc -b -w",
 		"lint": "eslint ./client/src ./server/src --ext .ts,.tsx",
 		"postinstall": "cd client && npm install && cd ../server && npm install && cd ..",
-		"test": "sh ./scripts/e2e.sh"
+		"test": "sh ./scripts/e2e.sh",
+		"test:activation": "mocha --exit client/out/test/activation.test.js"
 	},
 	"dependencies": {
 		"@types/node-fetch": "^2.5.8",
