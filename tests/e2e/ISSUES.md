@@ -315,7 +315,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 | 332 | issue | Aliases in completions should use labelDetails.description | problem | yes | existing: completion::wikilink_alias |
 | 333 | PR | fix: use CompletionItemLabelDetails.description for Aliases | problem | yes | see #332 |
 | 334 | issue | Indent issue with numbered list & nested list | problem | no: Zed editor indentation, not the server | — |
-| 335 | issue | bug: next Monday shall be next week, part 2 | problem | yes | issues_4::issue_335_next_monday_opens_the_first_monday_after_today (known bug; weekday-dependent) |
+| 335 | issue | bug: next Monday shall be next week, part 2 | problem | yes | issues_4::issue_335_next_monday_opens_the_first_monday_after_today (known bug; result not stable across runs) |
 | 336 | issue | Freeze and max CPU on match select in markdown files | problem | no: Helix textobject selection; no server request identified | — |
 | 337 | PR | fix log levels | problem | yes | issues_4::issue_337_typing_sends_no_warning_or_error_messages |
 | 338 | PR | feat: absolute path auto-completion | not: feature | — | — |
