@@ -752,13 +752,25 @@ impl Vault {
             Some((f, h)) => (f, Some(h)),
             None => (name, None),
         };
-        self.files_by_key(&last_segment(f).to_lowercase())
+        // Fix (main bug): a path link is normalized the way resolution normalizes it
+        // (`%20`/`\ ` -> space, leading `./` or `/` stripped), so a resolving
+        // `[x](./dir/Note.md)` is not also listed as an unresolved target. `main` compared the
+        // raw text with its refname set.
+        let norm = normalize_path_link(f);
+        let path = if f.contains('/') {
+            norm.strip_prefix("./")
+                .or_else(|| norm.strip_prefix('/'))
+                .unwrap_or(&norm)
+        } else {
+            f
+        };
+        self.files_by_key(&last_segment(path).to_lowercase())
             .iter()
             .any(|id| {
                 let Some(e) = self.entry(*id) else {
                     return false;
                 };
-                if !(f == e.rel || f == last_segment(&e.rel)) {
+                if !(f == e.rel || path == e.rel || f == last_segment(&e.rel)) {
                     return false;
                 }
                 match h {

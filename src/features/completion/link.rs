@@ -56,8 +56,6 @@ pub(super) struct WikiLink {
     cmp_text: String,
     /// Column of the second `[` of `[[`.
     index: u32,
-    /// Chars in the line including its newline.
-    chars_in_line: u32,
 }
 
 pub(super) enum LinkCompleter<'l> {
@@ -158,8 +156,24 @@ impl WikiLink {
         Some(WikiLink {
             cmp_text,
             index: index as u32,
-            chars_in_line: chars.len() as u32,
         })
+    }
+
+    /// End column of the text edit: the cursor, extended over up to two `]` that directly
+    /// follow it (auto-paired brackets), so they are replaced rather than duplicated.
+    /// `main` always used `min(chars_in_line - 1, cursor + 2)`: that swallowed two chars of
+    /// ordinary text after the cursor, and at the end of a file without a trailing newline it
+    /// ended before the cursor or covered only one of the `]]`.
+    fn edit_end(&self, cx: &Cx) -> u32 {
+        let ch = cx.ch();
+        let closing = cx
+            .chars
+            .iter()
+            .skip(ch)
+            .take(2)
+            .take_while(|&&c| c == ']')
+            .count();
+        cx.character + closing as u32
     }
 }
 
@@ -228,6 +242,13 @@ impl LinkCompleter<'_> {
                 })
             }
             LinkCompleter::Wiki(w) => {
+                // Fix: `link_filenames_only` is documented for completion in general, but
+                // `main` applied it only to markdown links. Wikilinks now drop the
+                // `#heading` / `#^block` part too.
+                let refname = match (settings.link_filenames_only, refname.find('#')) {
+                    (true, Some(pos)) => &refname[..pos],
+                    _ => refname,
+                };
                 let formatted = if settings.include_md_extension_wikilink {
                     match refname.find('#') {
                         Some(pos) => {
@@ -242,12 +263,7 @@ impl LinkCompleter<'_> {
                 CompletionTextEdit::Edit(TextEdit {
                     range: Range {
                         start: Position::new(cx.line, w.index + 1),
-                        end: Position::new(
-                            cx.line,
-                            w.chars_in_line
-                                .saturating_sub(1)
-                                .min(cx.character.saturating_add(2)),
-                        ),
+                        end: Position::new(cx.line, w.edit_end(cx)),
                     },
                     new_text: format!(
                         "{}{}]]${{2:}}",

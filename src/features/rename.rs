@@ -5,13 +5,20 @@
 //! matters to clients applying the operations in sequence.
 use super::code_actions::{note_path_with_md_extension, strip_md_extension};
 use super::Ctx;
-use crate::model::RefKind;
+use crate::model::{ParsedDoc, RefKind};
 use crate::query::{self, Target};
 use std::path::Path;
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier,
-    Position, RenameFile, ResourceOp, TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
+    Position, Range, RenameFile, ResourceOp, TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
 };
+
+/// Source text of a reference range (char columns, may span lines).
+fn range_text(doc: &ParsedDoc, range: &Range) -> Option<String> {
+    let start = doc.lines.offset(&doc.text, range.start)?;
+    let end = doc.lines.offset(&doc.text, range.end)?;
+    doc.text.get(start..end).map(str::to_string)
+}
 
 pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<WorkspaceEdit> {
     let vault = ctx.vault;
@@ -62,6 +69,19 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
         .into_iter()
         .filter_map(|loc| {
             let reference = vault.reference(loc)?;
+            let raw = vault
+                .doc(loc.file)
+                .and_then(|d| range_text(d, &reference.range))
+                .unwrap_or_default();
+            // Fix: keep an angle-bracket destination (`[t](<a b#c>)`) in that form; `main`
+            // dropped the brackets, which breaks destinations with spaces.
+            let md_dest = |dest: String| {
+                if raw.contains("](<") && raw.ends_with(">)") {
+                    format!("<{dest}>")
+                } else {
+                    dest
+                }
+            };
             let wiki_display = || {
                 reference
                     .display
@@ -82,23 +102,35 @@ pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<W
                 RefKind::WikiHeading if is_heading => {
                     format!("[[{}{}]]", new_ref_name, wiki_display())
                 }
-                RefKind::Tag => format!(
-                    "#{}",
-                    reference
-                        .text
-                        .replacen(target_refname.as_deref()?, &new_ref_name, 1)
-                ),
-                RefKind::MdFile if is_file => format!("[{}]({})", md_display(), new_ref_name),
+                RefKind::Tag => {
+                    let renamed =
+                        reference
+                            .text
+                            .replacen(target_refname.as_deref()?, &new_ref_name, 1);
+                    // Fix: frontmatter tags are written without `#` (`tags: [a/b]`) and their
+                    // range excludes it; `main` inserted `#` into the YAML.
+                    if raw.starts_with('#') {
+                        format!("#{renamed}")
+                    } else {
+                        renamed
+                    }
+                }
+                RefKind::MdFile if is_file => {
+                    format!("[{}]({})", md_display(), md_dest(new_ref_name.clone()))
+                }
                 RefKind::MdHeading | RefKind::MdBlock if is_file => format!(
-                    "[{}]({}#{})",
+                    "[{}]({})",
                     md_display(),
-                    new_ref_name,
-                    reference.infile.as_deref().unwrap_or_default()
+                    md_dest(format!(
+                        "{}#{}",
+                        new_ref_name,
+                        reference.infile.as_deref().unwrap_or_default()
+                    ))
                 ),
                 // Fix: `main`'s md-heading arm was unreachable (it matched WikiHeadingLink
                 // twice), so md links to a renamed heading were left stale.
                 RefKind::MdHeading if is_heading => {
-                    format!("[{}]({})", md_display(), new_ref_name)
+                    format!("[{}]({})", md_display(), md_dest(new_ref_name.clone()))
                 }
                 _ => return None,
             };
@@ -199,5 +231,29 @@ mod tests {
         let (mut texts, _) = run(&tv, "a.md", Position::new(0, 2), "work");
         texts.sort();
         assert_eq!(texts, vec!["#work", "#work/sub"]);
+    }
+
+    #[test]
+    fn rename_frontmatter_tag_keeps_yaml_form() {
+        let tv = TestVault::new(&[(
+            "a.md",
+            "---\ntags: [proj, other]\n---\nbody #proj #proj/sub\n",
+        )]);
+        let (mut texts, _) = run(&tv, "a.md", Position::new(3, 6), "work");
+        texts.sort();
+        assert_eq!(texts, vec!["#work", "#work/sub", "work"]);
+    }
+
+    #[test]
+    fn rename_keeps_angle_bracket_destinations() {
+        let tv = TestVault::new(&[
+            ("a.md", "## Old Name\n"),
+            ("b.md", "[t](<a#Old Name>) [f](<a>)\n"),
+        ]);
+        let (texts, _) = run(&tv, "a.md", Position::new(0, 4), "New Name");
+        assert_eq!(texts, vec!["[t](<a#New Name>)", "## New Name"]);
+        let (mut texts, _) = run(&tv, "a.md", Position::new(1, 0), "c d");
+        texts.sort();
+        assert_eq!(texts, vec!["[f](<c d>)", "[t](<c d#Old Name>)"]);
     }
 }

@@ -31,6 +31,14 @@ Markdown Oxide". This file is the plan and the contract that the parallel worker
   re-applies the open editor buffers on top and swaps the vault in. Diagnostics are held back
   until the first full index exists, so nothing flashes as falsely unresolved. Then diagnostics
   are published and semantic tokens refreshed.
+- **Requests during the startup index wait for it, up to 5 s** (`INDEX_GRACE`), and then
+  answer from the partial vault. Decision: a partial vault gives wrong answers (links show as
+  unresolved, completions are missing), and clients like the e2e harness assume the index is
+  ready after `initialize`, as on `main`. A 250 ms grace made results depend on machine load.
+  Because the full cold index is so fast (about 0.2 s at 10k notes, about 1.4 s at 50k), the
+  first complete answer still arrives an order of magnitude sooner than `main`'s synchronous
+  `initialize` (5.5 s at 10k notes). Only vaults that take longer than 5 s to index fall back
+  to partial answers.
 - One read and one parse per file, in parallel. No per-element position rebuilding (the
   LineIndex is built once per file). Allocation stays low: the text is an `Arc<str>` shared by
   the doc, and name keys are computed once per file.
@@ -47,7 +55,7 @@ Targets (this machine: 32 cores), checked by `bench/`:
 | metric | target |
 |---|---|
 | `initialize` response, any vault size | < 50 ms |
-| didOpen → first hover/completion on that file during indexing | < 100 ms |
+| cold initialize → first hover/completion (complete answer) | = full index time (< 1 s at 10k notes) |
 | cold full index, 10k notes × ~200 lines | < 1 s |
 | cold full index, 50k notes | < 5 s |
 | re-index on edit, typical note / 100k-line note | < 5 ms / < 100 ms |

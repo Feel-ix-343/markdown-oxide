@@ -180,6 +180,20 @@ pub(crate) fn md_links(text: &str, file_stem: &str, out: &mut Vec<RawRef>) {
     }
 }
 
+/// `scheme:rest` with an RFC 3986 scheme of 2+ chars (so `C:/x` drive letters don't count)
+/// and no space right after the colon (so a note called `Re: notes` still links).
+fn has_uri_scheme(path: &str) -> bool {
+    let Some((scheme, rest)) = path.split_once(':') else {
+        return false;
+    };
+    scheme.len() >= 2
+        && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+        && rest.starts_with(|c: char| !c.is_whitespace())
+}
+
 /// main's `generic_link_constructor`.
 fn link(
     span: Range<usize>,
@@ -193,6 +207,11 @@ fn link(
     if let Some(path) = file_path {
         if path.starts_with("http://") || path.starts_with("https://") || path.starts_with("data:")
         {
+            return None;
+        }
+        // Fix (#413): other URI schemes in markdown links (`tel:+1234`, `mailto:a@b.org`) are
+        // not notes either; `main` reported them as unresolved.
+        if file_kind == RefKind::MdFile && has_uri_scheme(path) {
             return None;
         }
         if !has_md_ending && has_non_markdown_extension(path) {

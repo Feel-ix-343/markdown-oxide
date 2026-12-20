@@ -130,8 +130,27 @@ fn brute_unresolved(v: &Vault) -> Vec<String> {
     first
         .into_iter()
         .filter(|(text, _)| {
-            let norm = slug_variant(text).unwrap_or(text.clone());
-            !set.contains(text) && !set.contains(&norm)
+            // v2 fix: path links are normalized as resolution does (`./`, `/`, `%20`, `\ `).
+            let (f, h) = match text.split_once('#') {
+                Some((f, h)) => (f, Some(h)),
+                None => (text.as_str(), None),
+            };
+            let path_text = f.contains('/').then(|| {
+                let n = crate::index::normalize_path_link(f);
+                let p = n
+                    .strip_prefix("./")
+                    .or_else(|| n.strip_prefix('/'))
+                    .unwrap_or(&n)
+                    .to_string();
+                match h {
+                    Some(h) => format!("{p}#{h}"),
+                    None => p,
+                }
+            });
+            [Some(text.clone()), path_text].into_iter().flatten().all(|t| {
+                let norm = slug_variant(&t).unwrap_or(t.clone());
+                !set.contains(&t) && !set.contains(&norm)
+            })
         })
         .map(|(_, (f, i))| {
             format!(

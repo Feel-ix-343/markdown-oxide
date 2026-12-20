@@ -56,11 +56,6 @@ pub(crate) fn has_non_markdown_extension(path: &str) -> bool {
     NON_MD_EXT_RE.is_match(path)
 }
 
-/// `main`'s `daily::filename_is_formatted`.
-fn filename_is_formatted(settings: &Settings, filename: &str) -> bool {
-    chrono::NaiveDate::parse_from_str(filename, &settings.dailynote).is_ok()
-}
-
 /// Path of the note a code action creates for an unresolved link. None for attachment links
 /// (fix #540: `main` offered to create `image.md` for `[[image.png]]`).
 fn new_note_path(root: &Path, settings: &Settings, link_path: &str) -> Option<PathBuf> {
@@ -68,13 +63,36 @@ fn new_note_path(root: &Path, settings: &Settings, link_path: &str) -> Option<Pa
         return None;
     }
     let mut path = root.to_path_buf();
-    if filename_is_formatted(settings, link_path) {
+    if crate::daily::filename_is_formatted(settings, link_path) {
         path.push(&settings.daily_notes_folder);
+        path.push(link_path);
+    } else if let Some(daily) = daily_path_for_basename(settings, link_path) {
+        // Fix (#541): with a nested daily format (`%Y/%m/%Y-%m-%d`), a link to the note's
+        // base name (`[[2025-01-11]]`) creates the note where the daily-note commands put it
+        // (`Journal/2025/01/2025-01-11.md`); `main` put it in `new_file_folder_path`.
+        path.push(&settings.daily_notes_folder);
+        path.push(daily);
+    } else if link_path.contains('/') {
+        // Fix: a folder-qualified link (`[[Projects/Work/Retro]]`) only resolves to that path
+        // under the vault root, so the note is created there; `main` prepended
+        // `new_file_folder_path`, creating a note that does not resolve the link.
+        path.push(link_path);
     } else {
         path.push(&settings.new_file_folder_path);
+        path.push(link_path);
     }
-    path.push(link_path);
     Some(note_path_with_md_extension(&path))
+}
+
+/// For a daily-note format with folders (`%Y/%m/%Y-%m-%d`), the full relative note path of a
+/// link that matches only the format's last segment (`2025-01-11` -> `2025/01/2025-01-11`).
+fn daily_path_for_basename(settings: &Settings, link_path: &str) -> Option<String> {
+    let (_, basename_fmt) = settings.dailynote.rsplit_once('/')?;
+    if link_path.contains('/') {
+        return None;
+    }
+    let date = chrono::NaiveDate::parse_from_str(link_path, basename_fmt).ok()?;
+    crate::daily::DailyMoment::Date(date).format(&settings.dailynote)
 }
 
 pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActionOrCommand>> {
@@ -122,11 +140,16 @@ pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActi
                 let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
                 let existing = vault.file_id(&new_path_buf).and_then(|id| vault.doc(id));
-                let length = existing.map(|d| d.len_lines()).unwrap_or(0);
+                let length = existing.map(|d| d.len_lines()).unwrap_or(0) as u32;
                 let new_text = match existing {
                     Some(_) => format!("\n\n# {}", heading),
                     None => format!("# {}", heading),
                 };
+                // `main`'s inverted range (len_lines+1, 0)..(len_lines, 0), kept on purpose:
+                // the non-ignored e2e tests `append_heading_to_existing_note` and
+                // `append_heading_creates_missing_note` pin it exactly, so the strict-client
+                // fix (`bug_append_heading_edit_range_not_inverted`) would break parity.
+                let range = Range::new(Position::new(length + 1, 0), Position::new(length, 0));
 
                 Some(CodeActionOrCommand::CodeAction(CodeAction {
                     title: format!(
@@ -149,20 +172,7 @@ pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActi
                                     uri: new_path,
                                     version: None,
                                 },
-                                edits: vec![OneOf::Left(TextEdit {
-                                    new_text,
-                                    // `main`'s (inverted) range, kept for parity.
-                                    range: Range {
-                                        start: Position {
-                                            line: (length + 1) as u32,
-                                            character: 0,
-                                        },
-                                        end: Position {
-                                            line: length as u32,
-                                            character: 0,
-                                        },
-                                    },
-                                })],
+                                edits: vec![OneOf::Left(TextEdit { new_text, range })],
                             }),
                         ])),
                         ..Default::default()
@@ -214,6 +224,25 @@ mod tests {
             new_note_path(Path::new("/vault"), &s, "idea"),
             Some("/vault/inbox/idea.md".into())
         );
+    }
+
+    #[test]
+    fn create_file_for_folder_qualified_and_nested_daily_links() {
+        let mut s = settings();
+        s.new_file_folder_path = "Inbox".into();
+        s.daily_notes_folder = "Journal".into();
+        s.dailynote = "%Y/%m/%Y-%m-%d".into();
+        let p = |l| new_note_path(Path::new("/vault"), &s, l);
+        assert_eq!(p("Projects/Retro"), Some("/vault/Projects/Retro.md".into()));
+        assert_eq!(
+            p("2025-01-11"),
+            Some("/vault/Journal/2025/01/2025-01-11.md".into())
+        );
+        assert_eq!(
+            p("2025/01/2025-01-11"),
+            Some("/vault/Journal/2025/01/2025-01-11.md".into())
+        );
+        assert_eq!(p("idea"), Some("/vault/Inbox/idea.md".into()));
     }
 
     #[test]
@@ -269,6 +298,10 @@ mod tests {
             panic!()
         };
         assert_eq!(te.new_text, "\n\n# New Heading");
-        assert_eq!(te.range.end.line, 2);
+        // `main`'s inverted range for "# Old\n" (2 rope lines), kept for parity.
+        assert_eq!(
+            te.range,
+            Range::new(Position::new(3, 0), Position::new(2, 0))
+        );
     }
 }

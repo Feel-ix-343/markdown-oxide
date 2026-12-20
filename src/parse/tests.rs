@@ -1564,3 +1564,20 @@ fn hand_written_heading_matches_issue_487_regex() {
         assert_eq!(hand, re, "heading differs for {line:?}");
     }
 }
+
+#[test]
+fn wikilink_brackets_in_two_code_spans_are_not_a_link() {
+    // #269
+    let doc = p("Do not use `[[` and `]]` here. Real: [[Sourdough]].\n");
+    assert_eq!(ref_texts(&doc), vec!["Sourdough".to_string()]);
+}
+
+#[test]
+fn md_links_with_uri_schemes_are_not_references() {
+    // #413
+    let doc = p("[call](tel:+12345678901) [mail](mailto:a@example.org) [n](Re: notes) [x](C:/a)\n");
+    assert_eq!(
+        ref_texts(&doc),
+        vec!["Re: notes".to_string(), "C:/a".to_string()]
+    );
+}

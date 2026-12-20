@@ -277,6 +277,11 @@ fn insert_and_lookups() {
     assert!(v.is_resolved_name("Alpha"));
     assert!(v.is_resolved_name("Alpha#H"));
     assert!(!v.is_resolved_name("alpha"));
+    // Path links are normalized like resolution does (main compared the raw text).
+    assert!(v.is_resolved_name("./dir/Alpha"));
+    assert!(v.is_resolved_name("/dir/Alpha#H"));
+    assert!(!v.is_resolved_name("./dir/alpha"));
+    assert!(!v.is_resolved_name("./other/Alpha"));
 }
 
 #[test]

@@ -22,7 +22,7 @@ use std::time::{Duration, SystemTime};
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde_json::Value;
-use tokio::sync::RwLock;
+use tokio::sync::{OwnedRwLockWriteGuard, RwLock};
 use tower_lsp::jsonrpc::{Error, ErrorCode, Result};
 use tower_lsp::lsp_types::*;
 use tower_lsp::{Client, LanguageServer, LspService, Server};
@@ -43,11 +43,14 @@ pub const MAX_REQUEST_CONCURRENCY: usize = 256;
 /// Debounce window for diagnostics: only the latest change in a quiet window is computed.
 pub const DIAGNOSTICS_DEBOUNCE_MS: u64 = 300;
 
+/// After `shutdown`, exit on our own if no `exit` notification arrives within this window.
+const SHUTDOWN_EXIT_GRACE: Duration = Duration::from_secs(2);
+
 const INDEX_PROGRESS_TOKEN: &str = "markdown-oxide/indexing";
 
 /// Run the language server on stdin/stdout.
 /// How long a request waits for the startup index before answering from a partial vault.
-const INDEX_GRACE: std::time::Duration = std::time::Duration::from_millis(250);
+const INDEX_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
 
 pub async fn serve_stdio() {
     let stdin = tokio::io::stdin();
@@ -57,6 +60,9 @@ pub async fn serve_stdio() {
         .concurrency_level(MAX_REQUEST_CONCURRENCY)
         .serve(service)
         .await;
+    // `serve` returns after the `exit` notification (or EOF). Exit right away so that
+    // background work (a startup index still running) can't keep the process alive.
+    std::process::exit(0);
 }
 
 /// An editor buffer. `version` is our own monotonic counter (not the client's), used to drop
@@ -584,8 +590,29 @@ impl Backend {
         self.after_mutation();
     }
 
+    /// Queue for the vault write lock. Disk-event handlers call this before their first
+    /// other `.await`: the tokio RwLock is FIFO, so every request that arrives after the
+    /// notification then answers from the updated vault (as on `main`, which rebuilt the
+    /// vault inside the handler). Reading and parsing the changed files therefore happens
+    /// under the lock; that costs a few ms for typical events and keeps answers ordered.
+    async fn lock_for_disk_events(&self) -> OwnedRwLockWriteGuard<Vault> {
+        self.shared.vault.clone().write_owned().await
+    }
+
     /// Apply disk events incrementally (never a rebuild).
     async fn handle_disk_events(&self, events: Vec<DiskEvent>) {
+        if events.is_empty() {
+            return;
+        }
+        let guard = self.lock_for_disk_events().await;
+        self.handle_disk_events_locked(guard, events).await;
+    }
+
+    async fn handle_disk_events_locked(
+        &self,
+        mut guard: OwnedRwLockWriteGuard<Vault>,
+        events: Vec<DiskEvent>,
+    ) {
         if events.is_empty() {
             return;
         }
@@ -606,7 +633,6 @@ impl Backend {
                     .collect::<Vec<_>>()
             })
             .await?;
-            let mut guard = shared.vault.clone().write_owned().await;
             let shared2 = shared.clone();
             tokio::task::spawn_blocking(move || {
                 let open = Self::open_set(&shared2);
@@ -908,8 +934,15 @@ impl LanguageServer for Backend {
     }
 
     async fn shutdown(&self) -> Result<()> {
-        // As on `main`.
-        std::process::exit(0);
+        // Fix: `main` called `process::exit(0)` inside this handler, so `shutdown` was never
+        // answered. We reply and let the `exit` notification end the process (see
+        // `serve_stdio`). Like `main`, the process still ends shortly after `shutdown` even if
+        // the client never sends `exit`, so clients that relied on that keep working.
+        tokio::spawn(async {
+            tokio::time::sleep(SHUTDOWN_EXIT_GRACE).await;
+            std::process::exit(0);
+        });
+        Ok(())
     }
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
@@ -955,6 +988,8 @@ impl LanguageServer for Backend {
     }
 
     async fn did_change_watched_files(&self, params: DidChangeWatchedFilesParams) {
+        // First await of this handler: requests sent after this notification wait for it.
+        let guard = self.lock_for_disk_events().await;
         let mut events = Vec::new();
         for change in params.changes {
             let Some(path) = self.path_of(&change.uri).await else {
@@ -974,7 +1009,7 @@ impl LanguageServer for Backend {
             .progress(ProgressToken::Number(1), "Constructing Vault")
             .begin()
             .await;
-        self.handle_disk_events(events).await;
+        self.handle_disk_events_locked(guard, events).await;
         progress
             .finish_with_message(format!("Finished in {}ms", timer.elapsed().as_millis()))
             .await;

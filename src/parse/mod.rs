@@ -64,7 +64,12 @@ pub fn parse(text: &str, file_stem: &str, opts: &ParseOptions) -> ParsedDoc {
     let embed = |span: &Range<usize>| text[..span.start].ends_with('!');
 
     let mut references: Vec<Reference> = Vec::with_capacity(raw_refs.len() + body_tags.len());
-    for r in raw_refs.into_iter().filter(|r| refs_ok(&r.span)) {
+    // Fix (#269): a link that starts or ends inside a code span (`` `[[` and `]]` ``) is not a
+    // link: code spans bind tighter than links. `main` only dropped links wholly in code.
+    let link_ok = |span: &Range<usize>| {
+        refs_ok(span) && (opts.references_in_codeblocks || !straddles(&code, span))
+    };
+    for r in raw_refs.into_iter().filter(|r| link_ok(&r.span)) {
         references.push(Reference {
             kind: r.kind,
             range: pos(&r.span),
@@ -238,6 +243,25 @@ fn contained(code: &[Range<usize>], span: &Range<usize>) -> bool {
         .rev()
         .take(2)
         .any(|c| c.start <= span.start && span.end <= c.end)
+}
+
+/// True if `span` partly overlaps one of the sorted `code` spans (overlaps it without lying
+/// wholly inside it).
+fn straddles(code: &[Range<usize>], span: &Range<usize>) -> bool {
+    let idx = code.partition_point(|c| c.start < span.end);
+    let mut overlaps = false;
+    // Code spans are disjoint and sorted, so their ends are sorted too: stop at the first one
+    // that ends before `span`.
+    for c in code[..idx].iter().rev() {
+        if c.end <= span.start {
+            break;
+        }
+        if c.start <= span.start && span.end <= c.end {
+            return false;
+        }
+        overlaps = true;
+    }
+    overlaps
 }
 
 /// `main`'s heading slug: spaces -> `-`.
