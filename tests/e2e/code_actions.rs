@@ -307,7 +307,6 @@ fn append_heading_creates_missing_note() {
 /// client (the harness rejects inverted ranges, as the LSP spec requires)
 /// refuses the edit.
 #[test]
-#[ignore = "BUG: Append Heading code action edit has an inverted range (start line len+1 > end line len)"]
 fn bug_append_heading_edit_range_not_inverted() {
     let mut s = start("ca_heading_strict");
     let functor = s.vault.read("Functor.md");

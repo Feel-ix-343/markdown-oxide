@@ -1084,7 +1084,6 @@ fn bug_rename_tag_keeps_frontmatter_form() {
 /// The Append Heading edit range runs from line len+1 to line len (start
 /// after end); a spec-strict editor refuses it.
 #[test]
-#[ignore = "BUG: Append Heading code action edit has an inverted range (start line len+1 > end line len); no issue found"]
 fn bug_append_heading_range_is_not_inverted() {
     let text = "# Plan\n\nThen [[Basis#Dimension]] and [[Kan lift#Intro]].\n";
     let mut s = start_notes(
@@ -1108,7 +1107,6 @@ fn bug_append_heading_range_is_not_inverted() {
 /// short link resolves to it) must append to Limits/Pullback.md. Main
 /// creates a new root `Pullback.md` holding only the heading.
 #[test]
-#[ignore = "BUG: Append Heading targets <new_file_folder>/<link>.md instead of the resolved note: [[Pullback#X]] creates root Pullback.md, Limits/Pullback.md untouched; like closed #230"]
 fn bug_append_heading_to_note_in_subfolder() {
     let text = "# Plan\n\nSee [[Pullback]] and [[Pullback#Fibre squares]].\n";
     let mut s = start_notes("pe_h2_sub", None, true, &[(PLAN, text)]);
@@ -1136,7 +1134,6 @@ fn bug_append_heading_to_note_in_subfolder() {
 /// root note (`[[Basis#Dimension]]`) must still append to Basis.md; main
 /// creates `Inbox/Basis.md` instead.
 #[test]
-#[ignore = "BUG: with new_file_folder_path set, Append Heading for an existing note creates <folder>/<note>.md instead of appending to the note; no issue found"]
 fn bug_append_heading_existing_note_with_new_file_folder() {
     let text = "# Plan\n\nThen [[Basis#Dimension]].\n";
     let mut s = start_notes(

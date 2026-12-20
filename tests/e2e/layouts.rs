@@ -658,7 +658,6 @@ fn nested_create_file_uses_new_file_folder_path() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a folder-qualified link prepends new_file_folder_path (Inbox/Projects/Work/Retro.md), so the new file does not resolve the link"]
 fn nested_create_file_for_full_path_link_keeps_path() {
     let mut s = start_cfg(
         "nested",
@@ -1075,7 +1074,6 @@ fn obsidian_create_file_uses_app_json_folder() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a daily-note link goes to the new-file folder (Inbox/2025-01-11.md), not Journal/2025/01/; #541"]
 fn obsidian_create_file_for_daily_link() {
     let mut s = Server::start_fixture("obsidian", "obs_create_daily");
     let text = s.open("Workshop.md");
