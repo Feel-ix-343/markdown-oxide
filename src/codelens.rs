@@ -140,7 +140,9 @@ pub fn code_lens(vault: &Vault, path: &Path, _params: &CodeLensParams) -> Option
             uri: uri.clone(),
             position: range.start,
             locations,
-            kind: lens_kind(referenceable),
+            // Only needed to resolve omitted locations on click; embedded
+            // lenses keep the original argument shape clients already parse.
+            kind: if embed { None } else { lens_kind(referenceable) },
         }) else {
             continue;
         };
@@ -185,7 +187,9 @@ mod tests {
         WorkDoneProgressParams,
     };
 
-    use super::{code_lens, lens_locations, FindReferencesData, MAX_EMBEDDED_LOCATIONS_PER_LENS};
+    use super::{
+        code_lens, lens_locations, FindReferencesData, LensKind, MAX_EMBEDDED_LOCATIONS_PER_LENS,
+    };
     use crate::{config::Settings, vault::Vault};
 
     #[test]
@@ -230,8 +234,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         assert_eq!(title, "2 references");
         assert_eq!(rare.locations.len(), 2);
+        // Embedded lenses carry no kind; an omitted one would carry it.
+        assert!(rare.kind.is_none());
         let stripped = FindReferencesData {
             locations: vec![],
+            kind: Some(LensKind::Tag),
             ..rare
         };
         let mut resolved = lens_locations(&vault, &stripped).unwrap();
