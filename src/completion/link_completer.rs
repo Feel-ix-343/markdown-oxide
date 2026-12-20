@@ -23,7 +23,9 @@ use crate::{
 };
 
 use super::{
-    matcher::{fuzzy_match_completions, Matchable, OrderedCompletion},
+    matcher::{
+        fuzzy_match_completions, fuzzy_match_link_completions, Matchable, OrderedCompletion,
+    },
     Completable, Completer, Context,
 };
 
@@ -610,7 +612,7 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
                     }
                 }
 
-                let matches = fuzzy_match_completions(
+                let matches = fuzzy_match_link_completions(
                     &String::from_iter(filter_text),
                     link_completions,
                     &self.settings.case_matching,

@@ -76,6 +76,73 @@ pub fn fuzzy_match_completions<'a, 'b, C: Completer<'a>, T: Matchable + Completa
         .collect::<Vec<_>>()
 }
 
+/// `fuzzy_match_completions` for a wikilink query, where whitespace is part of the
+/// note name rather than a separator between independent patterns.
+///
+/// nucleo splits `Q7 0` into the atoms `Q7` and `0` and matches each anywhere,
+/// so `2025-01-14#Tuesday, 14 January 2025` matches `T1 0`. For a multi-word
+/// query, keep only the matches in which every query word starts at a word
+/// start of the candidate, in order ([`words_match`]). If none does (a typo,
+/// say), fall back to the plain fuzzy matches. Single-word queries are
+/// unchanged.
+pub fn fuzzy_match_link_completions<'a, 'b, C: Completer<'a>, T: Matchable + Completable<'a, C>>(
+    filter_text: &'b str,
+    items: impl IntoIterator<Item = T>,
+    case: &Case,
+) -> Vec<OrderedCompletion<'a, C, T>> {
+    let mut matches = fuzzy_match(filter_text, items, case);
+    let words: Vec<&str> = filter_text.split_whitespace().collect();
+    if words.len() > 1
+        && matches
+            .iter()
+            .any(|(item, _)| words_match(&words, item.match_string(), case))
+    {
+        matches.retain(|(item, _)| words_match(&words, item.match_string(), case));
+    }
+    matches
+        .into_iter()
+        .map(|(item, score)| OrderedCompletion::new(item, score_sort_text(score)))
+        .collect()
+}
+
+/// True when each of `words` is a prefix of `candidate` at a word start (the
+/// start, a non-alphanumeric character, or an alphanumeric one after a
+/// non-alphanumeric one), each
+/// word starting after the previous one ended. Case follows `case`: smart
+/// case is sensitive only for words containing an uppercase letter.
+fn words_match(words: &[&str], candidate: &str, case: &Case) -> bool {
+    let chars: Vec<char> = candidate.chars().collect();
+    let mut from = 0;
+    for word in words {
+        let word: Vec<char> = word.chars().collect();
+        let sensitive = match case {
+            Case::Respect => true,
+            Case::Ignore => false,
+            Case::Smart => word.iter().any(|c| c.is_uppercase()),
+        };
+        let eq = |a: char, b: char| {
+            if sensitive {
+                a == b
+            } else {
+                a.to_lowercase().eq(b.to_lowercase())
+            }
+        };
+        let found = (from..chars.len()).find(|&start| {
+            let at_word_start = start == 0
+                || !chars[start - 1].is_alphanumeric()
+                || !chars[start].is_alphanumeric();
+            at_word_start
+                && chars.len() - start >= word.len()
+                && word.iter().zip(&chars[start..]).all(|(&w, &c)| eq(w, c))
+        });
+        match found {
+            Some(start) => from = start + word.len(),
+            None => return false,
+        }
+    }
+    true
+}
+
 /// LSP clients sort `sortText` ascending and lexically, while nucleo scores are
 /// "higher is better". Invert and zero-pad the score so the best match sorts first
 /// (a raw `"88"` would otherwise sort after `"76"`, and `"100"` before `"88"`).
@@ -118,7 +185,23 @@ pub fn fuzzy_match<T: Matchable>(
 
 #[cfg(test)]
 mod tests {
-    use super::score_sort_text;
+    use super::{score_sort_text, words_match};
+    use crate::config::Case;
+
+    #[test]
+    fn query_words_match_at_word_starts_in_order() {
+        let m = |q: &str, c: &str| {
+            words_match(&q.split_whitespace().collect::<Vec<_>>(), c, &Case::Smart)
+        };
+        assert!(m("Q7 0", "Q7 0 Launch plan"));
+        assert!(m("Q7 0", "Q7 01 Draft"));
+        assert!(m("q7 lau", "Q7 0 Launch plan"));
+        assert!(m("foo-bar baz", "foo-bar baz"));
+        assert!(!m("Q7 0", "Q7 10 Retro"));
+        assert!(!m("T1 0", "2025-01-14#Tuesday, 14 January 2025"));
+        assert!(!m("0 Q7", "Q7 0 Launch plan"));
+        assert!(!m("Q7 0", "q7 0 lower"));
+    }
 
     #[test]
     fn higher_scores_sort_first() {
