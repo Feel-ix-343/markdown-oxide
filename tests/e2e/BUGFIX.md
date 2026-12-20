@@ -74,7 +74,7 @@ purpose (file-body hover, #181). `cargo test` and
 | `proof_dailycfg::j2_weekday_commands_match_completion_names` | bug | #420 | `last/next <weekday>` commands use fuzzydate ISO-week semantics and open a different note than the completion item of the same name (e.g. Sun 2026-12-20: com... | fixed here | `ec1764e0` |
 | `proof_dailycfg::j7_blank_dailynote_falls_back_to_default_format` | bug | — | `dailynote = ""` without Obsidian config makes `today` create `<vault>.md` in the vault's PARENT directory (root.join("").with_extension("md")) instead of th... | fixed here | `fcf93f5c` |
 | `proof_dailycfg::j7_blank_dailynote_imports_obsidian_format` | bug | — | `dailynote = ""` (docs: leave blank to import from Obsidian) is used literally: `today` opens/creates `Journal.md` instead of Journal/YYYY/MM/YYYY-MM-DD.md; ... | fixed here | `fcf93f5c` |
-| `proof_dailycomp::e2_next_weekday_of_tomorrow_offered` | missing feature | — | no `next <weekday>` item for tomorrow's weekday nor `last <weekday>` for yesterday's (window is +-7 days); e.g. on a Sunday `[[next monday` offers nothing | feature implemented here | `ec1764e0` |
+| `proof_dailycomp::e2_next_weekday_of_tomorrow_is_tomorrow` (was `e2_next_weekday_of_tomorrow_offered`; superseded by #204) | missing feature | — | no `next <weekday>` item for tomorrow's weekday nor `last <weekday>` for yesterday's (window is +-7 days); e.g. on a Sunday `[[next monday` offers nothing | feature implemented here | `ec1764e0` |
 | `proof_edit::bug_append_heading_existing_note_with_new_file_folder` | bug | — | with new_file_folder_path set, Append Heading for an existing note creates <folder>/<note>.md instead of appending to the note; no issue found | fixed here | `df41c868` |
 | `proof_edit::bug_append_heading_range_is_not_inverted` | bug | — | Append Heading code action edit has an inverted range (start line len+1 > end line len); no issue found | fixed here | `df41c868` |
 | `proof_edit::bug_append_heading_to_note_in_subfolder` | bug | #230 | Append Heading targets <new_file_folder>/<link>.md instead of the resolved note: [[Pullback#X]] creates root Pullback.md, Limits/Pullback.md untouched; like ... | fixed here | `df41c868` |
@@ -139,10 +139,12 @@ text hovers null.
   note's folder (#46), strictly: `./X` does not also match a root `X`.
 - **"used N times"** counts wikilinks and markdown links to the same missing
   target together, matching find-references.
-- **Weekday names (#420)**: `next <W>` is the W 2..=8 days ahead and `last <W>`
-  the W 2..=8 days back, in completion and in the commands of the same names.
-  8 rather than 7, so every weekday has both (tomorrow's weekday is `next` at
-  +8). Bare `monday`..`sunday` run as the next one on or after today. `jump`
+- **Weekday names (#420)**: `next <W>` is the closest W after today (1..=7
+  days ahead) and `last <W>` the closest before (1..=7 back), so on a Sunday
+  `next Monday` is tomorrow (#204, maintainer decision 2026-12-20; this
+  replaced an earlier 2..=8 window). Completion names the days 2..=7 away
+  `next`/`last <W>` and +-1 `tomorrow`/`yesterday`; every name it offers runs as
+  the command of the same name. Bare `monday`..`sunday` run as the next one on or after today. `jump`
   takes `in <n> day(s)/week(s)/month(s)/year(s)` with digits or number words up
   to twelve. Other phrases still go through fuzzydate (`this friday`,
   `next week`, ...).

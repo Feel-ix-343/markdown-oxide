@@ -200,11 +200,11 @@ fn create_actions(s: &mut Server, rel: &str, pos: (u32, u32)) -> Vec<(String, St
         .collect()
 }
 
-/// "next W" / "last W" as the server names them in completion and runs them
-/// as commands (#420): the W 2..=8 days ahead / back, so tomorrow's weekday is
-/// "next" at +8. ("this W" is still fuzzydate's W of this ISO week.)
+/// "next W" / "last W" as the server runs them as commands (#420): the closest
+/// W 1..=7 days ahead / back, so on a Sunday "next Monday" is tomorrow (#204).
+/// ("this W" is still fuzzydate's W of this ISO week.)
 fn next_week_day(t: NaiveDate, wd: Weekday) -> NaiveDate {
-    let mut d = t + Days::new(2);
+    let mut d = t + Days::new(1);
     while d.weekday() != wd {
         d = d + Days::new(1);
     }
@@ -212,7 +212,7 @@ fn next_week_day(t: NaiveDate, wd: Weekday) -> NaiveDate {
 }
 
 fn last_week_day(t: NaiveDate, wd: Weekday) -> NaiveDate {
-    let mut d = t - Days::new(2);
+    let mut d = t - Days::new(1);
     while d.weekday() != wd {
         d = d - Days::new(1);
     }
@@ -368,12 +368,12 @@ fn j2_jump_natural_language_phrases() {
         fri = fri + Days::new(1);
     }
     assert_eq!(jump(&mut s, "friday"), day(fri));
-    // next/last <weekday>: the weekday 2..=8 days ahead / back, as completion names it.
+    // next/last <weekday>: the closest weekday 1..=7 days ahead / back (#204).
     for (name, wd) in WEEKDAYS {
         let next = next_week_day(t, wd);
         let last = last_week_day(t, wd);
-        assert!((2..=8).contains(&(next - t).num_days()));
-        assert!((2..=8).contains(&(t - last).num_days()));
+        assert!((1..=7).contains(&(next - t).num_days()));
+        assert!((1..=7).contains(&(t - last).num_days()));
         assert_eq!(
             jump(&mut s, &format!("next {name}")),
             day(next),

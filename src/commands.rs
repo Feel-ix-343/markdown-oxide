@@ -3,9 +3,8 @@ use std::path::Path;
 
 use crate::config::Settings;
 use crate::vault::{note_path_with_md_extension, strip_md_extension};
-use chrono::offset::Local;
 use chrono::{Days, NaiveDate, NaiveDateTime};
-use fuzzydate::parse;
+use fuzzydate::parse_relative_to;
 use serde_json::Value;
 use tower_lsp::jsonrpc::{Error, Result};
 use tower_lsp::lsp_types::{MessageType, ShowDocumentParams, Url};
@@ -63,7 +62,7 @@ pub async fn jump(
     let note_file = match jump_to {
         Some(jmp_str) => {
             if let Some(offset) = parse_relative_directive(jmp_str) {
-                let base_date = Local::now().date_naive();
+                let base_date = crate::daily::today();
 
                 let target_date = if offset >= 0 {
                     base_date.checked_add_days(Days::new(offset as u64))
@@ -73,21 +72,17 @@ pub async fn jump(
 
                 target_date.and_then(|date| date_to_file(date, daily_note_format, &daily_note_path))
             } else if let Some(date) =
-                crate::daily::parse_relative_phrase(Local::now().date_naive(), jmp_str)
+                crate::daily::parse_relative_phrase(crate::daily::today(), jmp_str)
             {
                 // The server's own relative names, which completion uses too (#420).
                 date_to_file(date, daily_note_format, &daily_note_path)
             } else {
-                parse(jmp_str)
+                parse_relative_to(jmp_str, crate::daily::now())
                     .ok()
                     .and_then(|dt| datetime_to_file(dt, daily_note_format, &daily_note_path))
             }
         }
-        None => datetime_to_file(
-            Local::now().naive_local(),
-            daily_note_format,
-            &daily_note_path,
-        ),
+        None => datetime_to_file(crate::daily::now(), daily_note_format, &daily_note_path),
     };
 
     if let Some(uri) = note_file {
@@ -110,12 +105,15 @@ pub async fn jump(
         client
             .log_message(
                 MessageType::ERROR,
-                format!("could not parse {jump_to:?}: {:?}", jump_to.map(parse)),
+                format!(
+                    "could not parse {jump_to:?}: {:?}",
+                    jump_to.map(|j| parse_relative_to(j, crate::daily::now()))
+                ),
             )
             .await;
         Err(Error::invalid_params(format!(
             "Could not parse journal format ({jump_to:?}) as a valid uri: {:?}.",
-            jump_to.map(parse)
+            jump_to.map(|j| parse_relative_to(j, crate::daily::now()))
         )))
     }
 }
