@@ -426,6 +426,7 @@ fn distinct_link_texts_representative_survives_removal() {
 
 /// Rebuild the vault from its current files (sorted by path) and compare every index.
 pub(crate) fn fresh_equals(v: &Vault) -> Vault {
+    v.check_invariants();
     let mut files: Vec<_> = v.files().map(|(_, e)| e.clone()).collect();
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let mut fresh = Vault::new(v.root(), v.parse_options());
@@ -697,6 +698,17 @@ fn timing_build_and_reindex() {
     let t1 = std::time::Instant::now();
     v.upsert(&path, &text);
     let reindex = t1.elapsed();
+    for _ in 0..3 {
+        let t = std::time::Instant::now();
+        let doc = crate::parse::parse(&text, "note0", &ParseOptions::default());
+        let tp = t.elapsed();
+        let t = std::time::Instant::now();
+        v.insert_parsed(&path, doc, SystemTime::now());
+        eprintln!(
+            "re-index split: parse {tp:?}, insert_parsed {:?}",
+            t.elapsed()
+        );
+    }
     let t6 = std::time::Instant::now();
     let d = v.distinct_link_texts();
     eprintln!("distinct_link_texts ({}): {:?}", d.len(), t6.elapsed());

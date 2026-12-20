@@ -137,11 +137,13 @@ struct UnresolvedCache {
     groups: HashMap<String, Group>,
 }
 
+/// text -> (uses, first RefLoc)
+type GroupTexts = HashMap<String, (u32, RefLoc)>;
+
 /// Distinct link texts of one link key.
 #[derive(Debug, Default)]
 struct Group {
-    /// text -> (uses, first RefLoc)
-    texts: HashMap<String, (u32, RefLoc)>,
+    texts: GroupTexts,
     /// representatives of the unresolved texts
     unresolved: Vec<RefLoc>,
 }
@@ -390,19 +392,19 @@ impl Vault {
         self.by_key.entry(c.key).or_default().push(id);
         self.by_rel.entry(c.rel_lower).or_default().push(id);
         for (k, idx) in c.link_keys {
-            self.link_refs
-                .entry(k)
-                .or_default()
-                .push(RefLoc { file: id, idx });
+            sorted_insert(
+                self.link_refs.entry(k).or_default(),
+                RefLoc { file: id, idx },
+            );
         }
         for (k, idx) in c.tag_refs {
-            self.tag_refs
-                .entry(k)
-                .or_default()
-                .push(RefLoc { file: id, idx });
+            sorted_insert(
+                self.tag_refs.entry(k).or_default(),
+                RefLoc { file: id, idx },
+            );
         }
         for (k, idx) in c.tag_defs {
-            self.tag_defs.entry(k).or_default().push((id, idx));
+            sorted_insert(self.tag_defs.entry(k).or_default(), (id, idx));
         }
         for t in c.linkref_texts {
             *self.linkref_counts.entry(t).or_default() += 1;
@@ -434,33 +436,21 @@ impl Vault {
         }
         drop_id(&mut self.by_key, &c.key, id);
         drop_id(&mut self.by_rel, &c.rel_lower, id);
-        fn drop_locs<'k, V>(
+        fn drop_locs<'k, V: HasFile>(
             m: &mut impl PostingMap<V>,
             keys: impl Iterator<Item = &'k String>,
-            keep: impl Fn(&V) -> bool,
+            id: FileId,
         ) {
             let mut keys: Vec<&String> = keys.collect();
             keys.sort_unstable();
             keys.dedup();
             for k in keys {
-                m.retain_key(k, &keep);
+                m.drop_file(k, id);
             }
         }
-        drop_locs(
-            &mut self.link_refs,
-            c.link_keys.iter().map(|x| &x.0),
-            |l: &RefLoc| l.file != id,
-        );
-        drop_locs(
-            &mut self.tag_refs,
-            c.tag_refs.iter().map(|x| &x.0),
-            |l: &RefLoc| l.file != id,
-        );
-        drop_locs(
-            &mut self.tag_defs,
-            c.tag_defs.iter().map(|x| &x.0),
-            |l: &(FileId, u32)| l.0 != id,
-        );
+        drop_locs(&mut self.link_refs, c.link_keys.iter().map(|x| &x.0), id);
+        drop_locs(&mut self.tag_refs, c.tag_refs.iter().map(|x| &x.0), id);
+        drop_locs(&mut self.tag_defs, c.tag_defs.iter().map(|x| &x.0), id);
         for t in &c.linkref_texts {
             if let Some(n) = self.linkref_counts.get_mut(t) {
                 *n -= 1;
@@ -574,6 +564,7 @@ impl Vault {
             .unwrap_or(&[])
     }
     /// Link references (any link kind) whose file part's last `/` segment, lowercased, == `key`.
+    /// Sorted by RefLoc (FileId, then position).
     /// (For path links the segment is taken after `%20` / `\ ` normalization; see [`link_key`].)
     pub fn link_refs_by_key(&self, key: &str) -> &[RefLoc] {
         self.link_refs.get(key).map(|v| v.as_slice()).unwrap_or(&[])
@@ -692,7 +683,7 @@ impl Vault {
             u.recheck.clear();
         } else {
             let rescan: Vec<String> = u.rescan.drain().collect();
-            let rebuilt: Vec<(String, HashMap<String, (u32, RefLoc)>)> = rescan
+            let rebuilt: Vec<(String, GroupTexts)> = rescan
                 .into_par_iter()
                 .with_min_len(16)
                 .map(|k| {
@@ -730,7 +721,7 @@ impl Vault {
         out.into_iter().map(|(_, l)| l).collect()
     }
 
-    fn group_texts(&self, key: &str) -> HashMap<String, (u32, RefLoc)> {
+    fn group_texts(&self, key: &str) -> GroupTexts {
         let mut texts: HashMap<String, (u32, RefLoc)> = HashMap::new();
         for l in self.link_refs_by_key(key) {
             let Some(r) = self.reference(*l) else {
@@ -783,6 +774,49 @@ impl Vault {
     }
     pub fn reference(&self, loc: RefLoc) -> Option<&crate::model::Reference> {
         self.doc(loc.file)?.references.get(loc.idx as usize)
+    }
+
+    /// Panics if an internal invariant is broken (posting lists sorted and pointing at live
+    /// references of the right kind; counts consistent). For tests.
+    #[doc(hidden)]
+    pub fn check_invariants(&self) {
+        for (k, v) in &self.link_refs {
+            assert!(
+                v.windows(2).all(|w| w[0] < w[1]),
+                "link_refs[{k}] not sorted"
+            );
+            for l in v {
+                let r = self.reference(*l).expect("dangling link RefLoc");
+                assert!(r.kind.is_link() && link_key(&r.file) == *k);
+            }
+        }
+        for (k, v) in &self.tag_refs {
+            assert!(
+                v.windows(2).all(|w| w[0] < w[1]),
+                "tag_refs[{k}] not sorted"
+            );
+            for l in v {
+                let r = self.reference(*l).expect("dangling tag RefLoc");
+                assert!(r.kind == RefKind::Tag && r.text[1..] == **k);
+            }
+        }
+        for (k, v) in &self.tag_defs {
+            assert!(
+                v.windows(2).all(|w| w[0] < w[1]),
+                "tag_defs[{k}] not sorted"
+            );
+            for (f, i) in v {
+                assert_eq!(self.doc(*f).unwrap().tags[*i as usize].name, *k);
+            }
+        }
+        for (k, v) in &self.by_key {
+            for f in v {
+                assert_eq!(self.entry(*f).unwrap().key, *k);
+            }
+        }
+        assert_eq!(self.by_path.len(), self.live);
+        assert_eq!(self.slots.iter().filter(|s| s.is_some()).count(), self.live);
+        assert_eq!(self.slots.len(), self.live + self.free.len());
     }
 
     /// Index snapshot with every posting list sorted, for consistency tests and debugging.
@@ -859,24 +893,57 @@ fn sorted<T: Ord>(it: impl Iterator<Item = T>) -> Vec<T> {
 #[cfg(test)]
 pub(crate) mod tests;
 
-/// Posting-list maps (HashMap / BTreeMap of Vec) with "retain in one key, drop if empty".
-trait PostingMap<V> {
-    fn retain_key(&mut self, k: &str, keep: &dyn Fn(&V) -> bool);
+/// Posting-list entries: kept sorted by (file, position) so that a file's entries are one
+/// contiguous run (binary-search removal, append-mostly insertion).
+trait HasFile: Ord + Copy {
+    fn file(&self) -> FileId;
 }
-impl<V> PostingMap<V> for HashMap<String, Vec<V>> {
-    fn retain_key(&mut self, k: &str, keep: &dyn Fn(&V) -> bool) {
+impl HasFile for RefLoc {
+    fn file(&self) -> FileId {
+        self.file
+    }
+}
+impl HasFile for (FileId, u32) {
+    fn file(&self) -> FileId {
+        self.0
+    }
+}
+
+fn sorted_insert<V: HasFile>(v: &mut Vec<V>, x: V) {
+    match v.last() {
+        Some(last) if *last > x => {
+            let at = v.partition_point(|y| *y < x);
+            v.insert(at, x);
+        }
+        _ => v.push(x),
+    }
+}
+
+fn drop_file_run<V: HasFile>(v: &mut Vec<V>, id: FileId) {
+    let lo = v.partition_point(|y| y.file() < id);
+    let hi = lo + v[lo..].partition_point(|y| y.file() == id);
+    v.drain(lo..hi);
+}
+
+/// Posting-list maps (HashMap / BTreeMap of sorted Vec): drop one file's run, drop the key
+/// when empty.
+trait PostingMap<V> {
+    fn drop_file(&mut self, k: &str, id: FileId);
+}
+impl<V: HasFile> PostingMap<V> for HashMap<String, Vec<V>> {
+    fn drop_file(&mut self, k: &str, id: FileId) {
         if let Some(v) = self.get_mut(k) {
-            v.retain(|x| keep(x));
+            drop_file_run(v, id);
             if v.is_empty() {
                 self.remove(k);
             }
         }
     }
 }
-impl<V> PostingMap<V> for BTreeMap<String, Vec<V>> {
-    fn retain_key(&mut self, k: &str, keep: &dyn Fn(&V) -> bool) {
+impl<V: HasFile> PostingMap<V> for BTreeMap<String, Vec<V>> {
+    fn drop_file(&mut self, k: &str, id: FileId) {
         if let Some(v) = self.get_mut(k) {
-            v.retain(|x| keep(x));
+            drop_file_run(v, id);
             if v.is_empty() {
                 self.remove(k);
             }
