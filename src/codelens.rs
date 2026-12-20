@@ -142,7 +142,11 @@ pub fn code_lens(vault: &Vault, path: &Path, _params: &CodeLensParams) -> Option
             locations,
             // Only needed to resolve omitted locations on click; embedded
             // lenses keep the original argument shape clients already parse.
-            kind: if embed { None } else { lens_kind(referenceable) },
+            kind: if embed {
+                None
+            } else {
+                lens_kind(referenceable)
+            },
         }) else {
             continue;
         };

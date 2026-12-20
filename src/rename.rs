@@ -79,7 +79,9 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
 
             let new_text = match reference {
                 // todo: move the obsidian link formatting to the vault module; it should be centralized there
-                Reference::WikiFileLink(data) if matches!(referenceable, Referenceable::File(..)) => {
+                Reference::WikiFileLink(data)
+                    if matches!(referenceable, Referenceable::File(..)) =>
+                {
                     format!("[[{}{}]]", new_ref_name, display_suffix(&data.display_text))
                 }
                 Reference::WikiHeadingLink(data, _file, infile)
@@ -130,7 +132,10 @@ pub fn rename(vault: &Vault, params: &RenameParams, path: &Path) -> Option<Works
                 {
                     let original = range_text(vault, path, &data.range)?;
                     rewrite_markdown_link(&original, |file, infile| {
-                        (replace_file_name(file, &new_ref_name), infile.map(str::to_string))
+                        (
+                            replace_file_name(file, &new_ref_name),
+                            infile.map(str::to_string),
+                        )
                     })?
                 }
                 Reference::MDHeadingLink(data, ..)

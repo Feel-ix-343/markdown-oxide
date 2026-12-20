@@ -19,7 +19,6 @@ impl MDCodeBlock {
     /// `rope` must be built from `text`; it is shared with the other sub-parsers
     /// so byte ranges convert to positions without rebuilding it per block.
     pub fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDCodeBlock> + 'a {
-
         let fenced = fenced_block_byte_ranges(text)
             .into_iter()
             .map(|range| MDCodeBlock {

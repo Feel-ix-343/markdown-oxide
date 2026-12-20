@@ -1370,8 +1370,10 @@ pub fn has_non_markdown_extension(path: &str) -> bool {
 /// opaque schemes count: a note may well be named `Re: meeting`.
 fn is_external_uri(path: &str) -> bool {
     static URI_RE: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r"(?i)^(?:[a-z][a-z0-9+.-]*://|(?:mailto|tel|sms|callto|data|geo|magnet|javascript):)")
-            .unwrap()
+        Regex::new(
+            r"(?i)^(?:[a-z][a-z0-9+.-]*://|(?:mailto|tel|sms|callto|data|geo|magnet|javascript):)",
+        )
+        .unwrap()
     });
     URI_RE.is_match(path)
 }
@@ -3086,7 +3088,13 @@ more text
 
         // The range starts at the `#` run so heading rename keeps the prefix.
         let quoted = MDHeading::new("> ## Quoted\n").next().unwrap();
-        assert_eq!(quoted.range.start, Position { line: 0, character: 2 });
+        assert_eq!(
+            quoted.range.start,
+            Position {
+                line: 0,
+                character: 2
+            }
+        );
     }
 
     #[test]
