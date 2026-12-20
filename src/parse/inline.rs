@@ -456,17 +456,45 @@ pub(crate) fn link_refs(text: &str, defs: &[RawLinkRefDef]) -> Vec<(Range<usize>
         let idx = defs.partition_point(|d| d.span.start <= pos);
         idx > 0 && defs[idx - 1].span.contains(&pos)
     };
+    let accept = |full: &Range<usize>| -> Option<String> {
+        let index = &text[full.start + 1..full.end - 1];
+        if in_def(full.start)
+            || index.split('\n').skip(1).any(|l| l.trim().is_empty())
+            || !labels.contains(&normalize_label(index))
+        {
+            return None;
+        }
+        Some(collapse_whitespace(index))
+    };
     link_ref_matches(text)
         .into_iter()
         .filter_map(|full| {
-            let index = &text[full.start + 1..full.end - 1];
-            if in_def(full.start)
-                || index.split('\n').skip(1).any(|l| l.trim().is_empty())
-                || !labels.contains(&normalize_label(index))
-            {
-                return None;
+            if let Some(label) = accept(&full) {
+                return Some((full, label));
             }
-            Some((full, collapse_whitespace(index)))
+            // Full reference link `[text][label]` whose text is not a label: the reference is
+            // the second bracket. `main`'s regex (no spaces in a label) skipped a `[text]` with a
+            // space and matched `[label]` (e.g. `[2-Category ref][2-category]`); the scan above
+            // consumes the `[` after `[text]` like main's regex, so recover it here.
+            let second = full_reference_label(text, full.end)?;
+            accept(&second).map(|label| (second, label))
         })
         .collect()
+}
+
+/// The `[label]` that starts right at `start` (a `[`), if it is a bracket pair with no `[`
+/// inside, a non-empty label not starting with `^`, and not followed by `]`, `(` or `:`.
+fn full_reference_label(text: &str, start: usize) -> Option<Range<usize>> {
+    let b = text.as_bytes();
+    if b.get(start) != Some(&b'[') || matches!(b.get(start + 1), None | Some(b'^' | b'[' | b']')) {
+        return None;
+    }
+    let rel = b[start + 1..]
+        .iter()
+        .position(|&c| c == b'[' || c == b']')?;
+    let close = start + 1 + rel;
+    if b[close] != b']' || matches!(b.get(close + 1), Some(b']' | b'(' | b':')) {
+        return None;
+    }
+    Some(start..close + 1)
 }

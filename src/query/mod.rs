@@ -384,6 +384,27 @@ pub fn resolve(vault: &Vault, file: FileId, reference: &Reference) -> Vec<Target
     out
 }
 
+/// The unresolved target `main` associated with a link (its `select_referenceables_for_reference`
+/// filtered to unresolved ones): the link's own unresolved target when it resolves to nothing,
+/// and also when its text is not one of `main`'s resolved refname strings although it resolves
+/// (e.g. `[x](Note.md#definition)` for a heading "Definition": main's case-sensitive name set
+/// made that an unresolved target too, which then shows up in completions).
+pub fn unresolved_target_of_link(
+    vault: &Vault,
+    file: FileId,
+    reference: &Reference,
+) -> Option<Target> {
+    if !reference.kind.is_link() {
+        return None;
+    }
+    if resolve_resolved(vault, file, reference).is_empty()
+        || !vault.is_resolved_name(&reference.text)
+    {
+        return unresolved_target_for(reference);
+    }
+    None
+}
+
 /// True if this is a link (file/heading/block) that resolves to nothing.
 pub fn is_unresolved(vault: &Vault, file: FileId, reference: &Reference) -> bool {
     reference.kind.is_link() && resolve_resolved(vault, file, reference).is_empty()
@@ -503,7 +524,11 @@ pub fn references_to(vault: &Vault, target: &Target) -> Vec<RefLoc> {
     out
 }
 
-/// Sort by file mtime (newest first), then path, then position in the file.
+/// Sort by file mtime (newest first), then path, then *reverse* reference order in the file.
+/// `main` stable-sorted by mtime and then reversed the whole list, so within one file its
+/// references come last-first (in its per-file order: wiki, md, tags, footnotes, link refs,
+/// which `ParsedDoc::references` keeps). Files with equal mtimes were in HashMap order on
+/// `main`; v2 breaks that tie by path.
 pub fn sort_newest_first(vault: &Vault, locs: &mut [RefLoc]) {
     locs.sort_by(|a, b| {
         let ka = vault
@@ -512,7 +537,7 @@ pub fn sort_newest_first(vault: &Vault, locs: &mut [RefLoc]) {
         let kb = vault
             .entry(b.file)
             .map(|e| (Reverse(e.mtime), e.path.as_path()));
-        ka.cmp(&kb).then(a.idx.cmp(&b.idx))
+        ka.cmp(&kb).then(b.idx.cmp(&a.idx))
     });
 }
 
@@ -628,7 +653,16 @@ pub fn preview(vault: &Vault, target: &Target) -> Option<Preview> {
         (from..=to).filter_map(|l| doc.line_with_eol(l)).collect()
     };
     match target {
-        Target::Footnote(..) | Target::LinkRefDef(..) | Target::Block(..) => {
+        // #535: a link reference definition can wrap lines; preview all of them (on `main`
+        // definitions were single-line, so this is its one-line preview).
+        Target::LinkRefDef(..) => {
+            let r = target_range(vault, target)?;
+            Some(Preview::Text(lines(
+                r.start.line as usize,
+                r.end.line as usize,
+            )))
+        }
+        Target::Footnote(..) | Target::Block(..) => {
             let r = target_range(vault, target)?;
             Some(Preview::Text(
                 doc.line_with_eol(r.start.line as usize)?.to_string(),

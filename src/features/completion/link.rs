@@ -593,11 +593,7 @@ fn link_completions(cx: &Cx) -> Vec<LinkCompletion> {
     let targets = query::all_targets(vault);
 
     let single_unresolved_under_cursor = query::reference_at(vault, cx.file, cx.position())
-        .and_then(|(_, reference)| {
-            query::resolve(vault, cx.file, reference)
-                .into_iter()
-                .find(|t| t.is_unresolved())
-        })
+        .and_then(|(_, reference)| query::unresolved_target_of_link(vault, cx.file, reference))
         .filter(|t| query::references_to(vault, t).len() == 1);
 
     let heading_completions = cx.ctx.settings.heading_completions;

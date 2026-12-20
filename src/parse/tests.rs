@@ -564,6 +564,20 @@ fn parse_link_ref() {
     );
 }
 
+#[test]
+fn parse_full_reference_link_label() {
+    // `[text][label]`: the label is the reference when the text is not a defined label.
+    let doc =
+        p("See [2-Category ref][2-category] and [one][]\n\n[2-category]: https://x\n[one]: y");
+    assert_eq!(
+        doc.references,
+        vec![
+            link(RefKind::LinkRef, "2-category", r(0, 20, 0, 32)),
+            link(RefKind::LinkRef, "one", r(0, 37, 0, 42)),
+        ]
+    );
+}
+
 // ---------------------------------------------------------------------------------------
 // main: parsing.rs (code blocks)
 // ---------------------------------------------------------------------------------------

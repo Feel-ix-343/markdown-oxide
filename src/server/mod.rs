@@ -540,8 +540,23 @@ impl Backend {
         self.refresh_semantic_tokens();
     }
 
-    /// didOpen / didChange: record the buffer, parse outside the lock, insert under it.
-    async fn update_document(&self, path: PathBuf, uri: Url, text: String) {
+    /// didOpen / didChange: record the buffer, parse it and insert it, under the vault write
+    /// lock. Queueing for the lock is the first `.await` of the handler: the tokio RwLock is
+    /// FIFO, so a request sent after this notification answers from the new text (tower-lsp
+    /// runs handlers concurrently; parsing before taking the lock let a completion sent right
+    /// after a didChange answer from the previous version). Parsing one file takes
+    /// milliseconds, and readers have to wait for it anyway to get a current answer.
+    async fn update_document(
+        &self,
+        path: PathBuf,
+        uri: Url,
+        text: String,
+        first_log: Option<&str>,
+    ) {
+        let guard = self.shared.vault.clone().write_owned().await;
+        if let Some(msg) = first_log {
+            self.client.log_message(MessageType::LOG, msg).await;
+        }
         self.client
             .log_message(MessageType::LOG, "Update Vault Started")
             .await;
@@ -559,22 +574,16 @@ impl Backend {
 
         let opts = self.parse_options();
         let shared = self.shared.clone();
-        let res = async {
-            let p = path.clone();
-            let (doc, mtime) =
-                tokio::task::spawn_blocking(move || (parse_text(&p, &text, &opts), file_mtime(&p)))
-                    .await?;
-            let mut guard = shared.vault.clone().write_owned().await;
-            let shared2 = shared.clone();
-            tokio::task::spawn_blocking(move || {
-                // A newer buffer for this path has been recorded: its own insert will win.
-                let current = lock(&shared2.open).get(&path).map(|d| d.version);
-                if current.map_or(true, |v| v == version) {
-                    guard.insert_parsed(&path, doc, mtime);
-                }
-            })
-            .await
-        }
+        let res = tokio::task::spawn_blocking(move || {
+            let mut guard = guard;
+            let doc = parse_text(&path, &text, &opts);
+            let mtime = file_mtime(&path);
+            // A newer buffer for this path has been recorded: its own insert will win.
+            let current = lock(&shared.open).get(&path).map(|d| d.version);
+            if current.map_or(true, |v| v == version) {
+                guard.insert_parsed(&path, doc, mtime);
+            }
+        })
         .await;
 
         if let Err(e) = res {
@@ -950,10 +959,7 @@ impl LanguageServer for Backend {
         let Some(path) = self.path_of(&uri).await else {
             return;
         };
-        self.client
-            .log_message(MessageType::LOG, "Added file")
-            .await;
-        self.update_document(path, uri, params.text_document.text)
+        self.update_document(path, uri, params.text_document.text, Some("Added file"))
             .await;
     }
 
@@ -972,7 +978,7 @@ impl LanguageServer for Backend {
                 .await;
             return;
         };
-        self.update_document(path, uri, change.text).await;
+        self.update_document(path, uri, change.text, None).await;
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {

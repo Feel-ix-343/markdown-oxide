@@ -486,16 +486,17 @@ fn file_backlinks_include_heading_and_block_links() {
     let got = texts(&v, &references_to(&v, &Target::File(tg)));
     assert_eq!(
         got,
+        // one file: main's within-file order reversed (wiki links, then the md link)
         vec![
-            "target",
+            "Target#blk",
             "dir/Target",
-            "Target#heading one",
-            "target#Heading-One",
-            "Target#^blk",
-            "Target#Nope",
             "Target#^nope",
+            "Target#Nope",
+            "Target#^blk",
+            "target#Heading-One",
+            "Target#heading one",
             "dir/Target",
-            "Target#blk"
+            "target"
         ]
     );
 }
@@ -506,7 +507,7 @@ fn heading_block_backlinks() {
     let tg = id(&v, "dir/Target");
     assert_eq!(
         texts(&v, &references_to(&v, &Target::Heading(tg, 0))),
-        vec!["Target#heading one", "target#Heading-One"]
+        vec!["target#Heading-One", "Target#heading one"]
     );
     assert_eq!(
         texts(&v, &references_to(&v, &Target::Block(tg, 0))),
@@ -549,8 +550,8 @@ fn unresolved_backlinks() {
     );
     assert_eq!(
         got,
-        vec!["Missing", "missing#h", "missing"],
-        "newest file first; any link kind"
+        vec!["missing#h", "Missing", "missing"],
+        "newest file first, last-first within a file; any link kind"
     );
     let got = texts(
         &v,
@@ -566,7 +567,7 @@ fn unresolved_backlinks() {
 }
 
 #[test]
-fn references_sorted_newest_first_stable_within_file() {
+fn references_sorted_newest_first_reversed_within_file() {
     let mut v = vault();
     v.insert_parsed(&p("t"), D::new("t", "").build(), t(0));
     v.insert_parsed(
@@ -584,7 +585,7 @@ fn references_sorted_newest_first_stable_within_file() {
     let got: Vec<(PathBuf, u32)> = canon_locs(&v, &locs);
     assert_eq!(
         got,
-        vec![(p("new"), 0), (p("new"), 1), (p("old"), 0), (p("old"), 1)]
+        vec![(p("new"), 1), (p("new"), 0), (p("old"), 1), (p("old"), 0)]
     );
 }
 
