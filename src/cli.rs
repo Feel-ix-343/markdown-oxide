@@ -3,12 +3,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{anyhow, Result};
-use chrono::offset::Local;
-use chrono::{Days, NaiveDate};
 use clap::{Parser, Subcommand};
-use fuzzydate::parse;
 
 use crate::config::Settings;
+use crate::daily::{date_to_path, resolve_date};
 
 #[derive(Parser)]
 #[command(name = "markdown-oxide")]
@@ -47,46 +45,6 @@ fn get_editor() -> String {
         })
 }
 
-fn parse_relative_directive(input: &str) -> Option<i64> {
-    let trimmed = input.trim();
-
-    match trimmed {
-        "prev" => Some(-1),
-        "next" => Some(1),
-        _ => {
-            if let Some(stripped) = trimmed.strip_prefix('+') {
-                stripped.parse::<i64>().ok()
-            } else if let Some(stripped) = trimmed.strip_prefix('-') {
-                stripped.parse::<i64>().ok().map(|n| -n)
-            } else {
-                trimmed.parse::<i64>().ok()
-            }
-        }
-    }
-}
-
-fn date_to_path(date: NaiveDate, dailynote_format: &str, daily_notes_folder: &Path) -> PathBuf {
-    let filename = date.format(dailynote_format).to_string();
-    daily_notes_folder.join(filename).with_extension("md")
-}
-
-fn resolve_date(date_str: &str) -> Result<NaiveDate> {
-    let today = Local::now().date_naive();
-
-    if let Some(offset) = parse_relative_directive(date_str) {
-        let target_date = if offset >= 0 {
-            today.checked_add_days(Days::new(offset as u64))
-        } else {
-            today.checked_sub_days(Days::new((-offset) as u64))
-        };
-        target_date.ok_or_else(|| anyhow!("Invalid date offset: {}", date_str))
-    } else {
-        parse(date_str)
-            .map(|dt| dt.date())
-            .map_err(|_| anyhow!("Could not parse date: {}", date_str))
-    }
-}
-
 pub fn run_daily(date_args: Vec<String>, root_dir: &Path) -> Result<()> {
     let settings = Settings::new(root_dir, &Default::default())?;
     let daily_note_format = &settings.dailynote;
@@ -99,7 +57,8 @@ pub fn run_daily(date_args: Vec<String>, root_dir: &Path) -> Result<()> {
     };
 
     let date = resolve_date(&date_str)?;
-    let path = date_to_path(date, daily_note_format, &daily_notes_folder);
+    let path = date_to_path(date, daily_note_format, &daily_notes_folder)
+        .ok_or_else(|| anyhow!("Could not format date with format: {}", daily_note_format))?;
 
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -149,7 +108,9 @@ pub fn run_config(root_dir: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::NaiveDate;
+    use crate::daily::parse_relative_directive;
+    use chrono::offset::Local;
+    use chrono::{Days, NaiveDate};
 
     #[test]
     fn test_parse_relative_directive() {
@@ -183,7 +144,7 @@ mod tests {
     #[test]
     fn test_date_to_path() {
         let date = NaiveDate::from_ymd_opt(2024, 11, 25).unwrap();
-        let path = date_to_path(date, "%Y-%m-%d", Path::new("/notes"));
+        let path = date_to_path(date, "%Y-%m-%d", Path::new("/notes")).unwrap();
         assert_eq!(path, PathBuf::from("/notes/2024-11-25.md"));
     }
 }

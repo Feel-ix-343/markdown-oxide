@@ -1,6 +1,203 @@
 //! textDocument/rename. Owner: features worker.
-use std::path::Path;
-use tower_lsp::lsp_types::{Position, WorkspaceEdit};
+//!
+//! Renames the heading, file or tag under the cursor (`main`'s rename.rs). Edits for the
+//! references come first, then the target's own change (heading edit / file rename): order
+//! matters to clients applying the operations in sequence.
+use super::code_actions::{note_path_with_md_extension, strip_md_extension};
 use super::Ctx;
+use crate::model::RefKind;
+use crate::query::{self, Target};
+use std::path::Path;
+use tower_lsp::lsp_types::{
+    DocumentChangeOperation, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier,
+    Position, RenameFile, ResourceOp, TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
+};
 
-pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<WorkspaceEdit> { let _ = (ctx, path, pos, new_name); todo!() }
+pub fn rename(ctx: &Ctx, path: &Path, pos: Position, new_name: &str) -> Option<WorkspaceEdit> {
+    let vault = ctx.vault;
+    let file = ctx.file(path)?;
+    let target = query::target_at(vault, file, pos);
+
+    let (target_change, new_ref_name): (Option<DocumentChangeOperation>, String) = match &target {
+        Target::Heading(f, i) => {
+            let heading = vault.doc(*f)?.headings.get(*i)?;
+            let target_path = vault.path(*f)?;
+            let new_text = format!("{} {}", "#".repeat(heading.level as usize), new_name);
+            let change = DocumentChangeOperation::Edit(TextDocumentEdit {
+                text_document: OptionalVersionedTextDocumentIdentifier {
+                    uri: Url::from_file_path(target_path).ok()?,
+                    version: None,
+                },
+                edits: vec![OneOf::Left(TextEdit {
+                    range: heading.range,
+                    new_text,
+                })],
+            });
+            let stem = target_path.file_stem()?.to_string_lossy();
+            (Some(change), format!("{}#{}", stem, new_name))
+        }
+        Target::File(f) => {
+            let target_path = vault.path(*f)?;
+            // #540: keep dots in the new name ("v1.2 notes" -> "v1.2 notes.md", not "v1.md")
+            // and accept a name typed with its ".md".
+            let name = strip_md_extension(new_name);
+            let new_path = note_path_with_md_extension(&target_path.with_file_name(name));
+            let change = DocumentChangeOperation::Op(ResourceOp::Rename(RenameFile {
+                old_uri: Url::from_file_path(target_path).ok()?,
+                new_uri: Url::from_file_path(&new_path).ok()?,
+                options: None,
+                annotation_id: None,
+            }));
+            (Some(change), name.to_string())
+        }
+        Target::Tag(..) => (None, new_name.to_string()),
+        _ => return None,
+    };
+
+    let is_file = matches!(target, Target::File(..));
+    let is_heading = matches!(target, Target::Heading(..));
+    let target_refname = query::refname(vault, &target).map(|r| r.full);
+
+    let reference_changes = query::references_to(vault, &target)
+        .into_iter()
+        .filter_map(|loc| {
+            let reference = vault.reference(loc)?;
+            let wiki_display = || {
+                reference
+                    .display
+                    .as_ref()
+                    .map(|d| format!("|{d}"))
+                    .unwrap_or_default()
+            };
+            // Fix: `main` wrote `[|display](new)` for md links; the display is kept as is.
+            let md_display = || reference.display.clone().unwrap_or_default();
+            let new_text = match reference.kind {
+                RefKind::WikiFile if is_file => format!("[[{}{}]]", new_ref_name, wiki_display()),
+                RefKind::WikiHeading | RefKind::WikiBlock if is_file => format!(
+                    "[[{}#{}{}]]",
+                    new_ref_name,
+                    reference.infile.as_deref().unwrap_or_default(),
+                    wiki_display()
+                ),
+                RefKind::WikiHeading if is_heading => {
+                    format!("[[{}{}]]", new_ref_name, wiki_display())
+                }
+                RefKind::Tag => format!(
+                    "#{}",
+                    reference
+                        .text
+                        .replacen(target_refname.as_deref()?, &new_ref_name, 1)
+                ),
+                RefKind::MdFile if is_file => format!("[{}]({})", md_display(), new_ref_name),
+                RefKind::MdHeading | RefKind::MdBlock if is_file => format!(
+                    "[{}]({}#{})",
+                    md_display(),
+                    new_ref_name,
+                    reference.infile.as_deref().unwrap_or_default()
+                ),
+                // Fix: `main`'s md-heading arm was unreachable (it matched WikiHeadingLink
+                // twice), so md links to a renamed heading were left stale.
+                RefKind::MdHeading if is_heading => {
+                    format!("[{}]({})", md_display(), new_ref_name)
+                }
+                _ => return None,
+            };
+            Some(DocumentChangeOperation::Edit(TextDocumentEdit {
+                text_document: OptionalVersionedTextDocumentIdentifier {
+                    uri: Url::from_file_path(vault.path(loc.file)?).ok()?,
+                    version: None,
+                },
+                edits: vec![OneOf::Left(TextEdit {
+                    range: reference.range,
+                    new_text,
+                })],
+            }))
+        });
+
+    Some(WorkspaceEdit {
+        document_changes: Some(DocumentChanges::Operations(
+            reference_changes.chain(target_change).collect(),
+        )),
+        ..Default::default()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::features::ui::test_util::TestVault;
+    use std::path::PathBuf;
+
+    /// (texts of edits in order, rename target path if any, heading edit text if any)
+    fn run(tv: &TestVault, file: &str, pos: Position, new: &str) -> (Vec<String>, Option<PathBuf>) {
+        let edit = rename(&tv.ctx(), &tv.path(file), pos, new).expect("edit");
+        let Some(DocumentChanges::Operations(ops)) = edit.document_changes else {
+            panic!()
+        };
+        let mut texts = vec![];
+        let mut renamed = None;
+        for op in ops {
+            match op {
+                DocumentChangeOperation::Op(ResourceOp::Rename(r)) => {
+                    assert!(renamed.is_none());
+                    renamed = Some(r.new_uri.to_file_path().unwrap());
+                }
+                DocumentChangeOperation::Edit(e) => {
+                    assert!(renamed.is_none(), "target change must come last");
+                    for e in e.edits {
+                        if let OneOf::Left(e) = e {
+                            texts.push(e.new_text);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        (texts, renamed)
+    }
+
+    #[test]
+    fn rename_file_to_dotted_name() {
+        let tv = TestVault::new(&[
+            ("notes.md", "body\n# Notes\n"),
+            (
+                "other.md",
+                "see [[notes]] and [[notes#Notes|here]] [disp](notes) [](notes#Notes)\n",
+            ),
+        ]);
+        let (mut texts, renamed) = run(&tv, "notes.md", Position::new(0, 0), "v1.2 notes.md");
+        assert_eq!(renamed, Some(tv.path("v1.2 notes.md")));
+        texts.sort();
+        assert_eq!(
+            texts,
+            vec![
+                "[[v1.2 notes#Notes|here]]",
+                "[[v1.2 notes]]",
+                "[](v1.2 notes#Notes)",
+                "[disp](v1.2 notes)"
+            ]
+        );
+    }
+
+    #[test]
+    fn rename_heading_updates_wiki_and_md_links_then_heading() {
+        let tv = TestVault::new(&[
+            ("a.md", "## Old Name\n"),
+            ("b.md", "[[a#Old Name|x]] [t](a#Old%20Name)\n"),
+        ]);
+        let (texts, renamed) = run(&tv, "a.md", Position::new(0, 4), "New");
+        assert!(renamed.is_none());
+        assert_eq!(texts.last().unwrap(), "## New");
+        let mut refs = texts[..texts.len() - 1].to_vec();
+        refs.sort();
+        assert_eq!(refs, vec!["[[a#New|x]]", "[t](a#New)"]);
+    }
+
+    #[test]
+    fn rename_tag_keeps_children() {
+        let tv = TestVault::new(&[("a.md", "#proj and #proj/sub\n")]);
+        let (mut texts, _) = run(&tv, "a.md", Position::new(0, 2), "work");
+        texts.sort();
+        assert_eq!(texts, vec!["#work", "#work/sub"]);
+    }
+}

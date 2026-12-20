@@ -1,0 +1,179 @@
+//! Unindexed block completion (`main`'s unindexed_block_completer.rs): a link whose typed
+//! text starts with a space (`[[ some text`, `[](  some text`) fuzzy-matches every non-empty
+//! line of the vault. Picking a line without a block id inserts `   ^<id>` at its end via the
+//! `apply_edits` command.
+
+use std::collections::HashMap;
+
+use nanoid::nanoid;
+use rayon::prelude::*;
+use tower_lsp::lsp_types::{
+    Command, CompletionItem, CompletionItemKind, CompletionItemLabelDetails, Documentation,
+    InsertTextFormat, MarkupContent, MarkupKind, Position, Range, TextEdit, Url, WorkspaceEdit,
+};
+
+use super::link::LinkCompleter;
+use super::matcher::{fuzzy_match, score_sort_text};
+use super::{Cx, MAX_ITEMS};
+use crate::index::{FileEntry, FileId};
+use crate::query::Target;
+
+const ID_ALPHABET: [char; 16] = [
+    'a', 'b', 'c', 'd', 'e', 'f', 'g', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+];
+
+/// One non-empty line (`main`'s `Block`).
+struct BlockLine<'v> {
+    file: FileId,
+    line: u32,
+    /// The line, trimmed.
+    text: &'v str,
+}
+
+/// Returns None when the typed text doesn't start with a space (the completer doesn't
+/// construct and dispatch moves on).
+pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Option<Vec<CompletionItem>> {
+    let entered = lc.entered_refname();
+    if !entered.starts_with(' ') {
+        return None;
+    }
+    let new_id = nanoid!(5, &ID_ALPHABET);
+
+    let vault = cx.ctx.vault;
+    let files: Vec<(FileId, &FileEntry)> = vault.files().collect();
+    let pos = cx.position();
+    let blocks: Vec<BlockLine> = files
+        .par_iter()
+        .flat_map_iter(|&(file, entry)| {
+            let text: &str = &entry.doc.text;
+            let current = file == cx.file;
+            text.split_inclusive('\n')
+                .enumerate()
+                .filter_map(move |(i, raw)| {
+                    let trimmed = raw.trim();
+                    if trimmed.is_empty() {
+                        return None;
+                    }
+                    // Exclude the block under the cursor (line i, columns 0..=len).
+                    if current
+                        && i as u32 == pos.line
+                        && pos.character as usize <= raw.chars().count()
+                    {
+                        return None;
+                    }
+                    Some(BlockLine {
+                        file,
+                        line: i as u32,
+                        text: trimmed,
+                    })
+                })
+        })
+        .collect();
+
+    let matched = fuzzy_match(&entered, blocks, |b| b.text, &cx.ctx.settings.case_matching);
+
+    let filter_text = lc.completion_filter_text(&entered);
+    let display = format!("${{1:{}}}", entered.trim());
+    let items = matched
+        .into_iter()
+        .take(MAX_ITEMS)
+        .filter_map(|(block, score)| {
+            let (refname, partial) = partial_completion(cx, &block, &new_id)?;
+            Some(CompletionItem {
+                text_edit: Some(lc.completion_text_edit(cx, Some(&display), &refname)),
+                filter_text: Some(filter_text.clone()),
+                insert_text_format: Some(InsertTextFormat::SNIPPET),
+                sort_text: Some(score_sort_text(score)),
+                ..partial
+            })
+        })
+        .collect();
+    Some(items)
+}
+
+/// The refname to link to and the item without text edit / filter / sort text.
+fn partial_completion(
+    cx: &Cx,
+    block: &BlockLine,
+    new_id: &str,
+) -> Option<(String, CompletionItem)> {
+    let vault = cx.ctx.vault;
+    let entry = vault.entry(block.file)?;
+    let doc = &*entry.doc;
+    let path_ref = &entry.rel;
+    let url = Url::from_file_path(&entry.path).ok()?;
+
+    let indexed = doc
+        .block_ids
+        .iter()
+        .position(|b| b.range.start.line == block.line);
+
+    let item = match indexed {
+        Some(idx) => CompletionItem {
+            label: block.text.to_string(),
+            documentation: super::super::ui::preview_target(
+                cx.ctx,
+                &Target::Block(block.file, idx),
+            )
+            .map(Documentation::MarkupContent),
+            kind: Some(CompletionItemKind::REFERENCE),
+            label_details: Some(CompletionItemLabelDetails {
+                detail: Some("Indexed Block".to_string()),
+                description: None,
+            }),
+            ..Default::default()
+        },
+        None => {
+            // The previous, this (bold) and the next line.
+            let value: String = (block.line as i64 - 1..=block.line as i64 + 1)
+                .filter_map(|ln| {
+                    let ln = usize::try_from(ln).ok()?;
+                    let text = doc.line_with_eol(ln)?;
+                    Some(if ln == block.line as usize {
+                        format!("**{}**\n", text.trim())
+                    } else {
+                        text.to_string()
+                    })
+                })
+                .collect();
+
+            // Insert after the line's content (before its line ending).
+            let end = doc
+                .line(block.line as usize)
+                .map_or(0, |l| l.chars().count()) as u32;
+            let at = Position::new(block.line, end);
+            let edit = WorkspaceEdit {
+                changes: Some(HashMap::from([(
+                    url,
+                    vec![TextEdit {
+                        range: Range { start: at, end: at },
+                        new_text: format!("   ^{new_id}"),
+                    }],
+                )])),
+                document_changes: None,
+                change_annotations: None,
+            };
+            CompletionItem {
+                label: block.text.to_string(),
+                documentation: Some(Documentation::MarkupContent(MarkupContent {
+                    kind: MarkupKind::Markdown,
+                    value,
+                })),
+                command: Some(Command {
+                    title: "Insert Block Reference Into File".into(),
+                    command: "apply_edits".into(),
+                    arguments: Some(vec![serde_json::to_value(edit).ok()?]),
+                }),
+                kind: Some(CompletionItemKind::TEXT),
+                label_details: None,
+                ..Default::default()
+            }
+        }
+    };
+
+    let refname = match indexed {
+        Some(idx) => format!("{}#^{}", path_ref, doc.block_ids[idx].index),
+        None => format!("{path_ref}#^{new_id}"),
+    };
+    Some((refname, item))
+}

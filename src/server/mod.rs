@@ -1,6 +1,1205 @@
-//! tower-lsp transport layer. Owner: server worker. See REWRITE.md.
+//! tower-lsp transport layer: state, handlers, scheduling. Owner: server worker. See REWRITE.md.
+//!
+//! State is one `Arc<RwLock<Vault>>` plus settings and the open editor buffers. Every CPU-bound
+//! step (parsing, index updates, feature queries) runs in `spawn_blocking`, so the async core
+//! threads stay free for stdin/stdout, `shutdown` and `$/cancelRequest`. Text is parsed before
+//! the write lock is taken; the lock only covers `Vault::insert_parsed`.
+//!
+//! Startup: `initialize` answers at once with an empty vault. `initialized` starts a background
+//! build (no lock held), which then swaps itself in under one write lock after replaying the
+//! open buffers and any disk events that arrived meanwhile. Diagnostics are held back until
+//! that first full index exists.
+
+pub mod commands;
+pub mod uri;
+
+use std::collections::HashSet;
+use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::time::{Duration, SystemTime};
+
+use indexmap::IndexMap;
+use rayon::prelude::*;
+use serde_json::Value;
+use tokio::sync::RwLock;
+use tower_lsp::jsonrpc::{Error, ErrorCode, Result};
+use tower_lsp::lsp_types::*;
+use tower_lsp::{Client, LanguageServer, LspService, Server};
+
+use crate::config::Settings;
+use crate::features::{self, Ctx};
+use crate::index::Vault;
+use crate::model::{ParseOptions, ParsedDoc};
+
+/// Maximum number of LSP requests processed concurrently by the server.
+///
+/// The forked `tower-lsp` defaults this to 4. That is far too low: a few slow requests
+/// saturate every slot, the server's bounded message queue fills, and the stdin reader
+/// blocks, at which point `shutdown` and `$/cancelRequest` are never read and the server
+/// appears to hang.
+pub const MAX_REQUEST_CONCURRENCY: usize = 256;
+
+/// Debounce window for diagnostics: only the latest change in a quiet window is computed.
+pub const DIAGNOSTICS_DEBOUNCE_MS: u64 = 300;
+
+const INDEX_PROGRESS_TOKEN: &str = "markdown-oxide/indexing";
 
 /// Run the language server on stdin/stdout.
 pub async fn serve_stdio() {
-    todo!("server worker")
+    let stdin = tokio::io::stdin();
+    let stdout = tokio::io::stdout();
+    let (service, socket) = LspService::new(Backend::new);
+    Server::new(stdin, stdout, socket)
+        .concurrency_level(MAX_REQUEST_CONCURRENCY)
+        .serve(service)
+        .await;
+}
+
+/// An editor buffer. `version` is our own monotonic counter (not the client's), used to drop
+/// stale inserts when notifications race.
+#[derive(Debug, Clone)]
+struct OpenDoc {
+    uri: Url,
+    text: Arc<str>,
+    version: u64,
+}
+
+/// A change on disk reported by the file watcher or `workspace/did*Files`.
+#[derive(Debug, Clone)]
+enum DiskEvent {
+    /// Created or changed (file or directory).
+    Upsert(PathBuf),
+    /// Deleted (file or directory).
+    Remove(PathBuf),
+    Rename(PathBuf, PathBuf),
+}
+
+/// A disk event with its files already read and parsed (done outside the lock).
+struct Prepared {
+    event: DiskEvent,
+    docs: Vec<(PathBuf, ParsedDoc, SystemTime)>,
+}
+
+struct Shared {
+    vault: Arc<RwLock<Vault>>,
+    settings: OnceLock<Arc<Settings>>,
+    root: OnceLock<PathBuf>,
+    open: Mutex<IndexMap<PathBuf, OpenDoc>>,
+    next_version: AtomicU64,
+    /// Bumped on every change; debounces diagnostics.
+    diag_gen: AtomicU64,
+    /// The first full index has been swapped in.
+    indexed: AtomicBool,
+    /// Disk events seen while the background build runs (Some until it is swapped in).
+    pending: Mutex<Option<Vec<DiskEvent>>>,
+    work_done_progress: AtomicBool,
+}
+
+#[derive(Clone)]
+pub struct Backend {
+    client: Client,
+    shared: Arc<Shared>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn parse_text(path: &Path, text: &str, opts: &ParseOptions) -> ParsedDoc {
+    let stem = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    crate::parse::parse(text, &stem, opts)
+}
+
+fn file_mtime(path: &Path) -> SystemTime {
+    std::fs::metadata(path)
+        .and_then(|m| m.modified())
+        .unwrap_or_else(|_| SystemTime::now())
+}
+
+fn is_md(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()) == Some("md")
+}
+
+/// Would `Vault::build` index this path? `.md` under the root, no hidden or `logseq`
+/// component, no directory named in `excluded_folders` (`main`'s walk filter).
+fn indexable(root: &Path, settings: &Settings, path: &Path) -> bool {
+    if !is_md(path) {
+        return false;
+    }
+    let Ok(rel) = path.strip_prefix(root) else {
+        return false;
+    };
+    let comps: Vec<&std::ffi::OsStr> = rel
+        .components()
+        .filter_map(|c| match c {
+            Component::Normal(n) => Some(n),
+            _ => None,
+        })
+        .collect();
+    let n = comps.len();
+    comps.iter().enumerate().all(|(i, name)| {
+        let Some(name) = name.to_str() else {
+            return true;
+        };
+        if name.starts_with('.') || name == "logseq" {
+            return false;
+        }
+        let is_dir = i + 1 < n;
+        !(is_dir && settings.excluded_folders.iter().any(|e| e == name))
+    })
+}
+
+/// Read and parse every indexable file at `path` (a file, or a directory walked recursively).
+fn load_path(
+    root: &Path,
+    settings: &Settings,
+    opts: &ParseOptions,
+    path: &Path,
+) -> Vec<(PathBuf, ParsedDoc, SystemTime)> {
+    let paths: Vec<PathBuf> = if path.is_dir() {
+        walkdir::WalkDir::new(path)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.file_type().is_file())
+            .map(|e| e.into_path())
+            .filter(|p| indexable(root, settings, p))
+            .collect()
+    } else if indexable(root, settings, path) {
+        vec![path.to_path_buf()]
+    } else {
+        vec![]
+    };
+    paths
+        .into_par_iter()
+        .filter_map(|p| {
+            let text = std::fs::read_to_string(&p).ok()?;
+            let doc = parse_text(&p, &text, opts);
+            let mtime = file_mtime(&p);
+            Some((p, doc, mtime))
+        })
+        .collect()
+}
+
+fn prepare(root: &Path, settings: &Settings, opts: &ParseOptions, event: DiskEvent) -> Prepared {
+    let docs = match &event {
+        DiskEvent::Upsert(p) => load_path(root, settings, opts, p),
+        DiskEvent::Rename(_, to) => load_path(root, settings, opts, to),
+        DiskEvent::Remove(_) => vec![],
+    };
+    Prepared { event, docs }
+}
+
+/// Paths of vault files strictly under directory `dir`.
+fn files_under(vault: &Vault, dir: &Path) -> Vec<PathBuf> {
+    vault
+        .files()
+        .filter(|(_, e)| e.path != dir && e.path.starts_with(dir))
+        .map(|(_, e)| e.path.clone())
+        .collect()
+}
+
+fn remove_path(vault: &mut Vault, path: &Path) {
+    if vault.remove(path) || is_md(path) {
+        return;
+    }
+    // Possibly a directory: drop everything under it.
+    for p in files_under(vault, path) {
+        vault.remove(&p);
+    }
+}
+
+fn commit(
+    vault: &mut Vault,
+    root: &Path,
+    settings: &Settings,
+    prepared: Prepared,
+    open: &HashSet<PathBuf>,
+) {
+    let insert_docs = |vault: &mut Vault, docs: Vec<(PathBuf, ParsedDoc, SystemTime)>| {
+        for (p, doc, mtime) in docs {
+            // The editor buffer wins over the disk.
+            if !open.contains(&p) {
+                vault.insert_parsed(&p, doc, mtime);
+            }
+        }
+    };
+    match prepared.event {
+        DiskEvent::Upsert(p) => {
+            if prepared.docs.is_empty() && !p.exists() {
+                remove_path(vault, &p);
+            } else {
+                insert_docs(vault, prepared.docs);
+            }
+        }
+        DiskEvent::Remove(p) => remove_path(vault, &p),
+        DiskEvent::Rename(from, to) => {
+            if vault.file_id(&from).is_some() {
+                if indexable(root, settings, &to) {
+                    vault.rename(&from, &to);
+                } else {
+                    vault.remove(&from);
+                }
+                return;
+            }
+            let children = files_under(vault, &from);
+            if children.is_empty() {
+                insert_docs(vault, prepared.docs);
+                return;
+            }
+            for old in children {
+                let Ok(suffix) = old.strip_prefix(&from) else {
+                    continue;
+                };
+                let new = to.join(suffix);
+                if indexable(root, settings, &new) {
+                    vault.rename(&old, &new);
+                } else {
+                    vault.remove(&old);
+                }
+            }
+        }
+    }
+}
+
+pub fn server_capabilities() -> ServerCapabilities {
+    let file_op_reg = FileOperationRegistrationOptions {
+        filters: std::iter::once(FileOperationFilter {
+            pattern: FileOperationPattern {
+                options: None,
+                glob: "**/*.md".into(),
+                matches: None,
+            },
+            ..Default::default()
+        })
+        .collect(),
+    };
+
+    ServerCapabilities {
+        text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
+        completion_provider: Some(CompletionOptions {
+            resolve_provider: Some(false),
+            trigger_characters: Some(vec![
+                "[".into(),
+                " ".into(),
+                "(".into(),
+                "#".into(),
+                ">".into(),
+            ]),
+            work_done_progress_options: Default::default(),
+            all_commit_characters: None,
+            completion_item: None,
+        }),
+        inlay_hint_provider: Some(OneOf::Left(true)),
+        definition_provider: Some(OneOf::Left(true)),
+        references_provider: Some(OneOf::Left(true)),
+        rename_provider: Some(OneOf::Left(true)),
+        hover_provider: Some(HoverProviderCapability::Simple(true)),
+        document_symbol_provider: Some(OneOf::Left(true)),
+        workspace_symbol_provider: Some(OneOf::Left(true)),
+        code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+        workspace: Some(WorkspaceServerCapabilities {
+            file_operations: Some(WorkspaceFileOperationsServerCapabilities {
+                did_create: Some(file_op_reg.clone()),
+                did_rename: Some(file_op_reg.clone()),
+                did_delete: Some(file_op_reg.clone()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }),
+        code_lens_provider: Some(CodeLensOptions {
+            resolve_provider: None,
+        }),
+        execute_command_provider: Some(ExecuteCommandOptions {
+            commands: commands::ADVERTISED_COMMANDS
+                .iter()
+                .map(|c| c.to_string())
+                .collect(),
+            ..Default::default()
+        }),
+        semantic_tokens_provider: Some(SemanticTokensServerCapabilities::SemanticTokensOptions(
+            SemanticTokensOptions {
+                full: Some(SemanticTokensFullOptions::Bool(true)),
+                range: Some(false),
+                legend: SemanticTokensLegend {
+                    token_types: vec![SemanticTokenType::DECORATOR, SemanticTokenType::COMMENT],
+                    token_modifiers: vec![
+                        SemanticTokenModifier::DECLARATION,
+                        SemanticTokenModifier::DEPRECATED,
+                    ],
+                },
+                ..Default::default()
+            },
+        )),
+        ..Default::default()
+    }
+}
+
+impl Backend {
+    pub fn new(client: Client) -> Backend {
+        Backend {
+            client,
+            shared: Arc::new(Shared {
+                vault: Arc::new(RwLock::new(Vault::new(
+                    Path::new(""),
+                    ParseOptions::default(),
+                ))),
+                settings: OnceLock::new(),
+                root: OnceLock::new(),
+                open: Mutex::new(IndexMap::new()),
+                next_version: AtomicU64::new(0),
+                diag_gen: AtomicU64::new(0),
+                indexed: AtomicBool::new(false),
+                pending: Mutex::new(Some(Vec::new())),
+                work_done_progress: AtomicBool::new(false),
+            }),
+        }
+    }
+
+    fn settings(&self) -> Result<Arc<Settings>> {
+        self.shared
+            .settings
+            .get()
+            .cloned()
+            .ok_or_else(|| Error::new(ErrorCode::ServerError(1)))
+    }
+
+    fn root(&self) -> Result<PathBuf> {
+        self.shared
+            .root
+            .get()
+            .cloned()
+            .ok_or_else(|| Error::new(ErrorCode::ServerError(0)))
+    }
+
+    fn parse_options(&self) -> ParseOptions {
+        self.shared
+            .settings
+            .get()
+            .map(|s| ParseOptions::from_settings(s))
+            .unwrap_or_default()
+    }
+
+    fn open_paths(&self) -> Vec<PathBuf> {
+        lock(&self.shared.open).keys().cloned().collect()
+    }
+
+    fn open_set(shared: &Shared) -> HashSet<PathBuf> {
+        lock(&shared.open).keys().cloned().collect()
+    }
+
+    /// file: URI -> path; logs and returns None for anything else (#536).
+    async fn path_of(&self, uri: &Url) -> Option<PathBuf> {
+        let path = uri::to_path(uri);
+        if path.is_none() {
+            self.client
+                .log_message(MessageType::LOG, format!("Ignoring non-file URI: {uri}"))
+                .await;
+        }
+        path
+    }
+
+    /// Run a read-only feature query against the vault, off the async core threads.
+    async fn query<T, F>(&self, f: F) -> Result<T>
+    where
+        T: Send + 'static,
+        F: FnOnce(Ctx<'_>) -> T + Send + 'static,
+    {
+        let settings = self.settings()?;
+        let open_files = self.open_paths();
+        let guard = self.shared.vault.clone().read_owned().await;
+        let res = tokio::task::spawn_blocking(move || {
+            f(Ctx {
+                vault: &guard,
+                settings: &settings,
+                open_files: &open_files,
+            })
+        })
+        .await;
+        match res {
+            Ok(v) => Ok(v),
+            Err(e) => {
+                self.client
+                    .log_message(MessageType::ERROR, format!("Request failed: {e:?}"))
+                    .await;
+                Err(Error::internal_error())
+            }
+        }
+    }
+
+    /// Schedule a debounced diagnostics pass (no-op until the first full index exists).
+    fn schedule_diagnostics(&self) {
+        if !self.shared.indexed.load(Ordering::SeqCst) {
+            return;
+        }
+        let generation = self.shared.diag_gen.fetch_add(1, Ordering::SeqCst) + 1;
+        let backend = self.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(DIAGNOSTICS_DEBOUNCE_MS)).await;
+            if backend.shared.diag_gen.load(Ordering::SeqCst) != generation {
+                return;
+            }
+            if let Err(e) = backend.publish_diagnostics().await {
+                backend
+                    .client
+                    .log_message(
+                        MessageType::ERROR,
+                        format!("Failed calculating diagnostics {:?}", e),
+                    )
+                    .await;
+            }
+        });
+    }
+
+    async fn publish_diagnostics(&self) -> Result<()> {
+        let timer = std::time::Instant::now();
+        self.client
+            .log_message(MessageType::LOG, "Diagnostics Started")
+            .await;
+
+        let docs: Vec<(PathBuf, Url)> = lock(&self.shared.open)
+            .iter()
+            .map(|(p, d)| (p.clone(), d.uri.clone()))
+            .collect();
+
+        let diagnostics = self
+            .query(move |ctx| {
+                docs.par_iter()
+                    .filter_map(|(path, uri)| {
+                        features::diagnostics::diagnostics(&ctx, path).map(|d| (uri.clone(), d))
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .await?;
+
+        for (uri, diags) in diagnostics {
+            self.client.publish_diagnostics(uri, diags, None).await;
+        }
+
+        self.client
+            .log_message(MessageType::LOG, "Diagnostics Done")
+            .await;
+        self.client
+            .log_message(
+                MessageType::LOG,
+                format!("Diagnostics Done took {}ms", timer.elapsed().as_millis()),
+            )
+            .await;
+        Ok(())
+    }
+
+    fn refresh_semantic_tokens(&self) {
+        let enabled = self
+            .shared
+            .settings
+            .get()
+            .map(|s| s.semantic_tokens)
+            .unwrap_or(false);
+        if !enabled || !self.shared.indexed.load(Ordering::SeqCst) {
+            return;
+        }
+        let client = self.client.clone();
+        tokio::spawn(async move {
+            let _ = client.semantic_tokens_refresh().await;
+        });
+    }
+
+    fn after_mutation(&self) {
+        self.schedule_diagnostics();
+        self.refresh_semantic_tokens();
+    }
+
+    /// didOpen / didChange: record the buffer, parse outside the lock, insert under it.
+    async fn update_document(&self, path: PathBuf, uri: Url, text: String) {
+        self.client
+            .log_message(MessageType::LOG, "Update Vault Started")
+            .await;
+
+        let text: Arc<str> = text.into();
+        let version = self.shared.next_version.fetch_add(1, Ordering::SeqCst) + 1;
+        lock(&self.shared.open).insert(
+            path.clone(),
+            OpenDoc {
+                uri,
+                text: text.clone(),
+                version,
+            },
+        );
+
+        let opts = self.parse_options();
+        let shared = self.shared.clone();
+        let res = async {
+            let p = path.clone();
+            let (doc, mtime) =
+                tokio::task::spawn_blocking(move || (parse_text(&p, &text, &opts), file_mtime(&p)))
+                    .await?;
+            let mut guard = shared.vault.clone().write_owned().await;
+            let shared2 = shared.clone();
+            tokio::task::spawn_blocking(move || {
+                // A newer buffer for this path has been recorded: its own insert will win.
+                let current = lock(&shared2.open).get(&path).map(|d| d.version);
+                if current.map_or(true, |v| v == version) {
+                    guard.insert_parsed(&path, doc, mtime);
+                }
+            })
+            .await
+        }
+        .await;
+
+        if let Err(e) = res {
+            self.client
+                .log_message(MessageType::ERROR, format!("Update Vault failed: {e:?}"))
+                .await;
+            return;
+        }
+
+        self.client
+            .log_message(MessageType::LOG, "Update Vault Done")
+            .await;
+        self.after_mutation();
+    }
+
+    /// Apply disk events incrementally (never a rebuild).
+    async fn handle_disk_events(&self, events: Vec<DiskEvent>) {
+        if events.is_empty() {
+            return;
+        }
+        let (Ok(root), Ok(settings)) = (self.root(), self.settings()) else {
+            return;
+        };
+        if let Some(pending) = lock(&self.shared.pending).as_mut() {
+            pending.extend(events.iter().cloned());
+        }
+        let opts = self.parse_options();
+        let shared = self.shared.clone();
+        let res = async {
+            let (r, s) = (root.clone(), settings.clone());
+            let prepared = tokio::task::spawn_blocking(move || {
+                events
+                    .into_iter()
+                    .map(|e| prepare(&r, &s, &opts, e))
+                    .collect::<Vec<_>>()
+            })
+            .await?;
+            let mut guard = shared.vault.clone().write_owned().await;
+            let shared2 = shared.clone();
+            tokio::task::spawn_blocking(move || {
+                let open = Self::open_set(&shared2);
+                for p in prepared {
+                    commit(&mut guard, &root, &settings, p, &open);
+                }
+            })
+            .await
+        }
+        .await;
+        if let Err(e) = res {
+            self.client
+                .log_message(MessageType::ERROR, format!("File update failed: {e:?}"))
+                .await;
+            return;
+        }
+        self.after_mutation();
+    }
+
+    /// Background startup index: build without the lock, then swap in.
+    async fn index_vault(&self) {
+        let (Ok(root), Ok(settings)) = (self.root(), self.settings()) else {
+            return;
+        };
+        let timer = std::time::Instant::now();
+
+        let progress = if self.shared.work_done_progress.load(Ordering::SeqCst) {
+            let token = NumberOrString::String(INDEX_PROGRESS_TOKEN.into());
+            let created = self
+                .client
+                .send_request::<request::WorkDoneProgressCreate>(WorkDoneProgressCreateParams {
+                    token: token.clone(),
+                })
+                .await;
+            match created {
+                Ok(()) => Some(
+                    self.client
+                        .progress(token, "Indexing vault")
+                        .with_percentage(0)
+                        .begin()
+                        .await,
+                ),
+                Err(_) => None,
+            }
+        } else {
+            None
+        };
+
+        // Percentages flow from the rayon build through a channel to a reporter task.
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<u32>();
+        let reporter = tokio::spawn(async move {
+            let mut last = 0;
+            while let Some(pct) = rx.recv().await {
+                // At most ~20 reports, whatever the build's callback rate.
+                if pct >= last + 5 || (pct == 100 && last < 100) {
+                    last = pct;
+                    if let Some(p) = &progress {
+                        p.report(pct).await;
+                    }
+                }
+            }
+            progress
+        });
+        let (r, s) = (root.clone(), settings.clone());
+        let built = tokio::task::spawn_blocking(move || {
+            let report = move |done: usize, total: usize| {
+                let pct = if total == 0 {
+                    100
+                } else {
+                    (done * 100 / total) as u32
+                };
+                let _ = tx.send(pct.min(100));
+            };
+            Vault::build_with_progress(&r, &s, &report)
+        })
+        .await;
+        // The sender was dropped with the closure, so the reporter ends.
+        let progress = reporter.await.ok().flatten();
+
+        let opts = ParseOptions::from_settings(&settings);
+        let shared = self.shared.clone();
+        let count = match built {
+            Ok(mut new_vault) => {
+                let guard = self.shared.vault.clone().write_owned().await;
+                let swapped = tokio::task::spawn_blocking(move || {
+                    let mut guard = guard;
+                    // Disk events seen during the build, then the editor buffers on top.
+                    let events = lock(&shared.pending).take().unwrap_or_default();
+                    let open_docs: Vec<(PathBuf, Arc<str>)> = lock(&shared.open)
+                        .iter()
+                        .map(|(p, d)| (p.clone(), d.text.clone()))
+                        .collect();
+                    let open: HashSet<PathBuf> = open_docs.iter().map(|(p, _)| p.clone()).collect();
+                    for e in events {
+                        let prepared = prepare(&root, &settings, &opts, e);
+                        commit(&mut new_vault, &root, &settings, prepared, &open);
+                    }
+                    for (p, text) in open_docs {
+                        let doc = parse_text(&p, &text, &opts);
+                        new_vault.insert_parsed(&p, doc, file_mtime(&p));
+                    }
+                    let n = new_vault.len();
+                    *guard = new_vault;
+                    shared.indexed.store(true, Ordering::SeqCst);
+                    n
+                })
+                .await;
+                match swapped {
+                    Ok(n) => Some(n),
+                    Err(e) => {
+                        self.client
+                            .log_message(
+                                MessageType::ERROR,
+                                format!("Failed to swap in vault: {e:?}"),
+                            )
+                            .await;
+                        None
+                    }
+                }
+            }
+            Err(e) => {
+                self.client
+                    .log_message(
+                        MessageType::ERROR,
+                        format!("Vault construction failed: {e:?}"),
+                    )
+                    .await;
+                None
+            }
+        };
+        // Whatever happened, stop buffering events and stop holding back diagnostics.
+        lock(&self.shared.pending).take();
+        self.shared.indexed.store(true, Ordering::SeqCst);
+
+        let elapsed = timer.elapsed().as_millis();
+        if let Some(progress) = progress {
+            let msg = match count {
+                Some(n) => format!("Indexed {n} files in {elapsed}ms"),
+                None => format!("Indexing failed after {elapsed}ms"),
+            };
+            progress.finish_with_message(msg).await;
+        }
+        self.client
+            .log_message(
+                MessageType::LOG,
+                format!("Vault Construction took {elapsed}ms"),
+            )
+            .await;
+
+        self.after_mutation();
+    }
+}
+
+#[tower_lsp::async_trait]
+impl LanguageServer for Backend {
+    async fn initialize(&self, i: InitializeParams) -> Result<InitializeResult> {
+        #[allow(deprecated)]
+        let root_uri = i.root_uri.clone();
+        self.client
+            .log_message(
+                MessageType::LOG,
+                format!(
+                    "Initializing with root_uri: {:?}, workspace_folders: {:?}",
+                    root_uri, i.workspace_folders
+                ),
+            )
+            .await;
+
+        const FALLBACK_WARNING: &str =
+            "No root_uri or workspace_folders provided, falling back to current_dir. \
+             This may indicate misconfigured LSP client root_markers or root_dir.";
+
+        // root_uri first, then workspace_folders, then current_dir.
+        let root_dir = if let Some(ref uri) = root_uri {
+            uri.to_file_path()
+                .or(Err(Error::new(ErrorCode::InvalidParams)))?
+        } else if let Some(folder) = i.workspace_folders.as_ref().and_then(|f| f.first()) {
+            folder
+                .uri
+                .to_file_path()
+                .or(Err(Error::new(ErrorCode::InvalidParams)))?
+        } else {
+            self.client
+                .log_message(MessageType::WARNING, FALLBACK_WARNING)
+                .await;
+            std::env::current_dir().or(Err(Error::new(ErrorCode::InvalidParams)))?
+        };
+
+        self.client
+            .log_message(MessageType::LOG, format!("Using root_dir: {:?}", root_dir))
+            .await;
+
+        let settings = match Settings::new(&root_dir, &i.capabilities) {
+            Ok(settings) => settings,
+            Err(e) => {
+                self.client
+                    .log_message(
+                        MessageType::ERROR,
+                        format!("Failed to read settings {:?}", e),
+                    )
+                    .await;
+                return Err(Error::new(ErrorCode::ServerError(1)));
+            }
+        };
+
+        let wdp = i
+            .capabilities
+            .window
+            .as_ref()
+            .and_then(|w| w.work_done_progress)
+            .unwrap_or(false);
+        self.shared.work_done_progress.store(wdp, Ordering::SeqCst);
+
+        // Non-blocking: an empty vault now; `initialized` builds the real one.
+        *self.shared.vault.write().await =
+            Vault::new(&root_dir, ParseOptions::from_settings(&settings));
+        let _ = self.shared.root.set(root_dir);
+        let _ = self.shared.settings.set(Arc::new(settings));
+
+        Ok(InitializeResult {
+            server_info: None,
+            capabilities: server_capabilities(),
+        })
+    }
+
+    async fn initialized(&self, _: InitializedParams) {
+        let Ok(settings) = self.settings() else {
+            self.client
+                .log_message(
+                    MessageType::ERROR,
+                    "Failed to read settings in initialized callback",
+                )
+                .await;
+            return;
+        };
+        self.client
+            .log_message(MessageType::LOG, format!("Settings: {:?}", settings))
+            .await;
+
+        // Start indexing before anything that waits on the client.
+        let backend = self.clone();
+        tokio::spawn(async move { backend.index_vault().await });
+
+        let Ok(root_path) = self.root() else {
+            self.client
+                .log_message(
+                    MessageType::ERROR,
+                    "Failed to read vault root_dir in initialized callback",
+                )
+                .await;
+            return;
+        };
+
+        if Url::from_directory_path(&root_path).is_err() {
+            self.client
+                .log_message(
+                    MessageType::ERROR,
+                    format!("Failed to convert root_dir to URI: {:?}", root_path),
+                )
+                .await;
+            return;
+        }
+
+        let Ok(value) = serde_json::to_value(DidChangeWatchedFilesRegistrationOptions {
+            watchers: vec![FileSystemWatcher {
+                glob_pattern: GlobPattern::String("**/*.md".into()),
+                kind: None,
+            }],
+        }) else {
+            self.client
+                .log_message(
+                    MessageType::ERROR,
+                    "Failed to serialize file watcher registration options",
+                )
+                .await;
+            return;
+        };
+
+        let registration = Registration {
+            id: "myserver-fileWatcher".to_string(),
+            method: "workspace/didChangeWatchedFiles".to_string(),
+            register_options: Some(value),
+        };
+
+        if let Err(e) = self.client.register_capability(vec![registration]).await {
+            self.client
+                .log_message(
+                    MessageType::ERROR,
+                    format!(
+                        "Failed to register file watcher capability: {:?}. \
+                         File watching will not work. Ensure your editor supports \
+                         workspace/didChangeWatchedFiles dynamic registration.",
+                        e
+                    ),
+                )
+                .await;
+        }
+    }
+
+    async fn shutdown(&self) -> Result<()> {
+        // As on `main`.
+        std::process::exit(0);
+    }
+
+    async fn did_open(&self, params: DidOpenTextDocumentParams) {
+        let uri = params.text_document.uri;
+        let Some(path) = self.path_of(&uri).await else {
+            return;
+        };
+        self.client
+            .log_message(MessageType::LOG, "Added file")
+            .await;
+        self.update_document(path, uri, params.text_document.text)
+            .await;
+    }
+
+    async fn did_change(&self, params: DidChangeTextDocumentParams) {
+        let uri = params.text_document.uri;
+        let Some(path) = self.path_of(&uri).await else {
+            return;
+        };
+        // Full sync: the last change carries the whole text.
+        let Some(change) = params.content_changes.into_iter().last() else {
+            self.client
+                .log_message(
+                    MessageType::LOG,
+                    format!("didChange without changes: {uri}"),
+                )
+                .await;
+            return;
+        };
+        self.update_document(path, uri, change.text).await;
+    }
+
+    async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return;
+        };
+        let removed = lock(&self.shared.open).shift_remove(&path);
+        if removed.is_some() {
+            self.client
+                .log_message(MessageType::LOG, format!("Remove file {:?}", path))
+                .await;
+        }
+    }
+
+    async fn did_change_watched_files(&self, params: DidChangeWatchedFilesParams) {
+        let mut events = Vec::new();
+        for change in params.changes {
+            let Some(path) = self.path_of(&change.uri).await else {
+                continue;
+            };
+            events.push(match change.typ {
+                FileChangeType::DELETED => DiskEvent::Remove(path),
+                _ => DiskEvent::Upsert(path),
+            });
+        }
+        self.handle_disk_events(events).await;
+    }
+
+    async fn did_create_files(&self, params: CreateFilesParams) {
+        let events = params
+            .files
+            .iter()
+            .filter_map(|f| uri::str_to_path(&f.uri))
+            .map(DiskEvent::Upsert)
+            .collect();
+        self.handle_disk_events(events).await;
+    }
+
+    async fn did_rename_files(&self, params: RenameFilesParams) {
+        let events = params
+            .files
+            .iter()
+            .filter_map(|f| {
+                Some(DiskEvent::Rename(
+                    uri::str_to_path(&f.old_uri)?,
+                    uri::str_to_path(&f.new_uri)?,
+                ))
+            })
+            .collect();
+        self.handle_disk_events(events).await;
+    }
+
+    async fn did_delete_files(&self, params: DeleteFilesParams) {
+        let events = params
+            .files
+            .iter()
+            .filter_map(|f| uri::str_to_path(&f.uri))
+            .map(DiskEvent::Remove)
+            .collect();
+        self.handle_disk_events(events).await;
+    }
+
+    async fn code_lens(&self, params: CodeLensParams) -> Result<Option<Vec<CodeLens>>> {
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        self.query(move |ctx| features::code_lens::code_lens(&ctx, &path))
+            .await
+    }
+
+    async fn goto_definition(
+        &self,
+        params: GotoDefinitionParams,
+    ) -> Result<Option<GotoDefinitionResponse>> {
+        let tdp = params.text_document_position_params;
+        let Some(path) = self.path_of(&tdp.text_document.uri).await else {
+            return Ok(None);
+        };
+        let pos = tdp.position;
+        self.query(move |ctx| {
+            features::definition::definition(&ctx, &path, pos).map(GotoDefinitionResponse::Array)
+        })
+        .await
+    }
+
+    async fn references(&self, params: ReferenceParams) -> Result<Option<Vec<Location>>> {
+        let tdp = params.text_document_position;
+        let Some(path) = self.path_of(&tdp.text_document.uri).await else {
+            return Ok(None);
+        };
+        let pos = tdp.position;
+        self.query(move |ctx| features::references::references(&ctx, &path, pos))
+            .await
+    }
+
+    async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
+        let tdp = params.text_document_position;
+        let Some(path) = self.path_of(&tdp.text_document.uri).await else {
+            return Ok(None);
+        };
+        self.client
+            .log_message(MessageType::LOG, "Completions Started")
+            .await;
+        let timer = std::time::Instant::now();
+        let pos = tdp.position;
+        let res = self
+            .query(move |ctx| features::completion::completion(&ctx, &path, pos))
+            .await;
+        self.client
+            .log_message(
+                MessageType::LOG,
+                format!("Completions Done took {}ms", timer.elapsed().as_millis()),
+            )
+            .await;
+        res
+    }
+
+    async fn execute_command(&self, params: ExecuteCommandParams) -> Result<Option<Value>> {
+        let settings = self.settings()?;
+        let root_dir = self.root()?;
+        commands::execute(
+            &self.client,
+            &root_dir,
+            &settings,
+            &params.command,
+            params.arguments,
+        )
+        .await
+    }
+
+    async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
+        let tdp = params.text_document_position_params;
+        let Some(path) = self.path_of(&tdp.text_document.uri).await else {
+            return Ok(None);
+        };
+        let pos = tdp.position;
+        self.query(move |ctx| features::hover::hover(&ctx, &path, pos))
+            .await
+    }
+
+    async fn document_symbol(
+        &self,
+        params: DocumentSymbolParams,
+    ) -> Result<Option<DocumentSymbolResponse>> {
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        self.query(move |ctx| features::symbols::document_symbol(&ctx, &path))
+            .await
+    }
+
+    async fn symbol(
+        &self,
+        params: WorkspaceSymbolParams,
+    ) -> Result<Option<Vec<SymbolInformation>>> {
+        let query = params.query;
+        self.query(move |ctx| features::symbols::workspace_symbol(&ctx, &query))
+            .await
+    }
+
+    async fn rename(&self, params: RenameParams) -> Result<Option<WorkspaceEdit>> {
+        let tdp = params.text_document_position;
+        let Some(path) = self.path_of(&tdp.text_document.uri).await else {
+            return Ok(None);
+        };
+        let pos = tdp.position;
+        let new_name = params.new_name;
+        self.query(move |ctx| features::rename::rename(&ctx, &path, pos, &new_name))
+            .await
+    }
+
+    async fn code_action(&self, params: CodeActionParams) -> Result<Option<CodeActionResponse>> {
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        let range = params.range;
+        self.query(move |ctx| features::code_actions::code_actions(&ctx, &path, range))
+            .await
+    }
+
+    async fn semantic_tokens_full(
+        &self,
+        params: SemanticTokensParams,
+    ) -> Result<Option<SemanticTokensResult>> {
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        let timer = std::time::Instant::now();
+        let res = self
+            .query(move |ctx| features::semantic_tokens::semantic_tokens_full(&ctx, &path))
+            .await;
+        self.client
+            .log_message(
+                MessageType::LOG,
+                format!(
+                    "Semantic Tokens Done took {}ms",
+                    timer.elapsed().as_millis()
+                ),
+            )
+            .await;
+        res
+    }
+
+    async fn inlay_hint(&self, params: InlayHintParams) -> Result<Option<Vec<InlayHint>>> {
+        let settings = self.settings()?;
+        if !settings.inlay_hints {
+            return Ok(None);
+        }
+        if !settings.block_transclusion {
+            return Ok(None);
+        }
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        let range = params.range;
+        let hints = self
+            .query(move |ctx| features::inlay_hints::inlay_hints(&ctx, &path, range))
+            .await;
+        self.client
+            .log_message(
+                MessageType::LOG,
+                format!("Recalculating inlayHints for {params:?} {hints:?}"),
+            )
+            .await;
+        hints
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn settings() -> Settings {
+        crate::api::settings_for(Path::new("/nonexistent-vault-root"))
+    }
+
+    #[test]
+    fn indexable_matches_walk_filter() {
+        let mut s = settings();
+        s.excluded_folders = vec!["Archive".into()];
+        let root = Path::new("/v");
+        assert!(indexable(root, &s, Path::new("/v/a.md")));
+        assert!(indexable(root, &s, Path::new("/v/sub/a.md")));
+        assert!(indexable(root, &s, Path::new("/v/2024.01.02.md")));
+        assert!(!indexable(root, &s, Path::new("/v/a.txt")));
+        assert!(!indexable(root, &s, Path::new("/v/.obsidian/a.md")));
+        assert!(!indexable(root, &s, Path::new("/v/.hidden.md")));
+        assert!(!indexable(root, &s, Path::new("/v/logseq/a.md")));
+        assert!(!indexable(root, &s, Path::new("/v/Archive/a.md")));
+        // excluded_folders applies to directories only
+        assert!(indexable(root, &s, Path::new("/v/Archive.md")));
+        assert!(!indexable(root, &s, Path::new("/elsewhere/a.md")));
+        // a hidden root is fine
+        assert!(indexable(Path::new("/.v"), &s, Path::new("/.v/a.md")));
+    }
+
+    #[test]
+    fn capabilities_match_main() {
+        let caps = serde_json::to_value(server_capabilities()).unwrap();
+        assert_eq!(
+            caps["completionProvider"]["triggerCharacters"],
+            serde_json::json!(["[", " ", "(", "#", ">"])
+        );
+        assert_eq!(caps["textDocumentSync"], serde_json::json!(1));
+        assert_eq!(
+            caps["executeCommandProvider"]["commands"]
+                .as_array()
+                .unwrap()
+                .len(),
+            20
+        );
+        assert_eq!(
+            caps["semanticTokensProvider"]["legend"],
+            serde_json::json!({
+                "tokenTypes": ["decorator", "comment"],
+                "tokenModifiers": ["declaration", "deprecated"]
+            })
+        );
+        assert_eq!(
+            caps["workspace"]["fileOperations"]["didRename"]["filters"][0]["pattern"]["glob"],
+            "**/*.md"
+        );
+        assert_eq!(caps["inlayHintProvider"], true);
+        assert_eq!(caps["codeLensProvider"], serde_json::json!({}));
+    }
 }
