@@ -190,7 +190,8 @@ fn create_actions(s: &mut Server, rel: &str, pos: (u32, u32)) -> Vec<(String, St
         .iter()
         .filter(|a| a["title"].as_str().unwrap().starts_with("Create File"))
         .map(|a| {
-            let ops = a["edit"]["documentChanges"].as_array().unwrap();
+            let edit = action_edit(a);
+            let ops = edit["documentChanges"].as_array().unwrap();
             assert_eq!(ops.len(), 1, "{a}");
             assert_eq!(ops[0]["kind"], "create", "{a}");
             let rel = rel_of(s, ops[0]["uri"].as_str().unwrap());
@@ -876,11 +877,11 @@ fn cfg_new_file_folder_path() {
         "Create File: \"Inbox/Missing probe note.md\""
     );
     assert_eq!(
-        action["edit"],
+        action_edit(&action),
         json!({"documentChanges": [{"kind": "create", "uri": s.uri("Inbox/Missing probe note.md")}]})
     );
     // Applying it creates the file there and the link resolves to it.
-    s.apply_edit(&action["edit"]).unwrap();
+    s.apply_action(&action).unwrap();
     assert!(s.vault.path("Inbox/Missing probe note.md").is_file());
     let res = s.definition("Probe/Source.md", inside(&src, "[[Missing probe note]]"));
     assert_eq!(

@@ -44,6 +44,10 @@ pub struct Settings {
     /// Only parse the first N lines of each file for links, headings, tags,
     /// etc. `0` (the default) indexes every line.
     pub max_indexed_lines: usize,
+    /// Open notes in the editor after the server creates them (e.g. via the
+    /// "Create File" code action). Forced off when the client does not
+    /// support `window/showDocument` and `workspace/applyEdit`.
+    pub open_created_notes: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -137,6 +141,14 @@ impl Settings {
             .set_default("format_heading_blank_lines", true)?
             .set_default("format_list_marker", "keep")?
             .set_default("max_indexed_lines", 0)?
+            .set_default("open_created_notes", true)?
+            .set_override_option(
+                "open_created_notes",
+                match client_can_open_created_notes(capabilities) {
+                    true => None,
+                    false => Some(false),
+                },
+            )?
             .build()
             .map_err(|err| anyhow!("Build err: {err}"))?;
 
@@ -147,6 +159,22 @@ impl Settings {
 
         anyhow::Ok(settings)
     }
+}
+
+/// Opening a created note needs `window/showDocument`, and the server applies
+/// the note-creating edit itself, which needs `workspace/applyEdit`.
+fn client_can_open_created_notes(capabilities: &ClientCapabilities) -> bool {
+    let show_document = capabilities
+        .window
+        .as_ref()
+        .and_then(|window| window.show_document.as_ref())
+        .is_some_and(|show_document| show_document.support);
+    let apply_edit = capabilities
+        .workspace
+        .as_ref()
+        .and_then(|workspace| workspace.apply_edit)
+        .unwrap_or(false);
+    show_document && apply_edit
 }
 
 #[derive(Deserialize, Debug, Default)]
@@ -234,9 +262,14 @@ mod test {
 
     use std::path::PathBuf;
 
+    use tower_lsp::lsp_types::{
+        ClientCapabilities, ShowDocumentClientCapabilities, WindowClientCapabilities,
+        WorkspaceClientCapabilities,
+    };
+
     use crate::config::{
         convert_momentjs_to_chrono_format, obsidian_daily_note_config,
-        obsidian_new_file_folder_path,
+        obsidian_new_file_folder_path, Settings,
     };
 
     #[test]
@@ -263,6 +296,78 @@ mod test {
             new_file_folder_path,
             Some("the-new-file-folder".to_string())
         );
+    }
+
+    fn capabilities(show_document: bool) -> ClientCapabilities {
+        ClientCapabilities {
+            window: Some(WindowClientCapabilities {
+                show_document: Some(ShowDocumentClientCapabilities {
+                    support: show_document,
+                }),
+                ..Default::default()
+            }),
+            workspace: Some(WorkspaceClientCapabilities {
+                apply_edit: Some(true),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    /// A fresh vault directory, optionally containing a `.moxide.toml`.
+    fn temp_vault(name: &str, moxide_toml: Option<&str>) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "moxide-config-test-{}-{}",
+            name,
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        if let Some(contents) = moxide_toml {
+            std::fs::write(dir.join(".moxide.toml"), contents).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn test_open_created_notes_defaults_to_true() {
+        let dir = temp_vault("open-default", None);
+        let settings = Settings::new(&dir, &capabilities(true)).unwrap();
+        assert!(settings.open_created_notes);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_open_created_notes_can_be_disabled() {
+        let dir = temp_vault("open-disabled", Some("open_created_notes = false\n"));
+        let settings = Settings::new(&dir, &capabilities(true)).unwrap();
+        assert!(!settings.open_created_notes);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_open_created_notes_off_without_show_document_support() {
+        let dir = temp_vault("open-unsupported", Some("open_created_notes = true\n"));
+        assert!(
+            !Settings::new(&dir, &capabilities(false))
+                .unwrap()
+                .open_created_notes
+        );
+        assert!(
+            !Settings::new(&dir, &ClientCapabilities::default())
+                .unwrap()
+                .open_created_notes
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_open_created_notes_off_without_apply_edit_support() {
+        let dir = temp_vault("open-no-apply-edit", None);
+        let mut caps = capabilities(true);
+        caps.workspace = None;
+        assert!(!Settings::new(&dir, &caps).unwrap().open_created_notes);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn root_dir() -> PathBuf {

@@ -527,6 +527,7 @@ impl LanguageServer for Backend {
                         "jump".into(),
                         "moxide.findReferences".into(),
                         "moxide.referenceLocations".into(),
+                        codeactions::OPEN_NOTE_COMMAND.into(),
                         "tomorrow".into(),
                         "today".into(),
                         "yesterday".into(),
@@ -853,6 +854,63 @@ impl LanguageServer for Backend {
                     .bind_vault(|vault| Ok(vault.root_dir().to_owned()))
                     .await?;
                 commands::jump(&self.client, &root_dir, &settings, jump_to).await
+            }
+            ExecuteCommandParams { command, .. } if command == codeactions::OPEN_NOTE_COMMAND => {
+                // Run by clients for a note-creating code action (see
+                // `codeactions::note_creating_action`): apply the edit that
+                // creates the note, then open it.
+                let mut args = params.arguments.into_iter();
+                let Some(uri) = args
+                    .next()
+                    .and_then(|arg| arg.as_str().and_then(|uri| Url::parse(uri).ok()))
+                else {
+                    return Err(Error::invalid_params(format!(
+                        "{} expects a document uri argument",
+                        codeactions::OPEN_NOTE_COMMAND
+                    )));
+                };
+                let edit = match args.next().map(serde_json::from_value::<WorkspaceEdit>) {
+                    Some(Ok(edit)) => Some(edit),
+                    Some(Err(e)) => {
+                        return Err(Error::invalid_params(format!(
+                            "{}: invalid workspace edit: {e}",
+                            codeactions::OPEN_NOTE_COMMAND
+                        )))
+                    }
+                    None => None,
+                };
+
+                if let Some(edit) = edit {
+                    let applied = self
+                        .client
+                        .apply_edit(edit)
+                        .await
+                        .map(|response| response.applied)
+                        .unwrap_or(false);
+                    if !applied {
+                        self.client
+                            .log_message(
+                                MessageType::WARNING,
+                                format!("The editor did not create {uri}; not opening it"),
+                            )
+                            .await;
+                        return Ok(None);
+                    }
+                }
+
+                if !settings.open_created_notes {
+                    return Ok(None);
+                }
+
+                self.client
+                    .show_document(ShowDocumentParams {
+                        uri,
+                        external: Some(false),
+                        take_focus: Some(true),
+                        selection: None,
+                    })
+                    .await
+                    .map(|success| Some(success.into()))
             }
             ExecuteCommandParams { command, .. } if *command == *"moxide.findReferences" => {
                 // CodeLens command: handled client-side in VSCode via

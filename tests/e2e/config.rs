@@ -469,7 +469,7 @@ fn new_file_and_daily_note_folders() {
         "Create File: \"Inbox/Sheaf cohomology.md\""
     );
     assert_eq!(
-        actions[0]["edit"],
+        action_edit(&actions[0]),
         json!({"documentChanges": [{"kind": "create", "uri": s.uri("Inbox/Sheaf cohomology.md")}]})
     );
     let actions2 = s.code_actions("A.md", inside(text, "[[2025-04-16]]"));
@@ -478,13 +478,13 @@ fn new_file_and_daily_note_folders() {
         "Create File: \"Journal/2025-04-16.md\""
     );
     assert_eq!(
-        actions2[0]["edit"]["documentChanges"][0]["uri"],
+        action_edit(&actions2[0])["documentChanges"][0]["uri"],
         json!(s.uri("Journal/2025-04-16.md"))
     );
 
     // Applying them creates the files where the titles say.
-    s.apply_edit(&actions[0]["edit"]).unwrap();
-    s.apply_edit(&actions2[0]["edit"]).unwrap();
+    s.apply_action(&actions[0]).unwrap();
+    s.apply_action(&actions2[0]).unwrap();
     assert!(s.vault.path("Inbox/Sheaf cohomology.md").exists());
     assert!(s.vault.path("Journal/2025-04-16.md").exists());
     s.wait_diagnostics("A.md", "both resolved", |d| d.is_empty());
