@@ -34,7 +34,7 @@ Run them: `cargo test --test 'e2e_issues_*'` (regressions) and
 
 ## Decisions for the maintainer
 
-- **#124, #162** (rename with the cursor on a link renames the file the cursor is in): tested as bugs, expecting the link target to be renamed. #126 calls rename-via-link a missing feature; drop `issues_2::issue_124_*`/`issue_162_*` if renaming from a link is not meant to work.
+- **#124, #162** (rename with the cursor on a link renames the file the cursor is in): tested as bugs, expecting the link target to be renamed. Maintainer decision (2026-12-20): these stay bugs, although #126 called rename-via-link a missing feature.
 - **#181** (hover on body text): no test. The issue wants no file preview there; `proof_hover::proof_hover_on_file_body_previews_file_with_backlinks` expects the documented preview. Pick one.
 - **#204** (`next <weekday>`): no test. The command uses the real clock and fuzzydate's next-ISO-week rule, so a repro would pass on some weekdays (Sundays, the reported case) and fail on others.
 - **#418**: `[[note | Custom]]` / `[[ note ]]` are expected to resolve after trimming (Obsidian behaviour per PR #609); medium confidence that trimming is right.
