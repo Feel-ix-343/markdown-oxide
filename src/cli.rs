@@ -37,15 +37,88 @@ pub enum Commands {
 }
 
 fn get_editor() -> String {
-    std::env::var("EDITOR")
-        .or_else(|_| std::env::var("VISUAL"))
-        .unwrap_or_else(|_| {
+    // An empty or blank value counts as unset: run through `sh -c`, it would otherwise
+    // try to execute the note itself.
+    let non_blank = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
+
+    non_blank("EDITOR")
+        .or_else(|| non_blank("VISUAL"))
+        .unwrap_or_else(|| {
             if cfg!(target_os = "windows") {
                 "notepad".to_string()
             } else {
                 "vi".to_string()
             }
         })
+}
+
+/// Splits an editor command line into program and arguments.
+///
+/// Whitespace separates words, and double or single quotes group a word that contains
+/// spaces (the quotes are dropped). Backslashes are kept as they are, so Windows paths
+/// such as `"C:\Program Files\Notepad++\notepad++.exe" -multiInst` survive.
+fn split_editor_words(editor: &str) -> Vec<String> {
+    let mut words = Vec::new();
+    let mut current = String::new();
+    let mut in_word = false;
+    let mut quote: Option<char> = None;
+
+    for c in editor.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => current.push(c),
+            None if c == '"' || c == '\'' => {
+                quote = Some(c);
+                in_word = true;
+            }
+            None if c.is_whitespace() => {
+                if in_word {
+                    words.push(std::mem::take(&mut current));
+                    in_word = false;
+                }
+            }
+            None => {
+                current.push(c);
+                in_word = true;
+            }
+        }
+    }
+    if in_word {
+        words.push(current);
+    }
+    words
+}
+
+/// Builds the command that opens `path` in the user's editor.
+///
+/// `$EDITOR` often carries arguments, such as `zed -w` or `code --wait`, so it is run
+/// through the shell the way git does, rather than as a single program name.
+fn editor_command(editor: &str, path: &Path) -> Command {
+    if cfg!(target_os = "windows") {
+        let mut words = split_editor_words(editor).into_iter();
+        let mut command = Command::new(words.next().unwrap_or_else(|| "notepad".to_string()));
+        command.args(words).arg(path);
+        command
+    } else {
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(format!("{editor} \"$@\""))
+            .arg(editor)
+            .arg(path);
+        command
+    }
+}
+
+fn open_in_editor(path: &Path) -> Result<()> {
+    let editor = get_editor();
+    let status = editor_command(&editor, path).status()?;
+
+    if !status.success() {
+        return Err(anyhow!("Editor '{}' exited with error", editor));
+    }
+
+    Ok(())
 }
 
 fn parse_relative_directive(input: &str) -> Option<i64> {
@@ -110,14 +183,7 @@ pub fn run_daily(date_args: Vec<String>, root_dir: &Path) -> Result<()> {
         File::create(&path)?;
     }
 
-    let editor = get_editor();
-    let status = Command::new(&editor).arg(&path).status()?;
-
-    if !status.success() {
-        return Err(anyhow!("Editor '{}' exited with error", editor));
-    }
-
-    Ok(())
+    open_in_editor(&path)
 }
 
 pub fn run_config(root_dir: &Path) -> Result<()> {
@@ -137,12 +203,7 @@ pub fn run_config(root_dir: &Path) -> Result<()> {
         global_config_path
     };
 
-    let editor = get_editor();
-    let status = Command::new(&editor).arg(&config_path).status()?;
-
-    if !status.success() {
-        return Err(anyhow!("Editor '{}' exited with error", editor));
-    }
+    open_in_editor(&config_path)?;
 
     Ok(())
 }
@@ -151,6 +212,67 @@ pub fn run_config(root_dir: &Path) -> Result<()> {
 mod tests {
     use super::*;
     use chrono::NaiveDate;
+
+    #[cfg(unix)]
+    #[test]
+    fn editor_with_arguments_is_run_through_the_shell() {
+        let path = std::path::Path::new("/tmp/a note.md");
+        let output = editor_command("printf %s", path).output().unwrap();
+
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "/tmp/a note.md");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn editor_quoted_arguments_and_spaced_path_reach_the_program_intact() {
+        let path = std::path::Path::new("/tmp/my vault/a note.md");
+        let output = editor_command("printf '[%s]' --flag 'a b' \"c  d\"", path)
+            .output()
+            .unwrap();
+
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "[--flag][a b][c  d][/tmp/my vault/a note.md]"
+        );
+    }
+
+    #[test]
+    fn split_editor_words_handles_arguments_and_quotes() {
+        assert_eq!(split_editor_words("code --wait"), ["code", "--wait"]);
+        assert_eq!(
+            split_editor_words("  nvim   -u NONE "),
+            ["nvim", "-u", "NONE"]
+        );
+        assert_eq!(
+            split_editor_words("emacsclient -c -a \"\""),
+            ["emacsclient", "-c", "-a", ""]
+        );
+        assert_eq!(
+            split_editor_words("editor --flag 'a b'"),
+            ["editor", "--flag", "a b"]
+        );
+        assert!(split_editor_words("   ").is_empty());
+    }
+
+    #[test]
+    fn split_editor_words_keeps_windows_paths_with_spaces() {
+        assert_eq!(
+            split_editor_words(
+                r#""C:\Program Files\Notepad++\notepad++.exe" -multiInst -nosession"#
+            ),
+            [
+                r"C:\Program Files\Notepad++\notepad++.exe",
+                "-multiInst",
+                "-nosession"
+            ]
+        );
+        assert_eq!(
+            split_editor_words(r"C:\tools\vim.exe"),
+            [r"C:\tools\vim.exe"]
+        );
+    }
 
     #[test]
     fn test_parse_relative_directive() {
