@@ -458,7 +458,6 @@ fn exercise_log_links_before_the_cap_work() {
 
 // Un-ignore once perf/large-file-indexing (f8ff405) lands on main.
 #[test]
-#[ignore = "BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490)"]
 fn exercise_log_links_after_line_10000_resolve() {
     let mut s = Server::start("exlog_after");
     let ex = s.open("Exercise log.md");

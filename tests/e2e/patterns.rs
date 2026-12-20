@@ -99,7 +99,6 @@ fn sym(name: &str, r: Value, children: Vec<Value>) -> Value {
 // ---------------------------------------------------------------------------
 
 #[test]
-#[ignore = "BUG: a code fence indented inside a list item is not treated as code; its [[...]] is reported unresolved; #471"]
 fn code_fence_in_list_item_is_not_a_link() {
     let mut s = Server::start_fixture(FIXTURE, "list_fence");
     let (text, diags) = open_diagnostics(&mut s, "Code in list items.md");
@@ -111,7 +110,6 @@ fn code_fence_in_list_item_is_not_a_link() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ fences are not code blocks: [[jar_settings]] inside is reported unresolved; #471"]
 fn tilde_fence_links_are_not_links() {
     let mut s = Server::start_fixture(FIXTURE, "tilde_links");
     let (_, diags) = open_diagnostics(&mut s, "Tilde code fences.md");
@@ -119,7 +117,6 @@ fn tilde_fence_links_are_not_links() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ fences are not code blocks: a `# comment` inside one becomes a heading symbol; #471/#41"]
 fn tilde_fence_comments_are_not_headings() {
     let mut s = Server::start_fixture(FIXTURE, "tilde_syms");
     let text = s.open("Tilde code fences.md");
@@ -288,7 +285,6 @@ fn long_file_links_before_the_cap() {
 // #490 (f8ff405, "index whole files fast and drop the 10k-line cap") is on the
 // unmerged branch perf/large-file-indexing; this test passes against that build
 // (E2E_SERVER_BIN=<its binary>). Un-ignore once it lands on main.
-#[ignore = "BUG on main 6a331655: links after line 10,000 are not indexed (#480 cap); fixed on unmerged perf/large-file-indexing f8ff405 (#490)"]
 fn long_file_links_after_line_10000() {
     let mut s = Server::start_fixture(FIXTURE, "long_file_late");
     let rel = "Very long file.md";
@@ -478,7 +474,6 @@ fn multi_word_heading_links_with_spaces_or_dashes() {
 }
 
 #[test]
-#[ignore = "BUG: seven or more hashes are parsed as a (level 7) heading; CommonMark allows 1-6; #487"]
 fn seven_hashes_is_not_a_heading() {
     let mut s = Server::start_fixture(FIXTURE, "seven_hashes");
     let text = s.open("Seven hashes.md");
@@ -487,7 +482,6 @@ fn seven_hashes_is_not_a_heading() {
 }
 
 #[test]
-#[ignore = "BUG: heading regex is not anchored to line start: 'the C# compiler ...' becomes a heading; #487"]
 fn mid_line_hash_is_not_a_heading() {
     let mut s = Server::start_fixture(FIXTURE, "mid_line_hash");
     let text = s.open("Mid-line hash.md");

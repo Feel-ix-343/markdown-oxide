@@ -160,7 +160,6 @@ fn no_diagnostics_or_references_inside_code() {
 }
 
 #[test]
-#[ignore = "BUG: fence indented inside a list item is not treated as code; its [[...]] gives Unresolved Reference; #471"]
 fn no_diagnostic_for_link_in_list_indented_fence() {
     let mut s = Server::start("diag_list_fence");
     s.open("Code snippets.md");
@@ -169,7 +168,6 @@ fn no_diagnostic_for_link_in_list_indented_fence() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ tilde fences are not recognised as code blocks; [[Monad]] inside one counts as a reference (no issue found)"]
 fn tilde_fence_links_are_not_references() {
     let mut s = Server::start("tilde_fence");
     let m = s.open("Monad.md");

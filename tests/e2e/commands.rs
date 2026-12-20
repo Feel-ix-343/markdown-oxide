@@ -365,7 +365,6 @@ fn open_unnamed_then_query(uri: &str) {
 
 /// Neovim sends `file://` for an unnamed buffer (`:enew` + markdown filetype).
 #[test]
-#[ignore = "BUG: didOpen of file:// (unnamed Neovim buffer) panics 'file should have file stem' and the server exits; #536"]
 fn did_open_unnamed_neovim_buffer_does_not_kill_server() {
     open_unnamed_then_query("file://");
 }

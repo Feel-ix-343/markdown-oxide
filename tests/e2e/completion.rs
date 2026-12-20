@@ -1282,7 +1282,6 @@ fn no_completion_inside_inline_code() {
 /// Clients sort by `sortText` ascending (lexically); the server sends the raw
 /// score, so the best match sorts last.
 #[test]
-#[ignore = "BUG: sortText is the raw fuzzy score; lexical-ascending client sort puts the best match last (fix on branch fix/completion-sort-text)"]
 fn bug_sort_text_orders_best_first() {
     let mut s = start("bug_sort");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "[[Functor#^");
@@ -1474,7 +1473,6 @@ fn bug_block_completion_drops_other_files_blocks_at_cursor_position() {
 
 /// Code blocks are found by a regex for backtick fences at line start only.
 #[test]
-#[ignore = "BUG: tilde fences (~~~) are not code blocks: wikilink completion is offered inside them"]
 fn bug_no_completion_inside_tilde_fence() {
     let mut s = start("bug_tilde");
     let cs = s.open("Code snippets.md");
@@ -1484,7 +1482,6 @@ fn bug_no_completion_inside_tilde_fence() {
 }
 
 #[test]
-#[ignore = "BUG: fences indented inside a list item are not code blocks: wikilink completion is offered inside them"]
 fn bug_no_completion_inside_list_indented_fence() {
     let mut s = start("bug_indented");
     let cs = s.open("Code snippets.md");
