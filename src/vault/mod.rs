@@ -1559,6 +1559,20 @@ pub enum Referenceable<'a> {
 }
 
 /// Utility function
+/// Adds the `.md` extension to a note path without touching dots already in its name.
+///
+/// `Path::set_extension` would replace everything after the last dot, turning a note
+/// named `TECH.51.04-Backups` into `TECH.51.md`.
+pub fn append_md_extension(path: &Path) -> PathBuf {
+    if path.extension().is_some_and(|ext| ext == "md") {
+        return path.to_path_buf();
+    }
+
+    let mut with_extension = path.as_os_str().to_owned();
+    with_extension.push(".md");
+    PathBuf::from(with_extension)
+}
+
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
     diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
 }
@@ -3407,6 +3421,22 @@ Some content here";
                 reference,
                 WikiFileLink(data) if data.reference_text == "outside cap"
             )));
+    }
+
+    #[test]
+    fn append_md_extension_keeps_dots_in_note_names() {
+        assert_eq!(
+            super::append_md_extension(std::path::Path::new("/vault/TECH.51.04-Proxmox backups")),
+            PathBuf::from("/vault/TECH.51.04-Proxmox backups.md")
+        );
+        assert_eq!(
+            super::append_md_extension(std::path::Path::new("/vault/plain")),
+            PathBuf::from("/vault/plain.md")
+        );
+        assert_eq!(
+            super::append_md_extension(std::path::Path::new("/vault/already.md")),
+            PathBuf::from("/vault/already.md")
+        );
     }
 
     #[test]

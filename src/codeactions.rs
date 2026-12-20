@@ -11,7 +11,7 @@ use crate::{
     config::Settings,
     daily::filename_is_formatted,
     diagnostics::path_unresolved_references,
-    vault::{Reference, Vault},
+    vault::{append_md_extension, Reference, Vault},
 };
 
 pub fn code_actions(
@@ -48,7 +48,7 @@ pub fn code_actions(
                             new_path_buf.push(&settings.new_file_folder_path);
                         }
                         new_path_buf.push(filename);
-                        new_path_buf.set_extension("md");
+                        let new_path_buf = append_md_extension(&new_path_buf);
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
@@ -79,7 +79,7 @@ pub fn code_actions(
                             new_path_buf.push(&settings.new_file_folder_path);
                         }
                         new_path_buf.push(link_path);
-                        new_path_buf.set_extension("md");
+                        let new_path_buf = append_md_extension(&new_path_buf);
 
                         let new_path = Url::from_file_path(&new_path_buf).ok()?;
 
