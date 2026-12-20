@@ -671,6 +671,53 @@ fn wrapped_reference_definition_resolves() {
 }
 
 #[test]
+fn prettier_wrapped_reference_definitions_with_titles() {
+    // #535: the shapes Prettier (proseWrap: always) and CommonMark allow: the
+    // destination and the title on their own lines, a label wrapped across
+    // lines, an <angle> destination with the title on the next line. Labels
+    // match case-insensitively with whitespace collapsed.
+    let vault = TempVault::from_fixture(FIXTURE, "refdef_prettier");
+    let rel = "Prettier wrapped definitions.md";
+    vault.write(
+        rel,
+        "See the [Night Sky Atlas] and the [moon  PHASES].\n\
+         \n\
+         [night sky\n\
+         atlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
+         \n\
+         [moon phases]: <https://example.org/moon phases>\n  'Moon phases'\n",
+    );
+    let mut s = Server::spawn(
+        vault,
+        Options {
+            fixture: FIXTURE,
+            ..Options::default()
+        },
+    );
+    let text = s.open(rel);
+
+    let atlas_def = vec![loc(rel, range(2, 0, 5, 19))];
+    let moon_def = vec![loc(rel, range(7, 0, 8, 15))];
+    assert_eq!(def(&mut s, rel, at(&text, "[Night Sky", 3)), atlas_def);
+    assert_eq!(def(&mut s, rel, at(&text, "[moon  PHASES]", 8)), moon_def);
+
+    // References from the definition find the shortcut reference.
+    assert_eq!(
+        refs(&mut s, rel, (2, 3)),
+        vec![loc(rel, range_of(&text, "[Night Sky Atlas]"))]
+    );
+
+    // Hover previews the whole wrapped definition. Its only backlink is the
+    // hovered reference itself, which v2 leaves out ("No Backlinks").
+    let hover = s.hover(rel, at(&text, "[Night Sky", 3));
+    assert_eq!(
+        hover["contents"]["value"].as_str().unwrap(),
+        "`Preview:`\n[night sky\natlas]:\n  https://example.org/a-really-long-destination-for-the-night-sky-atlas\n  \"Night sky atlas\"\n\
+         \n\n`...`\n\n---\n\n# Backlinks\n\nNo Backlinks"
+    );
+}
+
+#[test]
 fn wrapped_link_in_parentheses_semantic_tokens() {
     let mut s = Server::start_fixture(FIXTURE, "wrapped_tokens");
     let rel = "Wrapped link in parentheses.md";
