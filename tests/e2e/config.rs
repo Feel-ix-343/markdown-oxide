@@ -260,7 +260,8 @@ fn case_matching_respect_and_ignore() {
 fn callout_completions_false() {
     let mut s = Server::start("cfg_callout_default");
     let items = complete_line(&mut s, "A.md", "> ");
-    assert_eq!(items.len(), 20);
+    // All 27 callout types (rewrite/v2; main cut the list at 20).
+    assert_eq!(items.len(), 27);
     drop(s);
     let mut s = with_config("cfg_callout_off", "callout_completions = false\n");
     let items = complete_line(&mut s, "A.md", "> ");

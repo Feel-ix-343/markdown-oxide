@@ -553,8 +553,13 @@ fn proof_md_link_completion_documentation() {
         None,
         &[(TRIP, TRIP_TEXT), (INBOX, INBOX_WOMBAT_TEXT)],
     );
+    // Backlinks in the rewrite/v2 grouped format (see `backlink_groups`).
     let file_doc = format!(
-        "{GUIDE_FILE_DOC_PREFIX}- `Trip log`: `Spotted two quokkas near the jetty, see [[Quokka field guide]].\n`"
+        "{GUIDE_FILE_DOC_PREFIX}{}",
+        backlink_groups(&[(
+            "Trip log",
+            vec!["Spotted two quokkas near the jetty, see [[Quokka field guide]]."]
+        )])
     );
 
     let steps = type_steps(&mut s, "[](Quok");
@@ -582,14 +587,22 @@ fn proof_md_link_completion_documentation() {
     s.change(SCRATCH, SCRATCH_TEXT);
     let steps = type_steps(&mut s, "[](Womb");
     let items = items_of(&steps.last().unwrap().resp);
-    let inbox_line = "- `Field notes inbox`: `To write up: [[Wombat burrows]] and [[Wombat burrows#Tunnel depth]].\n`";
+    // Both links on the inbox line point into the unresolved file, so the
+    // line is listed once per link.
+    let inbox_line = "To write up: [[Wombat burrows]] and [[Wombat burrows#Tunnel depth]].";
     assert_eq!(
         doc(find_item(&items, "Wombat burrows")),
-        format!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n{inbox_line}\n{inbox_line}")
+        format!(
+            "No Preview{BACKLINKS_SEP}{}",
+            backlink_groups(&[("Field notes inbox", vec![inbox_line, inbox_line])])
+        )
     );
     assert_eq!(
         doc(find_item(&items, "Wombat burrows#Tunnel depth")),
-        format!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n{inbox_line}")
+        format!(
+            "No Preview{BACKLINKS_SEP}{}",
+            backlink_groups(&[("Field notes inbox", vec![inbox_line])])
+        )
     );
 }
 

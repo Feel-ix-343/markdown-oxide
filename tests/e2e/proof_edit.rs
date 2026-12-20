@@ -881,7 +881,6 @@ fn bug_rename_file_keeps_block_link_caret() {
 /// `[gluing](Cosheaves#Gluing)`. Main writes `[|sheaves](Cosheaves)` and
 /// `[|gluing](Cosheaves#Gluing)` (wikilink display syntax inside `[...]`).
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new)` (stray '|'); #331"]
 fn bug_rename_file_markdown_links_exact() {
     let refs_text = format!("{REFS_WIKI}{REFS_MD}");
     let mut s = start_notes(
@@ -995,7 +994,6 @@ fn h9_rename_heading_updates_wikilinks() {
 /// `[gluing](Cosheaf#Descent)`. Main leaves them alone (they then become
 /// unresolved).
 #[test]
-#[ignore = "BUG: heading rename does not touch markdown-style heading links (duplicate unreachable match arm in src/rename.rs); no issue found"]
 fn bug_rename_heading_updates_markdown_links() {
     let refs_text = format!("{REFS_WIKI}{REFS_MD}");
     let mut s = start_notes(
@@ -1069,7 +1067,6 @@ fn h10_rename_tag_with_subtags() {
 /// A tag in YAML frontmatter is renamed in YAML form (`tags: [wip]`), not
 /// with a `#` inserted into the list.
 #[test]
-#[ignore = "BUG: renaming a tag rewrites frontmatter tags with a '#' (tags: [#wip]), breaking the YAML tag; no issue found"]
 fn bug_rename_tag_keeps_frontmatter_form() {
     let fm = "---\ntags: [draft]\n---\n# Front\n\nBody #draft\n";
     let mut s = start_notes("pe_h10_fm", None, true, &[("Front.md", fm)]);
@@ -1164,7 +1161,6 @@ fn bug_append_heading_existing_note_with_new_file_folder() {
 
 /// Create File for a dotted name keeps the whole name.
 #[test]
-#[ignore = "BUG: Create File truncates dotted names: [[Mac Lane 3.4 exercises]] offers 'Mac Lane 3.md'; #540"]
 fn bug_create_file_keeps_dotted_name() {
     let text = "# Plan\n\nDo [[Mac Lane 3.4 exercises]].\n";
     let mut s = start_notes("pe_h1_dots", None, true, &[(PLAN, text)]);

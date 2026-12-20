@@ -494,7 +494,6 @@ fn references_on_target_and_on_reference_agree() {
 }
 
 #[test]
-#[ignore = "BUG: a link whose file/heading differs only in letter case from the target (`[[nav target|..]]`, `#second-section`) is also indexed as an unresolved referenceable, so references invoked on a link list every location twice; no issue found"]
 fn references_from_link_not_duplicated_by_case_variant() {
     let mut s = start_with_notes("proof_refs_case_variant_dup", &base_notes());
     let src = s.open(SOURCE);

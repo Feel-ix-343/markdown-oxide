@@ -187,30 +187,27 @@ fn strip(item: &Value, keys: &[&str]) -> Value {
     v
 }
 
-/// Tag documentation = "No Preview" + one backlink line per use of the tag.
-/// Backlinks are ordered by file mtime (ties are random), so lines are
-/// compared as a sorted set; the header is compared exactly.
-fn split_tag_doc(item: &Value) -> (String, Vec<String>) {
+/// Tag documentation = "No Preview" + the backlinks section (one item per
+/// use of the tag). The header is compared exactly; returns the section.
+fn split_tag_doc(item: &Value) -> String {
     assert_eq!(item["documentation"]["kind"], json!("markdown"));
     let doc = item["documentation"]["value"].as_str().unwrap();
-    let header = "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n";
-    assert!(doc.starts_with(header), "{doc:?}");
-    let body = &doc[header.len()..];
-    // Each backlink line embeds the source line including its newline:
-    // "- `<path>`: `<line>\n`".
-    let lines = body
-        .split("`\n- ")
-        .map(|s| {
-            let s = s.strip_prefix("- ").unwrap_or(s);
-            let s = s.strip_suffix('`').unwrap_or(s);
-            format!("- {s}`")
-        })
-        .collect::<Vec<_>>();
-    (header.to_string(), sorted(lines))
+    let header = format!("No Preview{BACKLINKS_SEP}");
+    assert!(doc.starts_with(&header), "{doc:?}");
+    doc[header.len()..].to_string()
 }
 
-fn backlink(path: &str, line: &str) -> String {
-    format!("- `{path}`: `{line}\n`")
+/// A use of a tag: (note rel path, its line number in `text`, the line).
+fn backlink(rel: &str, text: &str, line: &str) -> (String, u32, String) {
+    let ln = pos_of(text, &format!("{line}\n")).0;
+    (rel.to_string(), ln, line.to_string())
+}
+
+/// Expected backlinks section for tag uses: rewrite/v2 groups them by note,
+/// notes oldest first (file mtime; equal mtimes by path), lines in file
+/// order (main: flat rows, newest note first).
+fn tag_backlinks(s: &Server, uses: &[(String, u32, String)]) -> String {
+    order_backlinks(s.root(), uses, "%Y-%m-%d")
 }
 
 fn callout_item(
@@ -409,27 +406,44 @@ fn tag_completion_documentation_lists_uses() {
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "#garden");
     let items = items_of(&steps.last().unwrap().resp);
     let herbs = [
-        backlink("Garden A", "Planted basil today #garden/herbs and more."),
-        backlink("Garden B", "Also #garden/herbs again."),
+        backlink(
+            "Garden A.md",
+            GARDEN_A,
+            "Planted basil today #garden/herbs and more.",
+        ),
+        backlink("Garden B.md", GARDEN_B, "Also #garden/herbs again."),
     ];
-    let tomato = backlink("Garden B", "Tomatoes #garden/veg/tomato ripening.");
-    let general = backlink("Garden A", "General note #garden");
+    let tomato = backlink(
+        "Garden B.md",
+        GARDEN_B,
+        "Tomatoes #garden/veg/tomato ripening.",
+    );
+    let general = backlink("Garden A.md", GARDEN_A, "General note #garden");
 
-    let (_, lines) = split_tag_doc(find_item(&items, "garden/herbs"));
-    assert_eq!(lines, sorted(herbs.to_vec()));
-    let (_, lines) = split_tag_doc(find_item(&items, "garden/veg/tomato"));
-    assert_eq!(lines, vec![tomato.clone()]);
-    let (_, lines) = split_tag_doc(find_item(&items, "garden"));
+    let section = split_tag_doc(find_item(&items, "garden/herbs"));
+    assert_eq!(section, tag_backlinks(&s, &herbs));
+    assert_eq!(parse_backlinks(&section).len(), 2, "one group per note");
+    let section = split_tag_doc(find_item(&items, "garden/veg/tomato"));
+    assert_eq!(section, tag_backlinks(&s, std::slice::from_ref(&tomato)));
+    let section = split_tag_doc(find_item(&items, "garden"));
     let mut all = herbs.to_vec();
     all.push(tomato);
     all.push(general);
     // The half-typed `#garden` in the Scratch buffer is itself a use.
-    all.push(backlink("Scratch", "#garden"));
-    assert_eq!(lines, sorted(all));
+    let scratch = steps.last().unwrap().text.clone();
+    all.push(backlink(SCRATCH, &scratch, "#garden"));
+    assert_eq!(section, tag_backlinks(&s, &all));
+    // Garden A and Garden B each form one group with both of their lines.
+    let groups = parse_backlinks(&section);
+    assert_eq!(groups.len(), 3, "{section:?}");
+    for (note, n) in [("Garden A", 2), ("Garden B", 2), ("Scratch", 1)] {
+        let g = groups.iter().find(|(t, _)| t == note).unwrap();
+        assert_eq!(g.1.len(), n, "{note}: {section:?}");
+    }
     // Exact full string where the order is fixed (single use).
     assert_eq!(
         find_item(&items, "garden/veg/tomato")["documentation"],
-        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Garden B`: `Tomatoes #garden/veg/tomato ripening.\n`"})
+        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Garden B\n\n- Tomatoes #garden/veg/tomato ripening."})
     );
 
     // Frontmatter tag of the study vault.
@@ -438,7 +452,7 @@ fn tag_completion_documentation_lists_uses() {
     let items = items_of(&steps.last().unwrap().resp);
     assert_eq!(
         find_item(&items, "reading-list")["documentation"],
-        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Reading list`: `tags: [reading-list]\n`"})
+        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Reading list\n\n- tags: [reading-list]"})
     );
 }
 
@@ -489,7 +503,7 @@ fn footnote_completion_active_file_only() {
         find_item(&items, "^1")["documentation"],
         footnote_doc(
             "[^1]: B's own first.",
-            "- `Footnotes B`: `Other claim.[^1] [\n`"
+            &backlink_groups(&[("Footnotes B", vec!["Other claim.[^1] ["])])
         )
     );
 
@@ -585,7 +599,7 @@ fn footnote_completion_documentation_shows_text() {
         find_item(&items, "^2")["documentation"],
         footnote_doc(
             "[^2]: Second source, page 40.",
-            "- `Footnotes A`: `A claim needs support.[^2]\n`"
+            &backlink_groups(&[("Footnotes A", vec!["A claim needs support.[^2]"])])
         )
     );
     assert_eq!(
@@ -601,7 +615,6 @@ fn footnote_completion_documentation_shows_text() {
 /// D7 (bug): `> ` must offer every callout type and alias the server defines
 /// (27), each with its alias label detail.
 #[test]
-#[ignore = "BUG: callout completion is cut to 20 by the generic take(20) in run_completer; missing, danger, error, bug, example, quote, cite are never offered"]
 fn bug_callout_completion_offers_every_type_and_alias() {
     let mut s = start("tf_callout_all");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
@@ -761,8 +774,10 @@ fn callout_completions_config_both_values() {
     ] {
         let mut s = start_with(name, cfg, &[]);
         let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
+        // All 27 callout types at every keystroke (rewrite/v2; main cut
+        // the list at 20).
         for step in &steps {
-            assert_eq!(items_of(&step.resp).len(), 20, "{name}");
+            assert_eq!(items_of(&step.resp).len(), 27, "{name}");
         }
         let last = steps.last().unwrap();
         let note = find_item(&items_of(&last.resp), "note").clone();
@@ -876,7 +891,6 @@ fn tags_in_codeblocks_true_indexes_code() {
 /// `#garden/veg/tomato` at line 2, chars 9..27; typing `#garden/v` on line 2
 /// of Scratch.md puts the cursor at (2, 9) and the tag vanishes from the list.
 #[test]
-#[ignore = "BUG: TagCompleter::completions filters out tags of OTHER files whose range covers the cursor position (path not compared); e.g. #garden/v offers nothing"]
 fn bug_tag_completion_drops_other_files_tags_at_cursor_position() {
     let garden_b = "# Garden B\n\nTomatoes #garden/veg/tomato ripening.\n";
     let mut s = start_with("tf_tag_pos_bug", None, &[("Garden B.md", garden_b)]);
@@ -949,7 +963,7 @@ fn tags_and_references_in_codeblocks_true_counts_uses() {
             "kind": 14,
             "filterText": "#functor-law",
             "labelDetails": {"detail": "1 reference"},
-            "documentation": {"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Code snippets`: `-- #functor-law is not a tag here\n`"},
+            "documentation": {"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Code snippets\n\n- -- #functor-law is not a tag here"},
             "textEdit": {"range": range(2, 0, 2, 10), "newText": "#functor-law"},
         })
     );

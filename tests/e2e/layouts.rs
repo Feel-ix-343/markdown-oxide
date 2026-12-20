@@ -613,7 +613,6 @@ fn nested_folder_path_completion_finds_no_notes() {
 }
 
 #[test]
-#[ignore = "BUG: a resolved `./` markdown link is also offered as an Unresolved completion (unresolved set compares raw link text with refnames)"]
 fn nested_resolved_relative_link_not_offered_as_unresolved() {
     let mut s = Server::start_fixture("nested", "nested_cmp_phantom");
     let (items, _) = type_on_new_line(&mut s, "Home.md", "[[Projects/");
@@ -658,7 +657,6 @@ fn nested_create_file_uses_new_file_folder_path() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a folder-qualified link prepends new_file_folder_path (Inbox/Projects/Work/Retro.md), so the new file does not resolve the link"]
 fn nested_create_file_for_full_path_link_keeps_path() {
     let mut s = start_cfg(
         "nested",
@@ -1075,7 +1073,6 @@ fn obsidian_create_file_uses_app_json_folder() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a daily-note link goes to the new-file folder (Inbox/2025-01-11.md), not Journal/2025/01/; #541"]
 fn obsidian_create_file_for_daily_link() {
     let mut s = Server::start_fixture("obsidian", "obs_create_daily");
     let text = s.open("Workshop.md");
@@ -1169,7 +1166,6 @@ fn dots_daily_links_resolve_and_complete() {
 }
 
 #[test]
-#[ignore = "BUG: jump with a dotted daily format truncates the name at the last dot (Daily/DD.MM.md); #610"]
 fn dots_jump_today() {
     let mut s = Server::start_fixture("obsidian_dots", "dots_jump");
     let expected = format!("Daily/{}.md", today().format("%d.%m.%Y"));
@@ -1177,7 +1173,6 @@ fn dots_jump_today() {
 }
 
 #[test]
-#[ignore = "BUG: Create File for a dotted daily link truncates the name (Daily/09.01.md); #610 #540"]
 fn dots_create_daily_file() {
     let mut s = Server::start_fixture("obsidian_dots", "dots_create");
     let text = s.open("Home.md");

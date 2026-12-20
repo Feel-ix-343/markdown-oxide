@@ -160,7 +160,6 @@ fn no_diagnostics_or_references_inside_code() {
 }
 
 #[test]
-#[ignore = "BUG: fence indented inside a list item is not treated as code; its [[...]] gives Unresolved Reference; #471"]
 fn no_diagnostic_for_link_in_list_indented_fence() {
     let mut s = Server::start("diag_list_fence");
     s.open("Code snippets.md");
@@ -169,7 +168,6 @@ fn no_diagnostic_for_link_in_list_indented_fence() {
 }
 
 #[test]
-#[ignore = "BUG: ~~~ tilde fences are not recognised as code blocks; [[Monad]] inside one counts as a reference (no issue found)"]
 fn tilde_fence_links_are_not_references() {
     let mut s = Server::start("tilde_fence");
     let m = s.open("Monad.md");
@@ -291,12 +289,26 @@ fn backlinks_references_and_lens_follow_interactive_edits() {
         locations(&s, &lens["command"]["arguments"][0]["locations"]),
         vec![link]
     );
+    // Hover on the new link: rewrite/v2 leaves the hovered link out of the
+    // backlinks, and it is the only one, so "No Backlinks" (main listed
+    // "- `Scratch`: `See [[Reading list]]\n`"). The new link shows up as a
+    // backlink in the file completion documentation instead (no hovered link
+    // to exclude there).
     let h = s.hover("Scratch.md", (0, 8));
-    let expected = format!(
-        "`File Preview:`\n\n{}\n\n`...`\n\n---\n\n# Backlinks\n\n- `Scratch`: `See [[Reading list]]\n`",
+    let preview = format!(
+        "`File Preview:`\n\n{}",
         crate::navigation::lines_from(&target, 0, 14)
     );
+    let expected = format!("{preview}{BACKLINKS_SEP}No Backlinks");
     assert_eq!(h["contents"]["value"], json!(expected));
+    let items = s.completion("Scratch.md", (0, 18));
+    assert_eq!(
+        find_item(&items, "Reading list")["documentation"]["value"],
+        json!(format!(
+            "{preview}{BACKLINKS_SEP}{}",
+            backlink_groups(&[("Scratch", vec!["See [[Reading list]]"])])
+        ))
+    );
 
     // Delete the link again, one backspace at a time.
     let mut t = text.clone();
@@ -457,7 +469,6 @@ fn rename_body_tag() {
 }
 
 #[test]
-#[ignore = "BUG: renaming a frontmatter tag inserts '#' into the YAML list (tags: [#ct/kleisli]); no issue found"]
 fn rename_frontmatter_tag_keeps_yaml_form() {
     let mut s = Server::start("rename_fm_tag");
     let m = s.open("Monad.md");
@@ -472,7 +483,6 @@ fn rename_frontmatter_tag_keeps_yaml_form() {
 }
 
 #[test]
-#[ignore = "BUG: file rename with a dotted new name truncates it (with_extension): 'Riehl 2.1 Exercises' -> 'Riehl 2.md'; like #540"]
 fn rename_file_to_dotted_name() {
     let mut s = Server::start("rename_dotted");
     let r = s.vault.read("Riehl 1.3 Exercises.md");
@@ -483,7 +493,6 @@ fn rename_file_to_dotted_name() {
 }
 
 #[test]
-#[ignore = "BUG: file rename rewrites markdown links as `[|display](new)` (stray '|') in src/rename.rs"]
 fn rename_file_markdown_link_output() {
     let mut s = Server::start("rename_mdlink");
     let iso = s.vault.read("Isomorphism.md");
@@ -503,7 +512,6 @@ fn rename_file_markdown_link_output() {
 }
 
 #[test]
-#[ignore = "BUG: heading rename does not touch markdown-style heading links (duplicate unreachable match arm in src/rename.rs)"]
 fn rename_heading_updates_markdown_heading_links() {
     let mut s = Server::start("rename_md_heading");
     let text = "See [the examples](<Adjoint functors#Examples>).\n";
@@ -530,7 +538,6 @@ fn rename_heading_updates_markdown_heading_links() {
 }
 
 #[test]
-#[ignore = "BUG: didChangeWatchedFiles rebuilds the vault from disk only, dropping unsaved open buffers (their links vanish until the next edit); no issue found"]
 fn watched_files_rebuild_keeps_unsaved_buffers() {
     let mut s = Server::start("rebuild_unsaved");
     let text = "Unsaved note linking [[Functor]] and [[Nowhere at all]].\n";

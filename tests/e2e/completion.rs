@@ -75,6 +75,11 @@ fn items_of(resp: &Value) -> Vec<Value> {
 /// Response-level invariants: a `CompletionList` with `isIncomplete: true`
 /// and at most 20 items (or no response at all).
 fn check_list(step: &Step) -> Vec<Value> {
+    check_list_max(step, 20)
+}
+
+/// `check_list` with another item cap (callouts: all 27 types are sent).
+fn check_list_max(step: &Step, max: usize) -> Vec<Value> {
     if !step.resp.is_null() {
         assert_eq!(
             step.resp["isIncomplete"],
@@ -85,7 +90,7 @@ fn check_list(step: &Step) -> Vec<Value> {
     }
     let items = items_of(&step.resp);
     assert!(
-        items.len() <= 20,
+        items.len() <= max,
         "{} items after {:?}",
         items.len(),
         step.text
@@ -1130,7 +1135,7 @@ fn footnote_completion() {
 }
 
 fn check_callout_step(step: &Step, depth: usize) -> Vec<Value> {
-    let items = check_list(step);
+    let items = check_list_max(step, ALL_CALLOUTS.len());
     let prefix = "> ".repeat(depth);
     for it in &items {
         let label = it["label"].as_str().unwrap();
@@ -1150,7 +1155,7 @@ fn check_callout_step(step: &Step, depth: usize) -> Vec<Value> {
     items
 }
 
-const FIRST_20_CALLOUTS: [&str; 20] = [
+const ALL_CALLOUTS: [&str; 27] = [
     "note",
     "abstract",
     "summary",
@@ -1171,15 +1176,20 @@ const FIRST_20_CALLOUTS: [&str; 20] = [
     "attention",
     "failure",
     "fail",
+    "missing",
+    "danger",
+    "error",
+    "bug",
+    "example",
+    "quote",
+    "cite",
 ];
 
-/// Main sends only the first 20 of the 27 callouts (truncation bug, pinned by
-/// the ignored bug_callout_completion_offers_all_27_types); accept 20 or 27 so
-/// these tests stay valid when that is fixed. The order is always the defined one.
+/// All 27 callout types and aliases, in the defined order. rewrite/v2 offers
+/// all of them on purpose (REWRITE.md "Behaviour differences"); main cut the
+/// list at 20 (missing..cite were never offered).
 fn assert_callout_labels(items: &[Value]) {
-    let l = labels(items);
-    assert!(l.len() == 20 || l.len() == 27, "{l:?}");
-    assert_eq!(l[..20].to_vec(), FIRST_20_CALLOUTS.to_vec());
+    assert_eq!(labels(items), ALL_CALLOUTS.to_vec());
 }
 
 #[test]
@@ -1282,7 +1292,6 @@ fn no_completion_inside_inline_code() {
 /// Clients sort by `sortText` ascending (lexically); the server sends the raw
 /// score, so the best match sorts last.
 #[test]
-#[ignore = "BUG: sortText is the raw fuzzy score; lexical-ascending client sort puts the best match last (fix on branch fix/completion-sort-text)"]
 fn bug_sort_text_orders_best_first() {
     let mut s = start("bug_sort");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "[[Functor#^");
@@ -1300,7 +1309,6 @@ fn bug_sort_text_orders_best_first() {
 }
 
 #[test]
-#[ignore = "BUG: callout completion is cut to 20 by the generic take(20); missing..cite (27 defined) are never offered"]
 fn bug_callout_completion_offers_all_27_types() {
     let mut s = start("bug_callout");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
@@ -1317,7 +1325,6 @@ fn bug_callout_completion_offers_all_27_types() {
 /// At the end of a file without a trailing newline the edit ends at
 /// `chars_in_line - 1`, one before the cursor.
 #[test]
-#[ignore = "BUG: wikilink completion on the last line without a trailing newline ends the textEdit before the cursor (min(chars_in_line-1, cursor+2)), leaving typed chars behind"]
 fn bug_wikilink_completion_at_eof_without_newline() {
     let mut s = start_with_scratch("bug_eof", "Study plan for the week.\n\n");
     let steps = type_steps(&mut s, SCRATCH, (2, 0), "[[Fun");
@@ -1331,7 +1338,6 @@ fn bug_wikilink_completion_at_eof_without_newline() {
 }
 
 #[test]
-#[ignore = "BUG: at EOF without a trailing newline the edit covers only one of the auto-paired ]] (#278 variant): [[Fun]] -> [[Functor]]]"]
 fn bug_wikilink_autopaired_at_eof_without_newline() {
     let mut s = start_with_scratch("bug_eof_pair", "Study plan for the week.\n\n[[]]");
     let steps = type_steps(&mut s, SCRATCH, (2, 2), "Fun");
@@ -1344,7 +1350,6 @@ fn bug_wikilink_autopaired_at_eof_without_newline() {
 /// The wikilink edit always extends two characters past the cursor (to
 /// swallow auto-paired `]]`), even when what follows is ordinary text.
 #[test]
-#[ignore = "BUG: wikilink textEdit end is cursor+2 without checking for ]], so completing before existing text swallows two characters (cf. #278)"]
 fn bug_wikilink_completion_swallows_following_text() {
     let mut s = start_with_scratch(
         "bug_swallow",
@@ -1382,7 +1387,6 @@ fn bug_wikilink_folder_qualified_typing() {
 /// `Vault::select_blocks` uses `RopeSlice::as_str()`, which is `None` for lines
 /// that span two rope chunks; those lines are never offered.
 #[test]
-#[ignore = "BUG: block completion skips lines that span rope chunks (RopeSlice::as_str() is None); e.g. Reading list items 014, 029"]
 fn bug_block_completion_misses_lines_across_rope_chunks() {
     let mut s = start("bug_chunks");
     let rl = s.vault.read("Reading list.md");
@@ -1407,7 +1411,6 @@ fn bug_block_completion_misses_lines_across_rope_chunks() {
 /// The block-id edit is placed at `byte_len(line incl. newline) - 1`; on a last
 /// line without a newline that is before the final character.
 #[test]
-#[ignore = "BUG: unindexed block on the last line of a file without trailing newline: ^id inserted before the line's last character"]
 fn bug_unindexed_block_on_last_line_without_newline() {
     let vault = TempVault::new("bug_block_eof");
     vault.write(SCRATCH, SCRATCH_TEXT);
@@ -1446,7 +1449,6 @@ fn bug_unindexed_block_on_last_line_without_newline() {
 /// file, so blocks in other notes whose range spans the cursor position are
 /// dropped.
 #[test]
-#[ignore = "BUG: block completion drops blocks of OTHER files whose line range covers the cursor position (UnindexedBlockCompleter::completables ignores the file)"]
 fn bug_block_completion_drops_other_files_blocks_at_cursor_position() {
     let vault = TempVault::new("bug_block_pos");
     vault.write(SCRATCH, SCRATCH_TEXT);
@@ -1474,7 +1476,6 @@ fn bug_block_completion_drops_other_files_blocks_at_cursor_position() {
 
 /// Code blocks are found by a regex for backtick fences at line start only.
 #[test]
-#[ignore = "BUG: tilde fences (~~~) are not code blocks: wikilink completion is offered inside them"]
 fn bug_no_completion_inside_tilde_fence() {
     let mut s = start("bug_tilde");
     let cs = s.open("Code snippets.md");
@@ -1484,7 +1485,6 @@ fn bug_no_completion_inside_tilde_fence() {
 }
 
 #[test]
-#[ignore = "BUG: fences indented inside a list item are not code blocks: wikilink completion is offered inside them"]
 fn bug_no_completion_inside_list_indented_fence() {
     let mut s = start("bug_indented");
     let cs = s.open("Code snippets.md");
@@ -1505,7 +1505,6 @@ fn completion_answers(s: &mut Server, pos: (u32, u32)) -> Option<Value> {
 /// Debug builds (overflow checks on, as in `cargo test`): `character - 1` in
 /// the tag completer underflows at column 0 and the handler panics.
 #[test]
-#[ignore = "BUG (debug builds): completion at column 0 of a line containing '#' never answers: usize underflow `character - 1` in TagCompleter::construct panics"]
 fn bug_completion_at_column_zero_of_heading_line() {
     let mut s = start_with_scratch("bug_col0", "# Study plan\n\n\n");
     let resp = completion_answers(&mut s, (0, 0));
@@ -1516,7 +1515,6 @@ fn bug_completion_at_column_zero_of_heading_line() {
 /// Debug builds: on the empty last line (after the final newline)
 /// `line_chars.len() - 1` underflows in the wikilink completer.
 #[test]
-#[ignore = "BUG (debug builds): completion on the empty last line of a file panics (usize underflow `line_chars.len() - 1` in WikiLinkCompleter::construct); no response, server exits"]
 fn bug_completion_on_empty_last_line() {
     let mut s = start("bug_last_line");
     let resp = completion_answers(&mut s, (3, 0));
