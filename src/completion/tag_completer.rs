@@ -83,7 +83,10 @@ impl<'a> Completer<'a> for TagCompleter<'a> {
             .into_par_iter()
             .flat_map(TagCompletable::from_referenceable)
             .filter(|tag| {
-                !(tag.tag.1.range.start.line <= self.line as u32
+                // Skip the tag being typed (in this file), not other files'
+                // tags that sit at the same position.
+                !(tag.tag.0 == self.context.path
+                    && tag.tag.1.range.start.line <= self.line as u32
                     && tag.tag.1.range.start.character <= self.character as u32
                     && tag.tag.1.range.end.line >= self.line as u32
                     && tag.tag.1.range.end.character >= self.character as u32)

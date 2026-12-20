@@ -48,11 +48,15 @@ impl<'a, C: LinkCompleter<'a>> UnindexedBlockCompleter<'a, C> {
     fn completables(&self) -> Vec<UnindexedBlock<'a>> {
         let blocks = self.link_completer.vault().select_blocks();
         let position = self.link_completer.position();
+        let path = self.link_completer.path();
 
         blocks
             .into_par_iter()
             .filter(|block| {
-                !(block.range.start.line <= position.line
+                // Skip only the line being typed on, not other notes' blocks
+                // that happen to sit at the same position.
+                !(block.file == path
+                    && block.range.start.line <= position.line
                     && block.range.start.character <= position.character
                     && block.range.end.line >= position.line
                     && block.range.end.character >= position.character)
@@ -146,7 +150,7 @@ impl<'a> UnindexedBlock<'a> {
             get_obsidian_ref_path(completer.link_completer.vault().root_dir(), self.0.file)?;
         let url = Url::from_file_path(self.0.file).ok()?;
 
-        let block = self.0;
+        let block = &self.0;
 
         // check if the block is already indexed
         let (documentation, command, kind, label_detail, refname): (
@@ -213,11 +217,11 @@ impl<'a> UnindexedBlock<'a> {
                                         range: Range {
                                             start: Position {
                                                 line: block.range.end.line,
-                                                character: block.range.end.character - 1,
+                                                character: block.range.end.character,
                                             },
                                             end: Position {
                                                 line: block.range.end.line,
-                                                character: block.range.end.character - 1,
+                                                character: block.range.end.character,
                                             },
                                         },
                                         new_text: format!("   ^{}", rand_id),
@@ -309,6 +313,6 @@ impl<'a> Completable<'a, UnindexedBlockCompleter<'a, WikiLinkCompleter<'a>>>
 
 impl Matchable for UnindexedBlock<'_> {
     fn match_string(&self) -> &str {
-        self.0.text
+        &self.0.text
     }
 }

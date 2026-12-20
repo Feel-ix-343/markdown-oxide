@@ -878,7 +878,6 @@ fn tags_in_codeblocks_true_indexes_code() {
 /// `#garden/veg/tomato` at line 2, chars 9..27; typing `#garden/v` on line 2
 /// of Scratch.md puts the cursor at (2, 9) and the tag vanishes from the list.
 #[test]
-#[ignore = "BUG: TagCompleter::completions filters out tags of OTHER files whose range covers the cursor position (path not compared); e.g. #garden/v offers nothing"]
 fn bug_tag_completion_drops_other_files_tags_at_cursor_position() {
     let garden_b = "# Garden B\n\nTomatoes #garden/veg/tomato ripening.\n";
     let mut s = start_with("tf_tag_pos_bug", None, &[("Garden B.md", garden_b)]);

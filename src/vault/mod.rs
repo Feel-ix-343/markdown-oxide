@@ -683,11 +683,28 @@ impl Vault {
             .map(|(path, rope)| {
                 rope.lines()
                     .enumerate()
-                    .flat_map(|(i, line)| {
-                        let string = line.as_str()?;
+                    .map(|(i, line)| {
+                        // `as_str` is `None` for a line that spans two rope
+                        // chunks; copy only those lines.
+                        let string: std::borrow::Cow<str> = match line.as_str() {
+                            Some(string) => string.into(),
+                            None => line.to_string().into(),
+                        };
+                        let content = string.trim_end_matches(['\n', '\r']);
+                        // The block's end is the end of its text (before any
+                        // line break), in characters as LSP positions use.
+                        let end = content.chars().count() as u32;
+                        let text = match string {
+                            std::borrow::Cow::Borrowed(string) => {
+                                std::borrow::Cow::Borrowed(string.trim())
+                            }
+                            std::borrow::Cow::Owned(ref string) => {
+                                std::borrow::Cow::Owned(string.trim().to_string())
+                            }
+                        };
 
-                        Some(Block {
-                            text: string.trim(),
+                        Block {
+                            text,
                             range: MyRange(tower_lsp::lsp_types::Range {
                                 start: Position {
                                     line: i as u32,
@@ -695,11 +712,11 @@ impl Vault {
                                 },
                                 end: Position {
                                     line: i as u32,
-                                    character: string.len() as u32,
+                                    character: end,
                                 },
                             }),
                             file: path,
-                        })
+                        }
                     })
                     .collect::<Vec<_>>()
             })
@@ -709,16 +726,16 @@ impl Vault {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Block<'a> {
-    pub text: &'a str,
+    pub text: std::borrow::Cow<'a, str>,
     pub range: MyRange,
     pub file: &'a Path,
 }
 
 impl AsRef<str> for Block<'_> {
     fn as_ref(&self) -> &str {
-        self.text
+        &self.text
     }
 }
 

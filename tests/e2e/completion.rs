@@ -1383,7 +1383,6 @@ fn bug_wikilink_folder_qualified_typing() {
 /// `Vault::select_blocks` uses `RopeSlice::as_str()`, which is `None` for lines
 /// that span two rope chunks; those lines are never offered.
 #[test]
-#[ignore = "BUG: block completion skips lines that span rope chunks (RopeSlice::as_str() is None); e.g. Reading list items 014, 029"]
 fn bug_block_completion_misses_lines_across_rope_chunks() {
     let mut s = start("bug_chunks");
     let rl = s.vault.read("Reading list.md");
@@ -1408,7 +1407,6 @@ fn bug_block_completion_misses_lines_across_rope_chunks() {
 /// The block-id edit is placed at `byte_len(line incl. newline) - 1`; on a last
 /// line without a newline that is before the final character.
 #[test]
-#[ignore = "BUG: unindexed block on the last line of a file without trailing newline: ^id inserted before the line's last character"]
 fn bug_unindexed_block_on_last_line_without_newline() {
     let vault = TempVault::new("bug_block_eof");
     vault.write(SCRATCH, SCRATCH_TEXT);
@@ -1447,7 +1445,6 @@ fn bug_unindexed_block_on_last_line_without_newline() {
 /// file, so blocks in other notes whose range spans the cursor position are
 /// dropped.
 #[test]
-#[ignore = "BUG: block completion drops blocks of OTHER files whose line range covers the cursor position (UnindexedBlockCompleter::completables ignores the file)"]
 fn bug_block_completion_drops_other_files_blocks_at_cursor_position() {
     let vault = TempVault::new("bug_block_pos");
     vault.write(SCRATCH, SCRATCH_TEXT);
