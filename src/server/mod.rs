@@ -215,6 +215,9 @@ struct Shared {
     index_ready: tokio::sync::Notify,
     /// Disk events seen while the background build runs (Some until it is swapped in).
     pending: Mutex<Option<Vec<DiskEvent>>>,
+    /// Buffers closed while the background build runs: their last text is re-applied at the
+    /// swap (like `main`, the vault keeps a closed buffer's text). Guarded by `pending`'s lock.
+    closed_during_build: Mutex<Vec<(PathBuf, Arc<str>)>>,
     work_done_progress: AtomicBool,
 }
 
@@ -478,6 +481,7 @@ impl Backend {
                 indexed: AtomicBool::new(false),
                 index_ready: tokio::sync::Notify::new(),
                 pending: Mutex::new(Some(Vec::new())),
+                closed_during_build: Mutex::new(Vec::new()),
                 work_done_progress: AtomicBool::new(false),
             }),
         }
@@ -841,12 +845,23 @@ impl Backend {
                 let swapped = tokio::task::spawn_blocking(move || {
                     let mut guard = guard;
                     // Disk events seen during the build, then the editor buffers on top.
-                    let events = lock(&shared.pending).take().unwrap_or_default();
+                    // Lock order: `pending`, then `open` (as in `did_close`).
+                    let mut pending = lock(&shared.pending);
+                    let events = pending.take().unwrap_or_default();
+                    let closed = std::mem::take(&mut *lock(&shared.closed_during_build));
                     let open_docs: Vec<(PathBuf, Arc<str>)> = lock(&shared.open)
                         .iter()
                         .map(|(p, d)| (p.clone(), d.text.clone()))
                         .collect();
+                    drop(pending);
                     let open: HashSet<PathBuf> = open_docs.iter().map(|(p, _)| p.clone()).collect();
+                    // Buffers closed during the build first; disk events after them win.
+                    for (p, text) in closed {
+                        if !open.contains(&p) {
+                            let doc = parse_text(&p, text, &opts);
+                            new_vault.insert_parsed(&p, doc, file_mtime(&p));
+                        }
+                    }
                     for e in events {
                         let prepared = prepare(&root, &settings, &opts, e);
                         commit(&mut new_vault, &root, &settings, prepared, &open);
@@ -1097,7 +1112,16 @@ impl LanguageServer for Backend {
         let Some(path) = self.path_of(&params.text_document.uri).await else {
             return;
         };
-        let removed = lock(&self.shared.open).shift_remove(&path);
+        let removed = {
+            // Lock order: `pending`, then `open` (as in the startup swap), so a close racing
+            // the swap is either seen by it as closed-during-build or happens after it.
+            let pending = lock(&self.shared.pending);
+            let removed = lock(&self.shared.open).shift_remove(&path);
+            if let (Some(_), Some(doc)) = (pending.as_ref(), removed.as_ref()) {
+                lock(&self.shared.closed_during_build).push((path.clone(), doc.text.clone()));
+            }
+            removed
+        };
         if removed.is_some() {
             self.client
                 .log_message(MessageType::LOG, format!("Remove file {:?}", path))

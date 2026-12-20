@@ -122,7 +122,10 @@ impl RefKind {
         )
     }
     pub fn is_md(self) -> bool {
-        matches!(self, RefKind::MdFile | RefKind::MdHeading | RefKind::MdBlock)
+        matches!(
+            self,
+            RefKind::MdFile | RefKind::MdHeading | RefKind::MdBlock
+        )
     }
 }
 
