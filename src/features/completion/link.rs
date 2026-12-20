@@ -1,23 +1,27 @@
 //! Markdown-link and wikilink completion, including alias and daily-note completions
 //! (`main`'s link_completer.rs).
 
-use std::collections::HashSet;
 use std::fmt::Write as _;
+use std::hash::BuildHasher as _;
 use std::path::Path;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 use std::time::SystemTime;
 
 use chrono::{Duration, NaiveDate};
+use nucleo_matcher::pattern::Pattern;
+use nucleo_matcher::Utf32Str;
 use rayon::prelude::*;
 use regex::Regex;
+use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
 use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, CompletionItemLabelDetails, CompletionTextEdit,
     Documentation, InsertTextFormat, Position, Range, TextEdit,
 };
 
-use super::matcher::{fuzzy_match, score_sort_text};
-use super::{char_col, Cx, MAX_ITEMS};
-use crate::index::FileId;
+use super::matcher::{self, score_sort_text, TopK};
+use super::{cache, char_col, Cx, MAX_ITEMS};
+use crate::index::{link_key, FileId, RefLoc, Vault};
+use crate::model::{RefKind, Reference};
 use crate::query::{self, Target};
 
 /// `main`'s `heading_to_slug`.
@@ -586,38 +590,548 @@ impl LinkCompletion {
     }
 }
 
-/// `main`'s `link_completions`: every target (minus a lone unresolved link under the cursor
-/// and, unless enabled, headings) plus daily notes for the week around today.
-fn link_completions(cx: &Cx) -> Vec<LinkCompletion> {
-    let vault = cx.ctx.vault;
-    let targets = query::all_targets(vault);
+/// Settings and date the link candidates depend on (the cache key).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct LinkKey {
+    heading_slug: bool,
+    heading_completions: bool,
+    dailynote: String,
+    today: NaiveDate,
+}
 
+impl LinkKey {
+    fn of(cx: &Cx) -> LinkKey {
+        let s = cx.ctx.settings;
+        LinkKey {
+            heading_slug: s.heading_slug,
+            heading_completions: s.heading_completions,
+            dailynote: s.dailynote.clone(),
+            today: chrono::Local::now().date_naive(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CandKind {
+    File,
+    Alias,
+    DailyNote,
+    Heading,
+    Block,
+}
+
+/// Which `LinkCompletion` a cached candidate is: `LinkCompletion::new(target)[sub]`.
+#[derive(Debug, Clone, Copy)]
+struct CandRef {
+    kind: CandKind,
+    /// Heading / block index (0 for the file).
+    idx: u32,
+    sub: u32,
+}
+
+/// The link candidates of one file, in `main`'s order (`LinkCompletion::new` over the file's
+/// targets as `all_targets` lists them: file, headings, blocks), with their match strings
+/// packed into one buffer.
+pub(super) struct FileCands {
+    stem: Option<String>,
+    /// The daily note's refname, when the file itself is a daily note candidate.
+    daily_ref: Option<String>,
+    strs: String,
+    /// End offset of each match string in `strs`.
+    ends: Vec<u32>,
+    refs: Vec<CandRef>,
+}
+
+impl FileCands {
+    fn build(cx: &Cx, file: FileId) -> FileCands {
+        let mut fc = FileCands {
+            stem: file_stem(cx, file),
+            daily_ref: None,
+            strs: String::new(),
+            ends: Vec::new(),
+            refs: Vec::new(),
+        };
+        let Some(doc) = cx.ctx.vault.doc(file) else {
+            return fc;
+        };
+        let headings = if cx.ctx.settings.heading_completions {
+            doc.headings.len()
+        } else {
+            0
+        };
+        let targets = std::iter::once((Target::File(file), 0))
+            .chain((0..headings).map(|i| (Target::Heading(file, i), i)))
+            .chain((0..doc.block_ids.len()).map(|i| (Target::Block(file, i), i)));
+        for (target, idx) in targets {
+            for (sub, c) in LinkCompletion::new(cx, &target).into_iter().enumerate() {
+                let kind = match &c {
+                    LinkCompletion::File { .. } => CandKind::File,
+                    LinkCompletion::Alias { .. } => CandKind::Alias,
+                    LinkCompletion::DailyNote(d) => {
+                        fc.daily_ref = Some(d.ref_name.clone());
+                        CandKind::DailyNote
+                    }
+                    LinkCompletion::Heading { .. } => CandKind::Heading,
+                    LinkCompletion::Block { .. } => CandKind::Block,
+                    LinkCompletion::Unresolved { .. } => continue,
+                };
+                fc.strs.push_str(c.match_string());
+                fc.ends.push(fc.strs.len() as u32);
+                fc.refs.push(CandRef {
+                    kind,
+                    idx: idx as u32,
+                    sub: sub as u32,
+                });
+            }
+        }
+        fc.strs.shrink_to_fit();
+        fc
+    }
+
+    fn strs(&self) -> impl Iterator<Item = &str> {
+        let mut start = 0;
+        self.ends.iter().map(move |&end| {
+            let s = &self.strs[start..end as usize];
+            start = end as usize;
+            s
+        })
+    }
+
+    /// Is `refname` the refname of one of the candidates?
+    fn has_refname(&self, refname: &str) -> bool {
+        if self.daily_ref.as_deref() == Some(refname) {
+            return true;
+        }
+        // Every other refname is the stem or starts with it (`stem#..`).
+        let Some(stem) = self.stem.as_deref() else {
+            return false;
+        };
+        if !refname.starts_with(stem) {
+            return false;
+        }
+        self.strs().zip(&self.refs).any(|(s, r)| match r.kind {
+            CandKind::Alias => stem == refname,
+            CandKind::DailyNote => false,
+            _ => s == refname,
+        })
+    }
+
+    /// The candidate itself.
+    fn completion(&self, cx: &Cx, file: FileId, i: usize) -> Option<LinkCompletion> {
+        let r = self.refs.get(i)?;
+        let target = match r.kind {
+            CandKind::File | CandKind::Alias | CandKind::DailyNote => Target::File(file),
+            CandKind::Heading => Target::Heading(file, r.idx as usize),
+            CandKind::Block => Target::Block(file, r.idx as usize),
+        };
+        LinkCompletion::new(cx, &target)
+            .into_iter()
+            .nth(r.sub as usize)
+    }
+}
+
+/// One unresolved target (the tail of `all_targets`) and its candidate.
+#[derive(Clone)]
+pub(super) struct UnresolvedCand {
+    /// Hash of `key` (filtering by key without touching the string).
+    key_hash: u64,
+    /// The link text it was made from (the sort key of the unresolved targets).
+    text: String,
+    /// The first link with this text (the tie-break of the sort).
+    loc: RefLoc,
+    /// The link key of that link (the index's group).
+    key: String,
+    target: Target,
+    /// None when headings are not offered.
+    completion: Option<LinkCompletion>,
+}
+
+impl UnresolvedCand {
+    /// Would `reference` (the first link with this text) give the same target?
+    fn same_target(&self, r: &Reference) -> bool {
+        match (&self.target, r.kind) {
+            (Target::UnresolvedFile { text }, RefKind::WikiFile | RefKind::MdFile) => {
+                *text == r.text
+            }
+            (
+                Target::UnresolvedHeading { file, heading: x },
+                RefKind::WikiHeading | RefKind::MdHeading,
+            )
+            | (Target::UnresolvedBlock { file, index: x }, RefKind::WikiBlock | RefKind::MdBlock) => {
+                *file == r.file && x.as_str() == r.infile.as_deref().unwrap_or("")
+            }
+            _ => false,
+        }
+    }
+}
+
+/// A daily note for a date around today (`main` appended them after the targets).
+struct DayCand {
+    completion: LinkCompletion,
+    /// Some file candidate has this refname (then the day is dropped).
+    in_files: bool,
+    /// Indices into `LinkSnap::unresolved` of the candidates with this refname (the day is
+    /// dropped unless the only one is excluded by the request).
+    in_unresolved: Vec<u32>,
+}
+
+/// Every link candidate of the vault (`main`'s `link_completions`, before the per-request
+/// exclusion of a lone unresolved link under the cursor): file candidates in path order,
+/// then the unresolved targets, then the daily notes for the week around today.
+pub(super) struct LinkSnap {
+    files: Vec<(FileId, Arc<FileCands>)>,
+    unresolved: Arc<Vec<UnresolvedCand>>,
+    days: Vec<DayCand>,
+}
+
+/// The unresolved link texts of one link key (`Vault::unresolved_link_texts` restricted to
+/// one of its groups): the first link of each distinct text that doesn't resolve.
+fn unresolved_in_group(vault: &Vault, key: &str) -> Vec<RefLoc> {
+    let mut first: HashMap<&str, RefLoc> = HashMap::default();
+    for &l in vault.link_refs_by_key(key) {
+        let Some(r) = vault.reference(l) else {
+            continue;
+        };
+        first
+            .entry(r.text.as_str())
+            .and_modify(|f| *f = (*f).min(l))
+            .or_insert(l);
+    }
+    first
+        .into_iter()
+        .filter(|(t, _)| !vault.is_resolved_name(t))
+        .map(|(_, l)| l)
+        .collect()
+}
+
+fn key_hash(key: &str) -> u64 {
+    rustc_hash::FxBuildHasher.hash_one(key)
+}
+
+/// Candidates for the unresolved link texts `locs` (first links), reusing the entries of
+/// `prev` (sorted by text) whose text and target are unchanged.
+fn build_unresolved(cx: &Cx, locs: Vec<RefLoc>, prev: &[UnresolvedCand]) -> Vec<UnresolvedCand> {
+    let vault = cx.ctx.vault;
+    let heading_completions = cx.ctx.settings.heading_completions;
+    locs.into_par_iter()
+        .with_min_len(64)
+        .filter_map(|loc| {
+            let r = vault.reference(loc)?;
+            let key = link_key(&r.file);
+            let start = prev.partition_point(|p| p.text.as_str() < r.text.as_str());
+            let reused = prev[start..]
+                .iter()
+                .take_while(|p| p.text == r.text)
+                .find(|p| p.same_target(r));
+            let (target, completion) = match reused {
+                Some(p) => (p.target.clone(), p.completion.clone()),
+                None => {
+                    let target = query::unresolved_target_for(r)?;
+                    let completion = (heading_completions || !LinkCompletion::is_heading(&target))
+                        .then(|| LinkCompletion::new(cx, &target).into_iter().next())
+                        .flatten();
+                    (target, completion)
+                }
+            };
+            Some(UnresolvedCand {
+                key_hash: key_hash(&key),
+                text: r.text.clone(),
+                loc,
+                key,
+                target,
+                completion,
+            })
+        })
+        .collect()
+}
+
+/// Bring `list` (`query::unresolved_targets` as candidates, in its order: by text, then first
+/// link) up to date. `dirty`: the link keys whose texts may have changed since it was built
+/// (None: rebuild). Only the groups of those keys are recomputed and spliced in.
+fn update_unresolved(cx: &Cx, list: &mut Vec<UnresolvedCand>, dirty: Option<&HashSet<String>>) {
+    let vault = cx.ctx.vault;
+    match dirty {
+        None => {
+            let prev = std::mem::take(list);
+            *list = build_unresolved(cx, vault.unresolved_link_texts(), &prev);
+        }
+        Some(keys) if keys.is_empty() => {}
+        Some(keys) => {
+            let hashes: HashSet<u64> = keys.iter().map(|k| key_hash(k)).collect();
+            let mut removed = Vec::new();
+            let mut kept = Vec::with_capacity(list.len());
+            for u in list.drain(..) {
+                if hashes.contains(&u.key_hash) && keys.contains(&u.key) {
+                    removed.push(u);
+                } else {
+                    kept.push(u);
+                }
+            }
+            let locs: Vec<RefLoc> = keys
+                .iter()
+                .flat_map(|k| unresolved_in_group(vault, k))
+                .collect();
+            removed.sort_unstable_by(|a, b| a.text.cmp(&b.text));
+            let mut fresh = build_unresolved(cx, locs, &removed);
+            fresh.sort_unstable_by(|a, b| (a.text.as_str(), a.loc).cmp(&(b.text.as_str(), b.loc)));
+            // Splice the fresh entries in at their sorted positions.
+            let mut rest = kept.into_iter();
+            let mut taken = 0;
+            let positions: Vec<usize> = {
+                let kept_view: &[UnresolvedCand] = rest.as_slice();
+                fresh
+                    .iter()
+                    .map(|f| {
+                        kept_view.partition_point(|k| {
+                            (k.text.as_str(), k.loc) < (f.text.as_str(), f.loc)
+                        })
+                    })
+                    .collect()
+            };
+            list.reserve(rest.len() + fresh.len());
+            for (f, pos) in fresh.into_iter().zip(positions) {
+                list.extend(rest.by_ref().take(pos - taken));
+                taken = pos;
+                list.push(f);
+            }
+            list.extend(rest);
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    {
+        let full: Vec<(&str, RefLoc)> = vault
+            .unresolved_link_texts()
+            .into_iter()
+            .filter_map(|l| {
+                let r = vault.reference(l)?;
+                query::unresolved_target_for(r)?;
+                Some((r.text.as_str(), l))
+            })
+            .collect();
+        let got: Vec<(&str, RefLoc)> = list.iter().map(|u| (u.text.as_str(), u.loc)).collect();
+        debug_assert_eq!(got, full, "incremental unresolved targets");
+    }
+}
+
+fn link_snapshot(cx: &Cx) -> Arc<LinkSnap> {
+    let vault = cx.ctx.vault;
+    let mut st = cache::synced(vault);
+    let key = LinkKey::of(cx);
+    if st.link_key.as_ref() != Some(&key) {
+        for slot in st.slots.iter_mut().flatten() {
+            slot.link = None;
+        }
+        st.link = None;
+        st.unresolved = None;
+        st.unresolved_dirty = None;
+        st.link_key = Some(key);
+    }
+    if let Some(snap) = &st.link {
+        return snap.clone();
+    }
+
+    let missing: Vec<FileId> = st
+        .slots
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| s.as_ref().is_some_and(|s| s.link.is_none()))
+        .map(|(i, _)| FileId(i as u32))
+        .collect();
+    let built: Vec<(FileId, Arc<FileCands>)> = missing
+        .par_iter()
+        .map(|&f| (f, Arc::new(FileCands::build(cx, f))))
+        .collect();
+    for (f, fc) in built {
+        if let Some(slot) = st.slots[f.0 as usize].as_mut() {
+            slot.link = Some(fc);
+        }
+    }
+    let files: Vec<(FileId, Arc<FileCands>)> = st
+        .order
+        .iter()
+        .filter_map(|&f| {
+            let fc = st.slots.get(f.0 as usize)?.as_ref()?.link.clone()?;
+            (!fc.refs.is_empty()).then_some((f, fc))
+        })
+        .collect();
+
+    // The last snapshot is gone (sync dropped it), so the list is normally not shared and is
+    // updated in place.
+    let dirty = st.unresolved_dirty.take();
+    let unresolved = st.unresolved.get_or_insert_with(Default::default);
+    update_unresolved(cx, Arc::make_mut(unresolved), dirty.as_ref());
+    let unresolved = unresolved.clone();
+    st.unresolved_dirty = Some(HashSet::default());
+
+    let today = chrono::Local::now().date_naive();
+    let mut days: Vec<DayCand> = (-7..=7)
+        .filter_map(|i| today.checked_add_signed(Duration::try_days(i)?))
+        .filter_map(|date| DailyNote::from_date(cx, date))
+        .map(|d| DayCand {
+            completion: LinkCompletion::DailyNote(d),
+            in_files: false,
+            in_unresolved: vec![],
+        })
+        .collect();
+    // Days whose refname is a file candidate's (one pass, a bit per day).
+    let in_files: u64 = files
+        .par_iter()
+        .map(|(_, fc)| {
+            days.iter().enumerate().fold(0u64, |m, (i, d)| {
+                m | (u64::from(fc.has_refname(d.completion.refname())) << i)
+            })
+        })
+        .reduce(|| 0, |a, b| a | b);
+    for (i, d) in days.iter_mut().enumerate() {
+        d.in_files = in_files >> i & 1 == 1;
+    }
+    for (i, u) in unresolved.iter().enumerate() {
+        let Some(c) = &u.completion else { continue };
+        let refname = c.refname();
+        for d in days.iter_mut() {
+            if d.completion.refname() == refname {
+                d.in_unresolved.push(i as u32);
+            }
+        }
+    }
+
+    let snap = Arc::new(LinkSnap {
+        files,
+        unresolved,
+        days,
+    });
+    st.link = Some(snap.clone());
+    snap
+}
+
+/// The best `MAX_ITEMS` link candidates for `filter` as `(candidate, sortText)`: exactly
+/// `main`'s `fuzzy_match(filter, link_completions()).take(20)` (stable sort by score, so
+/// ties keep candidate order), without building or sorting the full candidate list.
+fn ranked_completions(cx: &Cx, filter: &str) -> Vec<(LinkCompletion, String)> {
+    let vault = cx.ctx.vault;
+    let snap = link_snapshot(cx);
+
+    // A lone unresolved link under the cursor is not offered as its own completion.
     let single_unresolved_under_cursor = query::reference_at(vault, cx.file, cx.position())
         .and_then(|(_, reference)| query::unresolved_target_of_link(vault, cx.file, reference))
         .filter(|t| query::references_to(vault, t).len() == 1);
+    let excluded: Option<u32> = single_unresolved_under_cursor.and_then(|t| {
+        snap.unresolved
+            .iter()
+            .position(|u| u.target == t)
+            .map(|i| i as u32)
+    });
+    let unresolved = |i: usize| -> Option<&LinkCompletion> {
+        (Some(i as u32) != excluded).then_some(())?;
+        snap.unresolved.get(i)?.completion.as_ref()
+    };
+    let day = |i: usize| -> Option<&LinkCompletion> {
+        let d = snap.days.get(i)?;
+        (!d.in_files && d.in_unresolved.iter().all(|t| Some(*t) == excluded))
+            .then_some(&d.completion)
+    };
 
-    let heading_completions = cx.ctx.settings.heading_completions;
+    // Candidate index: (segment << 32) | position; segments are the files in order, then
+    // the unresolved targets, then the days.
+    let n_files = snap.files.len() as u64;
+    let (seg_unresolved, seg_days) = (n_files, n_files + 1);
+    let index = |seg: u64, i: usize| (seg << 32) | i as u64;
 
-    let completions: Vec<LinkCompletion> = targets
-        .par_iter()
-        .filter(|t| Some(*t) != single_unresolved_under_cursor.as_ref())
-        .filter(|t| heading_completions || !LinkCompletion::is_heading(t))
-        .flat_map_iter(|t| LinkCompletion::new(cx, t))
-        .collect();
+    let top: Vec<(u32, u64)> = match matcher::pattern(filter, &cx.ctx.settings.case_matching) {
+        // No atoms: every candidate matches with score 0, in candidate order.
+        None => {
+            let files = snap
+                .files
+                .iter()
+                .enumerate()
+                .flat_map(|(si, (_, fc))| (0..fc.refs.len()).map(move |i| index(si as u64, i)));
+            let unres = (0..snap.unresolved.len())
+                .filter(|&i| unresolved(i).is_some())
+                .map(|i| index(seg_unresolved, i));
+            let days = (0..snap.days.len())
+                .filter(|&i| day(i).is_some())
+                .map(|i| index(seg_days, i));
+            files
+                .chain(unres)
+                .chain(days)
+                .take(MAX_ITEMS)
+                .map(|i| (0, i))
+                .collect()
+        }
+        Some(pattern) => {
+            let files = snap
+                .files
+                .par_iter()
+                .enumerate()
+                .fold(
+                    || TopK::new(MAX_ITEMS),
+                    |mut top, (si, (_, fc))| {
+                        matcher::with_matcher(|m, buf| {
+                            for (i, s) in fc.strs().enumerate() {
+                                if let Some(score) = pattern.score(Utf32Str::new(s, buf), m) {
+                                    if top.wants(score) {
+                                        top.push(score, index(si as u64, i));
+                                    }
+                                }
+                            }
+                        });
+                        top
+                    },
+                )
+                .reduce(|| TopK::new(MAX_ITEMS), TopK::merge);
+            fn score_range<'a>(
+                pattern: &Pattern,
+                seg: u64,
+                range: std::ops::Range<usize>,
+                get: &dyn Fn(usize) -> Option<&'a LinkCompletion>,
+            ) -> TopK {
+                matcher::with_matcher(|m, buf| {
+                    let mut top = TopK::new(MAX_ITEMS);
+                    for i in range {
+                        let Some(c) = get(i) else { continue };
+                        if let Some(score) = pattern.score(Utf32Str::new(c.match_string(), buf), m)
+                        {
+                            if top.wants(score) {
+                                top.push(score, (seg << 32) | i as u64);
+                            }
+                        }
+                    }
+                    top
+                })
+            }
+            const CHUNK: usize = 2048;
+            let n_unres = snap.unresolved.len();
+            let unres = (0..n_unres.div_ceil(CHUNK))
+                .into_par_iter()
+                .map(|c| {
+                    score_range(
+                        &pattern,
+                        seg_unresolved,
+                        c * CHUNK..((c + 1) * CHUNK).min(n_unres),
+                        &unresolved,
+                    )
+                })
+                .reduce(|| TopK::new(MAX_ITEMS), TopK::merge);
+            let days = score_range(&pattern, seg_days, 0..snap.days.len(), &day);
+            files.merge(unres).merge(days).into_sorted()
+        }
+    };
 
-    let refnames: HashSet<&str> = completions.iter().map(|c| c.refname()).collect();
-
-    let today = chrono::Local::now().date_naive();
-    let days: Vec<LinkCompletion> = (-7..=7)
-        .filter_map(|i| today.checked_add_signed(Duration::try_days(i)?))
-        .filter_map(|date| DailyNote::from_date(cx, date))
-        .filter(|d| !refnames.contains(d.ref_name.as_str()))
-        .map(LinkCompletion::DailyNote)
-        .collect();
-
-    let mut completions = completions;
-    completions.extend(days);
-    completions
+    top.into_iter()
+        .filter_map(|(score, idx)| {
+            let (seg, i) = (idx >> 32, (idx & 0xffff_ffff) as usize);
+            let c = if seg < n_files {
+                let (f, fc) = &snap.files[seg as usize];
+                fc.completion(cx, *f, i)?
+            } else if seg == seg_unresolved {
+                unresolved(i)?.clone()
+            } else {
+                day(i)?.clone()
+            };
+            Some((c, score_sort_text(score)))
+        })
+        .collect()
 }
 
 /// Md link or wikilink completion (`MarkdownLinkCompleter` / `WikiLinkCompleter`).
@@ -641,21 +1155,13 @@ pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Vec<CompletionItem> {
     let ranked: Vec<(LinkCompletion, String)> = match lc {
         // Empty `[[`: recent files instead of matching.
         LinkCompleter::Wiki(w) if w.cmp_text.is_empty() => recent_completions(cx),
-        _ => fuzzy_match(
-            &filter,
-            link_completions(cx),
-            |c| c.match_string(),
-            &cx.ctx.settings.case_matching,
-        )
-        .into_iter()
-        .take(MAX_ITEMS)
-        .map(|(c, score)| (c, score_sort_text(score)))
-        .collect(),
+        _ => ranked_completions(cx, &filter),
     };
 
+    let mut ranked = ranked;
+    ranked.truncate(MAX_ITEMS);
     ranked
-        .into_iter()
-        .take(MAX_ITEMS)
+        .into_par_iter()
         .map(|(c, sort_text)| CompletionItem {
             sort_text: Some(sort_text),
             ..c.item(cx, lc)

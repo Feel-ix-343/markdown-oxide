@@ -1,8 +1,8 @@
 //! Tag completion (`main`'s tag_completer.rs).
 
-use std::collections::HashSet;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
+use rayon::prelude::*;
 use regex::Regex;
 use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, CompletionItemLabelDetails, CompletionTextEdit,
@@ -10,8 +10,9 @@ use tower_lsp::lsp_types::{
 };
 
 use super::matcher::{fuzzy_match, score_sort_text};
-use super::{char_col, Cx, MAX_ITEMS};
-use crate::query::{self, Target};
+use super::{cache, char_col, Cx, MAX_ITEMS};
+use crate::index::{FileId, Vault};
+use crate::query::Target;
 use crate::text::range_contains;
 
 static PARTIAL_TAG_REGEX: LazyLock<Regex> =
@@ -33,29 +34,61 @@ pub(super) fn complete(cx: &Cx) -> Option<Vec<CompletionItem>> {
     })?;
 
     let vault = cx.ctx.vault;
-    let targets = query::all_targets(vault);
+    let snap = tag_snapshot(vault);
     let pos = cx.position();
-    let mut seen = HashSet::new();
-    let tags: Vec<(Target, &str)> = targets
+    // The tag being typed (only in the current file; `main` compared positions across every
+    // file) is not a candidate.
+    let excluded: Vec<u32> = cx
+        .doc
+        .tags
         .iter()
-        .filter_map(|t| match t {
-            Target::Tag(f, i) => Some((t, *f, vault.doc(*f)?.tags.get(*i)?)),
-            _ => None,
-        })
-        // The tag being typed (only in the current file; `main` compared positions across
-        // every file).
-        .filter(|(_, f, tag)| !(*f == cx.file && range_contains(&tag.range, pos)))
-        .filter(|(_, _, tag)| seen.insert(tag.name.as_str()))
-        .map(|(t, _, tag)| (t.clone(), tag.name.as_str()))
+        .enumerate()
+        .filter(|(_, t)| range_contains(&t.range, pos))
+        .map(|(i, _)| i as u32)
+        .collect();
+    let is_excluded = |f: FileId, i: u32| f == cx.file && excluded.contains(&i);
+
+    // Distinct names in first-occurrence order.
+    let mut firsts: Vec<(u32, u32, FileId, &str)> = snap
+        .firsts
+        .iter()
+        .map(|t| (t.rank, t.idx, t.file, t.name.as_str()))
+        .collect();
+    if firsts.iter().any(|t| is_excluded(t.2, t.1)) {
+        let ranks = cache::synced(vault).ranks();
+        firsts = firsts
+            .into_iter()
+            .filter_map(|t| {
+                if !is_excluded(t.2, t.1) {
+                    return Some(t);
+                }
+                // The next occurrence of this name, if any.
+                vault
+                    .tag_defs(t.3)
+                    .iter()
+                    .filter(|(f, i)| !is_excluded(*f, *i))
+                    .filter_map(|&(f, i)| Some((*ranks.get(f.0 as usize)?, i, f, t.3)))
+                    .filter(|t| t.0 != u32::MAX)
+                    .min()
+            })
+            .collect();
+        firsts.sort_unstable();
+    }
+    let tags: Vec<(Target, &str)> = firsts
+        .into_iter()
+        .map(|(_, i, f, name)| (Target::Tag(f, i as usize), name))
         .collect();
 
     let matched = fuzzy_match(&inputted, tags, |t| t.1, &cx.ctx.settings.case_matching);
 
+    // Items (previews list backlinks: thousands of references for a popular tag) in parallel.
+    let mut matched = matched;
+    matched.truncate(MAX_ITEMS);
     let items = matched
-        .into_iter()
-        .take(MAX_ITEMS)
+        .into_par_iter()
         .map(|((target, name), score)| {
-            let num_references = query::references_to(vault, &target).len();
+            // = `query::references_to(vault, &target).len()`, without sorting the references.
+            let num_references = vault.tag_refs(name, true).len();
             CompletionItem {
                 label: name.to_string(),
                 kind: Some(CompletionItemKind::KEYWORD),
@@ -82,4 +115,67 @@ pub(super) fn complete(cx: &Cx) -> Option<Vec<CompletionItem>> {
         })
         .collect();
     Some(items)
+}
+
+/// The first occurrence of a tag name (in `all_targets` order: files in path order, then
+/// position in the file).
+#[derive(Clone)]
+pub(super) struct TagFirst {
+    rank: u32,
+    idx: u32,
+    file: FileId,
+    name: String,
+}
+
+/// Every distinct tag name of the vault at its first occurrence, in that order.
+pub(super) struct TagSnap {
+    firsts: Vec<TagFirst>,
+}
+
+fn tag_snapshot(vault: &Vault) -> Arc<TagSnap> {
+    let mut st = cache::synced(vault);
+    if let Some(snap) = &st.tags {
+        if st.tags_dirty.is_empty() {
+            return snap.clone();
+        }
+    }
+    let ranks = st.ranks();
+    let first = |name: &str| -> Option<TagFirst> {
+        let (rank, idx, file) = vault
+            .tag_defs(name)
+            .iter()
+            .filter_map(|&(f, i)| Some((*ranks.get(f.0 as usize)?, i, f)))
+            .filter(|t| t.0 != u32::MAX)
+            .min()?;
+        Some(TagFirst {
+            rank,
+            idx,
+            file,
+            name: name.to_string(),
+        })
+    };
+    let mut firsts: Vec<TagFirst> = match &st.tags {
+        // Only the names of edited files can have moved.
+        Some(snap) => {
+            let dirty = &st.tags_dirty;
+            let mut v: Vec<TagFirst> = snap
+                .firsts
+                .iter()
+                .filter(|t| !dirty.contains(&t.name))
+                .cloned()
+                .collect();
+            v.extend(dirty.iter().filter_map(|n| first(n)));
+            v
+        }
+        None => vault
+            .tag_names()
+            .par_iter()
+            .filter_map(|name| first(name))
+            .collect(),
+    };
+    firsts.sort_unstable_by_key(|t| (t.rank, t.idx));
+    let snap = Arc::new(TagSnap { firsts });
+    st.tags = Some(snap.clone());
+    st.tags_dirty.clear();
+    snap
 }

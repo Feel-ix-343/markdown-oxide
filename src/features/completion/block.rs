@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use nanoid::nanoid;
+use nucleo_matcher::Utf32Str;
 use rayon::prelude::*;
 use tower_lsp::lsp_types::{
     Command, CompletionItem, CompletionItemKind, CompletionItemLabelDetails, Documentation,
@@ -13,7 +14,7 @@ use tower_lsp::lsp_types::{
 };
 
 use super::link::LinkCompleter;
-use super::matcher::{fuzzy_match, score_sort_text};
+use super::matcher::{self, score_sort_text, TopK};
 use super::{Cx, MAX_ITEMS};
 use crate::index::{FileEntry, FileId};
 use crate::query::Target;
@@ -42,41 +43,73 @@ pub(super) fn complete(cx: &Cx, lc: &LinkCompleter) -> Option<Vec<CompletionItem
     let vault = cx.ctx.vault;
     let files: Vec<(FileId, &FileEntry)> = vault.files().collect();
     let pos = cx.position();
-    let blocks: Vec<BlockLine> = files
-        .par_iter()
-        .flat_map_iter(|&(file, entry)| {
-            let text: &str = &entry.doc.text;
-            let current = file == cx.file;
-            text.split_inclusive('\n')
-                .enumerate()
-                .filter_map(move |(i, raw)| {
-                    let trimmed = raw.trim();
-                    if trimmed.is_empty() {
-                        return None;
-                    }
-                    // Exclude the block under the cursor (line i, columns 0..=len).
-                    if current
-                        && i as u32 == pos.line
-                        && pos.character as usize <= raw.chars().count()
-                    {
-                        return None;
-                    }
-                    Some(BlockLine {
-                        file,
-                        line: i as u32,
-                        text: trimmed,
-                    })
-                })
-        })
-        .collect();
+    // The candidates: every non-empty line, trimmed, files in vault order, except the block
+    // under the cursor (line `pos.line`, columns 0..=len). Index: (file << 32) | line.
+    let lines = |fi: usize| {
+        let (file, entry) = files[fi];
+        let current = file == cx.file;
+        entry
+            .doc
+            .text
+            .split_inclusive('\n')
+            .enumerate()
+            .filter_map(move |(i, raw)| {
+                let trimmed = raw.trim();
+                if trimmed.is_empty() {
+                    return None;
+                }
+                if current && i as u32 == pos.line && pos.character as usize <= raw.chars().count()
+                {
+                    return None;
+                }
+                Some((((fi as u64) << 32) | i as u64, trimmed))
+            })
+    };
 
-    let matched = fuzzy_match(&entered, blocks, |b| b.text, &cx.ctx.settings.case_matching);
+    // `main`'s fuzzy_match(..).take(20) (stable sort by score) without collecting every line.
+    let top: Vec<(u32, u64)> = match matcher::pattern(&entered, &cx.ctx.settings.case_matching) {
+        None => (0..files.len())
+            .flat_map(lines)
+            .take(MAX_ITEMS)
+            .map(|(idx, _)| (0, idx))
+            .collect(),
+        Some(pattern) => (0..files.len())
+            .into_par_iter()
+            .fold(
+                || TopK::new(MAX_ITEMS),
+                |mut top, fi| {
+                    matcher::with_matcher(|m, buf| {
+                        for (idx, text) in lines(fi) {
+                            if let Some(score) = pattern.score(Utf32Str::new(text, buf), m) {
+                                if top.wants(score) {
+                                    top.push(score, idx);
+                                }
+                            }
+                        }
+                    });
+                    top
+                },
+            )
+            .reduce(|| TopK::new(MAX_ITEMS), TopK::merge)
+            .into_sorted(),
+    };
+    let matched = top.into_par_iter().filter_map(|(score, idx)| {
+        let (fi, line) = ((idx >> 32) as usize, (idx & 0xffff_ffff) as usize);
+        let (file, entry) = files[fi];
+        let text = entry.doc.text.split_inclusive('\n').nth(line)?.trim();
+        Some((
+            BlockLine {
+                file,
+                line: line as u32,
+                text,
+            },
+            score,
+        ))
+    });
 
     let filter_text = lc.completion_filter_text(&entered);
     let display = format!("${{1:{}}}", entered.trim());
     let items = matched
-        .into_iter()
-        .take(MAX_ITEMS)
         .filter_map(|(block, score)| {
             let (refname, partial) = partial_completion(cx, &block, &new_id)?;
             Some(CompletionItem {

@@ -367,3 +367,134 @@ fn no_completion_in_code_and_no_panic_at_column_zero() {
         let _ = complete(&[("a.md", text)], "a.md");
     }
 }
+
+/// The completion caches follow edits: after each edit, completing on the edited vault gives
+/// exactly what a freshly built vault with the same files gives (whose docs are all new, so
+/// nothing cached applies to it). Covers edits that keep the link inputs, change links only
+/// (autopaired `[[..]]`), change headings (link resolution), change tags, add and rename
+/// files, and a lone unresolved link under the cursor naming a daily note.
+#[test]
+fn caches_follow_edits() {
+    use std::time::{Duration, SystemTime};
+
+    use crate::features::Ctx;
+
+    let day = |d: i64| {
+        (chrono::Local::now().date_naive() + chrono::Duration::days(d))
+            .format("%Y-%m-%d")
+            .to_string()
+    };
+    let probe = format!(
+        "[[a\n[[Unres\n#ta\n[[ blo\n[](B\n[[{}]] lone\n[[Al\n[[{}\n",
+        day(2),
+        &day(0)[..7]
+    );
+    let mut files: Vec<(String, String)> = vec![
+        (
+            "A.md".into(),
+            "# A\n\n## Alpha head ^x\n\n[[Unresolved one]] [[B#New]] #tag/a #tb\nblock line ^b1\n"
+                .into(),
+        ),
+        (
+            "B.md".into(),
+            "---\naliases: [Al one]\n---\n# B\n[[A#Alpha head]] [[Nope#h]] #tag/b\n".into(),
+        ),
+        (format!("{}.md", day(-1)), "# Yesterday\n[[A]] #ta\n".into()),
+        (format!("{}.md", day(3)), "# Later\n".into()),
+        ("P.md".into(), probe.clone()),
+    ];
+    type Edit<'a> = Box<dyn Fn(&mut Vec<(String, String)>) + 'a>;
+    let edits: Vec<Edit> = vec![
+        // plain text only
+        Box::new(|f| f[0].1.push_str("more text\n")),
+        // autopaired link, typed char by char
+        Box::new(|f| f[0].1.push_str("[[Un]]\n")),
+        Box::new(|f| f[0].1 = f[0].1.replace("[[Un]]", "[[Unr]]")),
+        Box::new(|f| f[0].1 = f[0].1.replace("[[Unr]]", "[[Unresolved one]]")),
+        // a heading appears (resolves `[[Nope#h]]`? no: other file) and a block id
+        Box::new(|f| f[0].1.push_str("## Unresolved one\nnew block ^b2\n")),
+        // a heading that resolves another file's link
+        Box::new(|f| f[1].1.push_str("## New\n")),
+        // tags
+        Box::new(|f| f[1].1 = f[1].1.replace("#tag/b", "#ta #tag/c")),
+        Box::new(|f| f[0].1 = f[0].1.replace("#tb", "")),
+        // a new file resolving an unresolved link, then one making a day a file
+        Box::new(|f| f.push(("Unresolved one.md".into(), "# U\n#tb\n".into()))),
+        Box::new(|f| f.push((format!("{}.md", day(2)), "# Day\n".into()))),
+        // aliases
+        Box::new(|f| f[1].1 = f[1].1.replace("Al one", "Al two")),
+    ];
+
+    let mut s = settings();
+    s.heading_completions = true;
+    let mtime = |i: usize| SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000 + i as u64);
+    // A root of its own: no other test's files share paths with these.
+    let root = Path::new("/tmp/moxide-completion-test-caches");
+    let path = |name: &str| root.join(name);
+    let build = |files: &[(String, String)]| {
+        let mut v = Vault::new(root, ParseOptions::default());
+        for (i, (name, text)) in files.iter().enumerate() {
+            let doc = crate::parse::parse(text, name.trim_end_matches(".md"), &v.parse_options());
+            v.insert_parsed(&path(name), doc, mtime(i));
+        }
+        v
+    };
+    let run = |v: &Vault| -> Vec<String> {
+        let ctx = Ctx {
+            vault: v,
+            settings: &s,
+            open_files: &[],
+        };
+        probe
+            .lines()
+            .enumerate()
+            .map(|(line, l)| {
+                // At the end of the line, or inside the lone link (before its `]]`).
+                let col = if l.ends_with(" lone") {
+                    l.find("]]").unwrap()
+                } else {
+                    l.len()
+                };
+                let r = completion(&ctx, &path("P.md"), Position::new(line as u32, col as u32));
+                // Block completion makes up a new random block id per request.
+                let json = serde_json::to_string(&r).unwrap();
+                regex::Regex::new(r"\^[a-g1-9]{5}\b")
+                    .unwrap()
+                    .replace_all(&json, "^ID")
+                    .into_owned()
+            })
+            .collect()
+    };
+
+    // The reference: the same files from scratch (empty caches). Afterwards the caches are
+    // rebuilt for `v`, so the next edit is applied on top of `v`'s cached state.
+    let fresh = |files: &[(String, String)], v: &Vault| {
+        super::cache::reset();
+        let r = run(&build(files));
+        super::cache::reset();
+        run(v);
+        r
+    };
+    let mut v = build(&files);
+    assert_eq!(run(&v), fresh(&files, &v));
+    for (k, e) in edits.iter().enumerate() {
+        let before = files.len();
+        e(&mut files);
+        for (i, (name, text)) in files.iter().enumerate() {
+            if i >= before || v.doc(v.file_id(&path(name)).unwrap()).map(|d| &*d.text) != Some(text)
+            {
+                let doc =
+                    crate::parse::parse(text, name.trim_end_matches(".md"), &v.parse_options());
+                v.insert_parsed(&path(name), doc, mtime(i));
+            }
+        }
+        let got = run(&v);
+        // twice: the second run is served from the caches
+        assert_eq!(got, run(&v), "edit {k}: cached rerun");
+        assert_eq!(got, fresh(&files, &v), "edit {k}");
+    }
+    // A rename keeps the FileId.
+    v.rename(&path("B.md"), &path("C.md"));
+    files[1].0 = "C.md".into();
+    assert_eq!(run(&v), fresh(&files, &v), "rename");
+}

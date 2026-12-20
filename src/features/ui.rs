@@ -2,7 +2,9 @@
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
+use chrono::format::{Item, Parsed, StrftimeItems};
 use itertools::Itertools;
+use rayon::prelude::*;
 use tower_lsp::lsp_types::{MarkupContent, MarkupKind};
 
 use super::Ctx;
@@ -60,17 +62,44 @@ fn target_string(
     // oldest first (daily-note date, else cached mtime), lines in file order with list
     // markers stripped, and the hovered link is not listed as its own backlink. `main`
     // printed up to 20 raw "- `note`: `line`" rows, newest note first.
-    let lines = targets
+    //
+    // Only the `MAX_BACKLINKS` newest lines are shown, so rank the references by their sort
+    // key first and build lines for the shown ones only (a popular tag has thousands of
+    // references). Lines with equal keys (same note and line) have the same text, so which
+    // of them make the cut doesn't matter.
+    let vault = ctx.vault;
+    let dailynote: Vec<Item> = StrftimeItems::new(&ctx.settings.dailynote).collect();
+    let locs: Vec<RefLoc> = targets
         .iter()
-        .flat_map(|t| query::references_to(ctx.vault, t))
+        .flat_map(|t| backlink_locs(ctx, t))
         .filter(|loc| match exclude {
             Some((ex_file, ex_ref)) => {
                 !(loc.file == ex_file
-                    && ctx.vault.reference(*loc).map(|r| r.range) == Some(ex_ref.range))
+                    && vault.reference(*loc).map(|r| r.range) == Some(ex_ref.range))
             }
             None => true,
         })
-        .filter_map(|loc| backlink_line(ctx, loc))
+        .collect();
+    let key = |&loc: &RefLoc| {
+        let entry = vault.entry(loc.file)?;
+        let line_number = entry.doc.references.get(loc.idx as usize)?.range.start.line;
+        entry.doc.line_with_eol(line_number as usize)?;
+        let age = note_age_key_with(&entry.path, entry.mtime, &dailynote);
+        Some((age, entry.rel.as_str(), line_number, loc))
+    };
+    let mut keys: Vec<(i64, &str, u32, RefLoc)> = if locs.len() > 2048 {
+        locs.par_iter().filter_map(key).collect()
+    } else {
+        locs.iter().filter_map(key).collect()
+    };
+    if keys.len() > MAX_BACKLINKS {
+        let cut = keys.len() - MAX_BACKLINKS;
+        keys.select_nth_unstable(cut);
+        keys.drain(..cut);
+    }
+    let lines = keys
+        .into_iter()
+        .filter_map(|(_, _, _, loc)| backlink_line(ctx, loc))
         .collect_vec();
 
     let backlinks_preview = if lines.is_empty() {
@@ -101,6 +130,18 @@ fn target_string(
     ))
 }
 
+/// The references to `target` in any order (`query::references_to` without its sort, which
+/// costs most for tags with many references).
+fn backlink_locs(ctx: &Ctx, target: &Target) -> Vec<RefLoc> {
+    match target {
+        Target::Tag(f, i) => match ctx.vault.doc(*f).and_then(|d| d.tags.get(*i)) {
+            Some(t) => ctx.vault.tag_refs(&t.name, true),
+            None => vec![],
+        },
+        _ => query::references_to(ctx.vault, target),
+    }
+}
+
 /// One backlink line: the note it is in, that note's age key, and the line itself.
 #[derive(Debug)]
 struct BacklinkLine {
@@ -126,10 +167,21 @@ fn backlink_line(ctx: &Ctx, loc: RefLoc) -> Option<BacklinkLine> {
 /// Sort key on the oldest-to-newest timeline: the daily-note date in the file name when it
 /// parses with the configured format, else the mtime cached in the index (no stat).
 fn note_age_key(path: &Path, mtime: std::time::SystemTime, dailynote_format: &str) -> i64 {
+    let items: Vec<Item> = StrftimeItems::new(dailynote_format).collect();
+    note_age_key_with(path, mtime, &items)
+}
+
+/// `note_age_key` with the daily-note format already parsed (`NaiveDate::parse_from_str`
+/// re-parses the format string on every call).
+fn note_age_key_with(path: &Path, mtime: std::time::SystemTime, dailynote: &[Item]) -> i64 {
     let date = path
         .file_stem()
         .and_then(|stem| stem.to_str())
-        .and_then(|stem| chrono::NaiveDate::parse_from_str(stem, dailynote_format).ok());
+        .and_then(|stem| {
+            let mut parsed = Parsed::new();
+            chrono::format::parse(&mut parsed, stem, dailynote.iter()).ok()?;
+            parsed.to_naive_date().ok()
+        });
     if let Some(date) = date {
         return date
             .and_hms_opt(0, 0, 0)

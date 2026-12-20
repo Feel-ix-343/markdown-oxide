@@ -290,7 +290,8 @@ pub fn unresolved_targets(vault: &Vault) -> Vec<Target> {
         .collect()
 }
 
-fn unresolved_target_for(r: &Reference) -> Option<Target> {
+/// The unresolved target a link reference stands for (None for tags, footnotes, link refs).
+pub fn unresolved_target_for(r: &Reference) -> Option<Target> {
     match r.kind {
         RefKind::WikiFile | RefKind::MdFile => Some(Target::UnresolvedFile {
             text: r.text.clone(),
