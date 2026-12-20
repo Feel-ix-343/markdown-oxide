@@ -3,12 +3,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{anyhow, Result};
-use chrono::{Days, NaiveDate};
 use clap::{Parser, Subcommand};
-use fuzzydate::parse_relative_to;
 
 use crate::config::Settings;
-use crate::vault::note_path_with_md_extension;
+use crate::daily::{date_to_path, resolve_date};
 
 #[derive(Parser)]
 #[command(name = "markdown-oxide")]
@@ -120,46 +118,6 @@ fn open_in_editor(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn parse_relative_directive(input: &str) -> Option<i64> {
-    let trimmed = input.trim();
-
-    match trimmed {
-        "prev" => Some(-1),
-        "next" => Some(1),
-        _ => {
-            if let Some(stripped) = trimmed.strip_prefix('+') {
-                stripped.parse::<i64>().ok()
-            } else if let Some(stripped) = trimmed.strip_prefix('-') {
-                stripped.parse::<i64>().ok().map(|n| -n)
-            } else {
-                trimmed.parse::<i64>().ok()
-            }
-        }
-    }
-}
-
-fn date_to_path(date: NaiveDate, dailynote_format: &str, daily_notes_folder: &Path) -> PathBuf {
-    let filename = date.format(dailynote_format).to_string();
-    note_path_with_md_extension(&daily_notes_folder.join(filename))
-}
-
-fn resolve_date(date_str: &str) -> Result<NaiveDate> {
-    let today = crate::daily::today();
-
-    if let Some(offset) = parse_relative_directive(date_str) {
-        let target_date = if offset >= 0 {
-            today.checked_add_days(Days::new(offset as u64))
-        } else {
-            today.checked_sub_days(Days::new((-offset) as u64))
-        };
-        target_date.ok_or_else(|| anyhow!("Invalid date offset: {}", date_str))
-    } else {
-        parse_relative_to(date_str, crate::daily::now())
-            .map(|dt| dt.date())
-            .map_err(|_| anyhow!("Could not parse date: {}", date_str))
-    }
-}
-
 pub fn run_daily(date_args: Vec<String>, root_dir: &Path) -> Result<()> {
     let settings = Settings::new(root_dir, &Default::default())?;
     let daily_note_format = &settings.dailynote;
@@ -172,7 +130,8 @@ pub fn run_daily(date_args: Vec<String>, root_dir: &Path) -> Result<()> {
     };
 
     let date = resolve_date(&date_str)?;
-    let path = date_to_path(date, daily_note_format, &daily_notes_folder);
+    let path = date_to_path(date, daily_note_format, &daily_notes_folder)
+        .ok_or_else(|| anyhow!("Could not format date with format: {}", daily_note_format))?;
 
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -202,76 +161,14 @@ pub fn run_config(root_dir: &Path) -> Result<()> {
         global_config_path
     };
 
-    open_in_editor(&config_path)?;
-
-    Ok(())
+    open_in_editor(&config_path)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::NaiveDate;
-
-    #[cfg(unix)]
-    #[test]
-    fn editor_with_arguments_is_run_through_the_shell() {
-        let path = std::path::Path::new("/tmp/a note.md");
-        let output = editor_command("printf %s", path).output().unwrap();
-
-        assert!(output.status.success());
-        assert_eq!(String::from_utf8_lossy(&output.stdout), "/tmp/a note.md");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn editor_quoted_arguments_and_spaced_path_reach_the_program_intact() {
-        let path = std::path::Path::new("/tmp/my vault/a note.md");
-        let output = editor_command("printf '[%s]' --flag 'a b' \"c  d\"", path)
-            .output()
-            .unwrap();
-
-        assert!(output.status.success());
-        assert_eq!(
-            String::from_utf8_lossy(&output.stdout),
-            "[--flag][a b][c  d][/tmp/my vault/a note.md]"
-        );
-    }
-
-    #[test]
-    fn split_editor_words_handles_arguments_and_quotes() {
-        assert_eq!(split_editor_words("code --wait"), ["code", "--wait"]);
-        assert_eq!(
-            split_editor_words("  nvim   -u NONE "),
-            ["nvim", "-u", "NONE"]
-        );
-        assert_eq!(
-            split_editor_words("emacsclient -c -a \"\""),
-            ["emacsclient", "-c", "-a", ""]
-        );
-        assert_eq!(
-            split_editor_words("editor --flag 'a b'"),
-            ["editor", "--flag", "a b"]
-        );
-        assert!(split_editor_words("   ").is_empty());
-    }
-
-    #[test]
-    fn split_editor_words_keeps_windows_paths_with_spaces() {
-        assert_eq!(
-            split_editor_words(
-                r#""C:\Program Files\Notepad++\notepad++.exe" -multiInst -nosession"#
-            ),
-            [
-                r"C:\Program Files\Notepad++\notepad++.exe",
-                "-multiInst",
-                "-nosession"
-            ]
-        );
-        assert_eq!(
-            split_editor_words(r"C:\tools\vim.exe"),
-            [r"C:\tools\vim.exe"]
-        );
-    }
+    use crate::daily::parse_relative_directive;
+    use chrono::{Days, NaiveDate};
 
     #[test]
     fn test_parse_relative_directive() {
@@ -305,14 +202,63 @@ mod tests {
     #[test]
     fn test_date_to_path() {
         let date = NaiveDate::from_ymd_opt(2024, 11, 25).unwrap();
-        let path = date_to_path(date, "%Y-%m-%d", Path::new("/notes"));
+        let path = date_to_path(date, "%Y-%m-%d", Path::new("/notes")).unwrap();
         assert_eq!(path, PathBuf::from("/notes/2024-11-25.md"));
     }
 
     #[test]
-    fn test_date_to_path_with_dotted_format() {
-        let date = NaiveDate::from_ymd_opt(2026, 12, 15).unwrap();
-        let path = date_to_path(date, "%Y.%m.%d", Path::new("/notes"));
-        assert_eq!(path, PathBuf::from("/notes/2026.12.15.md"));
+    fn editor_with_arguments_is_run_through_the_shell() {
+        let path = std::path::Path::new("/tmp/a note.md");
+        let output = editor_command("printf %s", path).output().unwrap();
+
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "/tmp/a note.md");
+    }
+    #[test]
+    fn editor_quoted_arguments_and_spaced_path_reach_the_program_intact() {
+        let path = std::path::Path::new("/tmp/my vault/a note.md");
+        let output = editor_command("printf '[%s]' --flag 'a b' \"c  d\"", path)
+            .output()
+            .unwrap();
+
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "[--flag][a b][c  d][/tmp/my vault/a note.md]"
+        );
+    }
+    #[test]
+    fn split_editor_words_handles_arguments_and_quotes() {
+        assert_eq!(split_editor_words("code --wait"), ["code", "--wait"]);
+        assert_eq!(
+            split_editor_words("  nvim   -u NONE "),
+            ["nvim", "-u", "NONE"]
+        );
+        assert_eq!(
+            split_editor_words("emacsclient -c -a \"\""),
+            ["emacsclient", "-c", "-a", ""]
+        );
+        assert_eq!(
+            split_editor_words("editor --flag 'a b'"),
+            ["editor", "--flag", "a b"]
+        );
+        assert!(split_editor_words("   ").is_empty());
+    }
+    #[test]
+    fn split_editor_words_keeps_windows_paths_with_spaces() {
+        assert_eq!(
+            split_editor_words(
+                r#""C:\Program Files\Notepad++\notepad++.exe" -multiInst -nosession"#
+            ),
+            [
+                r"C:\Program Files\Notepad++\notepad++.exe",
+                "-multiInst",
+                "-nosession"
+            ]
+        );
+        assert_eq!(
+            split_editor_words(r"C:\tools\vim.exe"),
+            [r"C:\tools\vim.exe"]
+        );
     }
 }

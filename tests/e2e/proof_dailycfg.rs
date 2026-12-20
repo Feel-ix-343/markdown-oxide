@@ -1352,8 +1352,8 @@ fn cfg_heading_slug() {
 fn cfg_callout_completions() {
     let mut s = start_default("cfg_callout_default");
     let items = complete_line(&mut s, "A.md", "> ");
-    // 20 on main (truncation bug), all 27 types and aliases once fixed.
-    assert!(items.len() == 20 || items.len() == 27, "{}", items.len());
+    // All 27 callout types (rewrite/v2; main cut the list at 20).
+    assert_eq!(items.len(), 27);
     let note = find_item(&items, "note");
     assert_eq!(
         note["textEdit"]["newText"],

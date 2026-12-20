@@ -4,3 +4,4 @@ Session.vim
 .aider*
 .env
 /.devenv
+/target-*

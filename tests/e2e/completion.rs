@@ -78,7 +78,7 @@ fn check_list(step: &Step) -> Vec<Value> {
     check_list_max(step, 20)
 }
 
-/// `check_list` with another item cap (callouts are a fixed list of 27).
+/// `check_list` with another item cap (callouts: all 27 types are sent).
 fn check_list_max(step: &Step, max: usize) -> Vec<Value> {
     if !step.resp.is_null() {
         assert_eq!(
@@ -1134,8 +1134,7 @@ fn footnote_completion() {
 }
 
 fn check_callout_step(step: &Step, depth: usize) -> Vec<Value> {
-    // 20 on main (truncation bug), all 27 once fixed; see assert_callout_labels.
-    let items = check_list_max(step, 27);
+    let items = check_list_max(step, ALL_CALLOUTS.len());
     let prefix = "> ".repeat(depth);
     for it in &items {
         let label = it["label"].as_str().unwrap();
@@ -1155,7 +1154,7 @@ fn check_callout_step(step: &Step, depth: usize) -> Vec<Value> {
     items
 }
 
-const FIRST_20_CALLOUTS: [&str; 20] = [
+const ALL_CALLOUTS: [&str; 27] = [
     "note",
     "abstract",
     "summary",
@@ -1176,15 +1175,20 @@ const FIRST_20_CALLOUTS: [&str; 20] = [
     "attention",
     "failure",
     "fail",
+    "missing",
+    "danger",
+    "error",
+    "bug",
+    "example",
+    "quote",
+    "cite",
 ];
 
-/// Main sends only the first 20 of the 27 callouts (truncation bug, pinned by
-/// the ignored bug_callout_completion_offers_all_27_types); accept 20 or 27 so
-/// these tests stay valid when that is fixed. The order is always the defined one.
+/// All 27 callout types and aliases, in the defined order. rewrite/v2 offers
+/// all of them on purpose (REWRITE.md "Behaviour differences"); main cut the
+/// list at 20 (missing..cite were never offered).
 fn assert_callout_labels(items: &[Value]) {
-    let l = labels(items);
-    assert!(l.len() == 20 || l.len() == 27, "{l:?}");
-    assert_eq!(l[..20].to_vec(), FIRST_20_CALLOUTS.to_vec());
+    assert_eq!(labels(items), ALL_CALLOUTS.to_vec());
 }
 
 #[test]

@@ -25,7 +25,8 @@ jobs:
     - name: Build
       run: cargo build --verbose --locked
     - name: Run unit tests
-      run: cargo test --verbose --bins
+      # The rewrite keeps its unit tests in the library crate (src/lib.rs).
+      run: cargo test --verbose --lib --bins
     - name: Run end-to-end LSP tests
       # Drives the debug server binary over stdio against tests/e2e/vaults/*.
       # Tests marked #[ignore] document known bugs on main.
