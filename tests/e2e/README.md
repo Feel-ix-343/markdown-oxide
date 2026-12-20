@@ -123,8 +123,6 @@ documented feature that is not implemented rather than a wrong result.
 | `layouts::dots_jump_today` | jump with a dotted daily format truncates the name at the last dot (Daily/DD.MM.md); #610 | fixed on `fix/dotted-note-names-540` |
 | `patterns::create_file_keeps_dotted_name` | Create File code action truncates dotted names (set_extension): TECH.51.md instead of TECH.51.04-Pruning schedule.md; #540 | fixed on `fix/dotted-note-names-540` |
 | `proof_edit::bug_create_file_keeps_dotted_name` | Create File truncates dotted names: [[Mac Lane 3.4 exercises]] offers 'Mac Lane 3.md'; #540 | fixed on `fix/dotted-note-names-540` |
-| `patterns::mid_line_hash_is_not_a_heading` | heading regex is not anchored to line start: 'the C# compiler ...' becomes a heading; #487 | fixed on `fix/issue-487` |
-| `patterns::seven_hashes_is_not_a_heading` | seven or more hashes are parsed as a (level 7) heading; CommonMark allows 1-6; #487 | fixed on `fix/issue-487` |
 | `completion::bug_no_completion_inside_list_indented_fence` | fences indented inside a list item are not code blocks: wikilink completion is offered inside them | fixed on `fix/list-item-code-fences-471` |
 | `completion::bug_no_completion_inside_tilde_fence` | tilde fences (~~~) are not code blocks: wikilink completion is offered inside them | fixed on `fix/list-item-code-fences-471` |
 | `editing::no_diagnostic_for_link_in_list_indented_fence` | fence indented inside a list item is not treated as code; its [[...]] gives Unresolved Reference; #471 | fixed on `fix/list-item-code-fences-471` |

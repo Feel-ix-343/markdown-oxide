@@ -381,6 +381,28 @@ The C# compiler and the F# compiler both ship with the toolkit.
 )
 
 pattern(
+    "Headings in containers",
+    "#487 (anchoring must keep blockquote, callout and list-item headings)",
+    """
+# Field notes
+
+> # Quoted heading
+
+> [!tip] Callout
+> ## Callout heading
+
+- # List heading
+
+- > # Quote in list
+
+- Parent
+  - Child
+
+    ## Continuation heading
+""",
+)
+
+pattern(
     "Same-file heading links",
     "#60, #193 and #489",
     """

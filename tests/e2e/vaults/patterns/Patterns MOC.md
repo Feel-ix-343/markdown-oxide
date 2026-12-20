@@ -20,6 +20,7 @@ Map of content: one link per pattern note.
 - [[Multi-word heading links]] (#412 and #323)
 - [[Seven hashes]] (#487)
 - [[Mid-line hash]] (#487 (unanchored heading regex))
+- [[Headings in containers]] (#487 (anchoring must keep blockquote, callout and list-item headings))
 - [[Same-file heading links]] (#60, #193 and #489)
 - [[External links]] (#30)
 - [[Tel and mailto links]] (#413)

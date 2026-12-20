@@ -489,6 +489,75 @@ fn mid_line_hash_is_not_a_heading() {
 }
 
 #[test]
+fn headings_in_blockquotes_callouts_and_lists() {
+    // #487: anchoring the heading regex to line start must still index
+    // headings inside container blocks (CommonMark and Obsidian both do):
+    // quotes, callouts, list items, a quote inside a list item, and an
+    // indented list continuation line.
+    let mut s = Server::start_fixture(FIXTURE, "container_headings");
+    let rel = "Headings in containers.md";
+    let text = s.open(rel);
+    let expected = json!([
+        sym("Field notes", range_of(&text, "# Field notes"), vec![]),
+        sym(
+            "Quoted heading",
+            range_of(&text, "# Quoted heading"),
+            vec![sym(
+                "Callout heading",
+                range_of(&text, "## Callout heading"),
+                vec![]
+            )]
+        ),
+        sym("List heading", range_of(&text, "# List heading"), vec![]),
+        sym(
+            "Quote in list",
+            range_of(&text, "# Quote in list"),
+            vec![sym(
+                "Continuation heading",
+                range_of(&text, "## Continuation heading"),
+                vec![]
+            )]
+        ),
+    ]);
+    assert_eq!(s.document_symbols(rel), expected);
+}
+
+#[test]
+fn rename_heading_in_blockquote_keeps_prefix() {
+    // #487: the heading range starts at the `#` run, so a heading rename
+    // inside a blockquote / callout / list keeps its prefix and indent
+    // (and a container heading is renamed as a heading, not as the file).
+    let mut s = Server::start_fixture(FIXTURE, "container_heading_rename");
+    let rel = "Headings in containers.md";
+    let text = s.open(rel);
+    for (needle, new_name, new_text) in [
+        ("# Quoted heading", "Quoted log", "# Quoted log"),
+        ("## Callout heading", "Callout log", "## Callout log"),
+        ("# Quote in list", "Quote log", "# Quote log"),
+        (
+            "## Continuation heading",
+            "Continuation log",
+            "## Continuation log",
+        ),
+    ] {
+        let edit = s.rename(rel, at(&text, needle, 3), new_name);
+        let ops = edit["documentChanges"].as_array().unwrap();
+        assert_eq!(
+            ops.last().unwrap()["edits"],
+            json!([{"range": range_of(&text, needle), "newText": new_text}]),
+            "{needle}: {edit}"
+        );
+    }
+    let edit = s.rename(rel, at(&text, "# Quoted heading", 3), "Quoted log");
+    s.apply_edit(&edit).unwrap();
+    assert!(
+        s.text(rel).contains("\n> # Quoted log\n"),
+        "{}",
+        s.text(rel)
+    );
+}
+
+#[test]
 fn same_file_heading_links_resolve() {
     // #60, #193: `[[#Heading]]` and `[x](#heading)` in the same file.
     let mut s = Server::start_fixture(FIXTURE, "same_file");
@@ -1026,5 +1095,5 @@ fn moc_links_every_pattern_note() {
         );
         n += 1;
     }
-    assert_eq!(n, 37);
+    assert_eq!(n, 38);
 }

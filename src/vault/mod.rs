@@ -1496,18 +1496,22 @@ impl MDHeading {
     }
 
     fn parse<'a>(text: &'a str, rope: &'a Rope) -> impl Iterator<Item = MDHeading> + 'a {
-        // CommonMark ATX headings are 1–6 `#` at the start of a line
-        // (up to three leading spaces). `#+` would treat `####### x` as a
-        // heading, and an unanchored `#{1,6}` would still match the last
-        // six hashes of a seven-hash line.
+        // CommonMark ATX headings open with 1–6 `#` at the start of a
+        // line's content. `#+` would treat `####### x` as a heading, and an
+        // unanchored `#{1,6}` would still match the last six hashes of a
+        // seven-hash line (or the `# x` in `the C# compiler`).
         //
-        // The heading may sit inside container blocks: blockquotes /
-        // Obsidian callouts (`> ## x`, `> > # x`) and list items
-        // (`- # x`, `1. # x`, nested `    - # x`), which CommonMark and
-        // Obsidian both treat as headings.
+        // Before the `#` run we allow any sequence of container markers in
+        // any nesting order — blockquotes / Obsidian callouts (`> ## x`,
+        // `> > # x`) and list items (`- # x`, `1. # x`, `- > # x`,
+        // `- - # x`) — and any indentation. Indentation is not limited to
+        // three spaces because a list continuation line (`    ## x` under
+        // a nested item) is a heading too, and telling it apart from an
+        // indented code block needs list context a regex does not have;
+        // headings in code blocks are not excluded anyway.
         static HEADING_RE: Lazy<Regex> = Lazy::new(|| {
             Regex::new(
-                r"(?m)^(?: {0,3}> ?)*(?:[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)? {0,3}(?<starter>#{1,6}) (?<heading_text>.+)",
+                r"(?m)^(?:[ \t]*(?:>[ \t]?|(?:[-*+]|\d{1,9}[.)])[ \t]+))*[ \t]*(?<starter>#{1,6}) (?<heading_text>.+)",
             )
             .unwrap()
         });
@@ -3102,7 +3106,7 @@ more text
     fn headings_inside_blockquotes_and_list_items() {
         // Anchoring the ATX regex to line start (#487) must not drop
         // headings inside blockquotes / callouts or list items.
-        let text = "> # Quoted\n> [!note]\n> ## In callout\n> > ### Nested quote\n- # In list\n    * ## Nested list\n1. # Ordered\n>####### Seven in quote\n- ####### Seven in list\n    ## Indented code\ntext # Midline\n";
+        let text = "> # Quoted\n> [!note]\n> ## In callout\n> > ### Nested quote\n- # In list\n    * ## Nested list\n1. # Ordered\n- > # Quote in list\n- - # Double marker\n- Parent\n  - Child\n\n    ## Continuation\n>####### Seven in quote\n- ####### Seven in list\n-- # Not a list marker\ntext # Midline\n";
         let parsed: Vec<_> = MDHeading::new(text)
             .map(|h| (h.level.0, h.heading_text))
             .collect();
@@ -3115,6 +3119,9 @@ more text
                 (1, "In list".to_string()),
                 (2, "Nested list".to_string()),
                 (1, "Ordered".to_string()),
+                (1, "Quote in list".to_string()),
+                (1, "Double marker".to_string()),
+                (2, "Continuation".to_string()),
             ]
         );
 
