@@ -324,16 +324,22 @@ pub fn resolve_resolved(vault: &Vault, file: FileId, reference: &Reference) -> V
         }
         RefKind::WikiHeading | RefKind::MdHeading | RefKind::WikiBlock | RefKind::MdBlock => {
             let key = infile_key(reference.infile.as_deref().unwrap_or(""));
+            // Fix (#153): heading links resolve only to headings and block links only to
+            // block ids; `main` matched both, so `[[#^x]]` also hit a heading `# x`.
+            let is_block = matches!(reference.kind, RefKind::WikiBlock | RefKind::MdBlock);
             for f in files_for_link(vault, &reference.file) {
                 let Some(doc) = vault.doc(f) else { continue };
-                for (i, h) in doc.headings.iter().enumerate() {
-                    if infile_key(&h.text) == key {
-                        out.push(Target::Heading(f, i));
+                if !is_block {
+                    for (i, h) in doc.headings.iter().enumerate() {
+                        if infile_key(&h.text) == key {
+                            out.push(Target::Heading(f, i));
+                        }
                     }
-                }
-                for (i, b) in doc.block_ids.iter().enumerate() {
-                    if infile_key(&b.index) == key {
-                        out.push(Target::Block(f, i));
+                } else {
+                    for (i, b) in doc.block_ids.iter().enumerate() {
+                        if infile_key(&b.index) == key {
+                            out.push(Target::Block(f, i));
+                        }
                     }
                 }
             }
@@ -403,10 +409,10 @@ pub fn unresolved_in_file(vault: &Vault, file: FileId) -> Vec<usize> {
 fn links_matching<'a>(
     vault: &'a Vault,
     refname_path: &'a str,
-    infile: Option<&'a str>,
+    infile: Option<(&'a str, bool)>,
 ) -> impl Iterator<Item = RefLoc> + 'a {
     let key = last_segment(refname_path).to_lowercase();
-    let infile = infile.map(infile_key);
+    let infile = infile.map(|(s, block)| (infile_key(s), block));
     vault
         .link_refs_by_key(&key)
         .iter()
@@ -418,8 +424,10 @@ fn links_matching<'a>(
             match &infile {
                 // file / unresolved-file targets: every link kind
                 None => r.kind.is_link() && matches_path_or_file(&r.file, refname_path),
-                Some(k) => {
+                // Fix (#153): heading targets take heading links, block targets block links.
+                Some((k, block)) => {
                     is_infile_link(r.kind)
+                        && matches!(r.kind, RefKind::WikiBlock | RefKind::MdBlock) == *block
                         && matches_path_or_file(&r.file, refname_path)
                         && infile_key(r.infile.as_deref().unwrap_or("")) == *k
                 }
@@ -439,14 +447,14 @@ pub fn references_to(vault: &Vault, target: &Target) -> Vec<RefLoc> {
             vault.entry(*f),
             vault.doc(*f).and_then(|d| d.headings.get(*i)),
         ) {
-            (Some(e), Some(h)) => links_matching(vault, &e.rel, Some(&h.text)).collect(),
+            (Some(e), Some(h)) => links_matching(vault, &e.rel, Some((&h.text, false))).collect(),
             _ => vec![],
         },
         Target::Block(f, i) => match (
             vault.entry(*f),
             vault.doc(*f).and_then(|d| d.block_ids.get(*i)),
         ) {
-            (Some(e), Some(b)) => links_matching(vault, &e.rel, Some(&b.index)).collect(),
+            (Some(e), Some(b)) => links_matching(vault, &e.rel, Some((&b.index, true))).collect(),
             _ => vec![],
         },
         Target::Tag(f, i) => match vault.doc(*f).and_then(|d| d.tags.get(*i)) {
@@ -485,10 +493,10 @@ pub fn references_to(vault: &Vault, target: &Target) -> Vec<RefLoc> {
         },
         Target::UnresolvedFile { text } => links_matching(vault, text, None).collect(),
         Target::UnresolvedHeading { file, heading } => {
-            links_matching(vault, file, Some(heading)).collect()
+            links_matching(vault, file, Some((heading, false))).collect()
         }
         Target::UnresolvedBlock { file, index } => {
-            links_matching(vault, file, Some(index)).collect()
+            links_matching(vault, file, Some((index, true))).collect()
         }
     };
     sort_newest_first(vault, &mut out);

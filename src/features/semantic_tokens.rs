@@ -39,9 +39,18 @@ pub fn semantic_tokens_full(ctx: &Ctx, path: &Path) -> Option<SemanticTokensResu
             SemanticToken {
                 delta_line,
                 delta_start,
-                // `main` computed end.character - start.character even for references that
-                // span lines; wrapping matches its release build instead of panicking.
-                length: range.end.character.wrapping_sub(range.start.character),
+                // Fix (#466): `main` computed end.character - start.character even for
+                // references that span lines (u32 underflow). A multi-line reference's token
+                // is clamped to the rest of its first line.
+                length: if range.end.line == range.start.line {
+                    range.end.character.saturating_sub(range.start.character)
+                } else {
+                    let line_len = doc
+                        .line_with_eol(range.start.line as usize)
+                        .map(|l| l.trim_end_matches(['\n', '\r']).chars().count() as u32)
+                        .unwrap_or(0);
+                    line_len.saturating_sub(range.start.character)
+                },
                 token_type: if unresolved.contains(&i) { 1 } else { 0 },
                 token_modifiers_bitset: 0,
             }
@@ -73,5 +82,22 @@ mod tests {
             .map(|t| (t.delta_line, t.delta_start, t.length, t.token_type))
             .collect();
         assert_eq!(got, vec![(0, 0, 5, 0), (0, 6, 5, 1), (1, 2, 4, 0)]);
+    }
+
+    #[test]
+    fn wrapped_link_token_is_clamped_to_its_first_line() {
+        let tv = TestVault::new(&[("a.md", "see ([long\nname](b.md))\n"), ("b.md", "b\n")]);
+        let Some(SemanticTokensResult::Tokens(t)) =
+            semantic_tokens_full(&tv.ctx(), &tv.path("a.md"))
+        else {
+            panic!()
+        };
+        assert_eq!(t.data.len(), 1);
+        for tok in &t.data {
+            assert!(
+                tok.delta_start + tok.length <= "see ([long".len() as u32,
+                "{tok:?}"
+            );
+        }
     }
 }

@@ -242,13 +242,8 @@ impl LinkCompleter<'_> {
                 })
             }
             LinkCompleter::Wiki(w) => {
-                // Fix: `link_filenames_only` is documented for completion in general, but
-                // `main` applied it only to markdown links. Wikilinks now drop the
-                // `#heading` / `#^block` part too.
-                let refname = match (settings.link_filenames_only, refname.find('#')) {
-                    (true, Some(pos)) => &refname[..pos],
-                    _ => refname,
-                };
+                // `link_filenames_only` applies to markdown links only, as on `main`: the
+                // Zettelkasten e2e tests (non-ignored) pin wikilinks keeping `#heading`.
                 let formatted = if settings.include_md_extension_wikilink {
                     match refname.find('#') {
                         Some(pos) => {

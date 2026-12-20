@@ -147,10 +147,13 @@ fn brute_unresolved(v: &Vault) -> Vec<String> {
                     None => p,
                 }
             });
-            [Some(text.clone()), path_text].into_iter().flatten().all(|t| {
-                let norm = slug_variant(&t).unwrap_or(t.clone());
-                !set.contains(&t) && !set.contains(&norm)
-            })
+            [Some(text.clone()), path_text]
+                .into_iter()
+                .flatten()
+                .all(|t| {
+                    let norm = slug_variant(&t).unwrap_or(t.clone());
+                    !set.contains(&t) && !set.contains(&norm)
+                })
         })
         .map(|(_, (f, i))| {
             format!(
@@ -176,8 +179,11 @@ fn brute_references(v: &Vault, file: FileId, r: &Reference, t: &Target) -> bool 
                 Target::Heading(..) => doc(f).headings[*i].text.clone(),
                 _ => doc(f).block_ids[*i].index.clone(),
             };
-            r.kind.is_link()
-                && !matches!(r.kind, RefKind::WikiFile | RefKind::MdFile)
+            let kind_ok = match t {
+                Target::Heading(..) => matches!(r.kind, RefKind::WikiHeading | RefKind::MdHeading),
+                _ => matches!(r.kind, RefKind::WikiBlock | RefKind::MdBlock),
+            };
+            kind_ok
                 && matches_path_or_file(&r.file, &rel(f))
                 && lower_slug(r.infile.as_deref().unwrap()) == lower_slug(&infile)
         }
@@ -229,15 +235,15 @@ fn brute_references_to(v: &Vault, t: &Target) -> Vec<RefLoc> {
                     let b: Vec<&str> = r.text.split('/').collect();
                     r.kind == RefKind::Tag && b.get(0..a.len()) == Some(&a[..])
                 }
-                Target::UnresolvedHeading { file, heading }
-                | Target::UnresolvedBlock {
-                    file,
-                    index: heading,
-                } => {
-                    r.kind.is_link()
-                        && !matches!(r.kind, RefKind::WikiFile | RefKind::MdFile)
+                Target::UnresolvedHeading { file, heading } => {
+                    matches!(r.kind, RefKind::WikiHeading | RefKind::MdHeading)
                         && matches_path_or_file(&r.file, file)
                         && infile_key(r.infile.as_deref().unwrap()) == infile_key(heading)
+                }
+                Target::UnresolvedBlock { file, index } => {
+                    matches!(r.kind, RefKind::WikiBlock | RefKind::MdBlock)
+                        && matches_path_or_file(&r.file, file)
+                        && infile_key(r.infile.as_deref().unwrap()) == infile_key(index)
                 }
                 _ => brute_references(v, f, r, t),
             };
@@ -407,8 +413,15 @@ fn resolve_heading_and_block_links() {
             index: "nope".into()
         }]
     );
-    // main quirk kept: a heading link whose infile equals a block id resolves to the block
-    assert_eq!(resolve(&v, s, r(&v, "src", 15)), vec![Target::Block(tg, 0)]);
+    // Fix (#153): a heading link whose infile equals a block id does not resolve to the
+    // block (main matched headings and blocks interchangeably).
+    assert_eq!(
+        resolve(&v, s, r(&v, "src", 15)),
+        vec![Target::UnresolvedHeading {
+            file: "Target".into(),
+            heading: "blk".into()
+        }]
+    );
 }
 
 #[test]
@@ -432,7 +445,7 @@ fn resolve_tags_exact_and_same_file_kinds() {
         "link refs case-insensitive"
     );
     assert!(!is_unresolved(&v, s, r(&v, "src", 12)));
-    assert_eq!(unresolved_in_file(&v, s), vec![5, 6, 7, 9]);
+    assert_eq!(unresolved_in_file(&v, s), vec![5, 6, 7, 9, 15]);
 }
 
 #[test]
@@ -497,7 +510,8 @@ fn heading_block_backlinks() {
     );
     assert_eq!(
         texts(&v, &references_to(&v, &Target::Block(tg, 0))),
-        vec!["Target#^blk", "Target#blk"]
+        vec!["Target#^blk"],
+        "heading links never back-link a block (#153)"
     );
 }
 
@@ -913,4 +927,39 @@ fn parsed_end_to_end_resolution() {
         resolve(&v, b, &refs[5]).iter().all(|t| *t != topic_rust),
         "tag resolution is exact"
     );
+}
+
+#[test]
+fn block_links_and_heading_links_do_not_cross_match() {
+    // #153: a block id equal to a heading's text.
+    let tv = crate::features::ui::test_util::TestVault::new(&[(
+        "n.md",
+        "# moonrise\n\nText ^moonrise\n\n[[#^moonrise]] [[#moonrise]]\n",
+    )]);
+    let v = &tv.vault;
+    let f = v.file_id(&tv.path("n.md")).unwrap();
+    let doc = v.doc(f).unwrap();
+    let block_link = doc
+        .references
+        .iter()
+        .find(|r| r.text.contains('^'))
+        .unwrap();
+    let heading_link = doc
+        .references
+        .iter()
+        .find(|r| r.text == "n#moonrise")
+        .unwrap();
+    assert_eq!(super::resolve(v, f, block_link), vec![Target::Block(f, 0)]);
+    assert_eq!(
+        super::resolve(v, f, heading_link),
+        vec![Target::Heading(f, 0)]
+    );
+    let refs = |t: &Target| {
+        references_to(v, t)
+            .into_iter()
+            .map(|l| v.reference(l).unwrap().text.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(refs(&Target::Block(f, 0)), vec!["n#^moonrise"]);
+    assert_eq!(refs(&Target::Heading(f, 0)), vec!["n#moonrise"]);
 }
