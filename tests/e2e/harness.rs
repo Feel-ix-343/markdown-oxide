@@ -1216,3 +1216,26 @@ pub fn walk(dir: &Path) -> Vec<PathBuf> {
 pub fn today() -> chrono::NaiveDate {
     chrono::Local::now().date_naive()
 }
+
+/// Parses the grouped backlinks part ("### <note>" then "- <line>" items,
+/// groups separated by a blank line) into "<note>: <line>" items. Panics if a
+/// note heading appears twice (each note must be one group).
+#[allow(dead_code)]
+pub fn parse_backlinks(backlinks: &str) -> Vec<String> {
+    let mut items = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for group in backlinks.split("\n\n### ") {
+        let group = group.strip_prefix("### ").unwrap_or(group);
+        let (note, lines) = group
+            .split_once("\n\n")
+            .unwrap_or_else(|| panic!("backlink group layout: {group:?}"));
+        assert!(seen.insert(note.to_string()), "note listed twice: {note}");
+        for line in lines.split('\n') {
+            let line = line
+                .strip_prefix("- ")
+                .unwrap_or_else(|| panic!("backlink item layout: {line:?}"));
+            items.push(format!("{note}: {line}"));
+        }
+    }
+    items
+}

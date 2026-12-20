@@ -187,30 +187,29 @@ fn strip(item: &Value, keys: &[&str]) -> Value {
     v
 }
 
-/// Tag documentation = "No Preview" + one backlink line per use of the tag.
-/// Backlinks are ordered by file mtime (ties are random), so lines are
-/// compared as a sorted set; the header is compared exactly.
+/// Tag documentation = "No Preview" + the uses of the tag, grouped under one
+/// "### <note>" heading per note (notes oldest first by mtime; ties here), so
+/// items are compared as a sorted set; the header is compared exactly.
 fn split_tag_doc(item: &Value) -> (String, Vec<String>) {
     assert_eq!(item["documentation"]["kind"], json!("markdown"));
     let doc = item["documentation"]["value"].as_str().unwrap();
     let header = "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n";
     assert!(doc.starts_with(header), "{doc:?}");
-    let body = &doc[header.len()..];
-    // Each backlink line embeds the source line including its newline:
-    // "- `<path>`: `<line>\n`".
-    let lines = body
-        .split("`\n- ")
-        .map(|s| {
-            let s = s.strip_prefix("- ").unwrap_or(s);
-            let s = s.strip_suffix('`').unwrap_or(s);
-            format!("- {s}`")
-        })
-        .collect::<Vec<_>>();
-    (header.to_string(), sorted(lines))
+    (
+        header.to_string(),
+        sorted(parse_backlinks(&doc[header.len()..])),
+    )
 }
 
+/// One backlink item as `parse_backlinks` returns it: "<note>: <line>", the
+/// line trimmed and with one leading list marker removed.
 fn backlink(path: &str, line: &str) -> String {
-    format!("- `{path}`: `{line}\n`")
+    let line = line.trim();
+    let line = ["- ", "* ", "+ "]
+        .iter()
+        .find_map(|m| line.strip_prefix(m))
+        .unwrap_or(line);
+    format!("{path}: {line}")
 }
 
 fn callout_item(
@@ -429,7 +428,7 @@ fn tag_completion_documentation_lists_uses() {
     // Exact full string where the order is fixed (single use).
     assert_eq!(
         find_item(&items, "garden/veg/tomato")["documentation"],
-        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Garden B`: `Tomatoes #garden/veg/tomato ripening.\n`"})
+        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Garden B\n\n- Tomatoes #garden/veg/tomato ripening."})
     );
 
     // Frontmatter tag of the study vault.
@@ -438,7 +437,7 @@ fn tag_completion_documentation_lists_uses() {
     let items = items_of(&steps.last().unwrap().resp);
     assert_eq!(
         find_item(&items, "reading-list")["documentation"],
-        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Reading list`: `tags: [reading-list]\n`"})
+        json!({"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Reading list\n\n- tags: [reading-list]"})
     );
 }
 
@@ -489,7 +488,7 @@ fn footnote_completion_active_file_only() {
         find_item(&items, "^1")["documentation"],
         footnote_doc(
             "[^1]: B's own first.",
-            "- `Footnotes B`: `Other claim.[^1] [\n`"
+            "### Footnotes B\n\n- Other claim.[^1] ["
         )
     );
 
@@ -585,7 +584,7 @@ fn footnote_completion_documentation_shows_text() {
         find_item(&items, "^2")["documentation"],
         footnote_doc(
             "[^2]: Second source, page 40.",
-            "- `Footnotes A`: `A claim needs support.[^2]\n`"
+            "### Footnotes A\n\n- A claim needs support.[^2]"
         )
     );
     assert_eq!(
@@ -918,7 +917,7 @@ fn bug_tags_in_codeblocks_true_counts_no_uses() {
     assert_eq!(item["labelDetails"], json!({"detail": "1 reference"}));
     assert_eq!(
         item["documentation"]["value"],
-        json!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Code snippets`: `-- #functor-law is not a tag here\n`")
+        json!("No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Code snippets\n\n- -- #functor-law is not a tag here")
     );
     s.open("Code snippets.md");
     let (l, c) = pos_of(&cs, "#functor-law");
@@ -949,7 +948,7 @@ fn tags_and_references_in_codeblocks_true_counts_uses() {
             "kind": 14,
             "filterText": "#functor-law",
             "labelDetails": {"detail": "1 reference"},
-            "documentation": {"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n- `Code snippets`: `-- #functor-law is not a tag here\n`"},
+            "documentation": {"kind": "markdown", "value": "No Preview\n\n`...`\n\n---\n\n# Backlinks\n\n### Code snippets\n\n- -- #functor-law is not a tag here"},
             "textEdit": {"range": range(2, 0, 2, 10), "newText": "#functor-law"},
         })
     );
