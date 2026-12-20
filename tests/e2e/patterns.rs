@@ -365,7 +365,6 @@ fn dotted_file_names_resolve() {
 }
 
 #[test]
-#[ignore = "BUG: Create File code action truncates dotted names (set_extension): TECH.51.md instead of TECH.51.04-Pruning schedule.md; #540"]
 fn create_file_keeps_dotted_name() {
     let mut s = Server::start_fixture(FIXTURE, "dotted_create");
     let rel = "Dotted file names.md";

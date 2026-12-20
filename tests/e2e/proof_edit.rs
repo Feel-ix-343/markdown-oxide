@@ -1164,7 +1164,6 @@ fn bug_append_heading_existing_note_with_new_file_folder() {
 
 /// Create File for a dotted name keeps the whole name.
 #[test]
-#[ignore = "BUG: Create File truncates dotted names: [[Mac Lane 3.4 exercises]] offers 'Mac Lane 3.md'; #540"]
 fn bug_create_file_keeps_dotted_name() {
     let text = "# Plan\n\nDo [[Mac Lane 3.4 exercises]].\n";
     let mut s = start_notes("pe_h1_dots", None, true, &[(PLAN, text)]);
