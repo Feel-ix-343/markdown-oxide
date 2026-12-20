@@ -870,10 +870,9 @@ fn bug_rename_file_keeps_block_link_caret() {
     s.wait_diagnostics(REFS, "nothing unresolved", |d| d.is_empty());
     assert_eq!(
         def(&mut s, REFS, inside(&new_refs, "[[Cosheaves#^glue1]]")),
-        vec![loc(
-            "Cosheaves.md",
-            range_of(SHEAF_TEXT, "Local sections glue. ^glue1")
-        )]
+        // Block definitions point at the `^id`, as pinned by
+        // proof_nav::definition_from_wikilinks_and_markdown_links_to_file_heading_block_and_footnote.
+        vec![loc("Cosheaves.md", range_of(SHEAF_TEXT, "^glue1"))]
     );
 }
 
