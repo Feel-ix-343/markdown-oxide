@@ -11,9 +11,9 @@
 use std::path::{Path, PathBuf};
 
 use tower_lsp::lsp_types::{
-    ClientCapabilities, CodeActionOrCommand, CodeLens, CompletionResponse, Diagnostic,
-    DocumentSymbolResponse, Hover, InlayHint, Location, Position, Range, SemanticTokensResult,
-    SymbolInformation, WorkspaceEdit,
+    CallHierarchyIncomingCall, CallHierarchyItem, CallHierarchyOutgoingCall, ClientCapabilities,
+    CodeActionOrCommand, CodeLens, CompletionResponse, Diagnostic, DocumentSymbolResponse, Hover,
+    InlayHint, Location, Position, Range, SemanticTokensResult, SymbolInformation, WorkspaceEdit,
 };
 
 use crate::config::Settings;
@@ -132,6 +132,28 @@ impl Workspace {
 
     pub fn references(&self, path: impl AsRef<Path>, pos: Position) -> Option<Vec<Location>> {
         features::references::references(&self.ctx(), path.as_ref(), pos)
+    }
+
+    pub fn prepare_call_hierarchy(
+        &self,
+        path: impl AsRef<Path>,
+        pos: Position,
+    ) -> Option<Vec<CallHierarchyItem>> {
+        features::call_hierarchy::prepare(&self.ctx(), path.as_ref(), pos)
+    }
+
+    pub fn incoming_calls(
+        &self,
+        item: &CallHierarchyItem,
+    ) -> Option<Vec<CallHierarchyIncomingCall>> {
+        features::call_hierarchy::incoming(&self.ctx(), item)
+    }
+
+    pub fn outgoing_calls(
+        &self,
+        item: &CallHierarchyItem,
+    ) -> Option<Vec<CallHierarchyOutgoingCall>> {
+        features::call_hierarchy::outgoing(&self.ctx(), item)
     }
 
     pub fn rename(

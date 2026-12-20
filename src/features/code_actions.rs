@@ -3,7 +3,8 @@
 //! Ported from `main`'s codeactions.rs: for every unresolved wikilink whose range contains the
 //! requested range, offer "Create File: ..." (file links) or "Append Heading ..." (heading
 //! links). Notes whose name parses as a daily note go to `daily_notes_folder`, others to
-//! `new_file_folder_path`.
+//! `new_file_folder_path`. The "Insert/Update table of contents" action (`toc.rs`, #528)
+//! follows them.
 use std::path::{Path, PathBuf};
 
 use once_cell::sync::Lazy;
@@ -247,6 +248,8 @@ pub fn code_actions(ctx: &Ctx, path: &Path, range: Range) -> Option<Vec<CodeActi
             }
             _ => None,
         })
+        // The table-of-contents action comes last, as in `main` (#628).
+        .chain(super::toc::toc_code_action(ctx, path, range.start.line))
         .collect();
 
     Some(actions)

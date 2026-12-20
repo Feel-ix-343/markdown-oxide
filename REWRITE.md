@@ -293,9 +293,10 @@ make a non-ignored test in the vendored e2e suite fail; all other e2e tests pass
   the `shutdown` handler.
 - An invalid daily-note date format returns an error instead of panicking; untitled buffers are
   rejected instead of panicking (#536).
-- File mtimes (backlink order) are cached in the index and refreshed on didOpen/didChange and
-  watched-file events; `main` stat'ed every backlink on every request, so it also noticed an
-  unreported `touch`.
+- File mtimes (backlink order) are cached in the index, but backlink sorting (references, code
+  lens, hover) stats each distinct source note at request time like `main` (which stat'ed every
+  backlink), so an unreported `touch` is seen; the cached mtime is only the fallback when the
+  stat fails (unsaved new buffer; `main` used the epoch / "newest" there).
 - Order: within a file, backlinks keep main's reversed order; where main used HashMap order
   (several definitions, workspace symbols, files with equal mtimes) v2 is deterministic.
 

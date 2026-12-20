@@ -6,6 +6,7 @@
 use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use tower_lsp::lsp_types::{Position, Range};
 
@@ -634,18 +635,47 @@ pub fn references_to(vault: &Vault, target: &Target) -> Vec<RefLoc> {
 /// `main` stable-sorted by mtime and then reversed the whole list, so within one file its
 /// references come last-first (in its per-file order: wiki, md, tags, footnotes, link refs,
 /// which `ParsedDoc::references` keeps). Files with equal mtimes were in HashMap order on
-/// `main`; v2 breaks that tie by path.
+/// `main`; v2 breaks that tie by path. The mtimes are read from disk now, as on `main`
+/// (see [`disk_mtimes`]).
 pub fn sort_newest_first(vault: &Vault, locs: &mut [RefLoc]) {
+    let mtimes = disk_mtimes(vault, locs.iter().map(|l| l.file));
     locs.sort_by(|a, b| {
-        let ka = vault
-            .entry(a.file)
-            .map(|e| (Reverse(e.mtime), e.path.as_path()));
-        let kb = vault
-            .entry(b.file)
-            .map(|e| (Reverse(e.mtime), e.path.as_path()));
-        ka.cmp(&kb).then(b.idx.cmp(&a.idx))
+        let key = |f: FileId| {
+            let path = vault.entry(f).map(|e| e.path.as_path());
+            (Reverse(mtimes.get(&f).copied()), path)
+        };
+        key(a.file).cmp(&key(b.file)).then(b.idx.cmp(&a.idx))
     });
 }
+
+/// Modification times of `files` (each stat'ed once), read from disk at request time like
+/// `main`, which stat'ed backlink files on every request: a note re-stamped without a file
+/// event still sorts by its new mtime. Falls back to the mtime cached in the index when the
+/// file can't be stat'ed (an unsaved new buffer; `main` used the epoch / "newest" there).
+pub fn disk_mtimes(
+    vault: &Vault,
+    files: impl IntoIterator<Item = FileId>,
+) -> crate::index::HashMap<FileId, SystemTime> {
+    let mut ids: Vec<FileId> = files.into_iter().collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let stat = |f: &FileId| {
+        let entry = vault.entry(*f)?;
+        let mtime = std::fs::metadata(&entry.path)
+            .and_then(|m| m.modified())
+            .unwrap_or(entry.mtime);
+        Some((*f, mtime))
+    };
+    if ids.len() >= PAR_STAT_MIN {
+        use rayon::prelude::*;
+        ids.par_iter().filter_map(stat).collect()
+    } else {
+        ids.iter().filter_map(stat).collect()
+    }
+}
+
+/// [`disk_mtimes`] stats on rayon threads from this many files.
+const PAR_STAT_MIN: usize = 64;
 
 // ---------------------------------------------------------------------------------------------
 // Names, ranges, paths, previews

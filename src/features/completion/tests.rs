@@ -39,6 +39,12 @@ fn settings() -> Settings {
         callout_completions: true,
         max_indexed_lines: 0,
         open_created_notes: false,
+        formatting: true,
+        format_trim_trailing_whitespace: true,
+        format_final_newline: true,
+        format_max_blank_lines: 1,
+        format_heading_blank_lines: true,
+        format_list_marker: "keep".into(),
     }
 }
 

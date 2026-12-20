@@ -388,7 +388,9 @@ fn commit(
     }
 }
 
-pub fn server_capabilities() -> ServerCapabilities {
+/// The advertised capabilities: `main`'s at b979c1a7. `formatting` is the `formatting` setting
+/// (formatting providers are only advertised when it is on, #624).
+pub fn server_capabilities(formatting: bool) -> ServerCapabilities {
     let file_op_reg = FileOperationRegistrationOptions {
         filters: std::iter::once(FileOperationFilter {
             pattern: FileOperationPattern {
@@ -419,11 +421,14 @@ pub fn server_capabilities() -> ServerCapabilities {
         inlay_hint_provider: Some(OneOf::Left(true)),
         definition_provider: Some(OneOf::Left(true)),
         references_provider: Some(OneOf::Left(true)),
+        call_hierarchy_provider: Some(CallHierarchyServerCapability::Simple(true)),
         rename_provider: Some(OneOf::Left(true)),
         hover_provider: Some(HoverProviderCapability::Simple(true)),
         document_symbol_provider: Some(OneOf::Left(true)),
         workspace_symbol_provider: Some(OneOf::Left(true)),
         code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+        document_formatting_provider: formatting.then_some(OneOf::Left(true)),
+        document_range_formatting_provider: formatting.then_some(OneOf::Left(true)),
         workspace: Some(WorkspaceServerCapabilities {
             file_operations: Some(WorkspaceFileOperationsServerCapabilities {
                 did_create: Some(file_op_reg.clone()),
@@ -509,6 +514,11 @@ impl Backend {
 
     fn open_paths(&self) -> Vec<PathBuf> {
         lock(&self.shared.open).keys().cloned().collect()
+    }
+
+    /// Text of the open editor buffer for `path`, if the file is open.
+    fn open_text(&self, path: &Path) -> Option<Arc<str>> {
+        lock(&self.shared.open).get(path).map(|d| d.text.clone())
     }
 
     fn open_set(shared: &Shared) -> HashSet<PathBuf> {
@@ -971,6 +981,8 @@ impl LanguageServer for Backend {
             .unwrap_or(false);
         self.shared.work_done_progress.store(wdp, Ordering::SeqCst);
 
+        let formatting = settings.formatting;
+
         // Non-blocking: an empty vault now; `initialized` builds the real one.
         *self.shared.vault.write().await =
             Vault::new(&root_dir, ParseOptions::from_settings(&settings));
@@ -979,7 +991,7 @@ impl LanguageServer for Backend {
 
         Ok(InitializeResult {
             server_info: None,
-            capabilities: server_capabilities(),
+            capabilities: server_capabilities(formatting),
         })
     }
 
@@ -1295,6 +1307,35 @@ impl LanguageServer for Backend {
             .await
     }
 
+    async fn prepare_call_hierarchy(
+        &self,
+        params: CallHierarchyPrepareParams,
+    ) -> Result<Option<Vec<CallHierarchyItem>>> {
+        let tdp = params.text_document_position_params;
+        let Some(path) = self.path_of(&tdp.text_document.uri).await else {
+            return Ok(None);
+        };
+        let pos = tdp.position;
+        self.query(move |ctx| features::call_hierarchy::prepare(&ctx, &path, pos))
+            .await
+    }
+
+    async fn incoming_calls(
+        &self,
+        params: CallHierarchyIncomingCallsParams,
+    ) -> Result<Option<Vec<CallHierarchyIncomingCall>>> {
+        self.query(move |ctx| features::call_hierarchy::incoming(&ctx, &params.item))
+            .await
+    }
+
+    async fn outgoing_calls(
+        &self,
+        params: CallHierarchyOutgoingCallsParams,
+    ) -> Result<Option<Vec<CallHierarchyOutgoingCall>>> {
+        self.query(move |ctx| features::call_hierarchy::outgoing(&ctx, &params.item))
+            .await
+    }
+
     async fn document_symbol(
         &self,
         params: DocumentSymbolParams,
@@ -1333,6 +1374,49 @@ impl LanguageServer for Backend {
         let range = params.range;
         self.query(move |ctx| features::code_actions::code_actions(&ctx, &path, range))
             .await
+    }
+
+    async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.settings()?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = features::formatting::FormatOptions::from_settings(&settings);
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        // Only open buffers are formatted, from the text the editor last sent (as in `main`).
+        let Some(text) = self.open_text(&path) else {
+            return Ok(None);
+        };
+        Ok(tokio::task::spawn_blocking(move || {
+            features::formatting::format_document(&text, &options)
+        })
+        .await
+        .map_err(|_| Error::internal_error())?)
+    }
+
+    async fn range_formatting(
+        &self,
+        params: DocumentRangeFormattingParams,
+    ) -> Result<Option<Vec<TextEdit>>> {
+        let settings = self.settings()?;
+        if !settings.formatting {
+            return Ok(None);
+        }
+        let options = features::formatting::FormatOptions::from_settings(&settings);
+        let Some(path) = self.path_of(&params.text_document.uri).await else {
+            return Ok(None);
+        };
+        let Some(text) = self.open_text(&path) else {
+            return Ok(None);
+        };
+        let range = params.range;
+        Ok(tokio::task::spawn_blocking(move || {
+            features::formatting::format_range(&text, range, &options)
+        })
+        .await
+        .map_err(|_| Error::internal_error())?)
     }
 
     async fn semantic_tokens_full(
@@ -1453,7 +1537,7 @@ mod tests {
 
     #[test]
     fn capabilities_match_main() {
-        let caps = serde_json::to_value(server_capabilities()).unwrap();
+        let caps = serde_json::to_value(server_capabilities(true)).unwrap();
         assert_eq!(
             caps["completionProvider"]["triggerCharacters"],
             serde_json::json!(["[", " ", "(", "#", ">"])
@@ -1514,5 +1598,124 @@ mod tests {
         );
         assert_eq!(caps["inlayHintProvider"], true);
         assert_eq!(caps["codeLensProvider"], serde_json::json!({}));
+        assert_eq!(caps["callHierarchyProvider"], true);
+        assert_eq!(caps["documentFormattingProvider"], true);
+        assert_eq!(caps["documentRangeFormattingProvider"], true);
+
+        // The whole value equals `main`'s `initialize` result at b979c1a7 (copied verbatim
+        // from its src/main.rs), for both values of the `formatting` setting.
+        for formatting in [true, false] {
+            assert_eq!(
+                serde_json::to_value(server_capabilities(formatting)).unwrap(),
+                serde_json::to_value(main_capabilities(formatting)).unwrap(),
+                "formatting = {formatting}"
+            );
+        }
+        let off = serde_json::to_value(server_capabilities(false)).unwrap();
+        assert!(off.get("documentFormattingProvider").is_none());
+        assert!(off.get("documentRangeFormattingProvider").is_none());
+    }
+
+    /// `main`'s `ServerCapabilities` literal from `initialize` (src/main.rs at b979c1a7).
+    fn main_capabilities(formatting: bool) -> ServerCapabilities {
+        let file_op_reg = FileOperationRegistrationOptions {
+            filters: std::iter::once(FileOperationFilter {
+                pattern: FileOperationPattern {
+                    options: None,
+                    glob: "**/*.md".into(),
+                    matches: None,
+                },
+                ..Default::default()
+            })
+            .collect(),
+        };
+        ServerCapabilities {
+            text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
+            completion_provider: Some(CompletionOptions {
+                resolve_provider: Some(false),
+                trigger_characters: Some(vec![
+                    "[".into(),
+                    " ".into(),
+                    "(".into(),
+                    "#".into(),
+                    ">".into(),
+                ]),
+                work_done_progress_options: Default::default(),
+                all_commit_characters: None,
+                completion_item: None,
+            }),
+            inlay_hint_provider: Some(OneOf::Left(true)),
+            definition_provider: Some(OneOf::Left(true)),
+            references_provider: Some(OneOf::Left(true)),
+            call_hierarchy_provider: Some(CallHierarchyServerCapability::Simple(true)),
+            rename_provider: Some(OneOf::Left(true)),
+            hover_provider: Some(HoverProviderCapability::Simple(true)),
+            document_symbol_provider: Some(OneOf::Left(true)),
+            workspace_symbol_provider: Some(OneOf::Left(true)),
+            code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+            document_formatting_provider: formatting.then_some(OneOf::Left(true)),
+            document_range_formatting_provider: formatting.then_some(OneOf::Left(true)),
+            workspace: Some(WorkspaceServerCapabilities {
+                file_operations: Some(WorkspaceFileOperationsServerCapabilities {
+                    did_create: Some(file_op_reg.clone()),
+                    did_rename: Some(file_op_reg.clone()),
+                    did_delete: Some(file_op_reg.clone()),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }),
+            code_lens_provider: Some(CodeLensOptions {
+                resolve_provider: None,
+            }),
+            execute_command_provider: Some(ExecuteCommandOptions {
+                commands: vec![
+                    "apply_edits".into(),
+                    "jump".into(),
+                    "moxide.findReferences".into(),
+                    "moxide.referenceLocations".into(),
+                    "moxide.openNote".into(),
+                    "tomorrow".into(),
+                    "today".into(),
+                    "yesterday".into(),
+                    "last friday".into(),
+                    "last saturday".into(),
+                    "last sunday".into(),
+                    "last monday".into(),
+                    "last tuesday".into(),
+                    "last wednesday".into(),
+                    "last thursday".into(),
+                    "next friday".into(),
+                    "next saturday".into(),
+                    "next sunday".into(),
+                    "next monday".into(),
+                    "next tuesday".into(),
+                    "next wednesday".into(),
+                    "next thursday".into(),
+                    "friday".into(),
+                    "saturday".into(),
+                    "sunday".into(),
+                    "monday".into(),
+                    "tuesday".into(),
+                    "wednesday".into(),
+                    "thursday".into(),
+                ],
+                ..Default::default()
+            }),
+            semantic_tokens_provider: Some(
+                SemanticTokensServerCapabilities::SemanticTokensOptions(SemanticTokensOptions {
+                    full: Some(SemanticTokensFullOptions::Bool(true)),
+                    range: Some(false),
+                    legend: SemanticTokensLegend {
+                        token_types: vec![SemanticTokenType::DECORATOR, SemanticTokenType::COMMENT],
+                        token_modifiers: vec![
+                            SemanticTokenModifier::DECLARATION,
+                            SemanticTokenModifier::DEPRECATED,
+                        ],
+                    },
+                    ..Default::default()
+                }),
+            ),
+            ..Default::default()
+        }
     }
 }

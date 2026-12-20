@@ -15,9 +15,22 @@ use crate::query::{self, Preview, Target};
 /// Maximum number of backlink lines shown.
 const MAX_BACKLINKS: usize = 20;
 
+/// Daily-note format that dates completion-documentation backlinks: `main` has no settings
+/// at hand there and always uses the default (hover uses the configured `dailynote`).
+const DEFAULT_DAILYNOTE_FORMAT: &str = "%Y-%m-%d";
+
 /// Preview of one target with its backlinks (completion documentation).
 pub fn preview_target(ctx: &Ctx, target: &Target) -> Option<MarkupContent> {
-    let value = target_string(ctx, std::slice::from_ref(target), None)?;
+    preview_target_with_dailynote(ctx, target, DEFAULT_DAILYNOTE_FORMAT)
+}
+
+/// [`preview_target`] with backlinks dated by `dailynote_format` (hover on a heading / block).
+pub fn preview_target_with_dailynote(
+    ctx: &Ctx,
+    target: &Target,
+    dailynote_format: &str,
+) -> Option<MarkupContent> {
+    let value = target_string(ctx, std::slice::from_ref(target), None, dailynote_format)?;
     Some(MarkupContent {
         kind: MarkupKind::Markdown,
         value,
@@ -31,7 +44,12 @@ pub fn preview_reference(ctx: &Ctx, path: &Path, reference: &Reference) -> Optio
     }
     let file = ctx.file(path)?;
     let targets = query::resolve(ctx.vault, file, reference);
-    let value = target_string(ctx, &targets, Some((file, reference)))?;
+    let value = target_string(
+        ctx,
+        &targets,
+        Some((file, reference)),
+        &ctx.settings.dailynote,
+    )?;
     Some(MarkupContent {
         kind: MarkupKind::Markdown,
         value,
@@ -43,6 +61,7 @@ fn target_string(
     ctx: &Ctx,
     targets: &[Target],
     exclude: Option<(FileId, &Reference)>,
+    dailynote_format: &str,
 ) -> Option<String> {
     let target = targets.first()?;
 
@@ -58,17 +77,16 @@ fn target_string(
         None => "No Preview".to_string(),
     };
 
-    // Intentional fix (feat/backlinks-oldest-first): backlinks are grouped by note, notes
-    // oldest first (daily-note date, else cached mtime), lines in file order with list
-    // markers stripped, and the hovered link is not listed as its own backlink. `main`
-    // printed up to 20 raw "- `note`: `line`" rows, newest note first.
+    // `main` (#621): backlinks are grouped by note, notes oldest first (daily-note date, else
+    // the mtime read from disk now), lines in file order with list markers stripped, and the
+    // hovered link is not listed as its own backlink.
     //
     // Only the `MAX_BACKLINKS` newest lines are shown, so rank the references by their sort
     // key first and build lines for the shown ones only (a popular tag has thousands of
     // references). Lines with equal keys (same note and line) have the same text, so which
     // of them make the cut doesn't matter.
     let vault = ctx.vault;
-    let dailynote: Vec<Item> = StrftimeItems::new(&ctx.settings.dailynote).collect();
+    let dailynote: Vec<Item> = StrftimeItems::new(dailynote_format).collect();
     let locs: Vec<RefLoc> = targets
         .iter()
         .flat_map(|t| backlink_locs(ctx, t))
@@ -80,11 +98,32 @@ fn target_string(
             None => true,
         })
         .collect();
+    // One age per note: the daily-note date, else its mtime stat'ed now (only for those notes).
+    let mut ages: crate::index::HashMap<FileId, i64> = Default::default();
+    let mut seen: crate::index::HashSet<FileId> = Default::default();
+    let mut undated: Vec<FileId> = Vec::new();
+    for &loc in &locs {
+        if !seen.insert(loc.file) {
+            continue;
+        }
+        match vault
+            .entry(loc.file)
+            .and_then(|e| daily_note_age(&e.path, &dailynote))
+        {
+            Some(age) => {
+                ages.insert(loc.file, age);
+            }
+            None => undated.push(loc.file),
+        }
+    }
+    for (f, mtime) in query::disk_mtimes(vault, undated) {
+        ages.insert(f, mtime_age(mtime));
+    }
     let key = |&loc: &RefLoc| {
         let entry = vault.entry(loc.file)?;
         let line_number = entry.doc.references.get(loc.idx as usize)?.range.start.line;
         entry.doc.line_with_eol(line_number as usize)?;
-        let age = note_age_key_with(&entry.path, entry.mtime, &dailynote);
+        let age = *ages.get(&loc.file)?;
         Some((age, entry.rel.as_str(), line_number, loc))
     };
     let mut keys: Vec<(i64, &str, u32, RefLoc)> = if locs.len() > 2048 {
@@ -99,7 +138,7 @@ fn target_string(
     }
     let lines = keys
         .into_iter()
-        .filter_map(|(_, _, _, loc)| backlink_line(ctx, loc))
+        .filter_map(|(age, _, _, loc)| backlink_line(ctx, loc, age))
         .collect_vec();
 
     let backlinks_preview = if lines.is_empty() {
@@ -151,43 +190,42 @@ struct BacklinkLine {
     text: String,
 }
 
-fn backlink_line(ctx: &Ctx, loc: RefLoc) -> Option<BacklinkLine> {
+fn backlink_line(ctx: &Ctx, loc: RefLoc, age: i64) -> Option<BacklinkLine> {
     let entry = ctx.vault.entry(loc.file)?;
     let reference = entry.doc.references.get(loc.idx as usize)?;
     let line_number = reference.range.start.line;
     let text = entry.doc.line_with_eol(line_number as usize)?.to_string();
     Some(BacklinkLine {
         title: entry.rel.clone(),
-        age: note_age_key(&entry.path, entry.mtime, &ctx.settings.dailynote),
+        age,
         line_number,
         text,
     })
 }
 
 /// Sort key on the oldest-to-newest timeline: the daily-note date in the file name when it
-/// parses with the configured format, else the mtime cached in the index (no stat).
+/// parses with `dailynote_format`, else `mtime` (callers pass the mtime read from disk).
+#[cfg(test)]
 fn note_age_key(path: &Path, mtime: std::time::SystemTime, dailynote_format: &str) -> i64 {
     let items: Vec<Item> = StrftimeItems::new(dailynote_format).collect();
-    note_age_key_with(path, mtime, &items)
+    daily_note_age(path, &items).unwrap_or_else(|| mtime_age(mtime))
 }
 
-/// `note_age_key` with the daily-note format already parsed (`NaiveDate::parse_from_str`
-/// re-parses the format string on every call).
-fn note_age_key_with(path: &Path, mtime: std::time::SystemTime, dailynote: &[Item]) -> i64 {
-    let date = path
-        .file_stem()
-        .and_then(|stem| stem.to_str())
-        .and_then(|stem| {
-            let mut parsed = Parsed::new();
-            chrono::format::parse(&mut parsed, stem, dailynote.iter()).ok()?;
-            parsed.to_naive_date().ok()
-        });
-    if let Some(date) = date {
-        return date
-            .and_hms_opt(0, 0, 0)
+/// The daily-note date of a note as a timestamp, if its file name parses with the format
+/// (already parsed: `NaiveDate::parse_from_str` re-parses the format string on every call).
+fn daily_note_age(path: &Path, dailynote: &[Item]) -> Option<i64> {
+    let stem = path.file_stem()?.to_str()?;
+    let mut parsed = Parsed::new();
+    chrono::format::parse(&mut parsed, stem, dailynote.iter()).ok()?;
+    let date = parsed.to_naive_date().ok()?;
+    Some(
+        date.and_hms_opt(0, 0, 0)
             .map(|dt| dt.and_utc().timestamp())
-            .unwrap_or(i64::MAX);
-    }
+            .unwrap_or(i64::MAX),
+    )
+}
+
+fn mtime_age(mtime: std::time::SystemTime) -> i64 {
     mtime
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
@@ -322,12 +360,78 @@ mod tests {
     }
 
     #[test]
-    fn non_dated_notes_use_cached_mtime() {
+    fn non_dated_notes_use_their_mtime() {
         let t = UNIX_EPOCH + std::time::Duration::from_secs(42);
         assert_eq!(
             note_age_key(Path::new("/vault/Project.md"), t, "%Y-%m-%d"),
             42
         );
+    }
+
+    /// As on `main` (#621), mtimes are read from disk per request: re-stamping notes without
+    /// telling the index flips the hover order (oldest first) and the backlink order
+    /// (newest first). Daily notes sort by the date in their name.
+    #[test]
+    fn backlink_order_reads_mtimes_from_disk() {
+        use std::time::{Duration, SystemTime};
+        let dir = std::env::temp_dir().join(format!("moxide-ui-mtime-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let settings = test_util::settings();
+        let mut vault =
+            crate::index::Vault::new(&dir, crate::model::ParseOptions::from_settings(&settings));
+        let files = [
+            ("t.md", "# T\n\nbody\n"),
+            ("a.md", "a [[t]]\n"),
+            ("b.md", "b [[t]]\n"),
+            ("2001-01-01.md", "d [[t]]\n"),
+        ];
+        let stamp = |rel: &str, secs: u64| {
+            let f = std::fs::File::options()
+                .write(true)
+                .open(dir.join(rel))
+                .unwrap();
+            f.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(secs))
+                .unwrap();
+        };
+        for (rel, text) in files {
+            std::fs::write(dir.join(rel), text).unwrap();
+            let stem = rel.trim_end_matches(".md");
+            let doc = crate::parse::parse(text, stem, &vault.parse_options());
+            // Indexed mtimes that disagree with the disk.
+            vault.insert_parsed(&dir.join(rel), doc, SystemTime::UNIX_EPOCH);
+        }
+        stamp("a.md", 1_100_000_000);
+        stamp("b.md", 1_200_000_000);
+        let ctx = Ctx {
+            vault: &vault,
+            settings: &settings,
+            open_files: &[],
+        };
+        let target = Target::File(vault.file_id(&dir.join("t.md")).unwrap());
+        let order = || {
+            let md = preview_target(&ctx, &target).unwrap().value;
+            let titles: Vec<String> = md
+                .lines()
+                .filter_map(|l| l.strip_prefix("### "))
+                .map(String::from)
+                .collect();
+            let lens: Vec<String> = query::references_to(&vault, &target)
+                .iter()
+                .map(|l| vault.entry(l.file).unwrap().rel.clone())
+                .collect();
+            (titles, lens)
+        };
+        // 2001-01-01 (978307200) < a (1.1e9) < b (1.2e9); the daily note's own mtime is now.
+        let (titles, lens) = order();
+        assert_eq!(titles, ["2001-01-01", "a", "b"]);
+        assert_eq!(lens, ["2001-01-01", "b", "a"]);
+        stamp("a.md", 1_200_000_000);
+        stamp("b.md", 1_100_000_000);
+        let (titles, lens) = order();
+        assert_eq!(titles, ["2001-01-01", "b", "a"]);
+        assert_eq!(lens, ["2001-01-01", "a", "b"]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

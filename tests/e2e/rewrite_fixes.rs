@@ -11,6 +11,9 @@ use crate::harness::*;
 use serde_json::{json, Value};
 use std::time::Duration;
 
+/// Separator between a hover preview and its backlinks (`main`'s harness dropped its copy).
+const BACKLINKS_SEP: &str = "\n\n`...`\n\n---\n\n# Backlinks\n\n";
+
 /// Start a server on an empty vault holding exactly `notes` (and `.moxide.toml` = `config`).
 fn start_vault(name: &str, notes: &[(&str, &str)], config: Option<&str>) -> Server {
     let vault = TempVault::from_fixture("flat", name);

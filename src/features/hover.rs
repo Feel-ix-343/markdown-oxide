@@ -18,7 +18,7 @@ pub fn hover(ctx: &Ctx, path: &Path, pos: Position) -> Option<Hover> {
         Some((_, reference)) => super::ui::preview_reference(ctx, path, reference)?,
         None => match query::target_at(ctx.vault, file, pos) {
             target @ (Target::Heading(..) | Target::Block(..)) => {
-                super::ui::preview_target(ctx, &target)?
+                super::ui::preview_target_with_dailynote(ctx, &target, &ctx.settings.dailynote)?
             }
             _ => return None,
         },
