@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::Value;
 use tower_lsp::jsonrpc::{Error, ErrorCode, Result};
-use tower_lsp::lsp_types::{Location, MessageType, ShowDocumentParams, Url, WorkspaceEdit};
+use tower_lsp::lsp_types::{MessageType, ShowDocumentParams, Url, WorkspaceEdit};
 use tower_lsp::Client;
 
 use crate::config::Settings;
@@ -13,7 +13,7 @@ use crate::daily;
 use crate::features::code_actions::OPEN_NOTE_COMMAND;
 use crate::features::code_lens::FindReferencesData;
 
-/// The lens argument of a `moxide.findReferences` / `moxide.referenceLocations` call.
+/// The lens argument of a `moxide.findReferences` call.
 pub fn lens_data(arguments: &[Value]) -> Option<FindReferencesData> {
     arguments
         .iter()
@@ -21,13 +21,11 @@ pub fn lens_data(arguments: &[Value]) -> Option<FindReferencesData> {
 }
 
 /// Commands advertised in `ExecuteCommandOptions` (same list and order as `main`; `next
-/// <weekday>` advertised since #420, `moxide.referenceLocations` since #625, `moxide.openNote`
-/// since #618).
+/// <weekday>` advertised since #420, `moxide.openNote` since #618).
 pub const ADVERTISED_COMMANDS: &[&str] = &[
     "apply_edits",
     "jump",
     "moxide.findReferences",
-    "moxide.referenceLocations",
     OPEN_NOTE_COMMAND,
     "tomorrow",
     "today",
@@ -90,9 +88,6 @@ pub enum Command<'a> {
     ApplyEdits,
     Jump,
     FindReferences,
-    /// Resolves the locations of a code lens that omitted them (main #625; used by the VSCode
-    /// extension before peeking). Returns the locations as JSON.
-    ReferenceLocations,
     /// Applies a note-creating code action's edit, then opens the note (main #618, #491).
     OpenNote,
     Date(&'a str),
@@ -104,7 +99,6 @@ pub fn classify(command: &str) -> Command<'_> {
         "apply_edits" => Command::ApplyEdits,
         "jump" => Command::Jump,
         "moxide.findReferences" => Command::FindReferences,
-        "moxide.referenceLocations" => Command::ReferenceLocations,
         OPEN_NOTE_COMMAND => Command::OpenNote,
         c if DATE_COMMANDS.contains(&c) => Command::Date(c),
         c => Command::Unknown(c),
@@ -117,7 +111,6 @@ pub async fn execute(
     settings: &Settings,
     command: &str,
     arguments: Vec<Value>,
-    lens_locations: Option<Vec<Location>>,
 ) -> Result<Option<Value>> {
     match classify(command) {
         Command::ApplyEdits => {
@@ -136,9 +129,9 @@ pub async fn execute(
         }
         Command::FindReferences => {
             // CodeLens command: VSCode handles it client-side (editor.action.peekLocations).
-            // Other editors (e.g. kakoune-lsp) send it back; show the first location. Large
-            // lenses omit their locations; the server resolved them (`lens_locations`).
-            if let Some(first) = lens_locations.as_ref().and_then(|l| l.first()) {
+            // Other editors (e.g. kakoune-lsp) send it back; show the first embedded location.
+            let data = lens_data(&arguments);
+            if let Some(first) = data.as_ref().and_then(|d| d.locations.first()) {
                 let _ = client
                     .show_document(ShowDocumentParams {
                         uri: first.uri.clone(),
@@ -149,9 +142,6 @@ pub async fn execute(
                     .await;
             }
             Ok(None)
-        }
-        Command::ReferenceLocations => {
-            Ok(serde_json::to_value(lens_locations.unwrap_or_default()).ok())
         }
         Command::OpenNote => open_note(client, settings, arguments).await,
         Command::Date(day) => jump(client, root_dir, settings, Some(day)).await,
@@ -280,7 +270,7 @@ mod tests {
         assert_eq!(classify("moxide.findReferences"), Command::FindReferences);
         assert_eq!(
             classify("moxide.referenceLocations"),
-            Command::ReferenceLocations
+            Command::Unknown("moxide.referenceLocations")
         );
         assert_eq!(classify("moxide.openNote"), Command::OpenNote);
         assert_eq!(classify("today"), Command::Date("today"));
@@ -292,13 +282,13 @@ mod tests {
 
     #[test]
     fn advertised_list_is_mains() {
-        assert_eq!(ADVERTISED_COMMANDS.len(), 29);
+        assert_eq!(ADVERTISED_COMMANDS.len(), 28);
         assert_eq!(ADVERTISED_COMMANDS[2], "moxide.findReferences");
-        assert_eq!(ADVERTISED_COMMANDS[3], "moxide.referenceLocations");
-        assert_eq!(ADVERTISED_COMMANDS[4], "moxide.openNote");
-        assert_eq!(classify(ADVERTISED_COMMANDS[4]), Command::OpenNote);
+        assert_eq!(ADVERTISED_COMMANDS[3], "moxide.openNote");
+        assert_eq!(classify(ADVERTISED_COMMANDS[3]), Command::OpenNote);
+        assert!(!ADVERTISED_COMMANDS.contains(&"moxide.referenceLocations"));
         // every advertised date command is dispatched
-        for c in &ADVERTISED_COMMANDS[5..] {
+        for c in &ADVERTISED_COMMANDS[4..] {
             assert_eq!(classify(c), Command::Date(c));
         }
     }

@@ -1273,26 +1273,12 @@ impl LanguageServer for Backend {
     async fn execute_command(&self, params: ExecuteCommandParams) -> Result<Option<Value>> {
         let settings = self.settings()?;
         let root_dir = self.root()?;
-        // Code-lens commands: the lens's locations, resolved now if the lens omitted them.
-        let lens_locations = match commands::classify(&params.command) {
-            commands::Command::FindReferences | commands::Command::ReferenceLocations => {
-                match commands::lens_data(&params.arguments) {
-                    Some(data) => self
-                        .query(move |ctx| features::code_lens::lens_locations(&ctx, &data))
-                        .await?
-                        .or(Some(vec![])),
-                    None => None,
-                }
-            }
-            _ => None,
-        };
         commands::execute(
             &self.client,
             &root_dir,
             &settings,
             &params.command,
             params.arguments,
-            lens_locations,
         )
         .await
     }
@@ -1543,14 +1529,13 @@ mod tests {
             serde_json::json!(["[", " ", "(", "#", ">"])
         );
         assert_eq!(caps["textDocumentSync"], serde_json::json!(1));
-        // main's exact list (#618 added `moxide.openNote` after `moxide.referenceLocations`).
+        // main's exact list (after #622: no `moxide.referenceLocations`).
         assert_eq!(
             caps["executeCommandProvider"]["commands"],
             serde_json::json!([
                 "apply_edits",
                 "jump",
                 "moxide.findReferences",
-                "moxide.referenceLocations",
                 "moxide.openNote",
                 "tomorrow",
                 "today",
@@ -1583,7 +1568,7 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .len(),
-            29
+            28
         );
         assert_eq!(
             caps["semanticTokensProvider"]["legend"],
@@ -1602,7 +1587,7 @@ mod tests {
         assert_eq!(caps["documentFormattingProvider"], true);
         assert_eq!(caps["documentRangeFormattingProvider"], true);
 
-        // The whole value equals `main`'s `initialize` result at b979c1a7 (copied verbatim
+        // The whole value equals `main`'s `initialize` result at 9da75bb9 (copied verbatim
         // from its src/main.rs), for both values of the `formatting` setting.
         for formatting in [true, false] {
             assert_eq!(
@@ -1616,7 +1601,7 @@ mod tests {
         assert!(off.get("documentRangeFormattingProvider").is_none());
     }
 
-    /// `main`'s `ServerCapabilities` literal from `initialize` (src/main.rs at b979c1a7).
+    /// `main`'s `ServerCapabilities` literal from `initialize` (src/main.rs at 9da75bb9).
     fn main_capabilities(formatting: bool) -> ServerCapabilities {
         let file_op_reg = FileOperationRegistrationOptions {
             filters: std::iter::once(FileOperationFilter {
@@ -1672,7 +1657,6 @@ mod tests {
                     "apply_edits".into(),
                     "jump".into(),
                     "moxide.findReferences".into(),
-                    "moxide.referenceLocations".into(),
                     "moxide.openNote".into(),
                     "tomorrow".into(),
                     "today".into(),
