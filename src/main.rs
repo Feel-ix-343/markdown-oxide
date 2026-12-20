@@ -1069,12 +1069,15 @@ impl LanguageServer for Backend {
                     let index_index = preview.rfind("^")?;
                     let preview = preview.get(0..index_index)?.trim();
                     // only first x chars
-                    let preview = (match settings.block_transclusion_length {
-                        EmbeddedBlockTransclusionLength::Partial(x) => preview.get(0..=x),
-                        EmbeddedBlockTransclusionLength::Full => None,
-                    })
-                    .map(|it| format!("{it}..."))
-                    .unwrap_or(preview.to_string());
+                    // `partial = N` keeps the first N characters (not bytes).
+                    let preview = match settings.block_transclusion_length {
+                        EmbeddedBlockTransclusionLength::Partial(x)
+                            if preview.chars().count() > x =>
+                        {
+                            format!("{}...", preview.chars().take(x).collect::<String>())
+                        }
+                        _ => preview.to_string(),
+                    };
 
                     Some((
                         preview.to_string(),
