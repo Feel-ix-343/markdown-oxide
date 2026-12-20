@@ -76,15 +76,15 @@ fn day(offset: i64) -> NaiveDate {
 }
 
 /// The relative name the claim promises for `offset` days from today.
-/// `next`/`last` reach 2..=8 days so every weekday has one of each (#420).
+/// `next`/`last` name the days 2..=7 away; +-1 are tomorrow/yesterday (#204).
 fn rel_name(offset: i64) -> Option<String> {
     let d = day(offset);
     match offset {
         0 => Some("today".into()),
         1 => Some("tomorrow".into()),
         -1 => Some("yesterday".into()),
-        2..=8 => Some(format!("next {}", d.format("%A"))),
-        -8..=-2 => Some(format!("last {}", d.format("%A"))),
+        2..=7 => Some(format!("next {}", d.format("%A"))),
+        -7..=-2 => Some(format!("last {}", d.format("%A"))),
         _ => None,
     }
 }
@@ -163,7 +163,7 @@ fn check_relative_items(step: &Step, query: &str, f: &str, wiki: bool, edit_rang
             date.to_string()
         };
         let new_text = if wiki {
-            format!("{date}]]${{2:}}")
+            format!("{date}]]$0")
         } else {
             format!("[${{1:{name}}}]({link})")
         };
@@ -277,7 +277,7 @@ fn e1_wikilink_today_tomorrow_yesterday() {
         assert_eq!(item["filterText"], json!(format!("{word}: {date}")));
         assert_eq!(
             item["textEdit"],
-            json!({"range": range(2, 2, 2, 2 + word.len() as u32), "newText": format!("{date}]]${{2:}}")})
+            json!({"range": range(2, 2, 2, 2 + word.len() as u32), "newText": format!("{date}]]$0")})
         );
         let applied = accept(&mut s, &last, &item);
         assert_eq!(applied, format!("Study plan for the week.\n\n[[{date}]]\n"));
@@ -306,10 +306,7 @@ fn e2_next_weekday_each_of_six() {
             "{:?}",
             labels(&last.items)
         );
-        assert_eq!(
-            item["textEdit"]["newText"],
-            json!(format!("{date}]]${{2:}}"))
-        );
+        assert_eq!(item["textEdit"]["newText"], json!(format!("{date}]]$0")));
         let applied = accept(&mut s, &last, &item);
         assert_eq!(applied, format!("Study plan for the week.\n\n[[{date}]]\n"));
     }
@@ -341,29 +338,29 @@ fn e2_last_weekday_each_of_six() {
     }
 }
 
-/// The whole window: `[[next ` lists exactly the seven `next` days (+2..+8),
-/// `[[last ` exactly the seven `last` days; typing the date of +8/-8 finds the
-/// relative item; the dates +9/-9 get no relative item (outside the window).
-/// (+8/-8 are tomorrow's/yesterday's weekday, #420.)
+/// The whole window: `[[next ` lists exactly the six `next` days (+2..+7),
+/// `[[last ` exactly the six `last` days; typing the date of +7/-7 finds the
+/// relative item; the dates +8/-8 and +9/-9 get no relative item (outside the
+/// window: `next <W>` is the closest W, so tomorrow's weekday is tomorrow, #204).
 #[test]
 fn e2_relative_window_and_edges() {
     let mut s = start("study", "e2_window", None, &[]);
     let last = type_wiki(&mut s, "next ", ISO);
-    let mut want: Vec<String> = (2..=8).map(|o| rel_label(o, ISO)).collect();
+    let mut want: Vec<String> = (2..=7).map(|o| rel_label(o, ISO)).collect();
     want.sort();
     assert_eq!(sorted_labels(&relative_items(&last.items)), want);
 
     let last = type_wiki(&mut s, "last ", ISO);
-    let mut want: Vec<String> = (-8..=-2).map(|o| rel_label(o, ISO)).collect();
+    let mut want: Vec<String> = (-7..=-2).map(|o| rel_label(o, ISO)).collect();
     want.sort();
     assert_eq!(sorted_labels(&relative_items(&last.items)), want);
 
-    for offset in [7, -7, 8, -8] {
+    for offset in [7, -7] {
         let last = type_wiki(&mut s, &fmt(offset, ISO), ISO);
         let item = pick(&last, &rel_label(offset, ISO));
         assert_eq!(item["preselect"], json!(false));
     }
-    for offset in [9, -9] {
+    for offset in [8, -8, 9, -9] {
         let date = fmt(offset, ISO);
         let last = type_wiki(&mut s, &date, ISO);
         assert_eq!(relative_items(&last.items), Vec::<Value>::new());
@@ -378,22 +375,21 @@ fn e2_relative_window_and_edges() {
     }
 }
 
-/// "next monday" on a Sunday: the weekday of tomorrow has no `next` item
-/// (tomorrow takes it and the window stops at +7), and the weekday of
-/// yesterday has no `last` item. Expected: `next <W>: <today+8>` and
-/// `last <W>: <today-8>`.
+/// "next monday" on a Sunday is tomorrow (#204): `next <W>` is the closest W
+/// after today, so for tomorrow's weekday completion offers no `next` item a
+/// week out (today+8), and none `last` for yesterday's weekday (today-8);
+/// those days are `tomorrow` / `yesterday`.
 #[test]
-fn e2_next_weekday_of_tomorrow_offered() {
+fn e2_next_weekday_of_tomorrow_is_tomorrow() {
     let mut s = start("study", "e2_next_tomorrow_wd", None, &[]);
-    for (offset, word, label_off) in [(1, "next", 8), (-1, "last", -8)] {
+    for (offset, word, week_off) in [(1, "next", 8), (-1, "last", -8)] {
         let wd = day(offset).format("%A").to_string();
         let query = format!("{word} {}", wd.to_lowercase());
         let last = type_wiki(&mut s, &query, ISO);
-        let rel = relative_items(&last.items);
-        assert_eq!(
-            labels(&rel),
-            vec![format!("{word} {wd}: {}", fmt(label_off, ISO))],
-            "after {query:?}"
+        let rel = labels(&relative_items(&last.items));
+        assert!(
+            !rel.contains(&format!("{word} {wd}: {}", fmt(week_off, ISO))),
+            "after {query:?}: {rel:?}"
         );
     }
 }
@@ -476,10 +472,7 @@ fn e4_custom_format_with_spaces_wiki_and_md() {
         let date = fmt(offset, F);
         let last = type_wiki(&mut s, word, F);
         let item = pick(&last, &format!("{word}: {date}"));
-        assert_eq!(
-            item["textEdit"]["newText"],
-            json!(format!("{date}]]${{2:}}"))
-        );
+        assert_eq!(item["textEdit"]["newText"], json!(format!("{date}]]$0")));
         assert!(
             last.items
                 .iter()
@@ -593,7 +586,7 @@ fn e5_existing_and_missing_daily_notes() {
 
     let last = type_wiki(&mut s, "tomorrow", ISO);
     let item = pick(&last, &format!("tomorrow: {t}"));
-    assert_eq!(item["textEdit"]["newText"], json!(format!("{t}]]${{2:}}")));
+    assert_eq!(item["textEdit"]["newText"], json!(format!("{t}]]$0")));
 
     let last = type_wiki(&mut s, &y, ISO);
     assert_eq!(

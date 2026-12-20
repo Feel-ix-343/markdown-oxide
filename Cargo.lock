@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "markdown-oxide"
-version = "0.25.12"
+version = "0.26.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1654,7 +1654,7 @@ checksum = "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e"
 [[package]]
 name = "tower-lsp"
 version = "0.20.0"
-source = "git+https://github.com/Feel-ix-343/tower-lsp#a27868bf5c6b5bb6a106cfbb41c0624ce7bb6f42"
+source = "git+https://github.com/Feel-ix-343/tower-lsp?rev=4520c2c1147bcc2fb24f5f92454843c20154d15b#4520c2c1147bcc2fb24f5f92454843c20154d15b"
 dependencies = [
  "async-trait",
  "auto_impl",
@@ -1676,7 +1676,7 @@ dependencies = [
 [[package]]
 name = "tower-lsp-macros"
 version = "0.9.0"
-source = "git+https://github.com/Feel-ix-343/tower-lsp#a27868bf5c6b5bb6a106cfbb41c0624ce7bb6f42"
+source = "git+https://github.com/Feel-ix-343/tower-lsp?rev=4520c2c1147bcc2fb24f5f92454843c20154d15b#4520c2c1147bcc2fb24f5f92454843c20154d15b"
 dependencies = [
  "proc-macro2",
  "quote",

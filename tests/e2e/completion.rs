@@ -183,9 +183,9 @@ fn check_wiki_step(step: &Step, start: u32, end: u32) -> Vec<Value> {
             "range of {label:?} after {ctx:?}"
         );
         let nt = it["textEdit"]["newText"].as_str().unwrap();
-        assert!(nt.ends_with("]]${2:}"), "{nt}");
+        assert!(nt.ends_with("]]$0"), "{nt}");
         let kind = it["kind"].as_u64().unwrap();
-        let body = nt.strip_suffix("]]${2:}").unwrap();
+        let body = nt.strip_suffix("]]$0").unwrap();
         let refname = if kind == 13 {
             body.split_once('|').unwrap().0
         } else {
@@ -194,7 +194,7 @@ fn check_wiki_step(step: &Step, start: u32, end: u32) -> Vec<Value> {
         match kind {
             17 | 18 | 14 => assert_eq!(refname, label, "{it}"),
             13 => {
-                assert_eq!(nt, format!("{refname}|${{1:{label}}}]]${{2:}}"));
+                assert_eq!(nt, format!("{refname}|${{1:{label}}}]]$0"));
                 assert_eq!(
                     it["labelDetails"]["description"],
                     json!(format!("Alias: {refname}"))
@@ -367,7 +367,7 @@ fn wikilink_typing_narrows_to_heading() {
     assert_eq!(item["preselect"], json!(false));
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Functor#Covariant vs. contravariant]]${2:}")
+        json!("Functor#Covariant vs. contravariant]]$0")
     );
     // Heading slugs are off by default: no `Covariant-vs.-contravariant`.
     assert!(!item["textEdit"]["newText"].as_str().unwrap().contains('-'));
@@ -541,7 +541,7 @@ fn wikilink_alias() {
         );
         assert_eq!(
             it["textEdit"]["newText"],
-            json!(format!("Natural transformation|${{1:{alias}}}]]${{2:}}"))
+            json!(format!("Natural transformation|${{1:{alias}}}]]$0"))
         );
     }
     let applied = apply_completion(&last.text, find_item(&items, "natural map"), last.cursor);
@@ -617,10 +617,7 @@ fn wikilink_daily_relative_names() {
         assert_eq!(item["label"], json!(format!("{word}: {date}")));
         assert_eq!(item["kind"], json!(23));
         assert_eq!(item["preselect"], json!(true));
-        assert_eq!(
-            item["textEdit"]["newText"],
-            json!(format!("{date}]]${{2:}}"))
-        );
+        assert_eq!(item["textEdit"]["newText"], json!(format!("{date}]]$0")));
         let applied = apply_completion(&last.text, item, last.cursor);
         assert_eq!(applied, format!("Study plan for the week.\n\n[[{date}]]\n"));
     }
@@ -853,7 +850,7 @@ fn unindexed_block_reference_end_to_end() {
             assert_eq!(it["insertTextFormat"], json!(2));
             assert_eq!(it["filterText"], json!(typed));
             let nt = it["textEdit"]["newText"].as_str().unwrap();
-            let suffix = format!("|${{1:{}}}]]${{2:}}", typed.trim());
+            let suffix = format!("|${{1:{}}}]]$0", typed.trim());
             assert!(nt.ends_with(&suffix), "{nt} vs {suffix}");
             let refname = nt.strip_suffix(&suffix).unwrap();
             let (_, id) = refname.split_once("#^").expect("block refname");
@@ -901,7 +898,7 @@ fn unindexed_block_reference_end_to_end() {
         .to_string();
     assert_eq!(
         item["textEdit"]["newText"],
-        json!(format!("Functor#^{id}|${{1:prototypical repr}}]]${{2:}}"))
+        json!(format!("Functor#^{id}|${{1:prototypical repr}}]]$0"))
     );
 
     let applied = apply_completion(&last.text, item, last.cursor);
@@ -964,7 +961,7 @@ fn indexed_block_reference() {
     assert!(item.get("command").is_none_or(|c| c.is_null()));
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Natural transformation#^ntsquare|${1:naturality square commutes}]]${2:}")
+        json!("Natural transformation#^ntsquare|${1:naturality square commutes}]]$0")
     );
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(applied, "Study plan for the week.\n\n[[Natural transformation#^ntsquare|naturality square commutes]]\n");

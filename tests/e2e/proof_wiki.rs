@@ -123,7 +123,7 @@ fn fuzzy(pattern: &str, hay: &str) -> bool {
 
 /// Per-keystroke checks for wikilink items (after at least `[[`): one shared
 /// textEdit range from just after `[[` to the cursor, snippet format,
-/// `<refname>]]${2:}` newText, labels fuzzy-matching the typed text, and
+/// `<refname>]]$0` newText, labels fuzzy-matching the typed text, and
 /// narrowing relative to the previous step.
 fn check_wiki_steps(steps: &[Step], bracket_col: u32) {
     let mut prev: Option<&Step> = None;
@@ -144,7 +144,7 @@ fn check_wiki_steps(steps: &[Step], bracket_col: u32) {
                 step.typed
             );
             let nt = it["textEdit"]["newText"].as_str().unwrap();
-            assert!(nt.ends_with("]]${2:}"), "{nt}");
+            assert!(nt.ends_with("]]$0"), "{nt}");
             assert_eq!(it["filterText"], json!(label));
             if !step.typed.is_empty() {
                 assert!(
@@ -245,10 +245,7 @@ fn a1_file_completion_accept_exact_buffer() {
     assert_eq!(item["preselect"], json!(false));
     assert!(item.get("labelDetails").is_none(), "{item}");
     assert_eq!(item["textEdit"]["range"], range(2, 2, 2, 6));
-    assert_eq!(
-        item["textEdit"]["newText"],
-        json!("Quokka field guide]]${2:}")
-    );
+    assert_eq!(item["textEdit"]["newText"], json!("Quokka field guide]]$0"));
 
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(applied, "Field notes.\n\n[[Quokka field guide]]\n");
@@ -310,7 +307,7 @@ fn a2_heading_completion_accept_exact_buffer() {
     assert_eq!(item["textEdit"]["range"], range(2, 2, 2, 22));
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Quokka field guide#Diet]]${2:}")
+        json!("Quokka field guide#Diet]]$0")
     );
 
     let applied = apply_completion(&last.text, item, last.cursor);
@@ -361,7 +358,7 @@ fn a3_alias_completion_inserts_file_pipe_alias() {
     assert_eq!(item["textEdit"]["range"], range(2, 2, 2, 9));
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Quokka field guide|${1:scrub wallaby}]]${2:}")
+        json!("Quokka field guide|${1:scrub wallaby}]]$0")
     );
 
     let applied = apply_completion(&last.text, item, last.cursor);
@@ -400,7 +397,7 @@ fn a4_unresolved_file_completion() {
     assert_eq!(item["labelDetails"], json!({"description": "Unresolved"}));
     assert_eq!(item["preselect"], json!(false));
     assert_eq!(item["textEdit"]["range"], range(2, 2, 2, 10));
-    assert_eq!(item["textEdit"]["newText"], json!("Quokka census]]${2:}"));
+    assert_eq!(item["textEdit"]["newText"], json!("Quokka census]]$0"));
 
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(applied, "Field notes.\n\n[[Quokka census]]\n");
@@ -443,7 +440,7 @@ fn a5_unresolved_heading_completion() {
     assert_eq!(item["textEdit"]["range"], range(2, 2, 2, 22));
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Quokka field guide#Predators]]${2:}")
+        json!("Quokka field guide#Predators]]$0")
     );
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(
@@ -464,7 +461,7 @@ fn a5_unresolved_heading_completion() {
     assert_eq!(item["textEdit"]["range"], range(3, 2, 3, 13));
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Functor#Missing section]]${2:}")
+        json!("Functor#Missing section]]$0")
     );
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(
@@ -535,7 +532,7 @@ fn a6_fuzzy_non_prefix_narrowing() {
     );
     assert_eq!(
         item["textEdit"]["newText"],
-        json!("Quokka field guide#Diet]]${2:}")
+        json!("Quokka field guide#Diet]]$0")
     );
     let applied = apply_completion(&last.text, item, last.cursor);
     assert_eq!(applied, "Field notes.\n\n[[Quokka field guide#Diet]]\n");

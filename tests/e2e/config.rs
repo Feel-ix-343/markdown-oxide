@@ -35,7 +35,7 @@ fn new_text<'a>(items: &'a [Value], label: &str) -> &'a str {
 fn default_link_formatting_baseline() {
     let mut s = Server::start("cfg_default");
     let items = complete_line(&mut s, "A.md", "x [[Functo");
-    assert_eq!(new_text(&items, "Functor"), "Functor]]${2:}");
+    assert_eq!(new_text(&items, "Functor"), "Functor]]$0");
     let items = complete_line(&mut s, "B.md", "x [](Adjoint f");
     assert_eq!(
         new_text(&items, "Adjoint functors"),
@@ -54,14 +54,14 @@ fn default_link_formatting_baseline() {
 fn include_md_extension_wikilink() {
     let mut s = with_config("cfg_md_ext_wiki", "include_md_extension_wikilink = true\n");
     let items = complete_line(&mut s, "A.md", "x [[Functo");
-    assert_eq!(new_text(&items, "Functor"), "Functor.md]]${2:}");
+    assert_eq!(new_text(&items, "Functor"), "Functor.md]]$0");
     let items = complete_line(&mut s, "B.md", "x [[Functor#Defin");
     assert_eq!(
         new_text(&items, "Functor#Definition"),
-        "Functor.md#Definition]]${2:}"
+        "Functor.md#Definition]]$0"
     );
     let items = complete_line(&mut s, "C.md", "x [[Functor#^fd");
-    assert_eq!(new_text(&items, "Functor#^fdef"), "Functor.md#^fdef]]${2:}");
+    assert_eq!(new_text(&items, "Functor#^fdef"), "Functor.md#^fdef]]$0");
     // Markdown links are unaffected.
     let items = complete_line(&mut s, "D.md", "x [](Adjoint f");
     assert_eq!(
@@ -110,7 +110,7 @@ fn include_md_extension_md_link_places_extension_before_fragment() {
     );
     // Wikilinks are unaffected.
     let items = complete_line(&mut s, "E.md", "x [[Functo");
-    assert_eq!(new_text(&items, "Functor"), "Functor]]${2:}");
+    assert_eq!(new_text(&items, "Functor"), "Functor]]$0");
     // The inserted forms resolve.
     let text = "[d](Functor.md#^fdef) [p](<Adjoint functors.md#Properties>)\n";
     s.open_with("F.md", text);
@@ -150,7 +150,7 @@ fn heading_slug_true() {
     let items = complete_line(&mut s, "A.md", "x [[Functor#Covariant");
     assert_eq!(
         new_text(&items, "Functor#Covariant-vs.-contravariant"),
-        "Functor#Covariant-vs.-contravariant]]${2:}"
+        "Functor#Covariant-vs.-contravariant]]$0"
     );
     assert!(!labels(&items).contains(&"Functor#Covariant vs. contravariant".to_string()));
     // The slug resolves to the heading.
