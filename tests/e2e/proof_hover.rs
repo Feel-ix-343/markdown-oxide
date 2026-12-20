@@ -194,7 +194,6 @@ fn proof_hover_on_references_file_heading_block_footnote_exact() {
 // ---------------------------------------------------------------------------
 
 #[test]
-#[ignore = "BUG: hover on a heading line returns null (referenceable hover disabled in bdd03882) though Features Index docs say headings/files can be hovered; no issue"]
 fn proof_hover_on_heading_line_previews_heading_with_backlinks() {
     let mut s = hover_vault("ph_on_heading", None);
     s.open(TARGET_REL);
@@ -206,7 +205,6 @@ fn proof_hover_on_heading_line_previews_heading_with_backlinks() {
 }
 
 #[test]
-#[ignore = "BUG: hover on a block line (on its ^id) returns null (referenceable hover disabled in bdd03882) though docs say referenceables can be hovered; no issue"]
 fn proof_hover_on_block_id_previews_block_with_backlinks() {
     let mut s = hover_vault("ph_on_block", None);
     s.open(TARGET_REL);
