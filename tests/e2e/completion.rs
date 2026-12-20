@@ -75,6 +75,11 @@ fn items_of(resp: &Value) -> Vec<Value> {
 /// Response-level invariants: a `CompletionList` with `isIncomplete: true`
 /// and at most 20 items (or no response at all).
 fn check_list(step: &Step) -> Vec<Value> {
+    check_list_max(step, 20)
+}
+
+/// `check_list` with another item cap (callouts are a fixed list of 27).
+fn check_list_max(step: &Step, max: usize) -> Vec<Value> {
     if !step.resp.is_null() {
         assert_eq!(
             step.resp["isIncomplete"],
@@ -85,7 +90,7 @@ fn check_list(step: &Step) -> Vec<Value> {
     }
     let items = items_of(&step.resp);
     assert!(
-        items.len() <= 20,
+        items.len() <= max,
         "{} items after {:?}",
         items.len(),
         step.text
@@ -1130,7 +1135,8 @@ fn footnote_completion() {
 }
 
 fn check_callout_step(step: &Step, depth: usize) -> Vec<Value> {
-    let items = check_list(step);
+    // 20 on main (truncation bug), all 27 once fixed; see assert_callout_labels.
+    let items = check_list_max(step, 27);
     let prefix = "> ".repeat(depth);
     for it in &items {
         let label = it["label"].as_str().unwrap();

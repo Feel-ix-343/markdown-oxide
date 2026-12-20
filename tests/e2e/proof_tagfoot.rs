@@ -762,7 +762,10 @@ fn callout_completions_config_both_values() {
         let mut s = start_with(name, cfg, &[]);
         let steps = type_steps(&mut s, SCRATCH, (2, 0), "> ");
         for step in &steps {
-            assert_eq!(items_of(&step.resp).len(), 20, "{name}");
+            // 20 on main (truncation bug), all 27 once fixed, as in
+            // callout_completion_types_and_aliases_offered_on_main.
+            let n = items_of(&step.resp).len();
+            assert!(n == 20 || n == ALL_CALLOUTS.len(), "{name}: {n}");
         }
         let last = steps.last().unwrap();
         let note = find_item(&items_of(&last.resp), "note").clone();
