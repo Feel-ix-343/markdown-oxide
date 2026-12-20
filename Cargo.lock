@@ -910,7 +910,7 @@ dependencies = [
 
 [[package]]
 name = "markdown-oxide"
-version = "0.25.12"
+version = "0.26.0"
 dependencies = [
  "anyhow",
  "chrono",
