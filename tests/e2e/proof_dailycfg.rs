@@ -199,13 +199,11 @@ fn create_actions(s: &mut Server, rel: &str, pos: (u32, u32)) -> Vec<(String, St
         .collect()
 }
 
-/// `fuzzydate` semantics used by the server: "next W" is W in the next ISO
-/// week, "last W" is W in the previous ISO week, "this W" is W in this week.
+/// "next W" / "last W" as the server names them in completion and runs them
+/// as commands (#420): the W 2..=8 days ahead / back, so tomorrow's weekday is
+/// "next" at +8. ("this W" is still fuzzydate's W of this ISO week.)
 fn next_week_day(t: NaiveDate, wd: Weekday) -> NaiveDate {
-    let mut d = t;
-    while d.iso_week() == t.iso_week() {
-        d = d + Days::new(1);
-    }
+    let mut d = t + Days::new(2);
     while d.weekday() != wd {
         d = d + Days::new(1);
     }
@@ -213,10 +211,7 @@ fn next_week_day(t: NaiveDate, wd: Weekday) -> NaiveDate {
 }
 
 fn last_week_day(t: NaiveDate, wd: Weekday) -> NaiveDate {
-    let mut d = t;
-    while d.iso_week() == t.iso_week() {
-        d = d - Days::new(1);
-    }
+    let mut d = t - Days::new(2);
     while d.weekday() != wd {
         d = d - Days::new(1);
     }
@@ -372,12 +367,12 @@ fn j2_jump_natural_language_phrases() {
         fri = fri + Days::new(1);
     }
     assert_eq!(jump(&mut s, "friday"), day(fri));
-    // next/last <weekday>: the weekday in the next/previous (ISO) week.
+    // next/last <weekday>: the weekday 2..=8 days ahead / back, as completion names it.
     for (name, wd) in WEEKDAYS {
         let next = next_week_day(t, wd);
         let last = last_week_day(t, wd);
-        assert!(next > t && (next - t).num_days() <= 13);
-        assert!(last < t && (t - last).num_days() <= 13);
+        assert!((2..=8).contains(&(next - t).num_days()));
+        assert!((2..=8).contains(&(t - last).num_days()));
         assert_eq!(
             jump(&mut s, &format!("next {name}")),
             day(next),
@@ -404,7 +399,6 @@ fn j2_jump_natural_language_phrases() {
 }
 
 #[test]
-#[ignore = "MISSING: jump \"in 3 days\" is a parse error (fuzzydate 0.4 grammar has `in <num> <unit>` as TODO); no issue"]
 fn j2_jump_in_n_days() {
     let mut s = start_default("j2_in_days");
     let t = today();
@@ -413,7 +407,6 @@ fn j2_jump_in_n_days() {
 }
 
 #[test]
-#[ignore = "BUG: `last/next <weekday>` commands use fuzzydate ISO-week semantics and open a different note than the completion item of the same name (e.g. Sun 2026-12-20: completion `last Friday: 2026-12-18`, command opens 2026-12-11); #420"]
 fn j2_weekday_commands_match_completion_names() {
     let mut s = start_default("j2_weekday_consistency");
     let t = today();
@@ -444,7 +437,6 @@ fn j2_weekday_commands_match_completion_names() {
 }
 
 #[test]
-#[ignore = "BUG: initialize advertises commands `monday`..`sunday`, but executing them fails with `Unknown command: friday` (only `next/last <weekday>` are routed); no issue"]
 fn j2_advertised_bare_weekday_commands_execute() {
     let advertised = advertised_commands("j2_adv_bare");
     let mut s = start_default("j2_bare_weekday");
@@ -460,7 +452,6 @@ fn j2_advertised_bare_weekday_commands_execute() {
 }
 
 #[test]
-#[ignore = "BUG: `next monday`..`next sunday` execute but are missing from executeCommandProvider.commands (docs: each predefined relative name has its own workspace command); no issue"]
 fn j2_next_weekday_commands_are_advertised() {
     let advertised = advertised_commands("j2_adv_next");
     for (name, _) in WEEKDAYS {

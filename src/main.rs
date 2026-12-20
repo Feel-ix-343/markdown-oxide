@@ -532,6 +532,13 @@ impl LanguageServer for Backend {
                         "last tuesday".into(),
                         "last wednesday".into(),
                         "last thursday".into(),
+                        "next friday".into(),
+                        "next saturday".into(),
+                        "next sunday".into(),
+                        "next monday".into(),
+                        "next tuesday".into(),
+                        "next wednesday".into(),
+                        "next thursday".into(),
                         "friday".into(),
                         "saturday".into(),
                         "sunday".into(),
@@ -908,6 +915,13 @@ impl LanguageServer for Backend {
                     "next tuesday",
                     "next wednesday",
                     "next thursday",
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday",
                 ];
 
                 if known_date_commands.contains(&command.as_str()) {

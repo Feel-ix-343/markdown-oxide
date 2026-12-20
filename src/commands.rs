@@ -72,6 +72,11 @@ pub async fn jump(
                 };
 
                 target_date.and_then(|date| date_to_file(date, daily_note_format, &daily_note_path))
+            } else if let Some(date) =
+                crate::daily::parse_relative_phrase(Local::now().date_naive(), jmp_str)
+            {
+                // The server's own relative names, which completion uses too (#420).
+                date_to_file(date, daily_note_format, &daily_note_path)
             } else {
                 parse(jmp_str)
                     .ok()

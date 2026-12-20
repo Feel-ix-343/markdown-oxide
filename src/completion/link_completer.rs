@@ -114,7 +114,7 @@ pub trait LinkCompleter<'a>: Completer<'a> {
 
         // Get daily notes for convienience
         let today = chrono::Local::now().date_naive();
-        let days = (-7..=7)
+        let days = (-8..=8)
             .flat_map(|i| Some(today + Duration::try_days(i)?))
             .flat_map(|date| MDDailyNote::from_date(date, self))
             .filter(|date| !refnames.contains(&date.ref_name))
@@ -923,19 +923,7 @@ impl MDDailyNote<'_> {
     }
 
     fn relative_date_string(date: NaiveDate) -> Option<String> {
-        let today = chrono::Local::now().date_naive();
-
-        if today == date {
-            Some("today".to_string())
-        } else {
-            match (date - today).num_days() {
-                1 => Some("tomorrow".to_string()),
-                2..=7 => Some(format!("next {}", date.format("%A"))),
-                -1 => Some("yesterday".to_string()),
-                -7..=-1 => Some(format!("last {}", date.format("%A"))),
-                _ => None,
-            }
-        }
+        crate::daily::relative_name(chrono::Local::now().date_naive(), date)
     }
 
     /// The refname used for fuzzy matching a completion - not the actual inserted text
