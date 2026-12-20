@@ -217,10 +217,11 @@ no timeouts or build errors.
     and 1 in `proof_wiki`.
   - `feat/same-file-heading-completion-489`:
     `same_file_heading_completion_includes_file_name` checks the old behaviour.
-  - `fix/open-created-note-491`: Create File and Append Heading actions now carry
-    a `moxide.openNote` command ("Open created note"). 3 `code_actions` tests
-    and 5 `proof_edit` tests compare the whole action exactly and do not
-    expect it.
+  - `fix/open-created-note-491`: actions that create a new note (Create File,
+    Append Heading for a missing note) become command-only: `moxide.openNote`
+    ("Open created note") carries `[uri, edit]`, and the server applies the edit
+    (`workspace/applyEdit`) and then opens the note. Tests read an action's edit
+    with `action_edit` and apply actions with `Server::apply_action`.
 - `feat/lsp-formatting`, `feat/toc-code-action`, `feat/call-hierarchy-472` and
   `feat/vscode-nested-vault-root-474` change nothing the suite checks. (The
   link-fixing code-action tests ignore unrelated actions such as a table of

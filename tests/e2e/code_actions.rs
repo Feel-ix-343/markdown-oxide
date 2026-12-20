@@ -14,12 +14,16 @@ fn start(name: &str) -> Server {
 }
 
 fn start_with(name: &str, config: Option<&str>) -> Server {
+    start_opts(name, config, Options::default())
+}
+
+fn start_opts(name: &str, config: Option<&str>, opts: Options) -> Server {
     let vault = TempVault::new(name);
     vault.write(SCRATCH, SCRATCH_TEXT);
     if let Some(cfg) = config {
         vault.write(".moxide.toml", cfg);
     }
-    let mut s = Server::spawn(vault, Options::default());
+    let mut s = Server::spawn(vault, opts);
     s.open(SCRATCH);
     s
 }
@@ -55,11 +59,30 @@ fn def(s: &mut Server, rel: &str, pos: (u32, u32)) -> Vec<(String, Value)> {
     locations(s, &v)
 }
 
+/// The edit that creates `rel`.
+fn create_edit(s: &Server, rel: &str) -> Value {
+    json!({"documentChanges": [{"kind": "create", "uri": s.uri(rel)}]})
+}
+
+/// The Create File action with `open_created_notes` on (the default, #491): a
+/// command-only action. Running `moxide.openNote` makes the server apply the
+/// edit (`workspace/applyEdit`) and then open the note (`window/showDocument`);
+/// a command-only action is one every editor runs (Zed skips the command of an
+/// action that also has an edit).
 fn create_file_action(s: &Server, rel: &str) -> Value {
     json!({
         "title": format!("Create File: {rel:?}"),
-        "edit": {"documentChanges": [{"kind": "create", "uri": s.uri(rel)}]},
+        "command": {
+            "title": "Open created note",
+            "command": "moxide.openNote",
+            "arguments": [s.uri(rel), create_edit(s, rel)],
+        },
     })
+}
+
+/// The `window/showDocument` request that opens `rel`.
+fn show_document(s: &Server, rel: &str) -> Value {
+    json!({"uri": s.uri(rel), "external": false, "takeFocus": true})
 }
 
 /// Wait until the scratch note shows exactly one unresolved diagnostic for
@@ -127,8 +150,12 @@ fn create_file_for_unresolved_link() {
     }
 
     assert!(!s.vault.path("Kan lift.md").exists());
-    s.apply_edit(&expected["edit"]).unwrap();
+    assert!(s.show_documents().is_empty());
+    // #491: the server creates the note through the editor, then opens it.
+    s.apply_action(&expected).unwrap();
+    assert_eq!(s.applied_edits(), vec![create_edit(&s, "Kan lift.md")]);
     assert_eq!(s.vault.read("Kan lift.md"), "");
+    assert_eq!(s.show_documents(), vec![show_document(&s, "Kan lift.md")]);
 
     s.wait_diagnostics(SCRATCH, "diagnostic cleared", |d| d.is_empty());
     assert_eq!(
@@ -136,11 +163,63 @@ fn create_file_for_unresolved_link() {
         vec![loc("Kan lift.md", range(0, 0, 0, 1))]
     );
     assert!(s.code_actions(SCRATCH, (2, 5)).is_empty());
+}
 
-    // #491 (feature request): the action carries no command and the server
-    // does not ask the editor to open the new note.
-    assert!(expected.get("command").is_none());
+/// #491: `open_created_notes = false` gives the plain edit-only action (the
+/// behaviour before #491): the note is created, nothing asks to open it.
+#[test]
+fn create_file_without_opening_when_disabled() {
+    let mut s = start_with("ca_open_off", Some("open_created_notes = false\n"));
+    s.change(SCRATCH, "Study plan for the week.\n\n[[Kan lift]]\n");
+    let acts = s.code_actions(SCRATCH, (2, 5));
+    assert_eq!(
+        acts,
+        vec![
+            json!({"title": "Create File: \"Kan lift.md\"", "edit": create_edit(&s, "Kan lift.md")})
+        ]
+    );
+    s.apply_action(&acts[0]).unwrap();
+    assert_eq!(s.vault.read("Kan lift.md"), "");
+    assert!(s.applied_edits().is_empty());
     assert!(s.show_documents().is_empty());
+}
+
+/// #491: if the editor refuses the server's edit, the note is not opened.
+#[test]
+fn create_file_not_opened_when_editor_refuses_edit() {
+    let mut s = start("ca_open_refused");
+    s.change(SCRATCH, "Study plan for the week.\n\n[[Kan lift]]\n");
+    let acts = s.code_actions(SCRATCH, (2, 5));
+    assert_eq!(acts, vec![create_file_action(&s, "Kan lift.md")]);
+    // The note appears on disk before the edit arrives, so the editor
+    // (like VS Code for a create without ignoreIfExists) refuses it.
+    s.vault.write("Kan lift.md", "already here");
+    s.apply_action(&acts[0]).unwrap();
+    assert_eq!(s.applied_edits(), vec![create_edit(&s, "Kan lift.md")]);
+    assert_eq!(s.vault.read("Kan lift.md"), "already here");
+    assert!(s.show_documents().is_empty());
+}
+
+/// #491: a client without `window.showDocument` support gets the edit-only
+/// action even with the option on, so it keeps the old create-only behaviour.
+#[test]
+fn create_file_without_show_document_support() {
+    let mut s = start_opts(
+        "ca_open_unsupported",
+        Some("open_created_notes = true\n"),
+        Options {
+            show_document: false,
+            ..Options::default()
+        },
+    );
+    s.change(SCRATCH, "Study plan for the week.\n\n[[Kan lift]]\n");
+    let acts = s.code_actions(SCRATCH, (2, 5));
+    assert_eq!(
+        acts,
+        vec![
+            json!({"title": "Create File: \"Kan lift.md\"", "edit": create_edit(&s, "Kan lift.md")})
+        ]
+    );
 }
 
 /// Nothing is offered for resolved links (file, heading, block), for
@@ -185,7 +264,8 @@ fn create_daily_note_for_date_link() {
     wait_unresolved(&s, link);
     let acts = s.code_actions(SCRATCH, (2, 6));
     assert_eq!(acts, vec![create_file_action(&s, "2025-04-20.md")]);
-    s.apply_edit(&acts[0]["edit"]).unwrap();
+    s.apply_action(&acts[0]).unwrap();
+    assert_eq!(s.show_documents(), vec![show_document(&s, "2025-04-20.md")]);
     assert_eq!(s.vault.read("2025-04-20.md"), "");
     s.wait_diagnostics(SCRATCH, "diagnostic cleared", |d| d.is_empty());
     assert_eq!(
@@ -211,8 +291,15 @@ fn create_file_respects_configured_folders() {
     assert_eq!(daily, vec![create_file_action(&s, "Daily/2025-04-20.md")]);
     let note = s.code_actions(SCRATCH, (2, 22));
     assert_eq!(note, vec![create_file_action(&s, "Inbox/Kan lift.md")]);
-    s.apply_edit(&daily[0]["edit"]).unwrap();
-    s.apply_edit(&note[0]["edit"]).unwrap();
+    s.apply_action(&daily[0]).unwrap();
+    s.apply_action(&note[0]).unwrap();
+    assert_eq!(
+        s.show_documents(),
+        vec![
+            show_document(&s, "Daily/2025-04-20.md"),
+            show_document(&s, "Inbox/Kan lift.md"),
+        ]
+    );
     assert_eq!(s.vault.read("Daily/2025-04-20.md"), "");
     assert_eq!(s.vault.read("Inbox/Kan lift.md"), "");
     s.wait_diagnostics(SCRATCH, "diagnostics cleared", |d| d.is_empty());
@@ -242,6 +329,8 @@ fn append_heading_to_existing_note() {
         act["title"],
         json!("Append Heading \"Fibred functors\" to file Functor.md, creating it if it doesn't exist")
     );
+    // #491: Functor.md exists, so no note is created and nothing is opened.
+    assert!(act.get("command").is_none(), "{act}");
     // Rope line count of Functor.md (ropey counts the empty line after the final newline).
     let n = functor.matches('\n').count() as u32 + 1;
     assert_eq!(n, 35);
@@ -261,6 +350,7 @@ fn append_heading_to_existing_note() {
     s.apply_edit(&normalise_ranges(&act["edit"])).unwrap();
     let expected = format!("{functor}\n\n# Fibred functors");
     assert_eq!(s.vault.read("Functor.md"), expected);
+    assert!(s.show_documents().is_empty());
 
     s.wait_diagnostics(SCRATCH, "diagnostic cleared", |d| d.is_empty());
     assert_eq!(
@@ -270,7 +360,8 @@ fn append_heading_to_existing_note() {
     assert!(s.code_actions(SCRATCH, (2, 10)).is_empty());
 }
 
-/// Append Heading for a note that does not exist yet creates it with the heading.
+/// Append Heading for a note that does not exist yet creates it with the
+/// heading and (#491) opens it.
 #[test]
 fn append_heading_creates_missing_note() {
     let mut s = start("ca_heading_new");
@@ -285,13 +376,21 @@ fn append_heading_creates_missing_note() {
         acts[0]["title"],
         json!("Append Heading \"Intro\" to file Kan lift.md, creating it if it doesn't exist")
     );
-    let edits = &acts[0]["edit"]["documentChanges"][1]["edits"];
+    let uri = s.uri("Kan lift.md");
+    let edit = json!({"documentChanges": [
+        {"kind": "create", "uri": uri, "options": {"ignoreIfExists": true, "overwrite": false}},
+        {"textDocument": {"uri": uri, "version": null}, "edits": [
+            {"newText": "# Intro", "range": range(0, 0, 0, 0)}
+        ]},
+    ]});
     assert_eq!(
-        edits,
-        &json!([{"newText": "# Intro", "range": range(0, 0, 0, 0)}])
+        acts[0]["command"],
+        json!({"title": "Open created note", "command": "moxide.openNote", "arguments": [uri, edit]})
     );
-    s.apply_edit(&normalise_ranges(&acts[0]["edit"])).unwrap();
+    assert!(acts[0].get("edit").is_none());
+    s.apply_action(&acts[0]).unwrap();
     assert_eq!(s.vault.read("Kan lift.md"), "# Intro");
+    assert_eq!(s.show_documents(), vec![show_document(&s, "Kan lift.md")]);
     s.wait_diagnostics(SCRATCH, "diagnostic cleared", |d| d.is_empty());
     assert_eq!(
         def(&mut s, SCRATCH, (2, 12)),
@@ -333,7 +432,7 @@ fn bug_create_file_for_dotted_name() {
         acts,
         vec![create_file_action(&s, "Mac Lane 3.4 exercises.md")]
     );
-    s.apply_edit(&acts[0]["edit"]).unwrap();
+    s.apply_action(&acts[0]).unwrap();
     s.wait_diagnostics(SCRATCH, "diagnostic cleared", |d| d.is_empty());
 }
 
@@ -347,7 +446,7 @@ fn bug_rebuild_after_create_file_keeps_unsaved_buffer() {
     type_link(&mut s, link); // not saved
     wait_unresolved(&s, link);
     let acts = s.code_actions(SCRATCH, (2, 5));
-    s.apply_edit(&acts[0]["edit"]).unwrap();
+    s.apply_action(&acts[0]).unwrap();
     assert_eq!(
         def(&mut s, SCRATCH, (2, 4)),
         vec![loc("Kan lift.md", range(0, 0, 0, 1))]

@@ -379,7 +379,7 @@ fn create_file_keeps_dotted_name() {
         json!("Create File: \"TECH.51.04-Pruning schedule.md\"")
     );
     assert_eq!(
-        create["edit"]["documentChanges"],
+        action_edit(&create)["documentChanges"],
         json!([{"kind": "create", "uri": s.uri("TECH.51.04-Pruning schedule.md")}])
     );
 }
