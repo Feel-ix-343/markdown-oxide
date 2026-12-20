@@ -126,6 +126,60 @@ fn find_references_command_shows_first_location() {
 }
 
 #[test]
+fn code_lens_lists_each_tag_once_on_its_first_occurrence() {
+    // #490: a lens on every occurrence of a tag repeated the same location
+    // list, so a note using a tag N times sent N lenses of N locations each.
+    // Each tag now gets one lens, on its first occurrence, with every location.
+    let mut s = Server::start("cmd_lens_tags");
+    let n = 510;
+    let text = format!("# Busy note #rare\n{}#rare\n", "line #busy\n".repeat(n));
+    s.open_with("Busy.md", &text);
+    let lenses = s.code_lens("Busy.md");
+    let starts: Vec<Value> = lenses.iter().map(|l| l["range"]["start"].clone()).collect();
+    assert_eq!(
+        starts,
+        vec![
+            json!({"line": 0, "character": 12}),
+            json!({"line": 1, "character": 5}),
+        ],
+        "{lenses:#?}"
+    );
+
+    let rare = &lenses[0]["command"];
+    assert_eq!(rare["title"], "2 references");
+    let mut got = locations(&s, &rare["arguments"][0]["locations"]);
+    got.sort_by_key(|(_, r)| r["start"]["line"].as_u64());
+    assert_eq!(
+        got,
+        vec![
+            loc("Busy.md", range(0, 12, 0, 17)),
+            loc("Busy.md", range(n as u32 + 1, 0, n as u32 + 1, 5)),
+        ]
+    );
+
+    let busy = &lenses[1]["command"];
+    assert_eq!(busy["title"], format!("{n} references"));
+    let mut got = locations(&s, &busy["arguments"][0]["locations"]);
+    got.sort_by_key(|(_, r)| r["start"]["line"].as_u64());
+    let want: Vec<(String, Value)> = (1..=n as u32)
+        .map(|line| loc("Busy.md", range(line, 5, line, 10)))
+        .collect();
+    assert_eq!(got, want);
+
+    // Clicking it (server-side handler) still jumps to a location.
+    let args = busy["arguments"].as_array().unwrap().clone();
+    let resp = s.execute_command("moxide.findReferences", args);
+    assert_eq!(resp["result"], Value::Null);
+    let shown = s.show_documents();
+    assert_eq!(shown.len(), 1);
+    assert_eq!(rel_of(&s, shown[0]["uri"].as_str().unwrap()), "Busy.md");
+    assert!(
+        want.iter().any(|(_, r)| *r == shown[0]["selection"]),
+        "{shown:?}"
+    );
+}
+
+#[test]
 fn unknown_command_is_invalid_params() {
     let mut s = Server::start("cmd_unknown");
     let resp = s.execute_command("frobnicate", vec![]);
