@@ -2692,6 +2692,57 @@ mod vault_tests {
         assert_eq!(parsed, expected)
     }
 
+    // Issue #274: on Windows, refnames are indexed with `\` separators while
+    // Obsidian link text always uses `/`. These tests hardcode a Windows-style
+    // refname so they fail on any host (including Linux CI) against unfixed code.
+    fn windows_style_refname() -> Refname {
+        Refname {
+            full_refname: r"sub\note".to_string(),
+            path: Some(r"sub\note".to_string()),
+            infile_ref: None,
+        }
+    }
+
+    #[test]
+    fn windows_style_refname_matches_forward_slash_link() {
+        assert!(super::matches_path_or_file(
+            "sub/note",
+            Some(windows_style_refname())
+        ));
+    }
+
+    #[test]
+    fn windows_style_refname_matches_dot_slash_link() {
+        assert!(super::matches_path_or_file(
+            "./sub/note",
+            Some(windows_style_refname())
+        ));
+    }
+
+    #[test]
+    fn windows_style_refname_matches_filename_only_link() {
+        assert!(super::matches_path_or_file(
+            "note",
+            Some(windows_style_refname())
+        ));
+        assert_eq!(
+            windows_style_refname().link_file_key().as_deref(),
+            Some("note")
+        );
+    }
+
+    #[test]
+    fn windows_style_refname_rejects_other_paths() {
+        assert!(!super::matches_path_or_file(
+            "other/note",
+            Some(windows_style_refname())
+        ));
+        assert!(!super::matches_path_or_file(
+            "sub/other",
+            Some(windows_style_refname())
+        ));
+    }
+
     #[test]
     fn md_heading_link_parsing() {
         let text = "Test text test text [link](path/to/link#heading)";
@@ -4379,57 +4430,6 @@ Some content here";
         assert!(!has_wiki_link(&parsed, "inline"));
         let tags = parsed.tags.iter().map(|t| t.tag_ref.as_str()).collect_vec();
         assert_eq!(tags, vec!["realtag"]);
-    }
-
-    // Issue #274: on Windows, refnames are indexed with `\` separators while
-    // Obsidian link text always uses `/`. These tests hardcode a Windows-style
-    // refname so they fail on any host (including Linux CI) against unfixed code.
-    fn windows_style_refname() -> Refname {
-        Refname {
-            full_refname: r"sub\note".to_string(),
-            path: Some(r"sub\note".to_string()),
-            infile_ref: None,
-        }
-    }
-
-    #[test]
-    fn windows_style_refname_matches_forward_slash_link() {
-        assert!(super::matches_path_or_file(
-            "sub/note",
-            Some(windows_style_refname())
-        ));
-    }
-
-    #[test]
-    fn windows_style_refname_matches_dot_slash_link() {
-        assert!(super::matches_path_or_file(
-            "./sub/note",
-            Some(windows_style_refname())
-        ));
-    }
-
-    #[test]
-    fn windows_style_refname_matches_filename_only_link() {
-        assert!(super::matches_path_or_file(
-            "note",
-            Some(windows_style_refname())
-        ));
-        assert_eq!(
-            windows_style_refname().link_file_key().as_deref(),
-            Some("note")
-        );
-    }
-
-    #[test]
-    fn windows_style_refname_rejects_other_paths() {
-        assert!(!super::matches_path_or_file(
-            "other/note",
-            Some(windows_style_refname())
-        ));
-        assert!(!super::matches_path_or_file(
-            "sub/other",
-            Some(windows_style_refname())
-        ));
     }
 
     #[test]
