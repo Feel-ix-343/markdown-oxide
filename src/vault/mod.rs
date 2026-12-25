@@ -1851,7 +1851,51 @@ pub enum Referenceable<'a> {
 
 /// Utility function
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
-    diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+    diff_paths(path, root_dir).and_then(|diff| {
+        diff.with_extension("")
+            .to_str()
+            // Obsidian link text always uses `/`, even on Windows where
+            // `Path` separators are `\`. Normalize at the source so indexed
+            // refnames match link text on every platform (issue #274).
+            .map(|s| s.replace('\\', "/"))
+    })
+}
+
+/// Returns true when `name` ends in a real `.md` extension (case-insensitive).
+///
+/// Compares bytes, not a `&str` slice: the last three bytes of a name can start
+/// inside a multi-byte character (`東京a`, `Reise 😀`), where slicing the `str`
+/// panics. When this returns true the suffix is ASCII, so `name.len() - 3` is a
+/// char boundary and callers may slice there.
+pub(crate) fn has_md_extension(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    bytes.len() >= 3 && bytes[bytes.len() - 3..].eq_ignore_ascii_case(b".md")
+}
+
+/// Strips a trailing `.md` extension from a note name, leaving any other dots alone.
+///
+/// `"v1.2 notes.md"` -> `"v1.2 notes"`, `"v1.2 notes"` -> `"v1.2 notes"`.
+pub fn strip_md_extension(name: &str) -> &str {
+    if has_md_extension(name) {
+        &name[..name.len() - 3]
+    } else {
+        name
+    }
+}
+
+/// Turns a note path (possibly without an extension) into the path of its markdown file.
+///
+/// Unlike `Path::with_extension("md")`, this never treats a dot inside the note name as an
+/// extension: `v1.2 notes` becomes `v1.2 notes.md` (not `v1.md`), and `2026.12.15`
+/// becomes `2026.12.15.md`. A path that already ends in `.md` is returned unchanged.
+pub fn note_path_with_md_extension(path: &Path) -> PathBuf {
+    let Some(file_name) = path.file_name().and_then(|name| name.to_str()) else {
+        return path.to_path_buf();
+    };
+    if has_md_extension(file_name) {
+        return path.to_path_buf();
+    }
+    path.with_file_name(format!("{file_name}.md"))
 }
 
 /// Returns true when `name` ends in a real `.md` extension (case-insensitive).
@@ -1909,7 +1953,9 @@ impl Refname {
     pub fn link_file_key(&self) -> Option<String> {
         let path = &self.path.clone()?;
 
-        let last = path.split(MAIN_SEPARATOR).next_back()?;
+        // Split on both separators: a refname indexed on Windows may still
+        // carry `\` (issue #274), and link text always uses `/`.
+        let last = path.rsplit(|c| c == '/' || c == '\\').next()?;
 
         Some(last.to_string())
     }
@@ -2254,11 +2300,16 @@ fn relative_link_path(
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
     (|| {
         let refname = refname?;
-        let refname_path = refname.path.clone()?; // this function should not be used for tags, ... only for heading, files, indexed blocks
+        // Normalize a Windows-style refname (`sub\note`) to Obsidian's
+        // `/` form before comparing (issue #274).
+        let refname_path = refname.path.clone()?.replace('\\', "/");
 
-        if file_ref_text.contains('/') {
+        if file_ref_text.contains('/') || file_ref_text.contains('\\') {
             let file_ref_text = file_ref_text.replace(r"%20", " ");
             let file_ref_text = file_ref_text.replace(r"\ ", " ");
+            // Escaped spaces are already handled above; any remaining `\`
+            // is a path separator, not an escape.
+            let file_ref_text = file_ref_text.replace('\\', "/");
 
             let chars: Vec<char> = file_ref_text.chars().collect();
             match chars.as_slice() {
@@ -2676,6 +2727,57 @@ mod vault_tests {
         )];
 
         assert_eq!(parsed, expected)
+    }
+
+    // Issue #274: on Windows, refnames are indexed with `\` separators while
+    // Obsidian link text always uses `/`. These tests hardcode a Windows-style
+    // refname so they fail on any host (including Linux CI) against unfixed code.
+    fn windows_style_refname() -> Refname {
+        Refname {
+            full_refname: r"sub\note".to_string(),
+            path: Some(r"sub\note".to_string()),
+            infile_ref: None,
+        }
+    }
+
+    #[test]
+    fn windows_style_refname_matches_forward_slash_link() {
+        assert!(super::matches_path_or_file(
+            "sub/note",
+            Some(windows_style_refname())
+        ));
+    }
+
+    #[test]
+    fn windows_style_refname_matches_dot_slash_link() {
+        assert!(super::matches_path_or_file(
+            "./sub/note",
+            Some(windows_style_refname())
+        ));
+    }
+
+    #[test]
+    fn windows_style_refname_matches_filename_only_link() {
+        assert!(super::matches_path_or_file(
+            "note",
+            Some(windows_style_refname())
+        ));
+        assert_eq!(
+            windows_style_refname().link_file_key().as_deref(),
+            Some("note")
+        );
+    }
+
+    #[test]
+    fn windows_style_refname_rejects_other_paths() {
+        assert!(!super::matches_path_or_file(
+            "other/note",
+            Some(windows_style_refname())
+        ));
+        assert!(!super::matches_path_or_file(
+            "sub/other",
+            Some(windows_style_refname())
+        ));
     }
 
     #[test]
