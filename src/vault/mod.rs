@@ -357,7 +357,7 @@ impl Vault {
                         // different notes from different folders.
                         .unique_by(|(path, reference)| {
                             let text = &reference.data().reference_text;
-                            let folder = (text.starts_with("./") || text.starts_with("../"))
+                            let folder = (text.contains('/') && !text.starts_with('/'))
                                 .then(|| path.parent());
                             (text, folder)
                         })
@@ -1851,7 +1851,11 @@ pub enum Referenceable<'a> {
 
 /// Utility function
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
-    diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+    diff_paths(path, root_dir).and_then(|diff| {
+        diff.with_extension("")
+            .to_str()
+            .map(|name| name.replace(MAIN_SEPARATOR, "/"))
+    })
 }
 
 /// Returns true when `name` ends in a real `.md` extension (case-insensitive).
@@ -1907,11 +1911,7 @@ pub struct Refname {
 
 impl Refname {
     pub fn link_file_key(&self) -> Option<String> {
-        let path = &self.path.clone()?;
-
-        let last = path.split(MAIN_SEPARATOR).next_back()?;
-
-        Some(last.to_string())
+        self.path.as_deref()?.rsplit('/').next().map(String::from)
     }
 }
 
@@ -2178,9 +2178,7 @@ pub fn link_candidate_key(reference: &Reference) -> Option<String> {
             .strip_prefix("./")
             .or_else(|| text.strip_prefix('/'))
             .unwrap_or(&text);
-        text.split(MAIN_SEPARATOR)
-            .next_back()
-            .map(|last| last.to_lowercase())
+        text.split('/').next_back().map(|last| last.to_lowercase())
     } else {
         Some(file_ref_text.to_lowercase())
     }
@@ -2197,9 +2195,8 @@ impl Referenceable<'_> {
 }
 
 /// Whether a link's file part (`file_ref_text`, written in `reference_path`)
-/// points at `referenceable`'s file. `./` and `../` links resolve against the
-/// linking note's folder (#46); unresolved referenceables are named by the
-/// raw link text and compared as before.
+/// points at `referenceable`'s file. Explicit relative paths resolve only
+/// from the linking note. Bare paths can also match from the vault root.
 fn link_matches(
     root_dir: &Path,
     reference_path: &Path,
@@ -2210,29 +2207,28 @@ fn link_matches(
         referenceable,
         Referenceable::File(..) | Referenceable::Heading(..) | Referenceable::IndexedBlock(..)
     );
-    match resolved
-        .then(|| relative_link_path(root_dir, reference_path, file_ref_text))
-        .flatten()
-    {
-        Some(vault_path) => referenceable
-            .get_refname(root_dir)
-            .and_then(|refname| refname.path)
-            .is_some_and(|path| path == vault_path),
-        None => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+    let refname = referenceable.get_refname(root_dir);
+    if resolved && file_ref_text.contains('/') && !file_ref_text.starts_with('/') {
+        let relative = relative_link_path(root_dir, reference_path, file_ref_text);
+        let matches = relative.is_some_and(|path| {
+            refname.as_ref().and_then(|name| name.path.as_ref()) == Some(&path)
+        });
+        if matches || file_ref_text.starts_with("./") || file_ref_text.starts_with("../") {
+            return matches;
+        }
     }
+    matches_path_or_file(file_ref_text, refname)
 }
 
-/// The vault-relative path (no `.md`, `/`-separated) a `./` or `../` link
-/// points at from `reference_path`; `None` for other links.
+/// Resolve a path from the linking note without walking outside the vault.
 fn relative_link_path(
     root_dir: &Path,
     reference_path: &Path,
     file_ref_text: &str,
 ) -> Option<String> {
-    let text = file_ref_text.replace("%20", " ").replace(r"\ ", " ");
-    if !(text.starts_with("./") || text.starts_with("../")) {
-        return None;
-    }
+    let text = strip_md_extension(file_ref_text)
+        .replace("%20", " ")
+        .replace(r"\ ", " ");
     let base = reference_path.parent()?.strip_prefix(root_dir).ok()?;
     let mut parts: Vec<String> = base
         .components()
@@ -2248,7 +2244,7 @@ fn relative_link_path(
             segment => parts.push(segment.to_string()),
         }
     }
-    Some(parts.join(&MAIN_SEPARATOR.to_string()))
+    Some(parts.join("/"))
 }
 
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
@@ -2260,13 +2256,11 @@ fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
             let file_ref_text = file_ref_text.replace(r"%20", " ");
             let file_ref_text = file_ref_text.replace(r"\ ", " ");
 
-            let chars: Vec<char> = file_ref_text.chars().collect();
-            match chars.as_slice() {
-                &['.', '/', ref path @ ..] | &['/', ref path @ ..] => {
-                    Some(String::from_iter(path) == refname_path)
-                }
-                path => Some(String::from_iter(path) == refname_path),
-            }
+            let path = file_ref_text
+                .strip_prefix("./")
+                .or_else(|| file_ref_text.strip_prefix('/'))
+                .unwrap_or(&file_ref_text);
+            Some(path == refname_path)
         } else {
             let last_segment = refname.link_file_key()?;
 
@@ -3296,6 +3290,27 @@ Another paragraph.";
         let parsed = MDIndexedBlock::new(text).collect_vec();
 
         assert_eq!(parsed[0].index, "12345")
+    }
+
+    #[test]
+    fn matches_relative_file_paths() {
+        let root = Path::new("/vault");
+        let source = root.join("a/source.md");
+        let file = MDFile::default();
+        let matches = |link: &str, target: &str| {
+            let path = root.join(target);
+            super::link_matches(root, &source, link, &Referenceable::File(&path, &file))
+        };
+        assert!(matches("./sibling", "a/sibling.md"));
+        assert!(matches("../other/file", "other/file.md"));
+        assert!(matches("sub/file", "a/sub/file.md"));
+        assert!(matches("sub/v1.2.md", "a/sub/v1.2.md"));
+        assert!(matches("sub/a%20b", "a/sub/a b.md"));
+        assert!(matches("folder/note", "folder/note.md"));
+        assert!(matches("/folder/note", "folder/note.md"));
+        assert!(!matches("/folder/note", "a/folder/note.md"));
+        assert!(!matches("./sibling", "sibling.md"));
+        assert!(!matches("../../outside", "outside.md"));
     }
 
     #[test]
