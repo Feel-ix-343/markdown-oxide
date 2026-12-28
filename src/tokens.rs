@@ -36,6 +36,23 @@ pub fn semantic_tokens_full(
         })
         .fold(vec![], |acc, (_path, reference)| {
             let range = reference.data().range;
+            // Tokens may not span lines (no multiline token support): a link
+            // whose text wraps is highlighted to the end of its first line (#466).
+            let length = if range.end.line == range.start.line {
+                range.end.character.saturating_sub(range.start.character)
+            } else {
+                let line_len = vault
+                    .select_line(path, range.start.line as isize)
+                    .map(|chars| {
+                        chars
+                            .iter()
+                            .rev()
+                            .skip_while(|c| **c == '\n' || **c == '\r')
+                            .count()
+                    })
+                    .unwrap_or(0) as u32;
+                line_len.saturating_sub(range.start.character)
+            };
 
             let is_unresolved = path_unresolved
                 .as_ref()
@@ -47,7 +64,7 @@ pub fn semantic_tokens_full(
                     SemanticToken {
                         delta_line: range.start.line,
                         delta_start: range.start.character,
-                        length: range.end.character - range.start.character,
+                        length,
                         token_type: if is_unresolved { 1 } else { 0 },
                         token_modifiers_bitset: 0,
                     },
@@ -63,7 +80,7 @@ pub fn semantic_tokens_full(
                             } else {
                                 range.start.character
                             },
-                            length: range.end.character - range.start.character,
+                            length,
                             token_type: if is_unresolved { 1 } else { 0 },
                             token_modifiers_bitset: 0,
                         },

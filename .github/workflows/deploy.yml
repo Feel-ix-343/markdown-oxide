@@ -1,118 +1,215 @@
 name: Deploy
 
+# Pushing a tag vX.Y.Z builds the release binaries for every target and
+# publishes a GitHub Release named after the tag, with GitHub's generated
+# "What's Changed" notes and 10 assets (bare binary + archive per target).
+#
+# workflow_dispatch and pull requests touching release inputs run the same
+# version check and builds as a dry run: assets are uploaded as workflow
+# artifacts and no release is created.
+#
+# See RELEASING.md.
+
 on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to check and name assets after (dry run, no release). Defaults to v<Cargo.toml version>."
+        required: false
+        default: ""
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/deploy.yml"
+      - ".github/scripts/check-release-version.sh"
+      - "Cargo.toml"
+      - "Cargo.lock"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
-  build-and-upload:
-    name: Build and Upload
-    runs-on: ${{ matrix.os }}
+  check-version:
+    name: Check version (tag = Cargo.toml = Cargo.lock)
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      release: ${{ steps.tag.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
 
+      - name: Resolve tag
+        id: tag
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          toml_version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "markdown-oxide") | .version')"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_EVENT_NAME" == "push" ]]; then
+            tag="$GITHUB_REF_NAME"
+            release=true
+          else
+            tag="${INPUT_TAG:-v${toml_version}}"
+            release=false
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "Tag: $tag (create release: $release)"
+
+      - name: Check tag, Cargo.toml and Cargo.lock versions
+        run: bash .github/scripts/check-release-version.sh "${{ steps.tag.outputs.tag }}"
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: check-version
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.check-version.outputs.tag }}
     strategy:
+      fail-fast: true
       matrix:
-       include:
-          - build: linux
-            os: ubuntu-latest
+        include:
+          - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             use-cross: true
-
-          - build: linux
-            os: ubuntu-latest
+          - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             use-cross: true
-
-          - build: macos
-            os: macos-latest
+          - os: macos-latest
             target: x86_64-apple-darwin
-            use-cross: true
-
-          - build: macos
-            os: macos-latest
+            use-cross: false
+          - os: macos-latest
             target: aarch64-apple-darwin
-            use-cross: true
-
-          - build: windows-gnu
-            os: windows-latest
+            use-cross: false
+          - os: windows-latest
             target: x86_64-pc-windows-gnu
             use-cross: false
     steps:
-      - name: Clone Repo
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: nightly
-          target: ${{matrix.target}}
-          override: true
+          target: ${{ matrix.target }}
           rustflags: ""
+          cache: false
 
-      - name: Get the release version from the tag
-        shell: bash
-        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+      - name: Install cross
+        if: matrix.use-cross
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
 
-      - name: Generate release notes
-        shell: bash
-        run: bash .github/scripts/generate-release-notes.sh "${VERSION}" release-notes.md
-
-      - name: Update Cargo.toml with version number
+      # --locked: never rewrite Cargo.lock during a release build. The source
+      # at the tag is exactly what gets built (no version patching).
+      - name: Build
         shell: bash
         run: |
-          # strip leading "v" from tag
-          version_num="$(echo "${VERSION}" | cut -c 2-)"
-          # edit version number in Cargo.toml
-          sed -r \
-            -i.bak \
-            -e "s|^version = \"\\S+\"|version = \"${version_num}\"|" \
-            Cargo.toml
+          if [ "${{ matrix.use-cross }}" = "true" ]; then cargo_cmd=cross; else cargo_cmd=cargo; fi
+          "$cargo_cmd" build --verbose --release --locked --target ${{ matrix.target }}
 
-      - name: Build
-        uses: actions-rs/cargo@v1
-        with:
-          use-cross: ${{ matrix.use-cross }}
-          command: build
-          args: --verbose --release --target ${{ matrix.target }}
+      - name: Check binary version
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-apple-darwin' || matrix.target == 'x86_64-pc-windows-gnu'
+        shell: bash
+        run: |
+          out="$(target/${{ matrix.target }}/release/markdown-oxide --version)"
+          echo "$out"
+          if [ "$out" != "markdown-oxide ${VERSION#v}" ]; then
+            echo "::error::binary reports '$out', expected 'markdown-oxide ${VERSION#v}'"
+            exit 1
+          fi
 
       - name: Build archive
         shell: bash
         run: |
           binary_name="markdown-oxide"
+          dirname="$binary_name-${VERSION}-${{ matrix.target }}"
+          mkdir -p dist "$dirname"
 
-          dirname="$binary_name-${{ env.VERSION }}-${{ matrix.target }}"
-          mkdir "$dirname"
           if [ "${{ matrix.os }}" = "windows-latest" ]; then
             cp "target/${{ matrix.target }}/release/$binary_name.exe" "$dirname"
+            7z a "dist/$dirname.zip" "$dirname"
+            cp "target/${{ matrix.target }}/release/$binary_name.exe" "dist/$dirname.exe"
           else
             cp "target/${{ matrix.target }}/release/$binary_name" "$dirname"
+            tar -czf "dist/$dirname.tar.gz" "$dirname"
+            cp "target/${{ matrix.target }}/release/$binary_name" "dist/$dirname"
           fi
+          rm -rf "$dirname"
+          ls -l dist
 
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then
-            7z a "$dirname.zip" "$dirname"
-            echo "ASSET=$dirname.zip" >> $GITHUB_ENV
-
-            rm -rd $dirname
-            cp "target/${{ matrix.target }}/release/$binary_name.exe" "$dirname.exe"
-            echo "BIN=$dirname.exe" >> $GITHUB_ENV
-          else
-            tar -czf "$dirname.tar.gz" "$dirname"
-            echo "ASSET=$dirname.tar.gz" >> $GITHUB_ENV
-
-            rm -rd $dirname
-            cp "target/${{ matrix.target }}/release/$binary_name" "$dirname"
-            echo "BIN=$dirname" >> $GITHUB_ENV
-          fi
-
-      - name: Upload the binaries
-        uses: softprops/action-gh-release@v1
+      - name: Upload assets
+        uses: actions/upload-artifact@v4
         with:
-          body_path: release-notes.md
-          files: |
-            ${{ env.ASSET }}
-            ${{ env.BIN }}
+          name: release-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish release (dry run checks assets only)
+    needs: [check-version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check-version.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Check asset names
+        shell: bash
+        run: |
+          expected=""
+          for target in aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-apple-darwin x86_64-unknown-linux-gnu; do
+            expected+="markdown-oxide-${VERSION}-${target}"$'\n'
+            expected+="markdown-oxide-${VERSION}-${target}.tar.gz"$'\n'
+          done
+          expected+="markdown-oxide-${VERSION}-x86_64-pc-windows-gnu.exe"$'\n'
+          expected+="markdown-oxide-${VERSION}-x86_64-pc-windows-gnu.zip"$'\n'
+
+          actual="$(cd dist && ls -1)"
+          if ! diff <(printf '%s' "$expected" | sort) <(printf '%s\n' "$actual" | sort); then
+            echo "::error::release assets do not match the expected 10 names"
+            exit 1
+          fi
+
+          {
+            echo "### Assets for ${VERSION} (create release: ${{ needs.check-version.outputs.release }})"
+            echo
+            echo '| Asset | Bytes |'
+            echo '| --- | ---: |'
+            (cd dist && for f in *; do echo "| \`$f\` | $(wc -c < "$f" | tr -d ' ') |"; done)
+          } >> "$GITHUB_STEP_SUMMARY"
+          ls -l dist
+
+      - name: Create GitHub release
+        if: needs.check-version.outputs.release == 'true'
+        shell: bash
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists; uploading assets to it."
+            gh release upload "$VERSION" dist/* --clobber
+          else
+            gh release create "$VERSION" dist/* \
+              --title "$VERSION" \
+              --generate-notes \
+              --verify-tag
+          fi
