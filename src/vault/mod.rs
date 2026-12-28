@@ -3,6 +3,7 @@ mod metadata;
 mod parsing;
 
 use std::{
+    borrow::Cow,
     char,
     collections::{HashMap, HashSet},
     hash::Hash,
@@ -357,7 +358,8 @@ impl Vault {
                         // different notes from different folders.
                         .unique_by(|(path, reference)| {
                             let text = &reference.data().reference_text;
-                            let folder = (text.starts_with("./") || text.starts_with("../"))
+                            let link = link_path(text);
+                            let folder = (link.starts_with("./") || link.starts_with("../"))
                                 .then(|| path.parent());
                             (text, folder)
                         })
@@ -1849,9 +1851,15 @@ pub enum Referenceable<'a> {
     LinkRefDef(&'a PathBuf, &'a MDLinkReferenceDefinition),
 }
 
-/// Utility function
+/// Vault link names use `/` even when the filesystem uses a different separator.
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
-    diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+    let relative = diff_paths(path, root_dir)?.with_extension("");
+    let name = relative.to_str()?;
+    Some(if MAIN_SEPARATOR == '/' {
+        name.to_owned()
+    } else {
+        name.replace(MAIN_SEPARATOR, "/")
+    })
 }
 
 /// Returns true when `name` ends in a real `.md` extension (case-insensitive).
@@ -1907,11 +1915,10 @@ pub struct Refname {
 
 impl Refname {
     pub fn link_file_key(&self) -> Option<String> {
-        let path = &self.path.clone()?;
-
-        let last = path.split(MAIN_SEPARATOR).next_back()?;
-
-        Some(last.to_string())
+        link_path(self.path.as_deref()?)
+            .rsplit('/')
+            .next()
+            .map(String::from)
     }
 }
 
@@ -2156,6 +2163,16 @@ fn first_tag_segment(tag: &str) -> &str {
     tag.split('/').next().unwrap_or(tag)
 }
 
+// Match native Windows links too, without rewriting the source text or
+// treating an escaped space as a directory separator.
+fn link_path(text: &str) -> Cow<'_, str> {
+    if MAIN_SEPARATOR != '/' && text.contains(MAIN_SEPARATOR) {
+        text.replace(r"\ ", " ").replace(MAIN_SEPARATOR, "/").into()
+    } else {
+        text.into()
+    }
+}
+
 /// Bucket key used to narrow down which referenceables a link reference can
 /// possibly match. It is the lowercased last path segment that
 /// [`matches_path_or_file`] compares, so two things with different keys can
@@ -2172,15 +2189,10 @@ pub fn link_candidate_key(reference: &Reference) -> Option<String> {
         Tag(_) | Footnote(_) | LinkRef(_) => return None,
     };
 
+    let file_ref_text = link_path(file_ref_text);
     if file_ref_text.contains('/') {
         let text = file_ref_text.replace(r"%20", " ").replace(r"\ ", " ");
-        let text = text
-            .strip_prefix("./")
-            .or_else(|| text.strip_prefix('/'))
-            .unwrap_or(&text);
-        text.split(MAIN_SEPARATOR)
-            .next_back()
-            .map(|last| last.to_lowercase())
+        text.rsplit('/').next().map(str::to_lowercase)
     } else {
         Some(file_ref_text.to_lowercase())
     }
@@ -2210,15 +2222,16 @@ fn link_matches(
         referenceable,
         Referenceable::File(..) | Referenceable::Heading(..) | Referenceable::IndexedBlock(..)
     );
+    let file_ref_text = link_path(file_ref_text);
     match resolved
-        .then(|| relative_link_path(root_dir, reference_path, file_ref_text))
+        .then(|| relative_link_path(root_dir, reference_path, &file_ref_text))
         .flatten()
     {
         Some(vault_path) => referenceable
             .get_refname(root_dir)
             .and_then(|refname| refname.path)
             .is_some_and(|path| path == vault_path),
-        None => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+        None => matches_path_or_file(&file_ref_text, referenceable.get_refname(root_dir)),
     }
 }
 
@@ -2248,13 +2261,13 @@ fn relative_link_path(
             segment => parts.push(segment.to_string()),
         }
     }
-    Some(parts.join(&MAIN_SEPARATOR.to_string()))
+    Some(parts.join("/"))
 }
 
 fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
     (|| {
         let refname = refname?;
-        let refname_path = refname.path.clone()?; // this function should not be used for tags, ... only for heading, files, indexed blocks
+        let refname_path = link_path(refname.path.as_deref()?);
 
         if file_ref_text.contains('/') {
             let file_ref_text = file_ref_text.replace(r"%20", " ");
@@ -2384,6 +2397,60 @@ mod vault_tests {
             get_obsidian_ref_path(Path::new("/v"), Path::new("/v/sub/v1.2 notes.md")).as_deref(),
             Some("sub/v1.2 notes")
         );
+    }
+
+    #[test]
+    fn subfolder_links_resolve_and_have_indexed_backlinks() {
+        let settings = test_settings();
+        let root = PathBuf::from("vault");
+        let source = root.join("source.md");
+        let target = root.join("sub").join("Note.md");
+        let other = root.join("Note.md");
+        let mut vault = Vault {
+            md_files: HashMap::new().into(),
+            ropes: HashMap::new().into(),
+            root_dir: root,
+        };
+        let text = "[[sub/Note]] [heading](./sub/Note.md#Title) [[sub/Note#^id]] [[sub/Missing]]";
+        Vault::update_vault(&settings, &mut vault, (&source, text));
+        for path in [&target, &other] {
+            Vault::update_vault(&settings, &mut vault, (path, "# Title\nParagraph ^id\n"));
+        }
+
+        let index = vault.reference_index();
+        // A file collects all links into it, including its heading and block.
+        for (path, counts) in [(&target, [3, 1, 1]), (&other, [0, 0, 0])] {
+            let nodes = vault.select_referenceable_nodes(Some(path));
+            let backlinks = nodes.iter().map(|node| {
+                vault
+                    .select_references_for_referenceable_indexed(&index, node)
+                    .len()
+            });
+            assert_eq!(backlinks.collect_vec(), counts);
+        }
+        let missing = crate::diagnostics::path_unresolved_references(&vault, &source).unwrap();
+        assert_eq!(missing.len(), 1);
+        assert_eq!(missing[0].1.data().reference_text, "sub/Missing");
+    }
+
+    #[test]
+    fn subfolder_links_respect_native_separators_and_escaped_spaces() {
+        let root = Path::new("vault");
+        let source = root.join("source.md");
+        let target = root.join("sub").join("My Note.md");
+        let md = MDFile::new(&test_settings(), "body", target.clone());
+        let node = Referenceable::File(&target, &md);
+        let key = node.link_candidate_key(root);
+        for text in [
+            r"[[sub/My\ Note]]",
+            r"[[sub\My\ Note]]",
+            r"[[./sub\My\ Note]]",
+        ] {
+            let link = Reference::new(text, "source").next().unwrap();
+            let resolves = text.starts_with("[[sub/") || super::MAIN_SEPARATOR == '\\';
+            assert_eq!(link.references(root, &source, &node), resolves, "{text}");
+            assert_eq!(super::link_candidate_key(&link) == key, resolves, "{text}");
+        }
     }
 
     fn test_settings() -> Settings {
