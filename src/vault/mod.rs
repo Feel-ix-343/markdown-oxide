@@ -1851,7 +1851,14 @@ pub enum Referenceable<'a> {
 
 /// Utility function
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
-    diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+    diff_paths(path, root_dir).and_then(|diff| {
+        diff.with_extension("").to_str().map(|string| {
+            // Obsidian link paths always use '/'; on Windows diff_paths
+            // produces '\', so a subfolder refname would never match the
+            // link text (issue #274)
+            string.replace(MAIN_SEPARATOR, "/")
+        })
+    })
 }
 
 /// Returns true when `name` ends in a real `.md` extension (case-insensitive).
@@ -1909,7 +1916,7 @@ impl Refname {
     pub fn link_file_key(&self) -> Option<String> {
         let path = &self.path.clone()?;
 
-        let last = path.split(MAIN_SEPARATOR).next_back()?;
+        let last = path.split(['/', '\\']).next_back()?;
 
         Some(last.to_string())
     }
@@ -2255,6 +2262,11 @@ fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
     (|| {
         let refname = refname?;
         let refname_path = refname.path.clone()?; // this function should not be used for tags, ... only for heading, files, indexed blocks
+
+        // Link paths use '/' on every platform; accept '\' in link text
+        // from Windows-authored vaults, as refnames are normalized to '/'
+        // (issue #274)
+        let file_ref_text = file_ref_text.replace('\\', "/");
 
         if file_ref_text.contains('/') {
             let file_ref_text = file_ref_text.replace(r"%20", " ");
@@ -4390,5 +4402,131 @@ Some content here";
         })];
 
         assert_eq!(parsed, expected);
+    }
+
+    #[test]
+    fn relative_dot_link_resolves_to_sibling_in_subfolder() {
+        // issue #274: a file in a subfolder linking ./sibling must resolve
+        // against its own directory, not the vault root
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/sub/sibling.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+        let referencing = Path::new("/vault/sub/inner.md");
+
+        let reference = Reference::new("[link](./sibling)", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &reference, referencing));
+        assert!(reference.references(root_dir, referencing, &target));
+
+        // vault-root-relative links keep working from anywhere
+        let root_relative = Reference::new("[[sub/sibling]]", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &root_relative, referencing));
+    }
+
+    #[test]
+    fn relative_parent_link_resolves_to_vault_root() {
+        // issue #274: ../ from a subfolder file reaches a root file
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/root_note.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+
+        let reference = Reference::new("[[../root_note]]", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &reference, Path::new("/vault/sub/inner.md")));
+    }
+
+    #[test]
+    fn relative_link_escaping_vault_stays_unresolved() {
+        // ../ from a root-level file escapes the vault and must not resolve
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/outside.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+
+        let reference = Reference::new("[link](../outside)", "inner.md")
+            .next()
+            .unwrap();
+        assert!(!target.matches_reference(root_dir, &reference, Path::new("/vault/inner.md")));
+    }
+
+    #[test]
+    fn backslash_link_text_matches_subfolder_file() {
+        // issue #274 on Windows: link text with '\' separators must match a
+        // file in a subfolder, whose refname is normalized to '/'
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/sub/note.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+
+        let reference = Reference::new("[[sub\\note]]", "test.md").next().unwrap();
+        assert!(target.matches_reference(root_dir, &reference, Path::new("/vault/test.md")));
+    }
+
+    #[test]
+    fn relative_heading_link_resolves_to_sibling_heading() {
+        // issue #274: a relative heading link resolves like a file link
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/sub/sibling.md");
+        let md_heading = MDHeading {
+            heading_text: "My Heading".into(),
+            range: tower_lsp::lsp_types::Range::default().into(),
+            ..Default::default()
+        };
+        let target = Referenceable::Heading(&target_path, &md_heading);
+
+        let reference = Reference::new("[[./sibling#My Heading]]", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &reference, Path::new("/vault/sub/inner.md")));
+    }
+
+    #[test]
+    fn vault_relative_links_in_subfolder_are_not_unresolved() {
+        // issue #274 at the vault level: ./ and ../ links from a subfolder
+        // file must not produce "Unresolved Reference" diagnostics, while a
+        // genuinely missing target still does
+        let root =
+            std::env::temp_dir().join(format!("markdown-oxide-274-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("sub")).unwrap();
+        std::fs::write(root.join("root_note.md"), "# Root Note\n").unwrap();
+        std::fs::write(root.join("sub").join("sibling.md"), "# Sibling\n").unwrap();
+        std::fs::write(
+            root.join("sub").join("inner.md"),
+            "[a](./sibling) [[../root_note]] [c](./missing)",
+        )
+        .unwrap();
+
+        let settings = Settings::new(&root, &ClientCapabilities::default()).unwrap();
+        let vault = Vault::construct_vault(&settings, &root).unwrap();
+        let nodes = vault.select_referenceable_nodes(None);
+        let unresolved_texts: Vec<&str> = nodes
+            .iter()
+            .filter_map(|node| match node {
+                Referenceable::UnresovledFile(_, text) => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+
+        assert!(
+            !unresolved_texts.contains(&"./sibling"),
+            "unexpected unresolved: {unresolved_texts:?}"
+        );
+        assert!(
+            !unresolved_texts.contains(&"../root_note"),
+            "unexpected unresolved: {unresolved_texts:?}"
+        );
+        assert!(
+            unresolved_texts.contains(&"./missing"),
+            "missing link should stay unresolved: {unresolved_texts:?}"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
