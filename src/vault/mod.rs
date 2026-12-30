@@ -318,8 +318,12 @@ impl Vault {
                         .unique_by(|(_, reference)| &reference.data().reference_text)
                         .par_bridge()
                         .into_par_iter()
-                        .filter(|(_, reference)| {
+                        .filter(|(referencing_path, reference)| {
                             let ref_text = &reference.data().reference_text;
+                            // Link paths use '/' on every platform; accept
+                            // '\' in link text from Windows-authored vaults,
+                            // as refnames are normalized to '/' (issue #274)
+                            let ref_text = ref_text.replace('\\', "/");
                             // Normalize only the heading portion (after #) of the
                             // reference text so that e.g. "file#Some Heading" matches
                             // the slugified refname "file#Some-Heading" in the resolved
@@ -330,8 +334,44 @@ impl Vault {
                                 } else {
                                     ref_text.clone()
                                 };
-                            !resolved_referenceables_refnames.contains(ref_text)
-                                && !resolved_referenceables_refnames.contains(&normalized)
+                            if resolved_referenceables_refnames.contains(&ref_text)
+                                || resolved_referenceables_refnames.contains(&normalized)
+                            {
+                                return false;
+                            }
+                            // An explicit relative link (./ or ../) resolves
+                            // against the directory of the file containing
+                            // the link, so its text matches no vault-root
+                            // refname even when it does resolve (issue #274)
+                            let (file_part, infile_ref) = match ref_text.split_once('#') {
+                                Some((file_part, infile_ref)) => (file_part, Some(infile_ref)),
+                                None => (ref_text.as_str(), None),
+                            };
+                            if !(file_part.starts_with("./") || file_part.starts_with("../")) {
+                                return true;
+                            }
+                            let Some(referencing) =
+                                get_obsidian_ref_path(self.root_dir(), referencing_path)
+                            else {
+                                return true;
+                            };
+                            let Some(resolved) = resolve_relative_ref(&referencing, file_part)
+                            else {
+                                return true;
+                            };
+                            let candidate = match infile_ref {
+                                Some(infile_ref) => format!("{}#{}", resolved, infile_ref),
+                                None => resolved,
+                            };
+                            let slugged_candidate = if let Some((file_part, heading_part)) =
+                                candidate.split_once('#')
+                            {
+                                format!("{}#{}", file_part, heading_to_slug(heading_part))
+                            } else {
+                                candidate.clone()
+                            };
+                            !resolved_referenceables_refnames.contains(&candidate)
+                                && !resolved_referenceables_refnames.contains(&slugged_candidate)
                         })
                         .flat_map(|(_, reference)| match reference {
                             Reference::WikiFileLink(data) | Reference::MDFileLink(data) => {
@@ -1022,7 +1062,12 @@ impl Reference {
                 | WikiFileLink(ReferenceData {
                     reference_text: file_ref_text,
                     ..
-                }) => matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir)),
+                }) => matches_path_or_file(
+                    file_ref_text,
+                    referenceable.get_refname(root_dir),
+                    root_dir,
+                    file_path,
+                ),
                 Tag(_) => false,
                 WikiHeadingLink(_, _, _) => false,
                 WikiIndexedBlockLink(_, _, _) => false,
@@ -1050,9 +1095,13 @@ impl Reference {
                 | WikiIndexedBlockLink(.., file_ref_text, link_infile_ref)
                 | MDHeadingLink(.., file_ref_text, link_infile_ref)
                 | MDIndexedBlockLink(.., file_ref_text, link_infile_ref) => {
-                    matches_path_or_file(file_ref_text, referenceable.get_refname(root_dir))
-                        && heading_to_slug(&link_infile_ref.to_lowercase())
-                            == heading_to_slug(&infile_ref.to_lowercase())
+                    matches_path_or_file(
+                        file_ref_text,
+                        referenceable.get_refname(root_dir),
+                        root_dir,
+                        file_path,
+                    ) && heading_to_slug(&link_infile_ref.to_lowercase())
+                        == heading_to_slug(&infile_ref.to_lowercase())
                 }
                 Tag(_) => false,
                 WikiFileLink(_) => false,
@@ -1560,7 +1609,14 @@ pub enum Referenceable<'a> {
 
 /// Utility function
 pub fn get_obsidian_ref_path(root_dir: &Path, path: &Path) -> Option<String> {
-    diff_paths(path, root_dir).and_then(|diff| diff.with_extension("").to_str().map(String::from))
+    diff_paths(path, root_dir).and_then(|diff| {
+        diff.with_extension("").to_str().map(|string| {
+            // Obsidian link paths always use '/'; on Windows diff_paths
+            // produces '\', so a subfolder refname would never match the
+            // link text (issue #274)
+            string.replace(MAIN_SEPARATOR, "/")
+        })
+    })
 }
 
 /// Converts heading text to its slug form for use in links.
@@ -1581,7 +1637,7 @@ impl Refname {
     pub fn link_file_key(&self) -> Option<String> {
         let path = &self.path.clone()?;
 
-        let last = path.split(MAIN_SEPARATOR).next_back()?;
+        let last = path.split(['/', '\\']).next_back()?;
 
         Some(last.to_string())
     }
@@ -1725,9 +1781,12 @@ impl Referenceable<'_> {
                     ..
                 })
                 | MDHeadingLink(.., file_ref_text, _)
-                | MDIndexedBlockLink(.., file_ref_text, _) => {
-                    matches_path_or_file(file_ref_text, self.get_refname(root_dir))
-                }
+                | MDIndexedBlockLink(.., file_ref_text, _) => matches_path_or_file(
+                    file_ref_text,
+                    self.get_refname(root_dir),
+                    root_dir,
+                    reference_path,
+                ),
                 Tag(_) => false,
                 Footnote(_) => false,
                 LinkRef(_) => false,
@@ -1775,22 +1834,54 @@ impl Referenceable<'_> {
     }
 }
 
-fn matches_path_or_file(file_ref_text: &str, refname: Option<Refname>) -> bool {
+/// Resolve an explicit relative link path (`./...` or `../...`) against the
+/// vault-relative path of the file containing the link. Both paths are
+/// '/'-separated and extensionless. Returns the vault-relative target path,
+/// or None if the link escapes the vault root.
+fn resolve_relative_ref(referencing_ref_path: &str, link_path: &str) -> Option<String> {
+    let mut parts: Vec<&str> = referencing_ref_path.split('/').collect();
+    parts.pop(); // drop the referencing file's name, keep its directory
+
+    for segment in link_path.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            segment => parts.push(segment),
+        }
+    }
+
+    Some(parts.join("/"))
+}
+
+fn matches_path_or_file(
+    file_ref_text: &str,
+    refname: Option<Refname>,
+    root_dir: &Path,
+    reference_path: &Path,
+) -> bool {
     (|| {
         let refname = refname?;
         let refname_path = refname.path.clone()?; // this function should not be used for tags, ... only for heading, files, indexed blocks
 
-        if file_ref_text.contains('/') {
-            let file_ref_text = file_ref_text.replace(r"%20", " ");
-            let file_ref_text = file_ref_text.replace(r"\ ", " ");
+        let file_ref_text = file_ref_text.replace(r"%20", " ");
+        let file_ref_text = file_ref_text.replace(r"\ ", " ");
+        // Link paths use '/' on every platform; accept '\' in link text
+        // from Windows-authored vaults, as refnames are normalized to '/'
+        let file_ref_text = file_ref_text.replace('\\', "/");
 
-            let chars: Vec<char> = file_ref_text.chars().collect();
-            match chars.as_slice() {
-                &['.', '/', ref path @ ..] | &['/', ref path @ ..] => {
-                    Some(String::from_iter(path) == refname_path)
-                }
-                path => Some(String::from_iter(path) == refname_path),
-            }
+        if file_ref_text.starts_with("./") || file_ref_text.starts_with("../") {
+            // An explicit relative link resolves against the directory of
+            // the file containing the link, not the vault root (issue #274)
+            let referencing = get_obsidian_ref_path(root_dir, reference_path)?;
+            let resolved = resolve_relative_ref(&referencing, &file_ref_text)?;
+
+            Some(resolved == refname_path)
+        } else if file_ref_text.contains('/') {
+            let stripped = file_ref_text.strip_prefix('/').unwrap_or(&file_ref_text);
+
+            Some(stripped == refname_path)
         } else {
             let last_segment = refname.link_file_key()?;
 
@@ -3432,5 +3523,131 @@ Some content here";
         })];
 
         assert_eq!(parsed, expected);
+    }
+
+    #[test]
+    fn relative_dot_link_resolves_to_sibling_in_subfolder() {
+        // issue #274: a file in a subfolder linking ./sibling must resolve
+        // against its own directory, not the vault root
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/sub/sibling.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+        let referencing = Path::new("/vault/sub/inner.md");
+
+        let reference = Reference::new("[link](./sibling)", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &reference, referencing));
+        assert!(reference.references(root_dir, referencing, &target));
+
+        // vault-root-relative links keep working from anywhere
+        let root_relative = Reference::new("[[sub/sibling]]", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &root_relative, referencing));
+    }
+
+    #[test]
+    fn relative_parent_link_resolves_to_vault_root() {
+        // issue #274: ../ from a subfolder file reaches a root file
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/root_note.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+
+        let reference = Reference::new("[[../root_note]]", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &reference, Path::new("/vault/sub/inner.md")));
+    }
+
+    #[test]
+    fn relative_link_escaping_vault_stays_unresolved() {
+        // ../ from a root-level file escapes the vault and must not resolve
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/outside.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+
+        let reference = Reference::new("[link](../outside)", "inner.md")
+            .next()
+            .unwrap();
+        assert!(!target.matches_reference(root_dir, &reference, Path::new("/vault/inner.md")));
+    }
+
+    #[test]
+    fn backslash_link_text_matches_subfolder_file() {
+        // issue #274 on Windows: link text with '\' separators must match a
+        // file in a subfolder, whose refname is normalized to '/'
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/sub/note.md");
+        let target_file = MDFile::default();
+        let target = Referenceable::File(&target_path, &target_file);
+
+        let reference = Reference::new("[[sub\\note]]", "test.md").next().unwrap();
+        assert!(target.matches_reference(root_dir, &reference, Path::new("/vault/test.md")));
+    }
+
+    #[test]
+    fn relative_heading_link_resolves_to_sibling_heading() {
+        // issue #274: a relative heading link resolves like a file link
+        let root_dir = Path::new("/vault");
+        let target_path = PathBuf::from("/vault/sub/sibling.md");
+        let md_heading = MDHeading {
+            heading_text: "My Heading".into(),
+            range: tower_lsp::lsp_types::Range::default().into(),
+            ..Default::default()
+        };
+        let target = Referenceable::Heading(&target_path, &md_heading);
+
+        let reference = Reference::new("[[./sibling#My Heading]]", "inner.md")
+            .next()
+            .unwrap();
+        assert!(target.matches_reference(root_dir, &reference, Path::new("/vault/sub/inner.md")));
+    }
+
+    #[test]
+    fn vault_relative_links_in_subfolder_are_not_unresolved() {
+        // issue #274 at the vault level: ./ and ../ links from a subfolder
+        // file must not produce "Unresolved Reference" diagnostics, while a
+        // genuinely missing target still does
+        let root =
+            std::env::temp_dir().join(format!("markdown-oxide-274-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("sub")).unwrap();
+        std::fs::write(root.join("root_note.md"), "# Root Note\n").unwrap();
+        std::fs::write(root.join("sub").join("sibling.md"), "# Sibling\n").unwrap();
+        std::fs::write(
+            root.join("sub").join("inner.md"),
+            "[a](./sibling) [[../root_note]] [c](./missing)",
+        )
+        .unwrap();
+
+        let settings = Settings::new(&root, &ClientCapabilities::default()).unwrap();
+        let vault = Vault::construct_vault(&settings, &root).unwrap();
+        let nodes = vault.select_referenceable_nodes(None);
+        let unresolved_texts: Vec<&str> = nodes
+            .iter()
+            .filter_map(|node| match node {
+                Referenceable::UnresovledFile(_, text) => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+
+        assert!(
+            !unresolved_texts.contains(&"./sibling"),
+            "unexpected unresolved: {unresolved_texts:?}"
+        );
+        assert!(
+            !unresolved_texts.contains(&"../root_note"),
+            "unexpected unresolved: {unresolved_texts:?}"
+        );
+        assert!(
+            unresolved_texts.contains(&"./missing"),
+            "missing link should stay unresolved: {unresolved_texts:?}"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
