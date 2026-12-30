@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::{collections::HashSet, path::Path};
 
 use itertools::Itertools;
 use tower_lsp::lsp_types::{CodeLens, CodeLensParams, Command, Location, Position, Url};
@@ -16,15 +16,24 @@ pub struct FindReferencesData {
 
 pub fn code_lens(vault: &Vault, path: &Path, _params: &CodeLensParams) -> Option<Vec<CodeLens>> {
     let referenceables = vault.select_referenceable_nodes(Some(path));
+    // One lookup per heading/block/tag/footnote in the file; index the vault's
+    // references once instead of scanning all of them for each lookup.
+    let index = vault.reference_index();
+    // A tag gets one lens, on its first occurrence in the file. Its matches
+    // don't depend on where it is written, so a lens on every occurrence would
+    // repeat the same list: a note using a tag N times would send N lenses of
+    // N locations each (hundreds of MB for a long journal).
+    let mut seen_tags: HashSet<String> = HashSet::new();
     let data = referenceables
         .into_iter()
-        .filter_map(|referenceable| {
-            let references = vault
-                .select_references_for_referenceable(&referenceable)?
-                .into_iter()
-                .collect_vec();
-
-            Some((referenceable, references))
+        .filter(|referenceable| match referenceable {
+            Referenceable::Tag(_, tag) => seen_tags.insert(tag.tag_ref.clone()),
+            _ => true,
+        })
+        .map(|referenceable| {
+            let references =
+                vault.select_references_for_referenceable_indexed(&index, &referenceable);
+            (referenceable, references)
         })
         .collect_vec();
 

@@ -1,0 +1,12005 @@
+---
+tags: [exercises]
+---
+
+# Exercise log
+
+Running log of every exercise attempt. Very long on purpose.
+
+## Block 1
+
+- Exercise 1: diagram chase for Category, attempt 1
+- Exercise 2: diagram chase for Functor, attempt 2
+- Exercise 3: diagram chase for Natural transformation, attempt 3
+- Exercise 4: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5: diagram chase for Adjoint functors, attempt 1
+- Exercise 6: diagram chase for Limit, attempt 2
+- Exercise 7: diagram chase for Colimit, attempt 3
+- Exercise 8: diagram chase for Topos, attempt 4
+- Exercise 9: diagram chase for Sheaf, attempt 1
+- Exercise 10: diagram chase for Monoidal category, attempt 2
+- Exercise 11: diagram chase for Kan extension, attempt 3
+- Exercise 12: diagram chase for Product, attempt 4
+- Exercise 13: diagram chase for Coproduct, attempt 1
+- Exercise 14: diagram chase for Equalizer, attempt 2
+- Exercise 15: diagram chase for Coequalizer, attempt 3
+- Exercise 16: diagram chase for Pushout, attempt 4
+- Exercise 17: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 18: diagram chase for Isomorphism, attempt 2
+- Exercise 19: diagram chase for Monomorphism, attempt 3
+- Exercise 20: diagram chase for Epimorphism, attempt 4
+- Exercise 21: diagram chase for Opposite category, attempt 1
+- Exercise 22: diagram chase for Functor category, attempt 2
+- Exercise 23: diagram chase for Representable functor, attempt 3
+- Exercise 24: diagram chase for Universal property, attempt 4
+- Exercise 25: diagram chase for Hom functor, attempt 1
+- Exercise 26: diagram chase for Presheaf, attempt 2
+- Exercise 27: diagram chase for Subobject classifier, attempt 3
+- Exercise 28: diagram chase for Cartesian closed category, attempt 4
+- Exercise 29: diagram chase for Exponential object, attempt 1
+- Exercise 30: diagram chase for Equivalence of categories, attempt 2
+- Exercise 31: diagram chase for Full and faithful functors, attempt 3
+- Exercise 32: diagram chase for Forgetful functor, attempt 4
+- Exercise 33: diagram chase for Free functor, attempt 1
+- Exercise 34: diagram chase for Comma category, attempt 2
+- Exercise 35: diagram chase for Slice category, attempt 3
+- Exercise 36: diagram chase for Groupoid, attempt 4
+- Exercise 37: diagram chase for Monoid, attempt 1
+- Exercise 38: diagram chase for Preorder, attempt 2
+- Exercise 39: diagram chase for Abelian category, attempt 3
+- Exercise 40: diagram chase for Additive category, attempt 4
+- Exercise 41: diagram chase for Exact sequence, attempt 1
+- Exercise 42: diagram chase for Derived functor, attempt 2
+- Exercise 43: diagram chase for Enriched category, attempt 3
+- Exercise 44: diagram chase for 2-category, attempt 4
+- Exercise 45: diagram chase for Bicategory, attempt 1
+- Exercise 46: diagram chase for Higher category theory, attempt 2
+- Exercise 47: diagram chase for Simplicial set, attempt 3
+- Exercise 48: diagram chase for Nerve of a category, attempt 4
+- Exercise 49: diagram chase for Grothendieck topology, attempt 1
+- Exercise 50: diagram chase for Site, attempt 2
+- Exercise 51: diagram chase for Étale space, attempt 3
+- Exercise 52: diagram chase for Stalk, attempt 4
+- Exercise 53: diagram chase for Sheafification, attempt 1
+- Exercise 54: diagram chase for Elementary topos, attempt 2
+- Exercise 55: diagram chase for Geometric morphism, attempt 3
+- Exercise 56: diagram chase for Internal logic, attempt 4
+- Exercise 57: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 58: diagram chase for Algebra over a monad, attempt 2
+- Exercise 59: diagram chase for Kleisli category, attempt 3
+- Exercise 60: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 61: diagram chase for Comonad, attempt 1
+- Exercise 62: diagram chase for Distributive law, attempt 2
+- Exercise 63: diagram chase for Braided monoidal category, attempt 3
+- Exercise 64: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 65: diagram chase for Closed monoidal category, attempt 1
+- Exercise 66: diagram chase for Monoidal functor, attempt 2
+- Exercise 67: diagram chase for String diagram, attempt 3
+- Exercise 68: diagram chase for Coherence theorem, attempt 4
+- Exercise 69: diagram chase for Ends and coends, attempt 1
+- Exercise 70: diagram chase for Profunctor, attempt 2
+- Exercise 71: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 72: diagram chase for Density theorem, attempt 4
+- Exercise 73: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 74: diagram chase for Duality, attempt 2
+- Exercise 75: diagram chase for Diagram, attempt 3
+- Exercise 76: diagram chase for Commutative diagram, attempt 4
+- Exercise 77: diagram chase for Cone, attempt 1
+- Exercise 78: diagram chase for Filtered colimit, attempt 2
+- Exercise 79: diagram chase for Complete category, attempt 3
+- Exercise 80: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 81: diagram chase for Reflective subcategory, attempt 1
+- Exercise 82: diagram chase for Unit and counit, attempt 2
+- Exercise 83: diagram chase for Triangle identities, attempt 3
+- Exercise 84: diagram chase for Monadicity theorem, attempt 4
+- Exercise 85: diagram chase for Lawvere theory, attempt 1
+- Exercise 86: diagram chase for Operad, attempt 2
+- Exercise 87: diagram chase for Categorical logic, attempt 3
+- Exercise 88: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 89: diagram chase for Category of sets, attempt 1
+- Exercise 90: diagram chase for Concrete category, attempt 2
+- Exercise 91: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 92: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 93: diagram chase for Small and large categories, attempt 1
+- Exercise 94: diagram chase for Natural isomorphism, attempt 2
+- Exercise 95: diagram chase for Whiskering, attempt 3
+- Exercise 96: diagram chase for Horizontal composition, attempt 4
+- Exercise 97: diagram chase for Vertical composition, attempt 1
+- Exercise 98: diagram chase for Interchange law, attempt 2
+- Exercise 99: diagram chase for Monad, attempt 3
+- Exercise 100: diagram chase for Pullback, attempt 4
+- Exercise 101: diagram chase for Category, attempt 1
+- Exercise 102: diagram chase for Functor, attempt 2
+- Exercise 103: diagram chase for Natural transformation, attempt 3
+- Exercise 104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 105: diagram chase for Adjoint functors, attempt 1
+- Exercise 106: diagram chase for Limit, attempt 2
+- Exercise 107: diagram chase for Colimit, attempt 3
+- Exercise 108: diagram chase for Topos, attempt 4
+- Exercise 109: diagram chase for Sheaf, attempt 1
+- Exercise 110: diagram chase for Monoidal category, attempt 2
+- Exercise 111: diagram chase for Kan extension, attempt 3
+- Exercise 112: diagram chase for Product, attempt 4
+- Exercise 113: diagram chase for Coproduct, attempt 1
+- Exercise 114: diagram chase for Equalizer, attempt 2
+- Exercise 115: diagram chase for Coequalizer, attempt 3
+- Exercise 116: diagram chase for Pushout, attempt 4
+- Exercise 117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 118: diagram chase for Isomorphism, attempt 2
+- Exercise 119: diagram chase for Monomorphism, attempt 3
+- Exercise 120: diagram chase for Epimorphism, attempt 4
+- Exercise 121: diagram chase for Opposite category, attempt 1
+- Exercise 122: diagram chase for Functor category, attempt 2
+- Exercise 123: diagram chase for Representable functor, attempt 3
+- Exercise 124: diagram chase for Universal property, attempt 4
+- Exercise 125: diagram chase for Hom functor, attempt 1
+- Exercise 126: diagram chase for Presheaf, attempt 2
+- Exercise 127: diagram chase for Subobject classifier, attempt 3
+- Exercise 128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 129: diagram chase for Exponential object, attempt 1
+- Exercise 130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 132: diagram chase for Forgetful functor, attempt 4
+- Exercise 133: diagram chase for Free functor, attempt 1
+- Exercise 134: diagram chase for Comma category, attempt 2
+- Exercise 135: diagram chase for Slice category, attempt 3
+- Exercise 136: diagram chase for Groupoid, attempt 4
+- Exercise 137: diagram chase for Monoid, attempt 1
+- Exercise 138: diagram chase for Preorder, attempt 2
+- Exercise 139: diagram chase for Abelian category, attempt 3
+- Exercise 140: diagram chase for Additive category, attempt 4
+- Exercise 141: diagram chase for Exact sequence, attempt 1
+- Exercise 142: diagram chase for Derived functor, attempt 2
+- Exercise 143: diagram chase for Enriched category, attempt 3
+- Exercise 144: diagram chase for 2-category, attempt 4
+- Exercise 145: diagram chase for Bicategory, attempt 1
+- Exercise 146: diagram chase for Higher category theory, attempt 2
+- Exercise 147: diagram chase for Simplicial set, attempt 3
+- Exercise 148: diagram chase for Nerve of a category, attempt 4
+- Exercise 149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 150: diagram chase for Site, attempt 2
+- Exercise 151: diagram chase for Étale space, attempt 3
+- Exercise 152: diagram chase for Stalk, attempt 4
+- Exercise 153: diagram chase for Sheafification, attempt 1
+- Exercise 154: diagram chase for Elementary topos, attempt 2
+- Exercise 155: diagram chase for Geometric morphism, attempt 3
+- Exercise 156: diagram chase for Internal logic, attempt 4
+- Exercise 157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 159: diagram chase for Kleisli category, attempt 3
+- Exercise 160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 161: diagram chase for Comonad, attempt 1
+- Exercise 162: diagram chase for Distributive law, attempt 2
+- Exercise 163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 166: diagram chase for Monoidal functor, attempt 2
+- Exercise 167: diagram chase for String diagram, attempt 3
+- Exercise 168: diagram chase for Coherence theorem, attempt 4
+- Exercise 169: diagram chase for Ends and coends, attempt 1
+- Exercise 170: diagram chase for Profunctor, attempt 2
+- Exercise 171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 172: diagram chase for Density theorem, attempt 4
+- Exercise 173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 174: diagram chase for Duality, attempt 2
+- Exercise 175: diagram chase for Diagram, attempt 3
+- Exercise 176: diagram chase for Commutative diagram, attempt 4
+- Exercise 177: diagram chase for Cone, attempt 1
+- Exercise 178: diagram chase for Filtered colimit, attempt 2
+- Exercise 179: diagram chase for Complete category, attempt 3
+- Exercise 180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 182: diagram chase for Unit and counit, attempt 2
+- Exercise 183: diagram chase for Triangle identities, attempt 3
+- Exercise 184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 185: diagram chase for Lawvere theory, attempt 1
+- Exercise 186: diagram chase for Operad, attempt 2
+- Exercise 187: diagram chase for Categorical logic, attempt 3
+- Exercise 188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 189: diagram chase for Category of sets, attempt 1
+- Exercise 190: diagram chase for Concrete category, attempt 2
+- Exercise 191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 193: diagram chase for Small and large categories, attempt 1
+- Exercise 194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 195: diagram chase for Whiskering, attempt 3
+- Exercise 196: diagram chase for Horizontal composition, attempt 4
+- Exercise 197: diagram chase for Vertical composition, attempt 1
+- Exercise 198: diagram chase for Interchange law, attempt 2
+- Exercise 199: diagram chase for Monad, attempt 3
+- Exercise 200: diagram chase for Pullback, attempt 4
+- Exercise 201: diagram chase for Category, attempt 1
+- Exercise 202: diagram chase for Functor, attempt 2
+- Exercise 203: diagram chase for Natural transformation, attempt 3
+- Exercise 204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 205: diagram chase for Adjoint functors, attempt 1
+- Exercise 206: diagram chase for Limit, attempt 2
+- Exercise 207: diagram chase for Colimit, attempt 3
+- Exercise 208: diagram chase for Topos, attempt 4
+- Exercise 209: diagram chase for Sheaf, attempt 1
+- Exercise 210: diagram chase for Monoidal category, attempt 2
+- Exercise 211: diagram chase for Kan extension, attempt 3
+- Exercise 212: diagram chase for Product, attempt 4
+- Exercise 213: diagram chase for Coproduct, attempt 1
+- Exercise 214: diagram chase for Equalizer, attempt 2
+- Exercise 215: diagram chase for Coequalizer, attempt 3
+- Exercise 216: diagram chase for Pushout, attempt 4
+- Exercise 217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 218: diagram chase for Isomorphism, attempt 2
+- Exercise 219: diagram chase for Monomorphism, attempt 3
+- Exercise 220: diagram chase for Epimorphism, attempt 4
+- Exercise 221: diagram chase for Opposite category, attempt 1
+- Exercise 222: diagram chase for Functor category, attempt 2
+- Exercise 223: diagram chase for Representable functor, attempt 3
+- Exercise 224: diagram chase for Universal property, attempt 4
+- Exercise 225: diagram chase for Hom functor, attempt 1
+- Exercise 226: diagram chase for Presheaf, attempt 2
+- Exercise 227: diagram chase for Subobject classifier, attempt 3
+- Exercise 228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 229: diagram chase for Exponential object, attempt 1
+- Exercise 230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 232: diagram chase for Forgetful functor, attempt 4
+- Exercise 233: diagram chase for Free functor, attempt 1
+- Exercise 234: diagram chase for Comma category, attempt 2
+- Exercise 235: diagram chase for Slice category, attempt 3
+- Exercise 236: diagram chase for Groupoid, attempt 4
+- Exercise 237: diagram chase for Monoid, attempt 1
+- Exercise 238: diagram chase for Preorder, attempt 2
+- Exercise 239: diagram chase for Abelian category, attempt 3
+- Exercise 240: diagram chase for Additive category, attempt 4
+- Exercise 241: diagram chase for Exact sequence, attempt 1
+- Exercise 242: diagram chase for Derived functor, attempt 2
+- Exercise 243: diagram chase for Enriched category, attempt 3
+- Exercise 244: diagram chase for 2-category, attempt 4
+- Exercise 245: diagram chase for Bicategory, attempt 1
+- Exercise 246: diagram chase for Higher category theory, attempt 2
+- Exercise 247: diagram chase for Simplicial set, attempt 3
+- Exercise 248: diagram chase for Nerve of a category, attempt 4
+- Exercise 249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 250: diagram chase for Site, attempt 2
+- Exercise 251: diagram chase for Étale space, attempt 3
+- Exercise 252: diagram chase for Stalk, attempt 4
+- Exercise 253: diagram chase for Sheafification, attempt 1
+- Exercise 254: diagram chase for Elementary topos, attempt 2
+- Exercise 255: diagram chase for Geometric morphism, attempt 3
+- Exercise 256: diagram chase for Internal logic, attempt 4
+- Exercise 257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 259: diagram chase for Kleisli category, attempt 3
+- Exercise 260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 261: diagram chase for Comonad, attempt 1
+- Exercise 262: diagram chase for Distributive law, attempt 2
+- Exercise 263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 266: diagram chase for Monoidal functor, attempt 2
+- Exercise 267: diagram chase for String diagram, attempt 3
+- Exercise 268: diagram chase for Coherence theorem, attempt 4
+- Exercise 269: diagram chase for Ends and coends, attempt 1
+- Exercise 270: diagram chase for Profunctor, attempt 2
+- Exercise 271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 272: diagram chase for Density theorem, attempt 4
+- Exercise 273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 274: diagram chase for Duality, attempt 2
+- Exercise 275: diagram chase for Diagram, attempt 3
+- Exercise 276: diagram chase for Commutative diagram, attempt 4
+- Exercise 277: diagram chase for Cone, attempt 1
+- Exercise 278: diagram chase for Filtered colimit, attempt 2
+- Exercise 279: diagram chase for Complete category, attempt 3
+- Exercise 280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 282: diagram chase for Unit and counit, attempt 2
+- Exercise 283: diagram chase for Triangle identities, attempt 3
+- Exercise 284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 285: diagram chase for Lawvere theory, attempt 1
+- Exercise 286: diagram chase for Operad, attempt 2
+- Exercise 287: diagram chase for Categorical logic, attempt 3
+- Exercise 288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 289: diagram chase for Category of sets, attempt 1
+- Exercise 290: diagram chase for Concrete category, attempt 2
+- Exercise 291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 293: diagram chase for Small and large categories, attempt 1
+- Exercise 294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 295: diagram chase for Whiskering, attempt 3
+- Exercise 296: diagram chase for Horizontal composition, attempt 4
+- Exercise 297: diagram chase for Vertical composition, attempt 1
+- Exercise 298: diagram chase for Interchange law, attempt 2
+- Exercise 299: diagram chase for Monad, attempt 3
+- Exercise 300: diagram chase for Pullback, attempt 4
+- Exercise 301: diagram chase for Category, attempt 1
+- Exercise 302: diagram chase for Functor, attempt 2
+- Exercise 303: diagram chase for Natural transformation, attempt 3
+- Exercise 304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 305: diagram chase for Adjoint functors, attempt 1
+- Exercise 306: diagram chase for Limit, attempt 2
+- Exercise 307: diagram chase for Colimit, attempt 3
+- Exercise 308: diagram chase for Topos, attempt 4
+- Exercise 309: diagram chase for Sheaf, attempt 1
+- Exercise 310: diagram chase for Monoidal category, attempt 2
+- Exercise 311: diagram chase for Kan extension, attempt 3
+- Exercise 312: diagram chase for Product, attempt 4
+- Exercise 313: diagram chase for Coproduct, attempt 1
+- Exercise 314: diagram chase for Equalizer, attempt 2
+- Exercise 315: diagram chase for Coequalizer, attempt 3
+- Exercise 316: diagram chase for Pushout, attempt 4
+- Exercise 317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 318: diagram chase for Isomorphism, attempt 2
+- Exercise 319: diagram chase for Monomorphism, attempt 3
+- Exercise 320: diagram chase for Epimorphism, attempt 4
+- Exercise 321: diagram chase for Opposite category, attempt 1
+- Exercise 322: diagram chase for Functor category, attempt 2
+- Exercise 323: diagram chase for Representable functor, attempt 3
+- Exercise 324: diagram chase for Universal property, attempt 4
+- Exercise 325: diagram chase for Hom functor, attempt 1
+- Exercise 326: diagram chase for Presheaf, attempt 2
+- Exercise 327: diagram chase for Subobject classifier, attempt 3
+- Exercise 328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 329: diagram chase for Exponential object, attempt 1
+- Exercise 330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 332: diagram chase for Forgetful functor, attempt 4
+- Exercise 333: diagram chase for Free functor, attempt 1
+- Exercise 334: diagram chase for Comma category, attempt 2
+- Exercise 335: diagram chase for Slice category, attempt 3
+- Exercise 336: diagram chase for Groupoid, attempt 4
+- Exercise 337: diagram chase for Monoid, attempt 1
+- Exercise 338: diagram chase for Preorder, attempt 2
+- Exercise 339: diagram chase for Abelian category, attempt 3
+- Exercise 340: diagram chase for Additive category, attempt 4
+- Exercise 341: diagram chase for Exact sequence, attempt 1
+- Exercise 342: diagram chase for Derived functor, attempt 2
+- Exercise 343: diagram chase for Enriched category, attempt 3
+- Exercise 344: diagram chase for 2-category, attempt 4
+- Exercise 345: diagram chase for Bicategory, attempt 1
+- Exercise 346: diagram chase for Higher category theory, attempt 2
+- Exercise 347: diagram chase for Simplicial set, attempt 3
+- Exercise 348: diagram chase for Nerve of a category, attempt 4
+- Exercise 349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 350: diagram chase for Site, attempt 2
+- Exercise 351: diagram chase for Étale space, attempt 3
+- Exercise 352: diagram chase for Stalk, attempt 4
+- Exercise 353: diagram chase for Sheafification, attempt 1
+- Exercise 354: diagram chase for Elementary topos, attempt 2
+- Exercise 355: diagram chase for Geometric morphism, attempt 3
+- Exercise 356: diagram chase for Internal logic, attempt 4
+- Exercise 357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 359: diagram chase for Kleisli category, attempt 3
+- Exercise 360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 361: diagram chase for Comonad, attempt 1
+- Exercise 362: diagram chase for Distributive law, attempt 2
+- Exercise 363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 366: diagram chase for Monoidal functor, attempt 2
+- Exercise 367: diagram chase for String diagram, attempt 3
+- Exercise 368: diagram chase for Coherence theorem, attempt 4
+- Exercise 369: diagram chase for Ends and coends, attempt 1
+- Exercise 370: diagram chase for Profunctor, attempt 2
+- Exercise 371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 372: diagram chase for Density theorem, attempt 4
+- Exercise 373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 374: diagram chase for Duality, attempt 2
+- Exercise 375: diagram chase for Diagram, attempt 3
+- Exercise 376: diagram chase for Commutative diagram, attempt 4
+- Exercise 377: diagram chase for Cone, attempt 1
+- Exercise 378: diagram chase for Filtered colimit, attempt 2
+- Exercise 379: diagram chase for Complete category, attempt 3
+- Exercise 380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 382: diagram chase for Unit and counit, attempt 2
+- Exercise 383: diagram chase for Triangle identities, attempt 3
+- Exercise 384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 385: diagram chase for Lawvere theory, attempt 1
+- Exercise 386: diagram chase for Operad, attempt 2
+- Exercise 387: diagram chase for Categorical logic, attempt 3
+- Exercise 388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 389: diagram chase for Category of sets, attempt 1
+- Exercise 390: diagram chase for Concrete category, attempt 2
+- Exercise 391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 393: diagram chase for Small and large categories, attempt 1
+- Exercise 394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 395: diagram chase for Whiskering, attempt 3
+- Exercise 396: diagram chase for Horizontal composition, attempt 4
+- Exercise 397: diagram chase for Vertical composition, attempt 1
+- Exercise 398: diagram chase for Interchange law, attempt 2
+- Exercise 399: diagram chase for Monad, attempt 3
+- Exercise 400: diagram chase for Pullback, attempt 4
+- Exercise 401: diagram chase for Category, attempt 1
+- Exercise 402: diagram chase for Functor, attempt 2
+- Exercise 403: diagram chase for Natural transformation, attempt 3
+- Exercise 404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 405: diagram chase for Adjoint functors, attempt 1
+- Exercise 406: diagram chase for Limit, attempt 2
+- Exercise 407: diagram chase for Colimit, attempt 3
+- Exercise 408: diagram chase for Topos, attempt 4
+- Exercise 409: diagram chase for Sheaf, attempt 1
+- Exercise 410: diagram chase for Monoidal category, attempt 2
+- Exercise 411: diagram chase for Kan extension, attempt 3
+- Exercise 412: diagram chase for Product, attempt 4
+- Exercise 413: diagram chase for Coproduct, attempt 1
+- Exercise 414: diagram chase for Equalizer, attempt 2
+- Exercise 415: diagram chase for Coequalizer, attempt 3
+- Exercise 416: diagram chase for Pushout, attempt 4
+- Exercise 417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 418: diagram chase for Isomorphism, attempt 2
+- Exercise 419: diagram chase for Monomorphism, attempt 3
+- Exercise 420: diagram chase for Epimorphism, attempt 4
+- Exercise 421: diagram chase for Opposite category, attempt 1
+- Exercise 422: diagram chase for Functor category, attempt 2
+- Exercise 423: diagram chase for Representable functor, attempt 3
+- Exercise 424: diagram chase for Universal property, attempt 4
+- Exercise 425: diagram chase for Hom functor, attempt 1
+- Exercise 426: diagram chase for Presheaf, attempt 2
+- Exercise 427: diagram chase for Subobject classifier, attempt 3
+- Exercise 428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 429: diagram chase for Exponential object, attempt 1
+- Exercise 430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 432: diagram chase for Forgetful functor, attempt 4
+- Exercise 433: diagram chase for Free functor, attempt 1
+- Exercise 434: diagram chase for Comma category, attempt 2
+- Exercise 435: diagram chase for Slice category, attempt 3
+- Exercise 436: diagram chase for Groupoid, attempt 4
+- Exercise 437: diagram chase for Monoid, attempt 1
+- Exercise 438: diagram chase for Preorder, attempt 2
+- Exercise 439: diagram chase for Abelian category, attempt 3
+- Exercise 440: diagram chase for Additive category, attempt 4
+- Exercise 441: diagram chase for Exact sequence, attempt 1
+- Exercise 442: diagram chase for Derived functor, attempt 2
+- Exercise 443: diagram chase for Enriched category, attempt 3
+- Exercise 444: diagram chase for 2-category, attempt 4
+- Exercise 445: diagram chase for Bicategory, attempt 1
+- Exercise 446: diagram chase for Higher category theory, attempt 2
+- Exercise 447: diagram chase for Simplicial set, attempt 3
+- Exercise 448: diagram chase for Nerve of a category, attempt 4
+- Exercise 449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 450: diagram chase for Site, attempt 2
+- Exercise 451: diagram chase for Étale space, attempt 3
+- Exercise 452: diagram chase for Stalk, attempt 4
+- Exercise 453: diagram chase for Sheafification, attempt 1
+- Exercise 454: diagram chase for Elementary topos, attempt 2
+- Exercise 455: diagram chase for Geometric morphism, attempt 3
+- Exercise 456: diagram chase for Internal logic, attempt 4
+- Exercise 457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 459: diagram chase for Kleisli category, attempt 3
+- Exercise 460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 461: diagram chase for Comonad, attempt 1
+- Exercise 462: diagram chase for Distributive law, attempt 2
+- Exercise 463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 466: diagram chase for Monoidal functor, attempt 2
+- Exercise 467: diagram chase for String diagram, attempt 3
+- Exercise 468: diagram chase for Coherence theorem, attempt 4
+- Exercise 469: diagram chase for Ends and coends, attempt 1
+- Exercise 470: diagram chase for Profunctor, attempt 2
+- Exercise 471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 472: diagram chase for Density theorem, attempt 4
+- Exercise 473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 474: diagram chase for Duality, attempt 2
+- Exercise 475: diagram chase for Diagram, attempt 3
+- Exercise 476: diagram chase for Commutative diagram, attempt 4
+- Exercise 477: diagram chase for Cone, attempt 1
+- Exercise 478: diagram chase for Filtered colimit, attempt 2
+- Exercise 479: diagram chase for Complete category, attempt 3
+- Exercise 480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 482: diagram chase for Unit and counit, attempt 2
+- Exercise 483: diagram chase for Triangle identities, attempt 3
+- Exercise 484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 485: diagram chase for Lawvere theory, attempt 1
+- Exercise 486: diagram chase for Operad, attempt 2
+- Exercise 487: diagram chase for Categorical logic, attempt 3
+- Exercise 488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 489: diagram chase for Category of sets, attempt 1
+- Exercise 490: diagram chase for Concrete category, attempt 2
+- Exercise 491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 493: diagram chase for Small and large categories, attempt 1
+- Exercise 494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 495: diagram chase for Whiskering, attempt 3
+- Exercise 496: diagram chase for Horizontal composition, attempt 4
+- Exercise 497: diagram chase for Vertical composition, attempt 1
+- Exercise 498: diagram chase for Interchange law, attempt 2
+- Exercise 499: diagram chase for Monad, attempt 3
+- Exercise 500: diagram chase for Pullback, attempt 4
+## Block 2
+
+- Exercise 501: diagram chase for Category, attempt 1
+- Exercise 502: diagram chase for Functor, attempt 2
+- Exercise 503: diagram chase for Natural transformation, attempt 3
+- Exercise 504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 505: diagram chase for Adjoint functors, attempt 1
+- Exercise 506: diagram chase for Limit, attempt 2
+- Exercise 507: diagram chase for Colimit, attempt 3
+- Exercise 508: diagram chase for Topos, attempt 4
+- Exercise 509: diagram chase for Sheaf, attempt 1
+- Exercise 510: diagram chase for Monoidal category, attempt 2
+- Exercise 511: diagram chase for Kan extension, attempt 3
+- Exercise 512: diagram chase for Product, attempt 4
+- Exercise 513: diagram chase for Coproduct, attempt 1
+- Exercise 514: diagram chase for Equalizer, attempt 2
+- Exercise 515: diagram chase for Coequalizer, attempt 3
+- Exercise 516: diagram chase for Pushout, attempt 4
+- Exercise 517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 518: diagram chase for Isomorphism, attempt 2
+- Exercise 519: diagram chase for Monomorphism, attempt 3
+- Exercise 520: diagram chase for Epimorphism, attempt 4
+- Exercise 521: diagram chase for Opposite category, attempt 1
+- Exercise 522: diagram chase for Functor category, attempt 2
+- Exercise 523: diagram chase for Representable functor, attempt 3
+- Exercise 524: diagram chase for Universal property, attempt 4
+- Exercise 525: diagram chase for Hom functor, attempt 1
+- Exercise 526: diagram chase for Presheaf, attempt 2
+- Exercise 527: diagram chase for Subobject classifier, attempt 3
+- Exercise 528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 529: diagram chase for Exponential object, attempt 1
+- Exercise 530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 532: diagram chase for Forgetful functor, attempt 4
+- Exercise 533: diagram chase for Free functor, attempt 1
+- Exercise 534: diagram chase for Comma category, attempt 2
+- Exercise 535: diagram chase for Slice category, attempt 3
+- Exercise 536: diagram chase for Groupoid, attempt 4
+- Exercise 537: diagram chase for Monoid, attempt 1
+- Exercise 538: diagram chase for Preorder, attempt 2
+- Exercise 539: diagram chase for Abelian category, attempt 3
+- Exercise 540: diagram chase for Additive category, attempt 4
+- Exercise 541: diagram chase for Exact sequence, attempt 1
+- Exercise 542: diagram chase for Derived functor, attempt 2
+- Exercise 543: diagram chase for Enriched category, attempt 3
+- Exercise 544: diagram chase for 2-category, attempt 4
+- Exercise 545: diagram chase for Bicategory, attempt 1
+- Exercise 546: diagram chase for Higher category theory, attempt 2
+- Exercise 547: diagram chase for Simplicial set, attempt 3
+- Exercise 548: diagram chase for Nerve of a category, attempt 4
+- Exercise 549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 550: diagram chase for Site, attempt 2
+- Exercise 551: diagram chase for Étale space, attempt 3
+- Exercise 552: diagram chase for Stalk, attempt 4
+- Exercise 553: diagram chase for Sheafification, attempt 1
+- Exercise 554: diagram chase for Elementary topos, attempt 2
+- Exercise 555: diagram chase for Geometric morphism, attempt 3
+- Exercise 556: diagram chase for Internal logic, attempt 4
+- Exercise 557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 559: diagram chase for Kleisli category, attempt 3
+- Exercise 560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 561: diagram chase for Comonad, attempt 1
+- Exercise 562: diagram chase for Distributive law, attempt 2
+- Exercise 563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 566: diagram chase for Monoidal functor, attempt 2
+- Exercise 567: diagram chase for String diagram, attempt 3
+- Exercise 568: diagram chase for Coherence theorem, attempt 4
+- Exercise 569: diagram chase for Ends and coends, attempt 1
+- Exercise 570: diagram chase for Profunctor, attempt 2
+- Exercise 571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 572: diagram chase for Density theorem, attempt 4
+- Exercise 573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 574: diagram chase for Duality, attempt 2
+- Exercise 575: diagram chase for Diagram, attempt 3
+- Exercise 576: diagram chase for Commutative diagram, attempt 4
+- Exercise 577: diagram chase for Cone, attempt 1
+- Exercise 578: diagram chase for Filtered colimit, attempt 2
+- Exercise 579: diagram chase for Complete category, attempt 3
+- Exercise 580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 582: diagram chase for Unit and counit, attempt 2
+- Exercise 583: diagram chase for Triangle identities, attempt 3
+- Exercise 584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 585: diagram chase for Lawvere theory, attempt 1
+- Exercise 586: diagram chase for Operad, attempt 2
+- Exercise 587: diagram chase for Categorical logic, attempt 3
+- Exercise 588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 589: diagram chase for Category of sets, attempt 1
+- Exercise 590: diagram chase for Concrete category, attempt 2
+- Exercise 591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 593: diagram chase for Small and large categories, attempt 1
+- Exercise 594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 595: diagram chase for Whiskering, attempt 3
+- Exercise 596: diagram chase for Horizontal composition, attempt 4
+- Exercise 597: diagram chase for Vertical composition, attempt 1
+- Exercise 598: diagram chase for Interchange law, attempt 2
+- Exercise 599: diagram chase for Monad, attempt 3
+- Exercise 600: diagram chase for Pullback, attempt 4
+- Exercise 601: diagram chase for Category, attempt 1
+- Exercise 602: diagram chase for Functor, attempt 2
+- Exercise 603: diagram chase for Natural transformation, attempt 3
+- Exercise 604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 605: diagram chase for Adjoint functors, attempt 1
+- Exercise 606: diagram chase for Limit, attempt 2
+- Exercise 607: diagram chase for Colimit, attempt 3
+- Exercise 608: diagram chase for Topos, attempt 4
+- Exercise 609: diagram chase for Sheaf, attempt 1
+- Exercise 610: diagram chase for Monoidal category, attempt 2
+- Exercise 611: diagram chase for Kan extension, attempt 3
+- Exercise 612: diagram chase for Product, attempt 4
+- Exercise 613: diagram chase for Coproduct, attempt 1
+- Exercise 614: diagram chase for Equalizer, attempt 2
+- Exercise 615: diagram chase for Coequalizer, attempt 3
+- Exercise 616: diagram chase for Pushout, attempt 4
+- Exercise 617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 618: diagram chase for Isomorphism, attempt 2
+- Exercise 619: diagram chase for Monomorphism, attempt 3
+- Exercise 620: diagram chase for Epimorphism, attempt 4
+- Exercise 621: diagram chase for Opposite category, attempt 1
+- Exercise 622: diagram chase for Functor category, attempt 2
+- Exercise 623: diagram chase for Representable functor, attempt 3
+- Exercise 624: diagram chase for Universal property, attempt 4
+- Exercise 625: diagram chase for Hom functor, attempt 1
+- Exercise 626: diagram chase for Presheaf, attempt 2
+- Exercise 627: diagram chase for Subobject classifier, attempt 3
+- Exercise 628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 629: diagram chase for Exponential object, attempt 1
+- Exercise 630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 632: diagram chase for Forgetful functor, attempt 4
+- Exercise 633: diagram chase for Free functor, attempt 1
+- Exercise 634: diagram chase for Comma category, attempt 2
+- Exercise 635: diagram chase for Slice category, attempt 3
+- Exercise 636: diagram chase for Groupoid, attempt 4
+- Exercise 637: diagram chase for Monoid, attempt 1
+- Exercise 638: diagram chase for Preorder, attempt 2
+- Exercise 639: diagram chase for Abelian category, attempt 3
+- Exercise 640: diagram chase for Additive category, attempt 4
+- Exercise 641: diagram chase for Exact sequence, attempt 1
+- Exercise 642: diagram chase for Derived functor, attempt 2
+- Exercise 643: diagram chase for Enriched category, attempt 3
+- Exercise 644: diagram chase for 2-category, attempt 4
+- Exercise 645: diagram chase for Bicategory, attempt 1
+- Exercise 646: diagram chase for Higher category theory, attempt 2
+- Exercise 647: diagram chase for Simplicial set, attempt 3
+- Exercise 648: diagram chase for Nerve of a category, attempt 4
+- Exercise 649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 650: diagram chase for Site, attempt 2
+- Exercise 651: diagram chase for Étale space, attempt 3
+- Exercise 652: diagram chase for Stalk, attempt 4
+- Exercise 653: diagram chase for Sheafification, attempt 1
+- Exercise 654: diagram chase for Elementary topos, attempt 2
+- Exercise 655: diagram chase for Geometric morphism, attempt 3
+- Exercise 656: diagram chase for Internal logic, attempt 4
+- Exercise 657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 659: diagram chase for Kleisli category, attempt 3
+- Exercise 660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 661: diagram chase for Comonad, attempt 1
+- Exercise 662: diagram chase for Distributive law, attempt 2
+- Exercise 663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 666: diagram chase for Monoidal functor, attempt 2
+- Exercise 667: diagram chase for String diagram, attempt 3
+- Exercise 668: diagram chase for Coherence theorem, attempt 4
+- Exercise 669: diagram chase for Ends and coends, attempt 1
+- Exercise 670: diagram chase for Profunctor, attempt 2
+- Exercise 671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 672: diagram chase for Density theorem, attempt 4
+- Exercise 673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 674: diagram chase for Duality, attempt 2
+- Exercise 675: diagram chase for Diagram, attempt 3
+- Exercise 676: diagram chase for Commutative diagram, attempt 4
+- Exercise 677: diagram chase for Cone, attempt 1
+- Exercise 678: diagram chase for Filtered colimit, attempt 2
+- Exercise 679: diagram chase for Complete category, attempt 3
+- Exercise 680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 682: diagram chase for Unit and counit, attempt 2
+- Exercise 683: diagram chase for Triangle identities, attempt 3
+- Exercise 684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 685: diagram chase for Lawvere theory, attempt 1
+- Exercise 686: diagram chase for Operad, attempt 2
+- Exercise 687: diagram chase for Categorical logic, attempt 3
+- Exercise 688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 689: diagram chase for Category of sets, attempt 1
+- Exercise 690: diagram chase for Concrete category, attempt 2
+- Exercise 691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 693: diagram chase for Small and large categories, attempt 1
+- Exercise 694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 695: diagram chase for Whiskering, attempt 3
+- Exercise 696: diagram chase for Horizontal composition, attempt 4
+- Exercise 697: diagram chase for Vertical composition, attempt 1
+- Exercise 698: diagram chase for Interchange law, attempt 2
+- Exercise 699: diagram chase for Monad, attempt 3
+- Exercise 700: diagram chase for Pullback, attempt 4
+- Exercise 701: diagram chase for Category, attempt 1
+- Exercise 702: diagram chase for Functor, attempt 2
+- Exercise 703: diagram chase for Natural transformation, attempt 3
+- Exercise 704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 705: diagram chase for Adjoint functors, attempt 1
+- Exercise 706: diagram chase for Limit, attempt 2
+- Exercise 707: diagram chase for Colimit, attempt 3
+- Exercise 708: diagram chase for Topos, attempt 4
+- Exercise 709: diagram chase for Sheaf, attempt 1
+- Exercise 710: diagram chase for Monoidal category, attempt 2
+- Exercise 711: diagram chase for Kan extension, attempt 3
+- Exercise 712: diagram chase for Product, attempt 4
+- Exercise 713: diagram chase for Coproduct, attempt 1
+- Exercise 714: diagram chase for Equalizer, attempt 2
+- Exercise 715: diagram chase for Coequalizer, attempt 3
+- Exercise 716: diagram chase for Pushout, attempt 4
+- Exercise 717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 718: diagram chase for Isomorphism, attempt 2
+- Exercise 719: diagram chase for Monomorphism, attempt 3
+- Exercise 720: diagram chase for Epimorphism, attempt 4
+- Exercise 721: diagram chase for Opposite category, attempt 1
+- Exercise 722: diagram chase for Functor category, attempt 2
+- Exercise 723: diagram chase for Representable functor, attempt 3
+- Exercise 724: diagram chase for Universal property, attempt 4
+- Exercise 725: diagram chase for Hom functor, attempt 1
+- Exercise 726: diagram chase for Presheaf, attempt 2
+- Exercise 727: diagram chase for Subobject classifier, attempt 3
+- Exercise 728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 729: diagram chase for Exponential object, attempt 1
+- Exercise 730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 732: diagram chase for Forgetful functor, attempt 4
+- Exercise 733: diagram chase for Free functor, attempt 1
+- Exercise 734: diagram chase for Comma category, attempt 2
+- Exercise 735: diagram chase for Slice category, attempt 3
+- Exercise 736: diagram chase for Groupoid, attempt 4
+- Exercise 737: diagram chase for Monoid, attempt 1
+- Exercise 738: diagram chase for Preorder, attempt 2
+- Exercise 739: diagram chase for Abelian category, attempt 3
+- Exercise 740: diagram chase for Additive category, attempt 4
+- Exercise 741: diagram chase for Exact sequence, attempt 1
+- Exercise 742: diagram chase for Derived functor, attempt 2
+- Exercise 743: diagram chase for Enriched category, attempt 3
+- Exercise 744: diagram chase for 2-category, attempt 4
+- Exercise 745: diagram chase for Bicategory, attempt 1
+- Exercise 746: diagram chase for Higher category theory, attempt 2
+- Exercise 747: diagram chase for Simplicial set, attempt 3
+- Exercise 748: diagram chase for Nerve of a category, attempt 4
+- Exercise 749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 750: diagram chase for Site, attempt 2
+- Exercise 751: diagram chase for Étale space, attempt 3
+- Exercise 752: diagram chase for Stalk, attempt 4
+- Exercise 753: diagram chase for Sheafification, attempt 1
+- Exercise 754: diagram chase for Elementary topos, attempt 2
+- Exercise 755: diagram chase for Geometric morphism, attempt 3
+- Exercise 756: diagram chase for Internal logic, attempt 4
+- Exercise 757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 759: diagram chase for Kleisli category, attempt 3
+- Exercise 760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 761: diagram chase for Comonad, attempt 1
+- Exercise 762: diagram chase for Distributive law, attempt 2
+- Exercise 763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 766: diagram chase for Monoidal functor, attempt 2
+- Exercise 767: diagram chase for String diagram, attempt 3
+- Exercise 768: diagram chase for Coherence theorem, attempt 4
+- Exercise 769: diagram chase for Ends and coends, attempt 1
+- Exercise 770: diagram chase for Profunctor, attempt 2
+- Exercise 771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 772: diagram chase for Density theorem, attempt 4
+- Exercise 773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 774: diagram chase for Duality, attempt 2
+- Exercise 775: diagram chase for Diagram, attempt 3
+- Exercise 776: diagram chase for Commutative diagram, attempt 4
+- Exercise 777: diagram chase for Cone, attempt 1
+- Exercise 778: diagram chase for Filtered colimit, attempt 2
+- Exercise 779: diagram chase for Complete category, attempt 3
+- Exercise 780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 782: diagram chase for Unit and counit, attempt 2
+- Exercise 783: diagram chase for Triangle identities, attempt 3
+- Exercise 784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 785: diagram chase for Lawvere theory, attempt 1
+- Exercise 786: diagram chase for Operad, attempt 2
+- Exercise 787: diagram chase for Categorical logic, attempt 3
+- Exercise 788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 789: diagram chase for Category of sets, attempt 1
+- Exercise 790: diagram chase for Concrete category, attempt 2
+- Exercise 791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 793: diagram chase for Small and large categories, attempt 1
+- Exercise 794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 795: diagram chase for Whiskering, attempt 3
+- Exercise 796: diagram chase for Horizontal composition, attempt 4
+- Exercise 797: diagram chase for Vertical composition, attempt 1
+- Exercise 798: diagram chase for Interchange law, attempt 2
+- Exercise 799: diagram chase for Monad, attempt 3
+- Exercise 800: diagram chase for Pullback, attempt 4
+- Exercise 801: diagram chase for Category, attempt 1
+- Exercise 802: diagram chase for Functor, attempt 2
+- Exercise 803: diagram chase for Natural transformation, attempt 3
+- Exercise 804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 805: diagram chase for Adjoint functors, attempt 1
+- Exercise 806: diagram chase for Limit, attempt 2
+- Exercise 807: diagram chase for Colimit, attempt 3
+- Exercise 808: diagram chase for Topos, attempt 4
+- Exercise 809: diagram chase for Sheaf, attempt 1
+- Exercise 810: diagram chase for Monoidal category, attempt 2
+- Exercise 811: diagram chase for Kan extension, attempt 3
+- Exercise 812: diagram chase for Product, attempt 4
+- Exercise 813: diagram chase for Coproduct, attempt 1
+- Exercise 814: diagram chase for Equalizer, attempt 2
+- Exercise 815: diagram chase for Coequalizer, attempt 3
+- Exercise 816: diagram chase for Pushout, attempt 4
+- Exercise 817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 818: diagram chase for Isomorphism, attempt 2
+- Exercise 819: diagram chase for Monomorphism, attempt 3
+- Exercise 820: diagram chase for Epimorphism, attempt 4
+- Exercise 821: diagram chase for Opposite category, attempt 1
+- Exercise 822: diagram chase for Functor category, attempt 2
+- Exercise 823: diagram chase for Representable functor, attempt 3
+- Exercise 824: diagram chase for Universal property, attempt 4
+- Exercise 825: diagram chase for Hom functor, attempt 1
+- Exercise 826: diagram chase for Presheaf, attempt 2
+- Exercise 827: diagram chase for Subobject classifier, attempt 3
+- Exercise 828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 829: diagram chase for Exponential object, attempt 1
+- Exercise 830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 832: diagram chase for Forgetful functor, attempt 4
+- Exercise 833: diagram chase for Free functor, attempt 1
+- Exercise 834: diagram chase for Comma category, attempt 2
+- Exercise 835: diagram chase for Slice category, attempt 3
+- Exercise 836: diagram chase for Groupoid, attempt 4
+- Exercise 837: diagram chase for Monoid, attempt 1
+- Exercise 838: diagram chase for Preorder, attempt 2
+- Exercise 839: diagram chase for Abelian category, attempt 3
+- Exercise 840: diagram chase for Additive category, attempt 4
+- Exercise 841: diagram chase for Exact sequence, attempt 1
+- Exercise 842: diagram chase for Derived functor, attempt 2
+- Exercise 843: diagram chase for Enriched category, attempt 3
+- Exercise 844: diagram chase for 2-category, attempt 4
+- Exercise 845: diagram chase for Bicategory, attempt 1
+- Exercise 846: diagram chase for Higher category theory, attempt 2
+- Exercise 847: diagram chase for Simplicial set, attempt 3
+- Exercise 848: diagram chase for Nerve of a category, attempt 4
+- Exercise 849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 850: diagram chase for Site, attempt 2
+- Exercise 851: diagram chase for Étale space, attempt 3
+- Exercise 852: diagram chase for Stalk, attempt 4
+- Exercise 853: diagram chase for Sheafification, attempt 1
+- Exercise 854: diagram chase for Elementary topos, attempt 2
+- Exercise 855: diagram chase for Geometric morphism, attempt 3
+- Exercise 856: diagram chase for Internal logic, attempt 4
+- Exercise 857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 859: diagram chase for Kleisli category, attempt 3
+- Exercise 860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 861: diagram chase for Comonad, attempt 1
+- Exercise 862: diagram chase for Distributive law, attempt 2
+- Exercise 863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 866: diagram chase for Monoidal functor, attempt 2
+- Exercise 867: diagram chase for String diagram, attempt 3
+- Exercise 868: diagram chase for Coherence theorem, attempt 4
+- Exercise 869: diagram chase for Ends and coends, attempt 1
+- Exercise 870: diagram chase for Profunctor, attempt 2
+- Exercise 871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 872: diagram chase for Density theorem, attempt 4
+- Exercise 873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 874: diagram chase for Duality, attempt 2
+- Exercise 875: diagram chase for Diagram, attempt 3
+- Exercise 876: diagram chase for Commutative diagram, attempt 4
+- Exercise 877: diagram chase for Cone, attempt 1
+- Exercise 878: diagram chase for Filtered colimit, attempt 2
+- Exercise 879: diagram chase for Complete category, attempt 3
+- Exercise 880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 882: diagram chase for Unit and counit, attempt 2
+- Exercise 883: diagram chase for Triangle identities, attempt 3
+- Exercise 884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 885: diagram chase for Lawvere theory, attempt 1
+- Exercise 886: diagram chase for Operad, attempt 2
+- Exercise 887: diagram chase for Categorical logic, attempt 3
+- Exercise 888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 889: diagram chase for Category of sets, attempt 1
+- Exercise 890: diagram chase for Concrete category, attempt 2
+- Exercise 891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 893: diagram chase for Small and large categories, attempt 1
+- Exercise 894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 895: diagram chase for Whiskering, attempt 3
+- Exercise 896: diagram chase for Horizontal composition, attempt 4
+- Exercise 897: diagram chase for Vertical composition, attempt 1
+- Exercise 898: diagram chase for Interchange law, attempt 2
+- Exercise 899: diagram chase for Monad, attempt 3
+- Exercise 900: diagram chase for Pullback, attempt 4
+- Exercise 901: diagram chase for Category, attempt 1
+- Exercise 902: diagram chase for Functor, attempt 2
+- Exercise 903: diagram chase for Natural transformation, attempt 3
+- Exercise 904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 905: diagram chase for Adjoint functors, attempt 1
+- Exercise 906: diagram chase for Limit, attempt 2
+- Exercise 907: diagram chase for Colimit, attempt 3
+- Exercise 908: diagram chase for Topos, attempt 4
+- Exercise 909: diagram chase for Sheaf, attempt 1
+- Exercise 910: diagram chase for Monoidal category, attempt 2
+- Exercise 911: diagram chase for Kan extension, attempt 3
+- Exercise 912: diagram chase for Product, attempt 4
+- Exercise 913: diagram chase for Coproduct, attempt 1
+- Exercise 914: diagram chase for Equalizer, attempt 2
+- Exercise 915: diagram chase for Coequalizer, attempt 3
+- Exercise 916: diagram chase for Pushout, attempt 4
+- Exercise 917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 918: diagram chase for Isomorphism, attempt 2
+- Exercise 919: diagram chase for Monomorphism, attempt 3
+- Exercise 920: diagram chase for Epimorphism, attempt 4
+- Exercise 921: diagram chase for Opposite category, attempt 1
+- Exercise 922: diagram chase for Functor category, attempt 2
+- Exercise 923: diagram chase for Representable functor, attempt 3
+- Exercise 924: diagram chase for Universal property, attempt 4
+- Exercise 925: diagram chase for Hom functor, attempt 1
+- Exercise 926: diagram chase for Presheaf, attempt 2
+- Exercise 927: diagram chase for Subobject classifier, attempt 3
+- Exercise 928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 929: diagram chase for Exponential object, attempt 1
+- Exercise 930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 932: diagram chase for Forgetful functor, attempt 4
+- Exercise 933: diagram chase for Free functor, attempt 1
+- Exercise 934: diagram chase for Comma category, attempt 2
+- Exercise 935: diagram chase for Slice category, attempt 3
+- Exercise 936: diagram chase for Groupoid, attempt 4
+- Exercise 937: diagram chase for Monoid, attempt 1
+- Exercise 938: diagram chase for Preorder, attempt 2
+- Exercise 939: diagram chase for Abelian category, attempt 3
+- Exercise 940: diagram chase for Additive category, attempt 4
+- Exercise 941: diagram chase for Exact sequence, attempt 1
+- Exercise 942: diagram chase for Derived functor, attempt 2
+- Exercise 943: diagram chase for Enriched category, attempt 3
+- Exercise 944: diagram chase for 2-category, attempt 4
+- Exercise 945: diagram chase for Bicategory, attempt 1
+- Exercise 946: diagram chase for Higher category theory, attempt 2
+- Exercise 947: diagram chase for Simplicial set, attempt 3
+- Exercise 948: diagram chase for Nerve of a category, attempt 4
+- Exercise 949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 950: diagram chase for Site, attempt 2
+- Exercise 951: diagram chase for Étale space, attempt 3
+- Exercise 952: diagram chase for Stalk, attempt 4
+- Exercise 953: diagram chase for Sheafification, attempt 1
+- Exercise 954: diagram chase for Elementary topos, attempt 2
+- Exercise 955: diagram chase for Geometric morphism, attempt 3
+- Exercise 956: diagram chase for Internal logic, attempt 4
+- Exercise 957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 959: diagram chase for Kleisli category, attempt 3
+- Exercise 960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 961: diagram chase for Comonad, attempt 1
+- Exercise 962: diagram chase for Distributive law, attempt 2
+- Exercise 963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 966: diagram chase for Monoidal functor, attempt 2
+- Exercise 967: diagram chase for String diagram, attempt 3
+- Exercise 968: diagram chase for Coherence theorem, attempt 4
+- Exercise 969: diagram chase for Ends and coends, attempt 1
+- Exercise 970: diagram chase for Profunctor, attempt 2
+- Exercise 971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 972: diagram chase for Density theorem, attempt 4
+- Exercise 973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 974: diagram chase for Duality, attempt 2
+- Exercise 975: diagram chase for Diagram, attempt 3
+- Exercise 976: diagram chase for Commutative diagram, attempt 4
+- Exercise 977: diagram chase for Cone, attempt 1
+- Exercise 978: diagram chase for Filtered colimit, attempt 2
+- Exercise 979: diagram chase for Complete category, attempt 3
+- Exercise 980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 982: diagram chase for Unit and counit, attempt 2
+- Exercise 983: diagram chase for Triangle identities, attempt 3
+- Exercise 984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 985: diagram chase for Lawvere theory, attempt 1
+- Exercise 986: diagram chase for Operad, attempt 2
+- Exercise 987: diagram chase for Categorical logic, attempt 3
+- Exercise 988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 989: diagram chase for Category of sets, attempt 1
+- Exercise 990: diagram chase for Concrete category, attempt 2
+- Exercise 991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 993: diagram chase for Small and large categories, attempt 1
+- Exercise 994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 995: diagram chase for Whiskering, attempt 3
+- Exercise 996: diagram chase for Horizontal composition, attempt 4
+- Exercise 997: diagram chase for Vertical composition, attempt 1
+- Exercise 998: diagram chase for Interchange law, attempt 2
+- Exercise 999: diagram chase for Monad, attempt 3
+- Exercise 1000: diagram chase for Pullback, attempt 4
+## Block 3
+
+- Exercise 1001: diagram chase for Category, attempt 1
+- Exercise 1002: diagram chase for Functor, attempt 2
+- Exercise 1003: diagram chase for Natural transformation, attempt 3
+- Exercise 1004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1005: diagram chase for Adjoint functors, attempt 1
+- Exercise 1006: diagram chase for Limit, attempt 2
+- Exercise 1007: diagram chase for Colimit, attempt 3
+- Exercise 1008: diagram chase for Topos, attempt 4
+- Exercise 1009: diagram chase for Sheaf, attempt 1
+- Exercise 1010: diagram chase for Monoidal category, attempt 2
+- Exercise 1011: diagram chase for Kan extension, attempt 3
+- Exercise 1012: diagram chase for Product, attempt 4
+- Exercise 1013: diagram chase for Coproduct, attempt 1
+- Exercise 1014: diagram chase for Equalizer, attempt 2
+- Exercise 1015: diagram chase for Coequalizer, attempt 3
+- Exercise 1016: diagram chase for Pushout, attempt 4
+- Exercise 1017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1018: diagram chase for Isomorphism, attempt 2
+- Exercise 1019: diagram chase for Monomorphism, attempt 3
+- Exercise 1020: diagram chase for Epimorphism, attempt 4
+- Exercise 1021: diagram chase for Opposite category, attempt 1
+- Exercise 1022: diagram chase for Functor category, attempt 2
+- Exercise 1023: diagram chase for Representable functor, attempt 3
+- Exercise 1024: diagram chase for Universal property, attempt 4
+- Exercise 1025: diagram chase for Hom functor, attempt 1
+- Exercise 1026: diagram chase for Presheaf, attempt 2
+- Exercise 1027: diagram chase for Subobject classifier, attempt 3
+- Exercise 1028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1029: diagram chase for Exponential object, attempt 1
+- Exercise 1030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1032: diagram chase for Forgetful functor, attempt 4
+- Exercise 1033: diagram chase for Free functor, attempt 1
+- Exercise 1034: diagram chase for Comma category, attempt 2
+- Exercise 1035: diagram chase for Slice category, attempt 3
+- Exercise 1036: diagram chase for Groupoid, attempt 4
+- Exercise 1037: diagram chase for Monoid, attempt 1
+- Exercise 1038: diagram chase for Preorder, attempt 2
+- Exercise 1039: diagram chase for Abelian category, attempt 3
+- Exercise 1040: diagram chase for Additive category, attempt 4
+- Exercise 1041: diagram chase for Exact sequence, attempt 1
+- Exercise 1042: diagram chase for Derived functor, attempt 2
+- Exercise 1043: diagram chase for Enriched category, attempt 3
+- Exercise 1044: diagram chase for 2-category, attempt 4
+- Exercise 1045: diagram chase for Bicategory, attempt 1
+- Exercise 1046: diagram chase for Higher category theory, attempt 2
+- Exercise 1047: diagram chase for Simplicial set, attempt 3
+- Exercise 1048: diagram chase for Nerve of a category, attempt 4
+- Exercise 1049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1050: diagram chase for Site, attempt 2
+- Exercise 1051: diagram chase for Étale space, attempt 3
+- Exercise 1052: diagram chase for Stalk, attempt 4
+- Exercise 1053: diagram chase for Sheafification, attempt 1
+- Exercise 1054: diagram chase for Elementary topos, attempt 2
+- Exercise 1055: diagram chase for Geometric morphism, attempt 3
+- Exercise 1056: diagram chase for Internal logic, attempt 4
+- Exercise 1057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1059: diagram chase for Kleisli category, attempt 3
+- Exercise 1060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1061: diagram chase for Comonad, attempt 1
+- Exercise 1062: diagram chase for Distributive law, attempt 2
+- Exercise 1063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1066: diagram chase for Monoidal functor, attempt 2
+- Exercise 1067: diagram chase for String diagram, attempt 3
+- Exercise 1068: diagram chase for Coherence theorem, attempt 4
+- Exercise 1069: diagram chase for Ends and coends, attempt 1
+- Exercise 1070: diagram chase for Profunctor, attempt 2
+- Exercise 1071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1072: diagram chase for Density theorem, attempt 4
+- Exercise 1073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1074: diagram chase for Duality, attempt 2
+- Exercise 1075: diagram chase for Diagram, attempt 3
+- Exercise 1076: diagram chase for Commutative diagram, attempt 4
+- Exercise 1077: diagram chase for Cone, attempt 1
+- Exercise 1078: diagram chase for Filtered colimit, attempt 2
+- Exercise 1079: diagram chase for Complete category, attempt 3
+- Exercise 1080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1082: diagram chase for Unit and counit, attempt 2
+- Exercise 1083: diagram chase for Triangle identities, attempt 3
+- Exercise 1084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1085: diagram chase for Lawvere theory, attempt 1
+- Exercise 1086: diagram chase for Operad, attempt 2
+- Exercise 1087: diagram chase for Categorical logic, attempt 3
+- Exercise 1088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1089: diagram chase for Category of sets, attempt 1
+- Exercise 1090: diagram chase for Concrete category, attempt 2
+- Exercise 1091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1093: diagram chase for Small and large categories, attempt 1
+- Exercise 1094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1095: diagram chase for Whiskering, attempt 3
+- Exercise 1096: diagram chase for Horizontal composition, attempt 4
+- Exercise 1097: diagram chase for Vertical composition, attempt 1
+- Exercise 1098: diagram chase for Interchange law, attempt 2
+- Exercise 1099: diagram chase for Monad, attempt 3
+- Exercise 1100: diagram chase for Pullback, attempt 4
+- Exercise 1101: diagram chase for Category, attempt 1
+- Exercise 1102: diagram chase for Functor, attempt 2
+- Exercise 1103: diagram chase for Natural transformation, attempt 3
+- Exercise 1104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1105: diagram chase for Adjoint functors, attempt 1
+- Exercise 1106: diagram chase for Limit, attempt 2
+- Exercise 1107: diagram chase for Colimit, attempt 3
+- Exercise 1108: diagram chase for Topos, attempt 4
+- Exercise 1109: diagram chase for Sheaf, attempt 1
+- Exercise 1110: diagram chase for Monoidal category, attempt 2
+- Exercise 1111: diagram chase for Kan extension, attempt 3
+- Exercise 1112: diagram chase for Product, attempt 4
+- Exercise 1113: diagram chase for Coproduct, attempt 1
+- Exercise 1114: diagram chase for Equalizer, attempt 2
+- Exercise 1115: diagram chase for Coequalizer, attempt 3
+- Exercise 1116: diagram chase for Pushout, attempt 4
+- Exercise 1117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1118: diagram chase for Isomorphism, attempt 2
+- Exercise 1119: diagram chase for Monomorphism, attempt 3
+- Exercise 1120: diagram chase for Epimorphism, attempt 4
+- Exercise 1121: diagram chase for Opposite category, attempt 1
+- Exercise 1122: diagram chase for Functor category, attempt 2
+- Exercise 1123: diagram chase for Representable functor, attempt 3
+- Exercise 1124: diagram chase for Universal property, attempt 4
+- Exercise 1125: diagram chase for Hom functor, attempt 1
+- Exercise 1126: diagram chase for Presheaf, attempt 2
+- Exercise 1127: diagram chase for Subobject classifier, attempt 3
+- Exercise 1128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1129: diagram chase for Exponential object, attempt 1
+- Exercise 1130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1132: diagram chase for Forgetful functor, attempt 4
+- Exercise 1133: diagram chase for Free functor, attempt 1
+- Exercise 1134: diagram chase for Comma category, attempt 2
+- Exercise 1135: diagram chase for Slice category, attempt 3
+- Exercise 1136: diagram chase for Groupoid, attempt 4
+- Exercise 1137: diagram chase for Monoid, attempt 1
+- Exercise 1138: diagram chase for Preorder, attempt 2
+- Exercise 1139: diagram chase for Abelian category, attempt 3
+- Exercise 1140: diagram chase for Additive category, attempt 4
+- Exercise 1141: diagram chase for Exact sequence, attempt 1
+- Exercise 1142: diagram chase for Derived functor, attempt 2
+- Exercise 1143: diagram chase for Enriched category, attempt 3
+- Exercise 1144: diagram chase for 2-category, attempt 4
+- Exercise 1145: diagram chase for Bicategory, attempt 1
+- Exercise 1146: diagram chase for Higher category theory, attempt 2
+- Exercise 1147: diagram chase for Simplicial set, attempt 3
+- Exercise 1148: diagram chase for Nerve of a category, attempt 4
+- Exercise 1149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1150: diagram chase for Site, attempt 2
+- Exercise 1151: diagram chase for Étale space, attempt 3
+- Exercise 1152: diagram chase for Stalk, attempt 4
+- Exercise 1153: diagram chase for Sheafification, attempt 1
+- Exercise 1154: diagram chase for Elementary topos, attempt 2
+- Exercise 1155: diagram chase for Geometric morphism, attempt 3
+- Exercise 1156: diagram chase for Internal logic, attempt 4
+- Exercise 1157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1159: diagram chase for Kleisli category, attempt 3
+- Exercise 1160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1161: diagram chase for Comonad, attempt 1
+- Exercise 1162: diagram chase for Distributive law, attempt 2
+- Exercise 1163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1166: diagram chase for Monoidal functor, attempt 2
+- Exercise 1167: diagram chase for String diagram, attempt 3
+- Exercise 1168: diagram chase for Coherence theorem, attempt 4
+- Exercise 1169: diagram chase for Ends and coends, attempt 1
+- Exercise 1170: diagram chase for Profunctor, attempt 2
+- Exercise 1171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1172: diagram chase for Density theorem, attempt 4
+- Exercise 1173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1174: diagram chase for Duality, attempt 2
+- Exercise 1175: diagram chase for Diagram, attempt 3
+- Exercise 1176: diagram chase for Commutative diagram, attempt 4
+- Exercise 1177: diagram chase for Cone, attempt 1
+- Exercise 1178: diagram chase for Filtered colimit, attempt 2
+- Exercise 1179: diagram chase for Complete category, attempt 3
+- Exercise 1180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1182: diagram chase for Unit and counit, attempt 2
+- Exercise 1183: diagram chase for Triangle identities, attempt 3
+- Exercise 1184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1185: diagram chase for Lawvere theory, attempt 1
+- Exercise 1186: diagram chase for Operad, attempt 2
+- Exercise 1187: diagram chase for Categorical logic, attempt 3
+- Exercise 1188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1189: diagram chase for Category of sets, attempt 1
+- Exercise 1190: diagram chase for Concrete category, attempt 2
+- Exercise 1191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1193: diagram chase for Small and large categories, attempt 1
+- Exercise 1194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1195: diagram chase for Whiskering, attempt 3
+- Exercise 1196: diagram chase for Horizontal composition, attempt 4
+- Exercise 1197: diagram chase for Vertical composition, attempt 1
+- Exercise 1198: diagram chase for Interchange law, attempt 2
+- Exercise 1199: diagram chase for Monad, attempt 3
+- Exercise 1200: diagram chase for Pullback, attempt 4
+- Exercise 1201: diagram chase for Category, attempt 1
+- Exercise 1202: diagram chase for Functor, attempt 2
+- Exercise 1203: diagram chase for Natural transformation, attempt 3
+- Exercise 1204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1205: diagram chase for Adjoint functors, attempt 1
+- Exercise 1206: diagram chase for Limit, attempt 2
+- Exercise 1207: diagram chase for Colimit, attempt 3
+- Exercise 1208: diagram chase for Topos, attempt 4
+- Exercise 1209: diagram chase for Sheaf, attempt 1
+- Exercise 1210: diagram chase for Monoidal category, attempt 2
+- Exercise 1211: diagram chase for Kan extension, attempt 3
+- Exercise 1212: diagram chase for Product, attempt 4
+- Exercise 1213: diagram chase for Coproduct, attempt 1
+- Exercise 1214: diagram chase for Equalizer, attempt 2
+- Exercise 1215: diagram chase for Coequalizer, attempt 3
+- Exercise 1216: diagram chase for Pushout, attempt 4
+- Exercise 1217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1218: diagram chase for Isomorphism, attempt 2
+- Exercise 1219: diagram chase for Monomorphism, attempt 3
+- Exercise 1220: diagram chase for Epimorphism, attempt 4
+- Exercise 1221: diagram chase for Opposite category, attempt 1
+- Exercise 1222: diagram chase for Functor category, attempt 2
+- Exercise 1223: diagram chase for Representable functor, attempt 3
+- Exercise 1224: diagram chase for Universal property, attempt 4
+- Exercise 1225: diagram chase for Hom functor, attempt 1
+- Exercise 1226: diagram chase for Presheaf, attempt 2
+- Exercise 1227: diagram chase for Subobject classifier, attempt 3
+- Exercise 1228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1229: diagram chase for Exponential object, attempt 1
+- Exercise 1230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1232: diagram chase for Forgetful functor, attempt 4
+- Exercise 1233: diagram chase for Free functor, attempt 1
+- Exercise 1234: diagram chase for Comma category, attempt 2
+- Exercise 1235: diagram chase for Slice category, attempt 3
+- Exercise 1236: diagram chase for Groupoid, attempt 4
+- Exercise 1237: diagram chase for Monoid, attempt 1
+- Exercise 1238: diagram chase for Preorder, attempt 2
+- Exercise 1239: diagram chase for Abelian category, attempt 3
+- Exercise 1240: diagram chase for Additive category, attempt 4
+- Exercise 1241: diagram chase for Exact sequence, attempt 1
+- Exercise 1242: diagram chase for Derived functor, attempt 2
+- Exercise 1243: diagram chase for Enriched category, attempt 3
+- Exercise 1244: diagram chase for 2-category, attempt 4
+- Exercise 1245: diagram chase for Bicategory, attempt 1
+- Exercise 1246: diagram chase for Higher category theory, attempt 2
+- Exercise 1247: diagram chase for Simplicial set, attempt 3
+- Exercise 1248: diagram chase for Nerve of a category, attempt 4
+- Exercise 1249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1250: diagram chase for Site, attempt 2
+- Exercise 1251: diagram chase for Étale space, attempt 3
+- Exercise 1252: diagram chase for Stalk, attempt 4
+- Exercise 1253: diagram chase for Sheafification, attempt 1
+- Exercise 1254: diagram chase for Elementary topos, attempt 2
+- Exercise 1255: diagram chase for Geometric morphism, attempt 3
+- Exercise 1256: diagram chase for Internal logic, attempt 4
+- Exercise 1257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1259: diagram chase for Kleisli category, attempt 3
+- Exercise 1260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1261: diagram chase for Comonad, attempt 1
+- Exercise 1262: diagram chase for Distributive law, attempt 2
+- Exercise 1263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1266: diagram chase for Monoidal functor, attempt 2
+- Exercise 1267: diagram chase for String diagram, attempt 3
+- Exercise 1268: diagram chase for Coherence theorem, attempt 4
+- Exercise 1269: diagram chase for Ends and coends, attempt 1
+- Exercise 1270: diagram chase for Profunctor, attempt 2
+- Exercise 1271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1272: diagram chase for Density theorem, attempt 4
+- Exercise 1273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1274: diagram chase for Duality, attempt 2
+- Exercise 1275: diagram chase for Diagram, attempt 3
+- Exercise 1276: diagram chase for Commutative diagram, attempt 4
+- Exercise 1277: diagram chase for Cone, attempt 1
+- Exercise 1278: diagram chase for Filtered colimit, attempt 2
+- Exercise 1279: diagram chase for Complete category, attempt 3
+- Exercise 1280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1282: diagram chase for Unit and counit, attempt 2
+- Exercise 1283: diagram chase for Triangle identities, attempt 3
+- Exercise 1284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1285: diagram chase for Lawvere theory, attempt 1
+- Exercise 1286: diagram chase for Operad, attempt 2
+- Exercise 1287: diagram chase for Categorical logic, attempt 3
+- Exercise 1288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1289: diagram chase for Category of sets, attempt 1
+- Exercise 1290: diagram chase for Concrete category, attempt 2
+- Exercise 1291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1293: diagram chase for Small and large categories, attempt 1
+- Exercise 1294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1295: diagram chase for Whiskering, attempt 3
+- Exercise 1296: diagram chase for Horizontal composition, attempt 4
+- Exercise 1297: diagram chase for Vertical composition, attempt 1
+- Exercise 1298: diagram chase for Interchange law, attempt 2
+- Exercise 1299: diagram chase for Monad, attempt 3
+- Exercise 1300: diagram chase for Pullback, attempt 4
+- Exercise 1301: diagram chase for Category, attempt 1
+- Exercise 1302: diagram chase for Functor, attempt 2
+- Exercise 1303: diagram chase for Natural transformation, attempt 3
+- Exercise 1304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1305: diagram chase for Adjoint functors, attempt 1
+- Exercise 1306: diagram chase for Limit, attempt 2
+- Exercise 1307: diagram chase for Colimit, attempt 3
+- Exercise 1308: diagram chase for Topos, attempt 4
+- Exercise 1309: diagram chase for Sheaf, attempt 1
+- Exercise 1310: diagram chase for Monoidal category, attempt 2
+- Exercise 1311: diagram chase for Kan extension, attempt 3
+- Exercise 1312: diagram chase for Product, attempt 4
+- Exercise 1313: diagram chase for Coproduct, attempt 1
+- Exercise 1314: diagram chase for Equalizer, attempt 2
+- Exercise 1315: diagram chase for Coequalizer, attempt 3
+- Exercise 1316: diagram chase for Pushout, attempt 4
+- Exercise 1317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1318: diagram chase for Isomorphism, attempt 2
+- Exercise 1319: diagram chase for Monomorphism, attempt 3
+- Exercise 1320: diagram chase for Epimorphism, attempt 4
+- Exercise 1321: diagram chase for Opposite category, attempt 1
+- Exercise 1322: diagram chase for Functor category, attempt 2
+- Exercise 1323: diagram chase for Representable functor, attempt 3
+- Exercise 1324: diagram chase for Universal property, attempt 4
+- Exercise 1325: diagram chase for Hom functor, attempt 1
+- Exercise 1326: diagram chase for Presheaf, attempt 2
+- Exercise 1327: diagram chase for Subobject classifier, attempt 3
+- Exercise 1328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1329: diagram chase for Exponential object, attempt 1
+- Exercise 1330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1332: diagram chase for Forgetful functor, attempt 4
+- Exercise 1333: diagram chase for Free functor, attempt 1
+- Exercise 1334: diagram chase for Comma category, attempt 2
+- Exercise 1335: diagram chase for Slice category, attempt 3
+- Exercise 1336: diagram chase for Groupoid, attempt 4
+- Exercise 1337: diagram chase for Monoid, attempt 1
+- Exercise 1338: diagram chase for Preorder, attempt 2
+- Exercise 1339: diagram chase for Abelian category, attempt 3
+- Exercise 1340: diagram chase for Additive category, attempt 4
+- Exercise 1341: diagram chase for Exact sequence, attempt 1
+- Exercise 1342: diagram chase for Derived functor, attempt 2
+- Exercise 1343: diagram chase for Enriched category, attempt 3
+- Exercise 1344: diagram chase for 2-category, attempt 4
+- Exercise 1345: diagram chase for Bicategory, attempt 1
+- Exercise 1346: diagram chase for Higher category theory, attempt 2
+- Exercise 1347: diagram chase for Simplicial set, attempt 3
+- Exercise 1348: diagram chase for Nerve of a category, attempt 4
+- Exercise 1349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1350: diagram chase for Site, attempt 2
+- Exercise 1351: diagram chase for Étale space, attempt 3
+- Exercise 1352: diagram chase for Stalk, attempt 4
+- Exercise 1353: diagram chase for Sheafification, attempt 1
+- Exercise 1354: diagram chase for Elementary topos, attempt 2
+- Exercise 1355: diagram chase for Geometric morphism, attempt 3
+- Exercise 1356: diagram chase for Internal logic, attempt 4
+- Exercise 1357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1359: diagram chase for Kleisli category, attempt 3
+- Exercise 1360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1361: diagram chase for Comonad, attempt 1
+- Exercise 1362: diagram chase for Distributive law, attempt 2
+- Exercise 1363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1366: diagram chase for Monoidal functor, attempt 2
+- Exercise 1367: diagram chase for String diagram, attempt 3
+- Exercise 1368: diagram chase for Coherence theorem, attempt 4
+- Exercise 1369: diagram chase for Ends and coends, attempt 1
+- Exercise 1370: diagram chase for Profunctor, attempt 2
+- Exercise 1371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1372: diagram chase for Density theorem, attempt 4
+- Exercise 1373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1374: diagram chase for Duality, attempt 2
+- Exercise 1375: diagram chase for Diagram, attempt 3
+- Exercise 1376: diagram chase for Commutative diagram, attempt 4
+- Exercise 1377: diagram chase for Cone, attempt 1
+- Exercise 1378: diagram chase for Filtered colimit, attempt 2
+- Exercise 1379: diagram chase for Complete category, attempt 3
+- Exercise 1380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1382: diagram chase for Unit and counit, attempt 2
+- Exercise 1383: diagram chase for Triangle identities, attempt 3
+- Exercise 1384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1385: diagram chase for Lawvere theory, attempt 1
+- Exercise 1386: diagram chase for Operad, attempt 2
+- Exercise 1387: diagram chase for Categorical logic, attempt 3
+- Exercise 1388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1389: diagram chase for Category of sets, attempt 1
+- Exercise 1390: diagram chase for Concrete category, attempt 2
+- Exercise 1391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1393: diagram chase for Small and large categories, attempt 1
+- Exercise 1394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1395: diagram chase for Whiskering, attempt 3
+- Exercise 1396: diagram chase for Horizontal composition, attempt 4
+- Exercise 1397: diagram chase for Vertical composition, attempt 1
+- Exercise 1398: diagram chase for Interchange law, attempt 2
+- Exercise 1399: diagram chase for Monad, attempt 3
+- Exercise 1400: diagram chase for Pullback, attempt 4
+- Exercise 1401: diagram chase for Category, attempt 1
+- Exercise 1402: diagram chase for Functor, attempt 2
+- Exercise 1403: diagram chase for Natural transformation, attempt 3
+- Exercise 1404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1405: diagram chase for Adjoint functors, attempt 1
+- Exercise 1406: diagram chase for Limit, attempt 2
+- Exercise 1407: diagram chase for Colimit, attempt 3
+- Exercise 1408: diagram chase for Topos, attempt 4
+- Exercise 1409: diagram chase for Sheaf, attempt 1
+- Exercise 1410: diagram chase for Monoidal category, attempt 2
+- Exercise 1411: diagram chase for Kan extension, attempt 3
+- Exercise 1412: diagram chase for Product, attempt 4
+- Exercise 1413: diagram chase for Coproduct, attempt 1
+- Exercise 1414: diagram chase for Equalizer, attempt 2
+- Exercise 1415: diagram chase for Coequalizer, attempt 3
+- Exercise 1416: diagram chase for Pushout, attempt 4
+- Exercise 1417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1418: diagram chase for Isomorphism, attempt 2
+- Exercise 1419: diagram chase for Monomorphism, attempt 3
+- Exercise 1420: diagram chase for Epimorphism, attempt 4
+- Exercise 1421: diagram chase for Opposite category, attempt 1
+- Exercise 1422: diagram chase for Functor category, attempt 2
+- Exercise 1423: diagram chase for Representable functor, attempt 3
+- Exercise 1424: diagram chase for Universal property, attempt 4
+- Exercise 1425: diagram chase for Hom functor, attempt 1
+- Exercise 1426: diagram chase for Presheaf, attempt 2
+- Exercise 1427: diagram chase for Subobject classifier, attempt 3
+- Exercise 1428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1429: diagram chase for Exponential object, attempt 1
+- Exercise 1430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1432: diagram chase for Forgetful functor, attempt 4
+- Exercise 1433: diagram chase for Free functor, attempt 1
+- Exercise 1434: diagram chase for Comma category, attempt 2
+- Exercise 1435: diagram chase for Slice category, attempt 3
+- Exercise 1436: diagram chase for Groupoid, attempt 4
+- Exercise 1437: diagram chase for Monoid, attempt 1
+- Exercise 1438: diagram chase for Preorder, attempt 2
+- Exercise 1439: diagram chase for Abelian category, attempt 3
+- Exercise 1440: diagram chase for Additive category, attempt 4
+- Exercise 1441: diagram chase for Exact sequence, attempt 1
+- Exercise 1442: diagram chase for Derived functor, attempt 2
+- Exercise 1443: diagram chase for Enriched category, attempt 3
+- Exercise 1444: diagram chase for 2-category, attempt 4
+- Exercise 1445: diagram chase for Bicategory, attempt 1
+- Exercise 1446: diagram chase for Higher category theory, attempt 2
+- Exercise 1447: diagram chase for Simplicial set, attempt 3
+- Exercise 1448: diagram chase for Nerve of a category, attempt 4
+- Exercise 1449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1450: diagram chase for Site, attempt 2
+- Exercise 1451: diagram chase for Étale space, attempt 3
+- Exercise 1452: diagram chase for Stalk, attempt 4
+- Exercise 1453: diagram chase for Sheafification, attempt 1
+- Exercise 1454: diagram chase for Elementary topos, attempt 2
+- Exercise 1455: diagram chase for Geometric morphism, attempt 3
+- Exercise 1456: diagram chase for Internal logic, attempt 4
+- Exercise 1457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1459: diagram chase for Kleisli category, attempt 3
+- Exercise 1460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1461: diagram chase for Comonad, attempt 1
+- Exercise 1462: diagram chase for Distributive law, attempt 2
+- Exercise 1463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1466: diagram chase for Monoidal functor, attempt 2
+- Exercise 1467: diagram chase for String diagram, attempt 3
+- Exercise 1468: diagram chase for Coherence theorem, attempt 4
+- Exercise 1469: diagram chase for Ends and coends, attempt 1
+- Exercise 1470: diagram chase for Profunctor, attempt 2
+- Exercise 1471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1472: diagram chase for Density theorem, attempt 4
+- Exercise 1473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1474: diagram chase for Duality, attempt 2
+- Exercise 1475: diagram chase for Diagram, attempt 3
+- Exercise 1476: diagram chase for Commutative diagram, attempt 4
+- Exercise 1477: diagram chase for Cone, attempt 1
+- Exercise 1478: diagram chase for Filtered colimit, attempt 2
+- Exercise 1479: diagram chase for Complete category, attempt 3
+- Exercise 1480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1482: diagram chase for Unit and counit, attempt 2
+- Exercise 1483: diagram chase for Triangle identities, attempt 3
+- Exercise 1484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1485: diagram chase for Lawvere theory, attempt 1
+- Exercise 1486: diagram chase for Operad, attempt 2
+- Exercise 1487: diagram chase for Categorical logic, attempt 3
+- Exercise 1488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1489: diagram chase for Category of sets, attempt 1
+- Exercise 1490: diagram chase for Concrete category, attempt 2
+- Exercise 1491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1493: diagram chase for Small and large categories, attempt 1
+- Exercise 1494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1495: diagram chase for Whiskering, attempt 3
+- Exercise 1496: diagram chase for Horizontal composition, attempt 4
+- Exercise 1497: diagram chase for Vertical composition, attempt 1
+- Exercise 1498: diagram chase for Interchange law, attempt 2
+- Exercise 1499: diagram chase for Monad, attempt 3
+- Exercise 1500: diagram chase for Pullback, attempt 4
+## Block 4
+
+- Exercise 1501: diagram chase for Category, attempt 1
+- Exercise 1502: diagram chase for Functor, attempt 2
+- Exercise 1503: diagram chase for Natural transformation, attempt 3
+- Exercise 1504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1505: diagram chase for Adjoint functors, attempt 1
+- Exercise 1506: diagram chase for Limit, attempt 2
+- Exercise 1507: diagram chase for Colimit, attempt 3
+- Exercise 1508: diagram chase for Topos, attempt 4
+- Exercise 1509: diagram chase for Sheaf, attempt 1
+- Exercise 1510: diagram chase for Monoidal category, attempt 2
+- Exercise 1511: diagram chase for Kan extension, attempt 3
+- Exercise 1512: diagram chase for Product, attempt 4
+- Exercise 1513: diagram chase for Coproduct, attempt 1
+- Exercise 1514: diagram chase for Equalizer, attempt 2
+- Exercise 1515: diagram chase for Coequalizer, attempt 3
+- Exercise 1516: diagram chase for Pushout, attempt 4
+- Exercise 1517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1518: diagram chase for Isomorphism, attempt 2
+- Exercise 1519: diagram chase for Monomorphism, attempt 3
+- Exercise 1520: diagram chase for Epimorphism, attempt 4
+- Exercise 1521: diagram chase for Opposite category, attempt 1
+- Exercise 1522: diagram chase for Functor category, attempt 2
+- Exercise 1523: diagram chase for Representable functor, attempt 3
+- Exercise 1524: diagram chase for Universal property, attempt 4
+- Exercise 1525: diagram chase for Hom functor, attempt 1
+- Exercise 1526: diagram chase for Presheaf, attempt 2
+- Exercise 1527: diagram chase for Subobject classifier, attempt 3
+- Exercise 1528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1529: diagram chase for Exponential object, attempt 1
+- Exercise 1530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1532: diagram chase for Forgetful functor, attempt 4
+- Exercise 1533: diagram chase for Free functor, attempt 1
+- Exercise 1534: diagram chase for Comma category, attempt 2
+- Exercise 1535: diagram chase for Slice category, attempt 3
+- Exercise 1536: diagram chase for Groupoid, attempt 4
+- Exercise 1537: diagram chase for Monoid, attempt 1
+- Exercise 1538: diagram chase for Preorder, attempt 2
+- Exercise 1539: diagram chase for Abelian category, attempt 3
+- Exercise 1540: diagram chase for Additive category, attempt 4
+- Exercise 1541: diagram chase for Exact sequence, attempt 1
+- Exercise 1542: diagram chase for Derived functor, attempt 2
+- Exercise 1543: diagram chase for Enriched category, attempt 3
+- Exercise 1544: diagram chase for 2-category, attempt 4
+- Exercise 1545: diagram chase for Bicategory, attempt 1
+- Exercise 1546: diagram chase for Higher category theory, attempt 2
+- Exercise 1547: diagram chase for Simplicial set, attempt 3
+- Exercise 1548: diagram chase for Nerve of a category, attempt 4
+- Exercise 1549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1550: diagram chase for Site, attempt 2
+- Exercise 1551: diagram chase for Étale space, attempt 3
+- Exercise 1552: diagram chase for Stalk, attempt 4
+- Exercise 1553: diagram chase for Sheafification, attempt 1
+- Exercise 1554: diagram chase for Elementary topos, attempt 2
+- Exercise 1555: diagram chase for Geometric morphism, attempt 3
+- Exercise 1556: diagram chase for Internal logic, attempt 4
+- Exercise 1557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1559: diagram chase for Kleisli category, attempt 3
+- Exercise 1560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1561: diagram chase for Comonad, attempt 1
+- Exercise 1562: diagram chase for Distributive law, attempt 2
+- Exercise 1563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1566: diagram chase for Monoidal functor, attempt 2
+- Exercise 1567: diagram chase for String diagram, attempt 3
+- Exercise 1568: diagram chase for Coherence theorem, attempt 4
+- Exercise 1569: diagram chase for Ends and coends, attempt 1
+- Exercise 1570: diagram chase for Profunctor, attempt 2
+- Exercise 1571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1572: diagram chase for Density theorem, attempt 4
+- Exercise 1573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1574: diagram chase for Duality, attempt 2
+- Exercise 1575: diagram chase for Diagram, attempt 3
+- Exercise 1576: diagram chase for Commutative diagram, attempt 4
+- Exercise 1577: diagram chase for Cone, attempt 1
+- Exercise 1578: diagram chase for Filtered colimit, attempt 2
+- Exercise 1579: diagram chase for Complete category, attempt 3
+- Exercise 1580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1582: diagram chase for Unit and counit, attempt 2
+- Exercise 1583: diagram chase for Triangle identities, attempt 3
+- Exercise 1584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1585: diagram chase for Lawvere theory, attempt 1
+- Exercise 1586: diagram chase for Operad, attempt 2
+- Exercise 1587: diagram chase for Categorical logic, attempt 3
+- Exercise 1588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1589: diagram chase for Category of sets, attempt 1
+- Exercise 1590: diagram chase for Concrete category, attempt 2
+- Exercise 1591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1593: diagram chase for Small and large categories, attempt 1
+- Exercise 1594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1595: diagram chase for Whiskering, attempt 3
+- Exercise 1596: diagram chase for Horizontal composition, attempt 4
+- Exercise 1597: diagram chase for Vertical composition, attempt 1
+- Exercise 1598: diagram chase for Interchange law, attempt 2
+- Exercise 1599: diagram chase for Monad, attempt 3
+- Exercise 1600: diagram chase for Pullback, attempt 4
+- Exercise 1601: diagram chase for Category, attempt 1
+- Exercise 1602: diagram chase for Functor, attempt 2
+- Exercise 1603: diagram chase for Natural transformation, attempt 3
+- Exercise 1604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1605: diagram chase for Adjoint functors, attempt 1
+- Exercise 1606: diagram chase for Limit, attempt 2
+- Exercise 1607: diagram chase for Colimit, attempt 3
+- Exercise 1608: diagram chase for Topos, attempt 4
+- Exercise 1609: diagram chase for Sheaf, attempt 1
+- Exercise 1610: diagram chase for Monoidal category, attempt 2
+- Exercise 1611: diagram chase for Kan extension, attempt 3
+- Exercise 1612: diagram chase for Product, attempt 4
+- Exercise 1613: diagram chase for Coproduct, attempt 1
+- Exercise 1614: diagram chase for Equalizer, attempt 2
+- Exercise 1615: diagram chase for Coequalizer, attempt 3
+- Exercise 1616: diagram chase for Pushout, attempt 4
+- Exercise 1617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1618: diagram chase for Isomorphism, attempt 2
+- Exercise 1619: diagram chase for Monomorphism, attempt 3
+- Exercise 1620: diagram chase for Epimorphism, attempt 4
+- Exercise 1621: diagram chase for Opposite category, attempt 1
+- Exercise 1622: diagram chase for Functor category, attempt 2
+- Exercise 1623: diagram chase for Representable functor, attempt 3
+- Exercise 1624: diagram chase for Universal property, attempt 4
+- Exercise 1625: diagram chase for Hom functor, attempt 1
+- Exercise 1626: diagram chase for Presheaf, attempt 2
+- Exercise 1627: diagram chase for Subobject classifier, attempt 3
+- Exercise 1628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1629: diagram chase for Exponential object, attempt 1
+- Exercise 1630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1632: diagram chase for Forgetful functor, attempt 4
+- Exercise 1633: diagram chase for Free functor, attempt 1
+- Exercise 1634: diagram chase for Comma category, attempt 2
+- Exercise 1635: diagram chase for Slice category, attempt 3
+- Exercise 1636: diagram chase for Groupoid, attempt 4
+- Exercise 1637: diagram chase for Monoid, attempt 1
+- Exercise 1638: diagram chase for Preorder, attempt 2
+- Exercise 1639: diagram chase for Abelian category, attempt 3
+- Exercise 1640: diagram chase for Additive category, attempt 4
+- Exercise 1641: diagram chase for Exact sequence, attempt 1
+- Exercise 1642: diagram chase for Derived functor, attempt 2
+- Exercise 1643: diagram chase for Enriched category, attempt 3
+- Exercise 1644: diagram chase for 2-category, attempt 4
+- Exercise 1645: diagram chase for Bicategory, attempt 1
+- Exercise 1646: diagram chase for Higher category theory, attempt 2
+- Exercise 1647: diagram chase for Simplicial set, attempt 3
+- Exercise 1648: diagram chase for Nerve of a category, attempt 4
+- Exercise 1649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1650: diagram chase for Site, attempt 2
+- Exercise 1651: diagram chase for Étale space, attempt 3
+- Exercise 1652: diagram chase for Stalk, attempt 4
+- Exercise 1653: diagram chase for Sheafification, attempt 1
+- Exercise 1654: diagram chase for Elementary topos, attempt 2
+- Exercise 1655: diagram chase for Geometric morphism, attempt 3
+- Exercise 1656: diagram chase for Internal logic, attempt 4
+- Exercise 1657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1659: diagram chase for Kleisli category, attempt 3
+- Exercise 1660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1661: diagram chase for Comonad, attempt 1
+- Exercise 1662: diagram chase for Distributive law, attempt 2
+- Exercise 1663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1666: diagram chase for Monoidal functor, attempt 2
+- Exercise 1667: diagram chase for String diagram, attempt 3
+- Exercise 1668: diagram chase for Coherence theorem, attempt 4
+- Exercise 1669: diagram chase for Ends and coends, attempt 1
+- Exercise 1670: diagram chase for Profunctor, attempt 2
+- Exercise 1671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1672: diagram chase for Density theorem, attempt 4
+- Exercise 1673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1674: diagram chase for Duality, attempt 2
+- Exercise 1675: diagram chase for Diagram, attempt 3
+- Exercise 1676: diagram chase for Commutative diagram, attempt 4
+- Exercise 1677: diagram chase for Cone, attempt 1
+- Exercise 1678: diagram chase for Filtered colimit, attempt 2
+- Exercise 1679: diagram chase for Complete category, attempt 3
+- Exercise 1680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1682: diagram chase for Unit and counit, attempt 2
+- Exercise 1683: diagram chase for Triangle identities, attempt 3
+- Exercise 1684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1685: diagram chase for Lawvere theory, attempt 1
+- Exercise 1686: diagram chase for Operad, attempt 2
+- Exercise 1687: diagram chase for Categorical logic, attempt 3
+- Exercise 1688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1689: diagram chase for Category of sets, attempt 1
+- Exercise 1690: diagram chase for Concrete category, attempt 2
+- Exercise 1691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1693: diagram chase for Small and large categories, attempt 1
+- Exercise 1694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1695: diagram chase for Whiskering, attempt 3
+- Exercise 1696: diagram chase for Horizontal composition, attempt 4
+- Exercise 1697: diagram chase for Vertical composition, attempt 1
+- Exercise 1698: diagram chase for Interchange law, attempt 2
+- Exercise 1699: diagram chase for Monad, attempt 3
+- Exercise 1700: diagram chase for Pullback, attempt 4
+- Exercise 1701: diagram chase for Category, attempt 1
+- Exercise 1702: diagram chase for Functor, attempt 2
+- Exercise 1703: diagram chase for Natural transformation, attempt 3
+- Exercise 1704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1705: diagram chase for Adjoint functors, attempt 1
+- Exercise 1706: diagram chase for Limit, attempt 2
+- Exercise 1707: diagram chase for Colimit, attempt 3
+- Exercise 1708: diagram chase for Topos, attempt 4
+- Exercise 1709: diagram chase for Sheaf, attempt 1
+- Exercise 1710: diagram chase for Monoidal category, attempt 2
+- Exercise 1711: diagram chase for Kan extension, attempt 3
+- Exercise 1712: diagram chase for Product, attempt 4
+- Exercise 1713: diagram chase for Coproduct, attempt 1
+- Exercise 1714: diagram chase for Equalizer, attempt 2
+- Exercise 1715: diagram chase for Coequalizer, attempt 3
+- Exercise 1716: diagram chase for Pushout, attempt 4
+- Exercise 1717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1718: diagram chase for Isomorphism, attempt 2
+- Exercise 1719: diagram chase for Monomorphism, attempt 3
+- Exercise 1720: diagram chase for Epimorphism, attempt 4
+- Exercise 1721: diagram chase for Opposite category, attempt 1
+- Exercise 1722: diagram chase for Functor category, attempt 2
+- Exercise 1723: diagram chase for Representable functor, attempt 3
+- Exercise 1724: diagram chase for Universal property, attempt 4
+- Exercise 1725: diagram chase for Hom functor, attempt 1
+- Exercise 1726: diagram chase for Presheaf, attempt 2
+- Exercise 1727: diagram chase for Subobject classifier, attempt 3
+- Exercise 1728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1729: diagram chase for Exponential object, attempt 1
+- Exercise 1730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1732: diagram chase for Forgetful functor, attempt 4
+- Exercise 1733: diagram chase for Free functor, attempt 1
+- Exercise 1734: diagram chase for Comma category, attempt 2
+- Exercise 1735: diagram chase for Slice category, attempt 3
+- Exercise 1736: diagram chase for Groupoid, attempt 4
+- Exercise 1737: diagram chase for Monoid, attempt 1
+- Exercise 1738: diagram chase for Preorder, attempt 2
+- Exercise 1739: diagram chase for Abelian category, attempt 3
+- Exercise 1740: diagram chase for Additive category, attempt 4
+- Exercise 1741: diagram chase for Exact sequence, attempt 1
+- Exercise 1742: diagram chase for Derived functor, attempt 2
+- Exercise 1743: diagram chase for Enriched category, attempt 3
+- Exercise 1744: diagram chase for 2-category, attempt 4
+- Exercise 1745: diagram chase for Bicategory, attempt 1
+- Exercise 1746: diagram chase for Higher category theory, attempt 2
+- Exercise 1747: diagram chase for Simplicial set, attempt 3
+- Exercise 1748: diagram chase for Nerve of a category, attempt 4
+- Exercise 1749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1750: diagram chase for Site, attempt 2
+- Exercise 1751: diagram chase for Étale space, attempt 3
+- Exercise 1752: diagram chase for Stalk, attempt 4
+- Exercise 1753: diagram chase for Sheafification, attempt 1
+- Exercise 1754: diagram chase for Elementary topos, attempt 2
+- Exercise 1755: diagram chase for Geometric morphism, attempt 3
+- Exercise 1756: diagram chase for Internal logic, attempt 4
+- Exercise 1757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1759: diagram chase for Kleisli category, attempt 3
+- Exercise 1760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1761: diagram chase for Comonad, attempt 1
+- Exercise 1762: diagram chase for Distributive law, attempt 2
+- Exercise 1763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1766: diagram chase for Monoidal functor, attempt 2
+- Exercise 1767: diagram chase for String diagram, attempt 3
+- Exercise 1768: diagram chase for Coherence theorem, attempt 4
+- Exercise 1769: diagram chase for Ends and coends, attempt 1
+- Exercise 1770: diagram chase for Profunctor, attempt 2
+- Exercise 1771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1772: diagram chase for Density theorem, attempt 4
+- Exercise 1773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1774: diagram chase for Duality, attempt 2
+- Exercise 1775: diagram chase for Diagram, attempt 3
+- Exercise 1776: diagram chase for Commutative diagram, attempt 4
+- Exercise 1777: diagram chase for Cone, attempt 1
+- Exercise 1778: diagram chase for Filtered colimit, attempt 2
+- Exercise 1779: diagram chase for Complete category, attempt 3
+- Exercise 1780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1782: diagram chase for Unit and counit, attempt 2
+- Exercise 1783: diagram chase for Triangle identities, attempt 3
+- Exercise 1784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1785: diagram chase for Lawvere theory, attempt 1
+- Exercise 1786: diagram chase for Operad, attempt 2
+- Exercise 1787: diagram chase for Categorical logic, attempt 3
+- Exercise 1788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1789: diagram chase for Category of sets, attempt 1
+- Exercise 1790: diagram chase for Concrete category, attempt 2
+- Exercise 1791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1793: diagram chase for Small and large categories, attempt 1
+- Exercise 1794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1795: diagram chase for Whiskering, attempt 3
+- Exercise 1796: diagram chase for Horizontal composition, attempt 4
+- Exercise 1797: diagram chase for Vertical composition, attempt 1
+- Exercise 1798: diagram chase for Interchange law, attempt 2
+- Exercise 1799: diagram chase for Monad, attempt 3
+- Exercise 1800: diagram chase for Pullback, attempt 4
+- Exercise 1801: diagram chase for Category, attempt 1
+- Exercise 1802: diagram chase for Functor, attempt 2
+- Exercise 1803: diagram chase for Natural transformation, attempt 3
+- Exercise 1804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1805: diagram chase for Adjoint functors, attempt 1
+- Exercise 1806: diagram chase for Limit, attempt 2
+- Exercise 1807: diagram chase for Colimit, attempt 3
+- Exercise 1808: diagram chase for Topos, attempt 4
+- Exercise 1809: diagram chase for Sheaf, attempt 1
+- Exercise 1810: diagram chase for Monoidal category, attempt 2
+- Exercise 1811: diagram chase for Kan extension, attempt 3
+- Exercise 1812: diagram chase for Product, attempt 4
+- Exercise 1813: diagram chase for Coproduct, attempt 1
+- Exercise 1814: diagram chase for Equalizer, attempt 2
+- Exercise 1815: diagram chase for Coequalizer, attempt 3
+- Exercise 1816: diagram chase for Pushout, attempt 4
+- Exercise 1817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1818: diagram chase for Isomorphism, attempt 2
+- Exercise 1819: diagram chase for Monomorphism, attempt 3
+- Exercise 1820: diagram chase for Epimorphism, attempt 4
+- Exercise 1821: diagram chase for Opposite category, attempt 1
+- Exercise 1822: diagram chase for Functor category, attempt 2
+- Exercise 1823: diagram chase for Representable functor, attempt 3
+- Exercise 1824: diagram chase for Universal property, attempt 4
+- Exercise 1825: diagram chase for Hom functor, attempt 1
+- Exercise 1826: diagram chase for Presheaf, attempt 2
+- Exercise 1827: diagram chase for Subobject classifier, attempt 3
+- Exercise 1828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1829: diagram chase for Exponential object, attempt 1
+- Exercise 1830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1832: diagram chase for Forgetful functor, attempt 4
+- Exercise 1833: diagram chase for Free functor, attempt 1
+- Exercise 1834: diagram chase for Comma category, attempt 2
+- Exercise 1835: diagram chase for Slice category, attempt 3
+- Exercise 1836: diagram chase for Groupoid, attempt 4
+- Exercise 1837: diagram chase for Monoid, attempt 1
+- Exercise 1838: diagram chase for Preorder, attempt 2
+- Exercise 1839: diagram chase for Abelian category, attempt 3
+- Exercise 1840: diagram chase for Additive category, attempt 4
+- Exercise 1841: diagram chase for Exact sequence, attempt 1
+- Exercise 1842: diagram chase for Derived functor, attempt 2
+- Exercise 1843: diagram chase for Enriched category, attempt 3
+- Exercise 1844: diagram chase for 2-category, attempt 4
+- Exercise 1845: diagram chase for Bicategory, attempt 1
+- Exercise 1846: diagram chase for Higher category theory, attempt 2
+- Exercise 1847: diagram chase for Simplicial set, attempt 3
+- Exercise 1848: diagram chase for Nerve of a category, attempt 4
+- Exercise 1849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1850: diagram chase for Site, attempt 2
+- Exercise 1851: diagram chase for Étale space, attempt 3
+- Exercise 1852: diagram chase for Stalk, attempt 4
+- Exercise 1853: diagram chase for Sheafification, attempt 1
+- Exercise 1854: diagram chase for Elementary topos, attempt 2
+- Exercise 1855: diagram chase for Geometric morphism, attempt 3
+- Exercise 1856: diagram chase for Internal logic, attempt 4
+- Exercise 1857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1859: diagram chase for Kleisli category, attempt 3
+- Exercise 1860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1861: diagram chase for Comonad, attempt 1
+- Exercise 1862: diagram chase for Distributive law, attempt 2
+- Exercise 1863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1866: diagram chase for Monoidal functor, attempt 2
+- Exercise 1867: diagram chase for String diagram, attempt 3
+- Exercise 1868: diagram chase for Coherence theorem, attempt 4
+- Exercise 1869: diagram chase for Ends and coends, attempt 1
+- Exercise 1870: diagram chase for Profunctor, attempt 2
+- Exercise 1871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1872: diagram chase for Density theorem, attempt 4
+- Exercise 1873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1874: diagram chase for Duality, attempt 2
+- Exercise 1875: diagram chase for Diagram, attempt 3
+- Exercise 1876: diagram chase for Commutative diagram, attempt 4
+- Exercise 1877: diagram chase for Cone, attempt 1
+- Exercise 1878: diagram chase for Filtered colimit, attempt 2
+- Exercise 1879: diagram chase for Complete category, attempt 3
+- Exercise 1880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1882: diagram chase for Unit and counit, attempt 2
+- Exercise 1883: diagram chase for Triangle identities, attempt 3
+- Exercise 1884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1885: diagram chase for Lawvere theory, attempt 1
+- Exercise 1886: diagram chase for Operad, attempt 2
+- Exercise 1887: diagram chase for Categorical logic, attempt 3
+- Exercise 1888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1889: diagram chase for Category of sets, attempt 1
+- Exercise 1890: diagram chase for Concrete category, attempt 2
+- Exercise 1891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1893: diagram chase for Small and large categories, attempt 1
+- Exercise 1894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1895: diagram chase for Whiskering, attempt 3
+- Exercise 1896: diagram chase for Horizontal composition, attempt 4
+- Exercise 1897: diagram chase for Vertical composition, attempt 1
+- Exercise 1898: diagram chase for Interchange law, attempt 2
+- Exercise 1899: diagram chase for Monad, attempt 3
+- Exercise 1900: diagram chase for Pullback, attempt 4
+- Exercise 1901: diagram chase for Category, attempt 1
+- Exercise 1902: diagram chase for Functor, attempt 2
+- Exercise 1903: diagram chase for Natural transformation, attempt 3
+- Exercise 1904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 1905: diagram chase for Adjoint functors, attempt 1
+- Exercise 1906: diagram chase for Limit, attempt 2
+- Exercise 1907: diagram chase for Colimit, attempt 3
+- Exercise 1908: diagram chase for Topos, attempt 4
+- Exercise 1909: diagram chase for Sheaf, attempt 1
+- Exercise 1910: diagram chase for Monoidal category, attempt 2
+- Exercise 1911: diagram chase for Kan extension, attempt 3
+- Exercise 1912: diagram chase for Product, attempt 4
+- Exercise 1913: diagram chase for Coproduct, attempt 1
+- Exercise 1914: diagram chase for Equalizer, attempt 2
+- Exercise 1915: diagram chase for Coequalizer, attempt 3
+- Exercise 1916: diagram chase for Pushout, attempt 4
+- Exercise 1917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 1918: diagram chase for Isomorphism, attempt 2
+- Exercise 1919: diagram chase for Monomorphism, attempt 3
+- Exercise 1920: diagram chase for Epimorphism, attempt 4
+- Exercise 1921: diagram chase for Opposite category, attempt 1
+- Exercise 1922: diagram chase for Functor category, attempt 2
+- Exercise 1923: diagram chase for Representable functor, attempt 3
+- Exercise 1924: diagram chase for Universal property, attempt 4
+- Exercise 1925: diagram chase for Hom functor, attempt 1
+- Exercise 1926: diagram chase for Presheaf, attempt 2
+- Exercise 1927: diagram chase for Subobject classifier, attempt 3
+- Exercise 1928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 1929: diagram chase for Exponential object, attempt 1
+- Exercise 1930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 1931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 1932: diagram chase for Forgetful functor, attempt 4
+- Exercise 1933: diagram chase for Free functor, attempt 1
+- Exercise 1934: diagram chase for Comma category, attempt 2
+- Exercise 1935: diagram chase for Slice category, attempt 3
+- Exercise 1936: diagram chase for Groupoid, attempt 4
+- Exercise 1937: diagram chase for Monoid, attempt 1
+- Exercise 1938: diagram chase for Preorder, attempt 2
+- Exercise 1939: diagram chase for Abelian category, attempt 3
+- Exercise 1940: diagram chase for Additive category, attempt 4
+- Exercise 1941: diagram chase for Exact sequence, attempt 1
+- Exercise 1942: diagram chase for Derived functor, attempt 2
+- Exercise 1943: diagram chase for Enriched category, attempt 3
+- Exercise 1944: diagram chase for 2-category, attempt 4
+- Exercise 1945: diagram chase for Bicategory, attempt 1
+- Exercise 1946: diagram chase for Higher category theory, attempt 2
+- Exercise 1947: diagram chase for Simplicial set, attempt 3
+- Exercise 1948: diagram chase for Nerve of a category, attempt 4
+- Exercise 1949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 1950: diagram chase for Site, attempt 2
+- Exercise 1951: diagram chase for Étale space, attempt 3
+- Exercise 1952: diagram chase for Stalk, attempt 4
+- Exercise 1953: diagram chase for Sheafification, attempt 1
+- Exercise 1954: diagram chase for Elementary topos, attempt 2
+- Exercise 1955: diagram chase for Geometric morphism, attempt 3
+- Exercise 1956: diagram chase for Internal logic, attempt 4
+- Exercise 1957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 1958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 1959: diagram chase for Kleisli category, attempt 3
+- Exercise 1960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 1961: diagram chase for Comonad, attempt 1
+- Exercise 1962: diagram chase for Distributive law, attempt 2
+- Exercise 1963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 1964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 1965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 1966: diagram chase for Monoidal functor, attempt 2
+- Exercise 1967: diagram chase for String diagram, attempt 3
+- Exercise 1968: diagram chase for Coherence theorem, attempt 4
+- Exercise 1969: diagram chase for Ends and coends, attempt 1
+- Exercise 1970: diagram chase for Profunctor, attempt 2
+- Exercise 1971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 1972: diagram chase for Density theorem, attempt 4
+- Exercise 1973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 1974: diagram chase for Duality, attempt 2
+- Exercise 1975: diagram chase for Diagram, attempt 3
+- Exercise 1976: diagram chase for Commutative diagram, attempt 4
+- Exercise 1977: diagram chase for Cone, attempt 1
+- Exercise 1978: diagram chase for Filtered colimit, attempt 2
+- Exercise 1979: diagram chase for Complete category, attempt 3
+- Exercise 1980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 1981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 1982: diagram chase for Unit and counit, attempt 2
+- Exercise 1983: diagram chase for Triangle identities, attempt 3
+- Exercise 1984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 1985: diagram chase for Lawvere theory, attempt 1
+- Exercise 1986: diagram chase for Operad, attempt 2
+- Exercise 1987: diagram chase for Categorical logic, attempt 3
+- Exercise 1988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 1989: diagram chase for Category of sets, attempt 1
+- Exercise 1990: diagram chase for Concrete category, attempt 2
+- Exercise 1991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 1992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 1993: diagram chase for Small and large categories, attempt 1
+- Exercise 1994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 1995: diagram chase for Whiskering, attempt 3
+- Exercise 1996: diagram chase for Horizontal composition, attempt 4
+- Exercise 1997: diagram chase for Vertical composition, attempt 1
+- Exercise 1998: diagram chase for Interchange law, attempt 2
+- Exercise 1999: diagram chase for Monad, attempt 3
+- Exercise 2000: diagram chase for Pullback, attempt 4
+## Block 5
+
+- Exercise 2001: diagram chase for Category, attempt 1
+- Exercise 2002: diagram chase for Functor, attempt 2
+- Exercise 2003: diagram chase for Natural transformation, attempt 3
+- Exercise 2004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2005: diagram chase for Adjoint functors, attempt 1
+- Exercise 2006: diagram chase for Limit, attempt 2
+- Exercise 2007: diagram chase for Colimit, attempt 3
+- Exercise 2008: diagram chase for Topos, attempt 4
+- Exercise 2009: diagram chase for Sheaf, attempt 1
+- Exercise 2010: diagram chase for Monoidal category, attempt 2
+- Exercise 2011: diagram chase for Kan extension, attempt 3
+- Exercise 2012: diagram chase for Product, attempt 4
+- Exercise 2013: diagram chase for Coproduct, attempt 1
+- Exercise 2014: diagram chase for Equalizer, attempt 2
+- Exercise 2015: diagram chase for Coequalizer, attempt 3
+- Exercise 2016: diagram chase for Pushout, attempt 4
+- Exercise 2017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2018: diagram chase for Isomorphism, attempt 2
+- Exercise 2019: diagram chase for Monomorphism, attempt 3
+- Exercise 2020: diagram chase for Epimorphism, attempt 4
+- Exercise 2021: diagram chase for Opposite category, attempt 1
+- Exercise 2022: diagram chase for Functor category, attempt 2
+- Exercise 2023: diagram chase for Representable functor, attempt 3
+- Exercise 2024: diagram chase for Universal property, attempt 4
+- Exercise 2025: diagram chase for Hom functor, attempt 1
+- Exercise 2026: diagram chase for Presheaf, attempt 2
+- Exercise 2027: diagram chase for Subobject classifier, attempt 3
+- Exercise 2028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2029: diagram chase for Exponential object, attempt 1
+- Exercise 2030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2032: diagram chase for Forgetful functor, attempt 4
+- Exercise 2033: diagram chase for Free functor, attempt 1
+- Exercise 2034: diagram chase for Comma category, attempt 2
+- Exercise 2035: diagram chase for Slice category, attempt 3
+- Exercise 2036: diagram chase for Groupoid, attempt 4
+- Exercise 2037: diagram chase for Monoid, attempt 1
+- Exercise 2038: diagram chase for Preorder, attempt 2
+- Exercise 2039: diagram chase for Abelian category, attempt 3
+- Exercise 2040: diagram chase for Additive category, attempt 4
+- Exercise 2041: diagram chase for Exact sequence, attempt 1
+- Exercise 2042: diagram chase for Derived functor, attempt 2
+- Exercise 2043: diagram chase for Enriched category, attempt 3
+- Exercise 2044: diagram chase for 2-category, attempt 4
+- Exercise 2045: diagram chase for Bicategory, attempt 1
+- Exercise 2046: diagram chase for Higher category theory, attempt 2
+- Exercise 2047: diagram chase for Simplicial set, attempt 3
+- Exercise 2048: diagram chase for Nerve of a category, attempt 4
+- Exercise 2049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2050: diagram chase for Site, attempt 2
+- Exercise 2051: diagram chase for Étale space, attempt 3
+- Exercise 2052: diagram chase for Stalk, attempt 4
+- Exercise 2053: diagram chase for Sheafification, attempt 1
+- Exercise 2054: diagram chase for Elementary topos, attempt 2
+- Exercise 2055: diagram chase for Geometric morphism, attempt 3
+- Exercise 2056: diagram chase for Internal logic, attempt 4
+- Exercise 2057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2059: diagram chase for Kleisli category, attempt 3
+- Exercise 2060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2061: diagram chase for Comonad, attempt 1
+- Exercise 2062: diagram chase for Distributive law, attempt 2
+- Exercise 2063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2066: diagram chase for Monoidal functor, attempt 2
+- Exercise 2067: diagram chase for String diagram, attempt 3
+- Exercise 2068: diagram chase for Coherence theorem, attempt 4
+- Exercise 2069: diagram chase for Ends and coends, attempt 1
+- Exercise 2070: diagram chase for Profunctor, attempt 2
+- Exercise 2071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2072: diagram chase for Density theorem, attempt 4
+- Exercise 2073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2074: diagram chase for Duality, attempt 2
+- Exercise 2075: diagram chase for Diagram, attempt 3
+- Exercise 2076: diagram chase for Commutative diagram, attempt 4
+- Exercise 2077: diagram chase for Cone, attempt 1
+- Exercise 2078: diagram chase for Filtered colimit, attempt 2
+- Exercise 2079: diagram chase for Complete category, attempt 3
+- Exercise 2080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2082: diagram chase for Unit and counit, attempt 2
+- Exercise 2083: diagram chase for Triangle identities, attempt 3
+- Exercise 2084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2085: diagram chase for Lawvere theory, attempt 1
+- Exercise 2086: diagram chase for Operad, attempt 2
+- Exercise 2087: diagram chase for Categorical logic, attempt 3
+- Exercise 2088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2089: diagram chase for Category of sets, attempt 1
+- Exercise 2090: diagram chase for Concrete category, attempt 2
+- Exercise 2091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2093: diagram chase for Small and large categories, attempt 1
+- Exercise 2094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2095: diagram chase for Whiskering, attempt 3
+- Exercise 2096: diagram chase for Horizontal composition, attempt 4
+- Exercise 2097: diagram chase for Vertical composition, attempt 1
+- Exercise 2098: diagram chase for Interchange law, attempt 2
+- Exercise 2099: diagram chase for Monad, attempt 3
+- Exercise 2100: diagram chase for Pullback, attempt 4
+- Exercise 2101: diagram chase for Category, attempt 1
+- Exercise 2102: diagram chase for Functor, attempt 2
+- Exercise 2103: diagram chase for Natural transformation, attempt 3
+- Exercise 2104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2105: diagram chase for Adjoint functors, attempt 1
+- Exercise 2106: diagram chase for Limit, attempt 2
+- Exercise 2107: diagram chase for Colimit, attempt 3
+- Exercise 2108: diagram chase for Topos, attempt 4
+- Exercise 2109: diagram chase for Sheaf, attempt 1
+- Exercise 2110: diagram chase for Monoidal category, attempt 2
+- Exercise 2111: diagram chase for Kan extension, attempt 3
+- Exercise 2112: diagram chase for Product, attempt 4
+- Exercise 2113: diagram chase for Coproduct, attempt 1
+- Exercise 2114: diagram chase for Equalizer, attempt 2
+- Exercise 2115: diagram chase for Coequalizer, attempt 3
+- Exercise 2116: diagram chase for Pushout, attempt 4
+- Exercise 2117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2118: diagram chase for Isomorphism, attempt 2
+- Exercise 2119: diagram chase for Monomorphism, attempt 3
+- Exercise 2120: diagram chase for Epimorphism, attempt 4
+- Exercise 2121: diagram chase for Opposite category, attempt 1
+- Exercise 2122: diagram chase for Functor category, attempt 2
+- Exercise 2123: diagram chase for Representable functor, attempt 3
+- Exercise 2124: diagram chase for Universal property, attempt 4
+- Exercise 2125: diagram chase for Hom functor, attempt 1
+- Exercise 2126: diagram chase for Presheaf, attempt 2
+- Exercise 2127: diagram chase for Subobject classifier, attempt 3
+- Exercise 2128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2129: diagram chase for Exponential object, attempt 1
+- Exercise 2130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2132: diagram chase for Forgetful functor, attempt 4
+- Exercise 2133: diagram chase for Free functor, attempt 1
+- Exercise 2134: diagram chase for Comma category, attempt 2
+- Exercise 2135: diagram chase for Slice category, attempt 3
+- Exercise 2136: diagram chase for Groupoid, attempt 4
+- Exercise 2137: diagram chase for Monoid, attempt 1
+- Exercise 2138: diagram chase for Preorder, attempt 2
+- Exercise 2139: diagram chase for Abelian category, attempt 3
+- Exercise 2140: diagram chase for Additive category, attempt 4
+- Exercise 2141: diagram chase for Exact sequence, attempt 1
+- Exercise 2142: diagram chase for Derived functor, attempt 2
+- Exercise 2143: diagram chase for Enriched category, attempt 3
+- Exercise 2144: diagram chase for 2-category, attempt 4
+- Exercise 2145: diagram chase for Bicategory, attempt 1
+- Exercise 2146: diagram chase for Higher category theory, attempt 2
+- Exercise 2147: diagram chase for Simplicial set, attempt 3
+- Exercise 2148: diagram chase for Nerve of a category, attempt 4
+- Exercise 2149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2150: diagram chase for Site, attempt 2
+- Exercise 2151: diagram chase for Étale space, attempt 3
+- Exercise 2152: diagram chase for Stalk, attempt 4
+- Exercise 2153: diagram chase for Sheafification, attempt 1
+- Exercise 2154: diagram chase for Elementary topos, attempt 2
+- Exercise 2155: diagram chase for Geometric morphism, attempt 3
+- Exercise 2156: diagram chase for Internal logic, attempt 4
+- Exercise 2157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2159: diagram chase for Kleisli category, attempt 3
+- Exercise 2160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2161: diagram chase for Comonad, attempt 1
+- Exercise 2162: diagram chase for Distributive law, attempt 2
+- Exercise 2163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2166: diagram chase for Monoidal functor, attempt 2
+- Exercise 2167: diagram chase for String diagram, attempt 3
+- Exercise 2168: diagram chase for Coherence theorem, attempt 4
+- Exercise 2169: diagram chase for Ends and coends, attempt 1
+- Exercise 2170: diagram chase for Profunctor, attempt 2
+- Exercise 2171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2172: diagram chase for Density theorem, attempt 4
+- Exercise 2173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2174: diagram chase for Duality, attempt 2
+- Exercise 2175: diagram chase for Diagram, attempt 3
+- Exercise 2176: diagram chase for Commutative diagram, attempt 4
+- Exercise 2177: diagram chase for Cone, attempt 1
+- Exercise 2178: diagram chase for Filtered colimit, attempt 2
+- Exercise 2179: diagram chase for Complete category, attempt 3
+- Exercise 2180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2182: diagram chase for Unit and counit, attempt 2
+- Exercise 2183: diagram chase for Triangle identities, attempt 3
+- Exercise 2184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2185: diagram chase for Lawvere theory, attempt 1
+- Exercise 2186: diagram chase for Operad, attempt 2
+- Exercise 2187: diagram chase for Categorical logic, attempt 3
+- Exercise 2188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2189: diagram chase for Category of sets, attempt 1
+- Exercise 2190: diagram chase for Concrete category, attempt 2
+- Exercise 2191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2193: diagram chase for Small and large categories, attempt 1
+- Exercise 2194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2195: diagram chase for Whiskering, attempt 3
+- Exercise 2196: diagram chase for Horizontal composition, attempt 4
+- Exercise 2197: diagram chase for Vertical composition, attempt 1
+- Exercise 2198: diagram chase for Interchange law, attempt 2
+- Exercise 2199: diagram chase for Monad, attempt 3
+- Exercise 2200: diagram chase for Pullback, attempt 4
+- Exercise 2201: diagram chase for Category, attempt 1
+- Exercise 2202: diagram chase for Functor, attempt 2
+- Exercise 2203: diagram chase for Natural transformation, attempt 3
+- Exercise 2204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2205: diagram chase for Adjoint functors, attempt 1
+- Exercise 2206: diagram chase for Limit, attempt 2
+- Exercise 2207: diagram chase for Colimit, attempt 3
+- Exercise 2208: diagram chase for Topos, attempt 4
+- Exercise 2209: diagram chase for Sheaf, attempt 1
+- Exercise 2210: diagram chase for Monoidal category, attempt 2
+- Exercise 2211: diagram chase for Kan extension, attempt 3
+- Exercise 2212: diagram chase for Product, attempt 4
+- Exercise 2213: diagram chase for Coproduct, attempt 1
+- Exercise 2214: diagram chase for Equalizer, attempt 2
+- Exercise 2215: diagram chase for Coequalizer, attempt 3
+- Exercise 2216: diagram chase for Pushout, attempt 4
+- Exercise 2217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2218: diagram chase for Isomorphism, attempt 2
+- Exercise 2219: diagram chase for Monomorphism, attempt 3
+- Exercise 2220: diagram chase for Epimorphism, attempt 4
+- Exercise 2221: diagram chase for Opposite category, attempt 1
+- Exercise 2222: diagram chase for Functor category, attempt 2
+- Exercise 2223: diagram chase for Representable functor, attempt 3
+- Exercise 2224: diagram chase for Universal property, attempt 4
+- Exercise 2225: diagram chase for Hom functor, attempt 1
+- Exercise 2226: diagram chase for Presheaf, attempt 2
+- Exercise 2227: diagram chase for Subobject classifier, attempt 3
+- Exercise 2228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2229: diagram chase for Exponential object, attempt 1
+- Exercise 2230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2232: diagram chase for Forgetful functor, attempt 4
+- Exercise 2233: diagram chase for Free functor, attempt 1
+- Exercise 2234: diagram chase for Comma category, attempt 2
+- Exercise 2235: diagram chase for Slice category, attempt 3
+- Exercise 2236: diagram chase for Groupoid, attempt 4
+- Exercise 2237: diagram chase for Monoid, attempt 1
+- Exercise 2238: diagram chase for Preorder, attempt 2
+- Exercise 2239: diagram chase for Abelian category, attempt 3
+- Exercise 2240: diagram chase for Additive category, attempt 4
+- Exercise 2241: diagram chase for Exact sequence, attempt 1
+- Exercise 2242: diagram chase for Derived functor, attempt 2
+- Exercise 2243: diagram chase for Enriched category, attempt 3
+- Exercise 2244: diagram chase for 2-category, attempt 4
+- Exercise 2245: diagram chase for Bicategory, attempt 1
+- Exercise 2246: diagram chase for Higher category theory, attempt 2
+- Exercise 2247: diagram chase for Simplicial set, attempt 3
+- Exercise 2248: diagram chase for Nerve of a category, attempt 4
+- Exercise 2249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2250: diagram chase for Site, attempt 2
+- Exercise 2251: diagram chase for Étale space, attempt 3
+- Exercise 2252: diagram chase for Stalk, attempt 4
+- Exercise 2253: diagram chase for Sheafification, attempt 1
+- Exercise 2254: diagram chase for Elementary topos, attempt 2
+- Exercise 2255: diagram chase for Geometric morphism, attempt 3
+- Exercise 2256: diagram chase for Internal logic, attempt 4
+- Exercise 2257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2259: diagram chase for Kleisli category, attempt 3
+- Exercise 2260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2261: diagram chase for Comonad, attempt 1
+- Exercise 2262: diagram chase for Distributive law, attempt 2
+- Exercise 2263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2266: diagram chase for Monoidal functor, attempt 2
+- Exercise 2267: diagram chase for String diagram, attempt 3
+- Exercise 2268: diagram chase for Coherence theorem, attempt 4
+- Exercise 2269: diagram chase for Ends and coends, attempt 1
+- Exercise 2270: diagram chase for Profunctor, attempt 2
+- Exercise 2271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2272: diagram chase for Density theorem, attempt 4
+- Exercise 2273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2274: diagram chase for Duality, attempt 2
+- Exercise 2275: diagram chase for Diagram, attempt 3
+- Exercise 2276: diagram chase for Commutative diagram, attempt 4
+- Exercise 2277: diagram chase for Cone, attempt 1
+- Exercise 2278: diagram chase for Filtered colimit, attempt 2
+- Exercise 2279: diagram chase for Complete category, attempt 3
+- Exercise 2280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2282: diagram chase for Unit and counit, attempt 2
+- Exercise 2283: diagram chase for Triangle identities, attempt 3
+- Exercise 2284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2285: diagram chase for Lawvere theory, attempt 1
+- Exercise 2286: diagram chase for Operad, attempt 2
+- Exercise 2287: diagram chase for Categorical logic, attempt 3
+- Exercise 2288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2289: diagram chase for Category of sets, attempt 1
+- Exercise 2290: diagram chase for Concrete category, attempt 2
+- Exercise 2291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2293: diagram chase for Small and large categories, attempt 1
+- Exercise 2294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2295: diagram chase for Whiskering, attempt 3
+- Exercise 2296: diagram chase for Horizontal composition, attempt 4
+- Exercise 2297: diagram chase for Vertical composition, attempt 1
+- Exercise 2298: diagram chase for Interchange law, attempt 2
+- Exercise 2299: diagram chase for Monad, attempt 3
+- Exercise 2300: diagram chase for Pullback, attempt 4
+- Exercise 2301: diagram chase for Category, attempt 1
+- Exercise 2302: diagram chase for Functor, attempt 2
+- Exercise 2303: diagram chase for Natural transformation, attempt 3
+- Exercise 2304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2305: diagram chase for Adjoint functors, attempt 1
+- Exercise 2306: diagram chase for Limit, attempt 2
+- Exercise 2307: diagram chase for Colimit, attempt 3
+- Exercise 2308: diagram chase for Topos, attempt 4
+- Exercise 2309: diagram chase for Sheaf, attempt 1
+- Exercise 2310: diagram chase for Monoidal category, attempt 2
+- Exercise 2311: diagram chase for Kan extension, attempt 3
+- Exercise 2312: diagram chase for Product, attempt 4
+- Exercise 2313: diagram chase for Coproduct, attempt 1
+- Exercise 2314: diagram chase for Equalizer, attempt 2
+- Exercise 2315: diagram chase for Coequalizer, attempt 3
+- Exercise 2316: diagram chase for Pushout, attempt 4
+- Exercise 2317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2318: diagram chase for Isomorphism, attempt 2
+- Exercise 2319: diagram chase for Monomorphism, attempt 3
+- Exercise 2320: diagram chase for Epimorphism, attempt 4
+- Exercise 2321: diagram chase for Opposite category, attempt 1
+- Exercise 2322: diagram chase for Functor category, attempt 2
+- Exercise 2323: diagram chase for Representable functor, attempt 3
+- Exercise 2324: diagram chase for Universal property, attempt 4
+- Exercise 2325: diagram chase for Hom functor, attempt 1
+- Exercise 2326: diagram chase for Presheaf, attempt 2
+- Exercise 2327: diagram chase for Subobject classifier, attempt 3
+- Exercise 2328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2329: diagram chase for Exponential object, attempt 1
+- Exercise 2330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2332: diagram chase for Forgetful functor, attempt 4
+- Exercise 2333: diagram chase for Free functor, attempt 1
+- Exercise 2334: diagram chase for Comma category, attempt 2
+- Exercise 2335: diagram chase for Slice category, attempt 3
+- Exercise 2336: diagram chase for Groupoid, attempt 4
+- Exercise 2337: diagram chase for Monoid, attempt 1
+- Exercise 2338: diagram chase for Preorder, attempt 2
+- Exercise 2339: diagram chase for Abelian category, attempt 3
+- Exercise 2340: diagram chase for Additive category, attempt 4
+- Exercise 2341: diagram chase for Exact sequence, attempt 1
+- Exercise 2342: diagram chase for Derived functor, attempt 2
+- Exercise 2343: diagram chase for Enriched category, attempt 3
+- Exercise 2344: diagram chase for 2-category, attempt 4
+- Exercise 2345: diagram chase for Bicategory, attempt 1
+- Exercise 2346: diagram chase for Higher category theory, attempt 2
+- Exercise 2347: diagram chase for Simplicial set, attempt 3
+- Exercise 2348: diagram chase for Nerve of a category, attempt 4
+- Exercise 2349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2350: diagram chase for Site, attempt 2
+- Exercise 2351: diagram chase for Étale space, attempt 3
+- Exercise 2352: diagram chase for Stalk, attempt 4
+- Exercise 2353: diagram chase for Sheafification, attempt 1
+- Exercise 2354: diagram chase for Elementary topos, attempt 2
+- Exercise 2355: diagram chase for Geometric morphism, attempt 3
+- Exercise 2356: diagram chase for Internal logic, attempt 4
+- Exercise 2357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2359: diagram chase for Kleisli category, attempt 3
+- Exercise 2360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2361: diagram chase for Comonad, attempt 1
+- Exercise 2362: diagram chase for Distributive law, attempt 2
+- Exercise 2363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2366: diagram chase for Monoidal functor, attempt 2
+- Exercise 2367: diagram chase for String diagram, attempt 3
+- Exercise 2368: diagram chase for Coherence theorem, attempt 4
+- Exercise 2369: diagram chase for Ends and coends, attempt 1
+- Exercise 2370: diagram chase for Profunctor, attempt 2
+- Exercise 2371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2372: diagram chase for Density theorem, attempt 4
+- Exercise 2373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2374: diagram chase for Duality, attempt 2
+- Exercise 2375: diagram chase for Diagram, attempt 3
+- Exercise 2376: diagram chase for Commutative diagram, attempt 4
+- Exercise 2377: diagram chase for Cone, attempt 1
+- Exercise 2378: diagram chase for Filtered colimit, attempt 2
+- Exercise 2379: diagram chase for Complete category, attempt 3
+- Exercise 2380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2382: diagram chase for Unit and counit, attempt 2
+- Exercise 2383: diagram chase for Triangle identities, attempt 3
+- Exercise 2384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2385: diagram chase for Lawvere theory, attempt 1
+- Exercise 2386: diagram chase for Operad, attempt 2
+- Exercise 2387: diagram chase for Categorical logic, attempt 3
+- Exercise 2388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2389: diagram chase for Category of sets, attempt 1
+- Exercise 2390: diagram chase for Concrete category, attempt 2
+- Exercise 2391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2393: diagram chase for Small and large categories, attempt 1
+- Exercise 2394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2395: diagram chase for Whiskering, attempt 3
+- Exercise 2396: diagram chase for Horizontal composition, attempt 4
+- Exercise 2397: diagram chase for Vertical composition, attempt 1
+- Exercise 2398: diagram chase for Interchange law, attempt 2
+- Exercise 2399: diagram chase for Monad, attempt 3
+- Exercise 2400: diagram chase for Pullback, attempt 4
+- Exercise 2401: diagram chase for Category, attempt 1
+- Exercise 2402: diagram chase for Functor, attempt 2
+- Exercise 2403: diagram chase for Natural transformation, attempt 3
+- Exercise 2404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2405: diagram chase for Adjoint functors, attempt 1
+- Exercise 2406: diagram chase for Limit, attempt 2
+- Exercise 2407: diagram chase for Colimit, attempt 3
+- Exercise 2408: diagram chase for Topos, attempt 4
+- Exercise 2409: diagram chase for Sheaf, attempt 1
+- Exercise 2410: diagram chase for Monoidal category, attempt 2
+- Exercise 2411: diagram chase for Kan extension, attempt 3
+- Exercise 2412: diagram chase for Product, attempt 4
+- Exercise 2413: diagram chase for Coproduct, attempt 1
+- Exercise 2414: diagram chase for Equalizer, attempt 2
+- Exercise 2415: diagram chase for Coequalizer, attempt 3
+- Exercise 2416: diagram chase for Pushout, attempt 4
+- Exercise 2417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2418: diagram chase for Isomorphism, attempt 2
+- Exercise 2419: diagram chase for Monomorphism, attempt 3
+- Exercise 2420: diagram chase for Epimorphism, attempt 4
+- Exercise 2421: diagram chase for Opposite category, attempt 1
+- Exercise 2422: diagram chase for Functor category, attempt 2
+- Exercise 2423: diagram chase for Representable functor, attempt 3
+- Exercise 2424: diagram chase for Universal property, attempt 4
+- Exercise 2425: diagram chase for Hom functor, attempt 1
+- Exercise 2426: diagram chase for Presheaf, attempt 2
+- Exercise 2427: diagram chase for Subobject classifier, attempt 3
+- Exercise 2428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2429: diagram chase for Exponential object, attempt 1
+- Exercise 2430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2432: diagram chase for Forgetful functor, attempt 4
+- Exercise 2433: diagram chase for Free functor, attempt 1
+- Exercise 2434: diagram chase for Comma category, attempt 2
+- Exercise 2435: diagram chase for Slice category, attempt 3
+- Exercise 2436: diagram chase for Groupoid, attempt 4
+- Exercise 2437: diagram chase for Monoid, attempt 1
+- Exercise 2438: diagram chase for Preorder, attempt 2
+- Exercise 2439: diagram chase for Abelian category, attempt 3
+- Exercise 2440: diagram chase for Additive category, attempt 4
+- Exercise 2441: diagram chase for Exact sequence, attempt 1
+- Exercise 2442: diagram chase for Derived functor, attempt 2
+- Exercise 2443: diagram chase for Enriched category, attempt 3
+- Exercise 2444: diagram chase for 2-category, attempt 4
+- Exercise 2445: diagram chase for Bicategory, attempt 1
+- Exercise 2446: diagram chase for Higher category theory, attempt 2
+- Exercise 2447: diagram chase for Simplicial set, attempt 3
+- Exercise 2448: diagram chase for Nerve of a category, attempt 4
+- Exercise 2449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2450: diagram chase for Site, attempt 2
+- Exercise 2451: diagram chase for Étale space, attempt 3
+- Exercise 2452: diagram chase for Stalk, attempt 4
+- Exercise 2453: diagram chase for Sheafification, attempt 1
+- Exercise 2454: diagram chase for Elementary topos, attempt 2
+- Exercise 2455: diagram chase for Geometric morphism, attempt 3
+- Exercise 2456: diagram chase for Internal logic, attempt 4
+- Exercise 2457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2459: diagram chase for Kleisli category, attempt 3
+- Exercise 2460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2461: diagram chase for Comonad, attempt 1
+- Exercise 2462: diagram chase for Distributive law, attempt 2
+- Exercise 2463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2466: diagram chase for Monoidal functor, attempt 2
+- Exercise 2467: diagram chase for String diagram, attempt 3
+- Exercise 2468: diagram chase for Coherence theorem, attempt 4
+- Exercise 2469: diagram chase for Ends and coends, attempt 1
+- Exercise 2470: diagram chase for Profunctor, attempt 2
+- Exercise 2471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2472: diagram chase for Density theorem, attempt 4
+- Exercise 2473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2474: diagram chase for Duality, attempt 2
+- Exercise 2475: diagram chase for Diagram, attempt 3
+- Exercise 2476: diagram chase for Commutative diagram, attempt 4
+- Exercise 2477: diagram chase for Cone, attempt 1
+- Exercise 2478: diagram chase for Filtered colimit, attempt 2
+- Exercise 2479: diagram chase for Complete category, attempt 3
+- Exercise 2480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2482: diagram chase for Unit and counit, attempt 2
+- Exercise 2483: diagram chase for Triangle identities, attempt 3
+- Exercise 2484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2485: diagram chase for Lawvere theory, attempt 1
+- Exercise 2486: diagram chase for Operad, attempt 2
+- Exercise 2487: diagram chase for Categorical logic, attempt 3
+- Exercise 2488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2489: diagram chase for Category of sets, attempt 1
+- Exercise 2490: diagram chase for Concrete category, attempt 2
+- Exercise 2491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2493: diagram chase for Small and large categories, attempt 1
+- Exercise 2494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2495: diagram chase for Whiskering, attempt 3
+- Exercise 2496: diagram chase for Horizontal composition, attempt 4
+- Exercise 2497: diagram chase for Vertical composition, attempt 1
+- Exercise 2498: diagram chase for Interchange law, attempt 2
+- Exercise 2499: diagram chase for Monad, attempt 3
+- Exercise 2500: diagram chase for Pullback, attempt 4
+## Block 6
+
+- Exercise 2501: diagram chase for Category, attempt 1
+- Exercise 2502: diagram chase for Functor, attempt 2
+- Exercise 2503: diagram chase for Natural transformation, attempt 3
+- Exercise 2504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2505: diagram chase for Adjoint functors, attempt 1
+- Exercise 2506: diagram chase for Limit, attempt 2
+- Exercise 2507: diagram chase for Colimit, attempt 3
+- Exercise 2508: diagram chase for Topos, attempt 4
+- Exercise 2509: diagram chase for Sheaf, attempt 1
+- Exercise 2510: diagram chase for Monoidal category, attempt 2
+- Exercise 2511: diagram chase for Kan extension, attempt 3
+- Exercise 2512: diagram chase for Product, attempt 4
+- Exercise 2513: diagram chase for Coproduct, attempt 1
+- Exercise 2514: diagram chase for Equalizer, attempt 2
+- Exercise 2515: diagram chase for Coequalizer, attempt 3
+- Exercise 2516: diagram chase for Pushout, attempt 4
+- Exercise 2517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2518: diagram chase for Isomorphism, attempt 2
+- Exercise 2519: diagram chase for Monomorphism, attempt 3
+- Exercise 2520: diagram chase for Epimorphism, attempt 4
+- Exercise 2521: diagram chase for Opposite category, attempt 1
+- Exercise 2522: diagram chase for Functor category, attempt 2
+- Exercise 2523: diagram chase for Representable functor, attempt 3
+- Exercise 2524: diagram chase for Universal property, attempt 4
+- Exercise 2525: diagram chase for Hom functor, attempt 1
+- Exercise 2526: diagram chase for Presheaf, attempt 2
+- Exercise 2527: diagram chase for Subobject classifier, attempt 3
+- Exercise 2528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2529: diagram chase for Exponential object, attempt 1
+- Exercise 2530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2532: diagram chase for Forgetful functor, attempt 4
+- Exercise 2533: diagram chase for Free functor, attempt 1
+- Exercise 2534: diagram chase for Comma category, attempt 2
+- Exercise 2535: diagram chase for Slice category, attempt 3
+- Exercise 2536: diagram chase for Groupoid, attempt 4
+- Exercise 2537: diagram chase for Monoid, attempt 1
+- Exercise 2538: diagram chase for Preorder, attempt 2
+- Exercise 2539: diagram chase for Abelian category, attempt 3
+- Exercise 2540: diagram chase for Additive category, attempt 4
+- Exercise 2541: diagram chase for Exact sequence, attempt 1
+- Exercise 2542: diagram chase for Derived functor, attempt 2
+- Exercise 2543: diagram chase for Enriched category, attempt 3
+- Exercise 2544: diagram chase for 2-category, attempt 4
+- Exercise 2545: diagram chase for Bicategory, attempt 1
+- Exercise 2546: diagram chase for Higher category theory, attempt 2
+- Exercise 2547: diagram chase for Simplicial set, attempt 3
+- Exercise 2548: diagram chase for Nerve of a category, attempt 4
+- Exercise 2549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2550: diagram chase for Site, attempt 2
+- Exercise 2551: diagram chase for Étale space, attempt 3
+- Exercise 2552: diagram chase for Stalk, attempt 4
+- Exercise 2553: diagram chase for Sheafification, attempt 1
+- Exercise 2554: diagram chase for Elementary topos, attempt 2
+- Exercise 2555: diagram chase for Geometric morphism, attempt 3
+- Exercise 2556: diagram chase for Internal logic, attempt 4
+- Exercise 2557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2559: diagram chase for Kleisli category, attempt 3
+- Exercise 2560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2561: diagram chase for Comonad, attempt 1
+- Exercise 2562: diagram chase for Distributive law, attempt 2
+- Exercise 2563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2566: diagram chase for Monoidal functor, attempt 2
+- Exercise 2567: diagram chase for String diagram, attempt 3
+- Exercise 2568: diagram chase for Coherence theorem, attempt 4
+- Exercise 2569: diagram chase for Ends and coends, attempt 1
+- Exercise 2570: diagram chase for Profunctor, attempt 2
+- Exercise 2571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2572: diagram chase for Density theorem, attempt 4
+- Exercise 2573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2574: diagram chase for Duality, attempt 2
+- Exercise 2575: diagram chase for Diagram, attempt 3
+- Exercise 2576: diagram chase for Commutative diagram, attempt 4
+- Exercise 2577: diagram chase for Cone, attempt 1
+- Exercise 2578: diagram chase for Filtered colimit, attempt 2
+- Exercise 2579: diagram chase for Complete category, attempt 3
+- Exercise 2580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2582: diagram chase for Unit and counit, attempt 2
+- Exercise 2583: diagram chase for Triangle identities, attempt 3
+- Exercise 2584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2585: diagram chase for Lawvere theory, attempt 1
+- Exercise 2586: diagram chase for Operad, attempt 2
+- Exercise 2587: diagram chase for Categorical logic, attempt 3
+- Exercise 2588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2589: diagram chase for Category of sets, attempt 1
+- Exercise 2590: diagram chase for Concrete category, attempt 2
+- Exercise 2591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2593: diagram chase for Small and large categories, attempt 1
+- Exercise 2594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2595: diagram chase for Whiskering, attempt 3
+- Exercise 2596: diagram chase for Horizontal composition, attempt 4
+- Exercise 2597: diagram chase for Vertical composition, attempt 1
+- Exercise 2598: diagram chase for Interchange law, attempt 2
+- Exercise 2599: diagram chase for Monad, attempt 3
+- Exercise 2600: diagram chase for Pullback, attempt 4
+- Exercise 2601: diagram chase for Category, attempt 1
+- Exercise 2602: diagram chase for Functor, attempt 2
+- Exercise 2603: diagram chase for Natural transformation, attempt 3
+- Exercise 2604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2605: diagram chase for Adjoint functors, attempt 1
+- Exercise 2606: diagram chase for Limit, attempt 2
+- Exercise 2607: diagram chase for Colimit, attempt 3
+- Exercise 2608: diagram chase for Topos, attempt 4
+- Exercise 2609: diagram chase for Sheaf, attempt 1
+- Exercise 2610: diagram chase for Monoidal category, attempt 2
+- Exercise 2611: diagram chase for Kan extension, attempt 3
+- Exercise 2612: diagram chase for Product, attempt 4
+- Exercise 2613: diagram chase for Coproduct, attempt 1
+- Exercise 2614: diagram chase for Equalizer, attempt 2
+- Exercise 2615: diagram chase for Coequalizer, attempt 3
+- Exercise 2616: diagram chase for Pushout, attempt 4
+- Exercise 2617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2618: diagram chase for Isomorphism, attempt 2
+- Exercise 2619: diagram chase for Monomorphism, attempt 3
+- Exercise 2620: diagram chase for Epimorphism, attempt 4
+- Exercise 2621: diagram chase for Opposite category, attempt 1
+- Exercise 2622: diagram chase for Functor category, attempt 2
+- Exercise 2623: diagram chase for Representable functor, attempt 3
+- Exercise 2624: diagram chase for Universal property, attempt 4
+- Exercise 2625: diagram chase for Hom functor, attempt 1
+- Exercise 2626: diagram chase for Presheaf, attempt 2
+- Exercise 2627: diagram chase for Subobject classifier, attempt 3
+- Exercise 2628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2629: diagram chase for Exponential object, attempt 1
+- Exercise 2630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2632: diagram chase for Forgetful functor, attempt 4
+- Exercise 2633: diagram chase for Free functor, attempt 1
+- Exercise 2634: diagram chase for Comma category, attempt 2
+- Exercise 2635: diagram chase for Slice category, attempt 3
+- Exercise 2636: diagram chase for Groupoid, attempt 4
+- Exercise 2637: diagram chase for Monoid, attempt 1
+- Exercise 2638: diagram chase for Preorder, attempt 2
+- Exercise 2639: diagram chase for Abelian category, attempt 3
+- Exercise 2640: diagram chase for Additive category, attempt 4
+- Exercise 2641: diagram chase for Exact sequence, attempt 1
+- Exercise 2642: diagram chase for Derived functor, attempt 2
+- Exercise 2643: diagram chase for Enriched category, attempt 3
+- Exercise 2644: diagram chase for 2-category, attempt 4
+- Exercise 2645: diagram chase for Bicategory, attempt 1
+- Exercise 2646: diagram chase for Higher category theory, attempt 2
+- Exercise 2647: diagram chase for Simplicial set, attempt 3
+- Exercise 2648: diagram chase for Nerve of a category, attempt 4
+- Exercise 2649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2650: diagram chase for Site, attempt 2
+- Exercise 2651: diagram chase for Étale space, attempt 3
+- Exercise 2652: diagram chase for Stalk, attempt 4
+- Exercise 2653: diagram chase for Sheafification, attempt 1
+- Exercise 2654: diagram chase for Elementary topos, attempt 2
+- Exercise 2655: diagram chase for Geometric morphism, attempt 3
+- Exercise 2656: diagram chase for Internal logic, attempt 4
+- Exercise 2657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2659: diagram chase for Kleisli category, attempt 3
+- Exercise 2660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2661: diagram chase for Comonad, attempt 1
+- Exercise 2662: diagram chase for Distributive law, attempt 2
+- Exercise 2663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2666: diagram chase for Monoidal functor, attempt 2
+- Exercise 2667: diagram chase for String diagram, attempt 3
+- Exercise 2668: diagram chase for Coherence theorem, attempt 4
+- Exercise 2669: diagram chase for Ends and coends, attempt 1
+- Exercise 2670: diagram chase for Profunctor, attempt 2
+- Exercise 2671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2672: diagram chase for Density theorem, attempt 4
+- Exercise 2673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2674: diagram chase for Duality, attempt 2
+- Exercise 2675: diagram chase for Diagram, attempt 3
+- Exercise 2676: diagram chase for Commutative diagram, attempt 4
+- Exercise 2677: diagram chase for Cone, attempt 1
+- Exercise 2678: diagram chase for Filtered colimit, attempt 2
+- Exercise 2679: diagram chase for Complete category, attempt 3
+- Exercise 2680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2682: diagram chase for Unit and counit, attempt 2
+- Exercise 2683: diagram chase for Triangle identities, attempt 3
+- Exercise 2684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2685: diagram chase for Lawvere theory, attempt 1
+- Exercise 2686: diagram chase for Operad, attempt 2
+- Exercise 2687: diagram chase for Categorical logic, attempt 3
+- Exercise 2688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2689: diagram chase for Category of sets, attempt 1
+- Exercise 2690: diagram chase for Concrete category, attempt 2
+- Exercise 2691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2693: diagram chase for Small and large categories, attempt 1
+- Exercise 2694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2695: diagram chase for Whiskering, attempt 3
+- Exercise 2696: diagram chase for Horizontal composition, attempt 4
+- Exercise 2697: diagram chase for Vertical composition, attempt 1
+- Exercise 2698: diagram chase for Interchange law, attempt 2
+- Exercise 2699: diagram chase for Monad, attempt 3
+- Exercise 2700: diagram chase for Pullback, attempt 4
+- Exercise 2701: diagram chase for Category, attempt 1
+- Exercise 2702: diagram chase for Functor, attempt 2
+- Exercise 2703: diagram chase for Natural transformation, attempt 3
+- Exercise 2704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2705: diagram chase for Adjoint functors, attempt 1
+- Exercise 2706: diagram chase for Limit, attempt 2
+- Exercise 2707: diagram chase for Colimit, attempt 3
+- Exercise 2708: diagram chase for Topos, attempt 4
+- Exercise 2709: diagram chase for Sheaf, attempt 1
+- Exercise 2710: diagram chase for Monoidal category, attempt 2
+- Exercise 2711: diagram chase for Kan extension, attempt 3
+- Exercise 2712: diagram chase for Product, attempt 4
+- Exercise 2713: diagram chase for Coproduct, attempt 1
+- Exercise 2714: diagram chase for Equalizer, attempt 2
+- Exercise 2715: diagram chase for Coequalizer, attempt 3
+- Exercise 2716: diagram chase for Pushout, attempt 4
+- Exercise 2717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2718: diagram chase for Isomorphism, attempt 2
+- Exercise 2719: diagram chase for Monomorphism, attempt 3
+- Exercise 2720: diagram chase for Epimorphism, attempt 4
+- Exercise 2721: diagram chase for Opposite category, attempt 1
+- Exercise 2722: diagram chase for Functor category, attempt 2
+- Exercise 2723: diagram chase for Representable functor, attempt 3
+- Exercise 2724: diagram chase for Universal property, attempt 4
+- Exercise 2725: diagram chase for Hom functor, attempt 1
+- Exercise 2726: diagram chase for Presheaf, attempt 2
+- Exercise 2727: diagram chase for Subobject classifier, attempt 3
+- Exercise 2728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2729: diagram chase for Exponential object, attempt 1
+- Exercise 2730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2732: diagram chase for Forgetful functor, attempt 4
+- Exercise 2733: diagram chase for Free functor, attempt 1
+- Exercise 2734: diagram chase for Comma category, attempt 2
+- Exercise 2735: diagram chase for Slice category, attempt 3
+- Exercise 2736: diagram chase for Groupoid, attempt 4
+- Exercise 2737: diagram chase for Monoid, attempt 1
+- Exercise 2738: diagram chase for Preorder, attempt 2
+- Exercise 2739: diagram chase for Abelian category, attempt 3
+- Exercise 2740: diagram chase for Additive category, attempt 4
+- Exercise 2741: diagram chase for Exact sequence, attempt 1
+- Exercise 2742: diagram chase for Derived functor, attempt 2
+- Exercise 2743: diagram chase for Enriched category, attempt 3
+- Exercise 2744: diagram chase for 2-category, attempt 4
+- Exercise 2745: diagram chase for Bicategory, attempt 1
+- Exercise 2746: diagram chase for Higher category theory, attempt 2
+- Exercise 2747: diagram chase for Simplicial set, attempt 3
+- Exercise 2748: diagram chase for Nerve of a category, attempt 4
+- Exercise 2749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2750: diagram chase for Site, attempt 2
+- Exercise 2751: diagram chase for Étale space, attempt 3
+- Exercise 2752: diagram chase for Stalk, attempt 4
+- Exercise 2753: diagram chase for Sheafification, attempt 1
+- Exercise 2754: diagram chase for Elementary topos, attempt 2
+- Exercise 2755: diagram chase for Geometric morphism, attempt 3
+- Exercise 2756: diagram chase for Internal logic, attempt 4
+- Exercise 2757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2759: diagram chase for Kleisli category, attempt 3
+- Exercise 2760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2761: diagram chase for Comonad, attempt 1
+- Exercise 2762: diagram chase for Distributive law, attempt 2
+- Exercise 2763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2766: diagram chase for Monoidal functor, attempt 2
+- Exercise 2767: diagram chase for String diagram, attempt 3
+- Exercise 2768: diagram chase for Coherence theorem, attempt 4
+- Exercise 2769: diagram chase for Ends and coends, attempt 1
+- Exercise 2770: diagram chase for Profunctor, attempt 2
+- Exercise 2771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2772: diagram chase for Density theorem, attempt 4
+- Exercise 2773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2774: diagram chase for Duality, attempt 2
+- Exercise 2775: diagram chase for Diagram, attempt 3
+- Exercise 2776: diagram chase for Commutative diagram, attempt 4
+- Exercise 2777: diagram chase for Cone, attempt 1
+- Exercise 2778: diagram chase for Filtered colimit, attempt 2
+- Exercise 2779: diagram chase for Complete category, attempt 3
+- Exercise 2780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2782: diagram chase for Unit and counit, attempt 2
+- Exercise 2783: diagram chase for Triangle identities, attempt 3
+- Exercise 2784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2785: diagram chase for Lawvere theory, attempt 1
+- Exercise 2786: diagram chase for Operad, attempt 2
+- Exercise 2787: diagram chase for Categorical logic, attempt 3
+- Exercise 2788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2789: diagram chase for Category of sets, attempt 1
+- Exercise 2790: diagram chase for Concrete category, attempt 2
+- Exercise 2791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2793: diagram chase for Small and large categories, attempt 1
+- Exercise 2794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2795: diagram chase for Whiskering, attempt 3
+- Exercise 2796: diagram chase for Horizontal composition, attempt 4
+- Exercise 2797: diagram chase for Vertical composition, attempt 1
+- Exercise 2798: diagram chase for Interchange law, attempt 2
+- Exercise 2799: diagram chase for Monad, attempt 3
+- Exercise 2800: diagram chase for Pullback, attempt 4
+- Exercise 2801: diagram chase for Category, attempt 1
+- Exercise 2802: diagram chase for Functor, attempt 2
+- Exercise 2803: diagram chase for Natural transformation, attempt 3
+- Exercise 2804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2805: diagram chase for Adjoint functors, attempt 1
+- Exercise 2806: diagram chase for Limit, attempt 2
+- Exercise 2807: diagram chase for Colimit, attempt 3
+- Exercise 2808: diagram chase for Topos, attempt 4
+- Exercise 2809: diagram chase for Sheaf, attempt 1
+- Exercise 2810: diagram chase for Monoidal category, attempt 2
+- Exercise 2811: diagram chase for Kan extension, attempt 3
+- Exercise 2812: diagram chase for Product, attempt 4
+- Exercise 2813: diagram chase for Coproduct, attempt 1
+- Exercise 2814: diagram chase for Equalizer, attempt 2
+- Exercise 2815: diagram chase for Coequalizer, attempt 3
+- Exercise 2816: diagram chase for Pushout, attempt 4
+- Exercise 2817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2818: diagram chase for Isomorphism, attempt 2
+- Exercise 2819: diagram chase for Monomorphism, attempt 3
+- Exercise 2820: diagram chase for Epimorphism, attempt 4
+- Exercise 2821: diagram chase for Opposite category, attempt 1
+- Exercise 2822: diagram chase for Functor category, attempt 2
+- Exercise 2823: diagram chase for Representable functor, attempt 3
+- Exercise 2824: diagram chase for Universal property, attempt 4
+- Exercise 2825: diagram chase for Hom functor, attempt 1
+- Exercise 2826: diagram chase for Presheaf, attempt 2
+- Exercise 2827: diagram chase for Subobject classifier, attempt 3
+- Exercise 2828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2829: diagram chase for Exponential object, attempt 1
+- Exercise 2830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2832: diagram chase for Forgetful functor, attempt 4
+- Exercise 2833: diagram chase for Free functor, attempt 1
+- Exercise 2834: diagram chase for Comma category, attempt 2
+- Exercise 2835: diagram chase for Slice category, attempt 3
+- Exercise 2836: diagram chase for Groupoid, attempt 4
+- Exercise 2837: diagram chase for Monoid, attempt 1
+- Exercise 2838: diagram chase for Preorder, attempt 2
+- Exercise 2839: diagram chase for Abelian category, attempt 3
+- Exercise 2840: diagram chase for Additive category, attempt 4
+- Exercise 2841: diagram chase for Exact sequence, attempt 1
+- Exercise 2842: diagram chase for Derived functor, attempt 2
+- Exercise 2843: diagram chase for Enriched category, attempt 3
+- Exercise 2844: diagram chase for 2-category, attempt 4
+- Exercise 2845: diagram chase for Bicategory, attempt 1
+- Exercise 2846: diagram chase for Higher category theory, attempt 2
+- Exercise 2847: diagram chase for Simplicial set, attempt 3
+- Exercise 2848: diagram chase for Nerve of a category, attempt 4
+- Exercise 2849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2850: diagram chase for Site, attempt 2
+- Exercise 2851: diagram chase for Étale space, attempt 3
+- Exercise 2852: diagram chase for Stalk, attempt 4
+- Exercise 2853: diagram chase for Sheafification, attempt 1
+- Exercise 2854: diagram chase for Elementary topos, attempt 2
+- Exercise 2855: diagram chase for Geometric morphism, attempt 3
+- Exercise 2856: diagram chase for Internal logic, attempt 4
+- Exercise 2857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2859: diagram chase for Kleisli category, attempt 3
+- Exercise 2860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2861: diagram chase for Comonad, attempt 1
+- Exercise 2862: diagram chase for Distributive law, attempt 2
+- Exercise 2863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2866: diagram chase for Monoidal functor, attempt 2
+- Exercise 2867: diagram chase for String diagram, attempt 3
+- Exercise 2868: diagram chase for Coherence theorem, attempt 4
+- Exercise 2869: diagram chase for Ends and coends, attempt 1
+- Exercise 2870: diagram chase for Profunctor, attempt 2
+- Exercise 2871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2872: diagram chase for Density theorem, attempt 4
+- Exercise 2873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2874: diagram chase for Duality, attempt 2
+- Exercise 2875: diagram chase for Diagram, attempt 3
+- Exercise 2876: diagram chase for Commutative diagram, attempt 4
+- Exercise 2877: diagram chase for Cone, attempt 1
+- Exercise 2878: diagram chase for Filtered colimit, attempt 2
+- Exercise 2879: diagram chase for Complete category, attempt 3
+- Exercise 2880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2882: diagram chase for Unit and counit, attempt 2
+- Exercise 2883: diagram chase for Triangle identities, attempt 3
+- Exercise 2884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2885: diagram chase for Lawvere theory, attempt 1
+- Exercise 2886: diagram chase for Operad, attempt 2
+- Exercise 2887: diagram chase for Categorical logic, attempt 3
+- Exercise 2888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2889: diagram chase for Category of sets, attempt 1
+- Exercise 2890: diagram chase for Concrete category, attempt 2
+- Exercise 2891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2893: diagram chase for Small and large categories, attempt 1
+- Exercise 2894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2895: diagram chase for Whiskering, attempt 3
+- Exercise 2896: diagram chase for Horizontal composition, attempt 4
+- Exercise 2897: diagram chase for Vertical composition, attempt 1
+- Exercise 2898: diagram chase for Interchange law, attempt 2
+- Exercise 2899: diagram chase for Monad, attempt 3
+- Exercise 2900: diagram chase for Pullback, attempt 4
+- Exercise 2901: diagram chase for Category, attempt 1
+- Exercise 2902: diagram chase for Functor, attempt 2
+- Exercise 2903: diagram chase for Natural transformation, attempt 3
+- Exercise 2904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 2905: diagram chase for Adjoint functors, attempt 1
+- Exercise 2906: diagram chase for Limit, attempt 2
+- Exercise 2907: diagram chase for Colimit, attempt 3
+- Exercise 2908: diagram chase for Topos, attempt 4
+- Exercise 2909: diagram chase for Sheaf, attempt 1
+- Exercise 2910: diagram chase for Monoidal category, attempt 2
+- Exercise 2911: diagram chase for Kan extension, attempt 3
+- Exercise 2912: diagram chase for Product, attempt 4
+- Exercise 2913: diagram chase for Coproduct, attempt 1
+- Exercise 2914: diagram chase for Equalizer, attempt 2
+- Exercise 2915: diagram chase for Coequalizer, attempt 3
+- Exercise 2916: diagram chase for Pushout, attempt 4
+- Exercise 2917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 2918: diagram chase for Isomorphism, attempt 2
+- Exercise 2919: diagram chase for Monomorphism, attempt 3
+- Exercise 2920: diagram chase for Epimorphism, attempt 4
+- Exercise 2921: diagram chase for Opposite category, attempt 1
+- Exercise 2922: diagram chase for Functor category, attempt 2
+- Exercise 2923: diagram chase for Representable functor, attempt 3
+- Exercise 2924: diagram chase for Universal property, attempt 4
+- Exercise 2925: diagram chase for Hom functor, attempt 1
+- Exercise 2926: diagram chase for Presheaf, attempt 2
+- Exercise 2927: diagram chase for Subobject classifier, attempt 3
+- Exercise 2928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 2929: diagram chase for Exponential object, attempt 1
+- Exercise 2930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 2931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 2932: diagram chase for Forgetful functor, attempt 4
+- Exercise 2933: diagram chase for Free functor, attempt 1
+- Exercise 2934: diagram chase for Comma category, attempt 2
+- Exercise 2935: diagram chase for Slice category, attempt 3
+- Exercise 2936: diagram chase for Groupoid, attempt 4
+- Exercise 2937: diagram chase for Monoid, attempt 1
+- Exercise 2938: diagram chase for Preorder, attempt 2
+- Exercise 2939: diagram chase for Abelian category, attempt 3
+- Exercise 2940: diagram chase for Additive category, attempt 4
+- Exercise 2941: diagram chase for Exact sequence, attempt 1
+- Exercise 2942: diagram chase for Derived functor, attempt 2
+- Exercise 2943: diagram chase for Enriched category, attempt 3
+- Exercise 2944: diagram chase for 2-category, attempt 4
+- Exercise 2945: diagram chase for Bicategory, attempt 1
+- Exercise 2946: diagram chase for Higher category theory, attempt 2
+- Exercise 2947: diagram chase for Simplicial set, attempt 3
+- Exercise 2948: diagram chase for Nerve of a category, attempt 4
+- Exercise 2949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 2950: diagram chase for Site, attempt 2
+- Exercise 2951: diagram chase for Étale space, attempt 3
+- Exercise 2952: diagram chase for Stalk, attempt 4
+- Exercise 2953: diagram chase for Sheafification, attempt 1
+- Exercise 2954: diagram chase for Elementary topos, attempt 2
+- Exercise 2955: diagram chase for Geometric morphism, attempt 3
+- Exercise 2956: diagram chase for Internal logic, attempt 4
+- Exercise 2957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 2958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 2959: diagram chase for Kleisli category, attempt 3
+- Exercise 2960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 2961: diagram chase for Comonad, attempt 1
+- Exercise 2962: diagram chase for Distributive law, attempt 2
+- Exercise 2963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 2964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 2965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 2966: diagram chase for Monoidal functor, attempt 2
+- Exercise 2967: diagram chase for String diagram, attempt 3
+- Exercise 2968: diagram chase for Coherence theorem, attempt 4
+- Exercise 2969: diagram chase for Ends and coends, attempt 1
+- Exercise 2970: diagram chase for Profunctor, attempt 2
+- Exercise 2971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 2972: diagram chase for Density theorem, attempt 4
+- Exercise 2973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 2974: diagram chase for Duality, attempt 2
+- Exercise 2975: diagram chase for Diagram, attempt 3
+- Exercise 2976: diagram chase for Commutative diagram, attempt 4
+- Exercise 2977: diagram chase for Cone, attempt 1
+- Exercise 2978: diagram chase for Filtered colimit, attempt 2
+- Exercise 2979: diagram chase for Complete category, attempt 3
+- Exercise 2980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 2981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 2982: diagram chase for Unit and counit, attempt 2
+- Exercise 2983: diagram chase for Triangle identities, attempt 3
+- Exercise 2984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 2985: diagram chase for Lawvere theory, attempt 1
+- Exercise 2986: diagram chase for Operad, attempt 2
+- Exercise 2987: diagram chase for Categorical logic, attempt 3
+- Exercise 2988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 2989: diagram chase for Category of sets, attempt 1
+- Exercise 2990: diagram chase for Concrete category, attempt 2
+- Exercise 2991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 2992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 2993: diagram chase for Small and large categories, attempt 1
+- Exercise 2994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 2995: diagram chase for Whiskering, attempt 3
+- Exercise 2996: diagram chase for Horizontal composition, attempt 4
+- Exercise 2997: diagram chase for Vertical composition, attempt 1
+- Exercise 2998: diagram chase for Interchange law, attempt 2
+- Exercise 2999: diagram chase for Monad, attempt 3
+- Exercise 3000: diagram chase for Pullback, attempt 4
+## Block 7
+
+- Exercise 3001: diagram chase for Category, attempt 1
+- Exercise 3002: diagram chase for Functor, attempt 2
+- Exercise 3003: diagram chase for Natural transformation, attempt 3
+- Exercise 3004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3005: diagram chase for Adjoint functors, attempt 1
+- Exercise 3006: diagram chase for Limit, attempt 2
+- Exercise 3007: diagram chase for Colimit, attempt 3
+- Exercise 3008: diagram chase for Topos, attempt 4
+- Exercise 3009: diagram chase for Sheaf, attempt 1
+- Exercise 3010: diagram chase for Monoidal category, attempt 2
+- Exercise 3011: diagram chase for Kan extension, attempt 3
+- Exercise 3012: diagram chase for Product, attempt 4
+- Exercise 3013: diagram chase for Coproduct, attempt 1
+- Exercise 3014: diagram chase for Equalizer, attempt 2
+- Exercise 3015: diagram chase for Coequalizer, attempt 3
+- Exercise 3016: diagram chase for Pushout, attempt 4
+- Exercise 3017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3018: diagram chase for Isomorphism, attempt 2
+- Exercise 3019: diagram chase for Monomorphism, attempt 3
+- Exercise 3020: diagram chase for Epimorphism, attempt 4
+- Exercise 3021: diagram chase for Opposite category, attempt 1
+- Exercise 3022: diagram chase for Functor category, attempt 2
+- Exercise 3023: diagram chase for Representable functor, attempt 3
+- Exercise 3024: diagram chase for Universal property, attempt 4
+- Exercise 3025: diagram chase for Hom functor, attempt 1
+- Exercise 3026: diagram chase for Presheaf, attempt 2
+- Exercise 3027: diagram chase for Subobject classifier, attempt 3
+- Exercise 3028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3029: diagram chase for Exponential object, attempt 1
+- Exercise 3030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3032: diagram chase for Forgetful functor, attempt 4
+- Exercise 3033: diagram chase for Free functor, attempt 1
+- Exercise 3034: diagram chase for Comma category, attempt 2
+- Exercise 3035: diagram chase for Slice category, attempt 3
+- Exercise 3036: diagram chase for Groupoid, attempt 4
+- Exercise 3037: diagram chase for Monoid, attempt 1
+- Exercise 3038: diagram chase for Preorder, attempt 2
+- Exercise 3039: diagram chase for Abelian category, attempt 3
+- Exercise 3040: diagram chase for Additive category, attempt 4
+- Exercise 3041: diagram chase for Exact sequence, attempt 1
+- Exercise 3042: diagram chase for Derived functor, attempt 2
+- Exercise 3043: diagram chase for Enriched category, attempt 3
+- Exercise 3044: diagram chase for 2-category, attempt 4
+- Exercise 3045: diagram chase for Bicategory, attempt 1
+- Exercise 3046: diagram chase for Higher category theory, attempt 2
+- Exercise 3047: diagram chase for Simplicial set, attempt 3
+- Exercise 3048: diagram chase for Nerve of a category, attempt 4
+- Exercise 3049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3050: diagram chase for Site, attempt 2
+- Exercise 3051: diagram chase for Étale space, attempt 3
+- Exercise 3052: diagram chase for Stalk, attempt 4
+- Exercise 3053: diagram chase for Sheafification, attempt 1
+- Exercise 3054: diagram chase for Elementary topos, attempt 2
+- Exercise 3055: diagram chase for Geometric morphism, attempt 3
+- Exercise 3056: diagram chase for Internal logic, attempt 4
+- Exercise 3057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3059: diagram chase for Kleisli category, attempt 3
+- Exercise 3060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3061: diagram chase for Comonad, attempt 1
+- Exercise 3062: diagram chase for Distributive law, attempt 2
+- Exercise 3063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3066: diagram chase for Monoidal functor, attempt 2
+- Exercise 3067: diagram chase for String diagram, attempt 3
+- Exercise 3068: diagram chase for Coherence theorem, attempt 4
+- Exercise 3069: diagram chase for Ends and coends, attempt 1
+- Exercise 3070: diagram chase for Profunctor, attempt 2
+- Exercise 3071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3072: diagram chase for Density theorem, attempt 4
+- Exercise 3073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3074: diagram chase for Duality, attempt 2
+- Exercise 3075: diagram chase for Diagram, attempt 3
+- Exercise 3076: diagram chase for Commutative diagram, attempt 4
+- Exercise 3077: diagram chase for Cone, attempt 1
+- Exercise 3078: diagram chase for Filtered colimit, attempt 2
+- Exercise 3079: diagram chase for Complete category, attempt 3
+- Exercise 3080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3082: diagram chase for Unit and counit, attempt 2
+- Exercise 3083: diagram chase for Triangle identities, attempt 3
+- Exercise 3084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3085: diagram chase for Lawvere theory, attempt 1
+- Exercise 3086: diagram chase for Operad, attempt 2
+- Exercise 3087: diagram chase for Categorical logic, attempt 3
+- Exercise 3088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3089: diagram chase for Category of sets, attempt 1
+- Exercise 3090: diagram chase for Concrete category, attempt 2
+- Exercise 3091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3093: diagram chase for Small and large categories, attempt 1
+- Exercise 3094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3095: diagram chase for Whiskering, attempt 3
+- Exercise 3096: diagram chase for Horizontal composition, attempt 4
+- Exercise 3097: diagram chase for Vertical composition, attempt 1
+- Exercise 3098: diagram chase for Interchange law, attempt 2
+- Exercise 3099: diagram chase for Monad, attempt 3
+- Exercise 3100: diagram chase for Pullback, attempt 4
+- Exercise 3101: diagram chase for Category, attempt 1
+- Exercise 3102: diagram chase for Functor, attempt 2
+- Exercise 3103: diagram chase for Natural transformation, attempt 3
+- Exercise 3104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3105: diagram chase for Adjoint functors, attempt 1
+- Exercise 3106: diagram chase for Limit, attempt 2
+- Exercise 3107: diagram chase for Colimit, attempt 3
+- Exercise 3108: diagram chase for Topos, attempt 4
+- Exercise 3109: diagram chase for Sheaf, attempt 1
+- Exercise 3110: diagram chase for Monoidal category, attempt 2
+- Exercise 3111: diagram chase for Kan extension, attempt 3
+- Exercise 3112: diagram chase for Product, attempt 4
+- Exercise 3113: diagram chase for Coproduct, attempt 1
+- Exercise 3114: diagram chase for Equalizer, attempt 2
+- Exercise 3115: diagram chase for Coequalizer, attempt 3
+- Exercise 3116: diagram chase for Pushout, attempt 4
+- Exercise 3117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3118: diagram chase for Isomorphism, attempt 2
+- Exercise 3119: diagram chase for Monomorphism, attempt 3
+- Exercise 3120: diagram chase for Epimorphism, attempt 4
+- Exercise 3121: diagram chase for Opposite category, attempt 1
+- Exercise 3122: diagram chase for Functor category, attempt 2
+- Exercise 3123: diagram chase for Representable functor, attempt 3
+- Exercise 3124: diagram chase for Universal property, attempt 4
+- Exercise 3125: diagram chase for Hom functor, attempt 1
+- Exercise 3126: diagram chase for Presheaf, attempt 2
+- Exercise 3127: diagram chase for Subobject classifier, attempt 3
+- Exercise 3128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3129: diagram chase for Exponential object, attempt 1
+- Exercise 3130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3132: diagram chase for Forgetful functor, attempt 4
+- Exercise 3133: diagram chase for Free functor, attempt 1
+- Exercise 3134: diagram chase for Comma category, attempt 2
+- Exercise 3135: diagram chase for Slice category, attempt 3
+- Exercise 3136: diagram chase for Groupoid, attempt 4
+- Exercise 3137: diagram chase for Monoid, attempt 1
+- Exercise 3138: diagram chase for Preorder, attempt 2
+- Exercise 3139: diagram chase for Abelian category, attempt 3
+- Exercise 3140: diagram chase for Additive category, attempt 4
+- Exercise 3141: diagram chase for Exact sequence, attempt 1
+- Exercise 3142: diagram chase for Derived functor, attempt 2
+- Exercise 3143: diagram chase for Enriched category, attempt 3
+- Exercise 3144: diagram chase for 2-category, attempt 4
+- Exercise 3145: diagram chase for Bicategory, attempt 1
+- Exercise 3146: diagram chase for Higher category theory, attempt 2
+- Exercise 3147: diagram chase for Simplicial set, attempt 3
+- Exercise 3148: diagram chase for Nerve of a category, attempt 4
+- Exercise 3149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3150: diagram chase for Site, attempt 2
+- Exercise 3151: diagram chase for Étale space, attempt 3
+- Exercise 3152: diagram chase for Stalk, attempt 4
+- Exercise 3153: diagram chase for Sheafification, attempt 1
+- Exercise 3154: diagram chase for Elementary topos, attempt 2
+- Exercise 3155: diagram chase for Geometric morphism, attempt 3
+- Exercise 3156: diagram chase for Internal logic, attempt 4
+- Exercise 3157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3159: diagram chase for Kleisli category, attempt 3
+- Exercise 3160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3161: diagram chase for Comonad, attempt 1
+- Exercise 3162: diagram chase for Distributive law, attempt 2
+- Exercise 3163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3166: diagram chase for Monoidal functor, attempt 2
+- Exercise 3167: diagram chase for String diagram, attempt 3
+- Exercise 3168: diagram chase for Coherence theorem, attempt 4
+- Exercise 3169: diagram chase for Ends and coends, attempt 1
+- Exercise 3170: diagram chase for Profunctor, attempt 2
+- Exercise 3171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3172: diagram chase for Density theorem, attempt 4
+- Exercise 3173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3174: diagram chase for Duality, attempt 2
+- Exercise 3175: diagram chase for Diagram, attempt 3
+- Exercise 3176: diagram chase for Commutative diagram, attempt 4
+- Exercise 3177: diagram chase for Cone, attempt 1
+- Exercise 3178: diagram chase for Filtered colimit, attempt 2
+- Exercise 3179: diagram chase for Complete category, attempt 3
+- Exercise 3180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3182: diagram chase for Unit and counit, attempt 2
+- Exercise 3183: diagram chase for Triangle identities, attempt 3
+- Exercise 3184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3185: diagram chase for Lawvere theory, attempt 1
+- Exercise 3186: diagram chase for Operad, attempt 2
+- Exercise 3187: diagram chase for Categorical logic, attempt 3
+- Exercise 3188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3189: diagram chase for Category of sets, attempt 1
+- Exercise 3190: diagram chase for Concrete category, attempt 2
+- Exercise 3191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3193: diagram chase for Small and large categories, attempt 1
+- Exercise 3194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3195: diagram chase for Whiskering, attempt 3
+- Exercise 3196: diagram chase for Horizontal composition, attempt 4
+- Exercise 3197: diagram chase for Vertical composition, attempt 1
+- Exercise 3198: diagram chase for Interchange law, attempt 2
+- Exercise 3199: diagram chase for Monad, attempt 3
+- Exercise 3200: diagram chase for Pullback, attempt 4
+- Exercise 3201: diagram chase for Category, attempt 1
+- Exercise 3202: diagram chase for Functor, attempt 2
+- Exercise 3203: diagram chase for Natural transformation, attempt 3
+- Exercise 3204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3205: diagram chase for Adjoint functors, attempt 1
+- Exercise 3206: diagram chase for Limit, attempt 2
+- Exercise 3207: diagram chase for Colimit, attempt 3
+- Exercise 3208: diagram chase for Topos, attempt 4
+- Exercise 3209: diagram chase for Sheaf, attempt 1
+- Exercise 3210: diagram chase for Monoidal category, attempt 2
+- Exercise 3211: diagram chase for Kan extension, attempt 3
+- Exercise 3212: diagram chase for Product, attempt 4
+- Exercise 3213: diagram chase for Coproduct, attempt 1
+- Exercise 3214: diagram chase for Equalizer, attempt 2
+- Exercise 3215: diagram chase for Coequalizer, attempt 3
+- Exercise 3216: diagram chase for Pushout, attempt 4
+- Exercise 3217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3218: diagram chase for Isomorphism, attempt 2
+- Exercise 3219: diagram chase for Monomorphism, attempt 3
+- Exercise 3220: diagram chase for Epimorphism, attempt 4
+- Exercise 3221: diagram chase for Opposite category, attempt 1
+- Exercise 3222: diagram chase for Functor category, attempt 2
+- Exercise 3223: diagram chase for Representable functor, attempt 3
+- Exercise 3224: diagram chase for Universal property, attempt 4
+- Exercise 3225: diagram chase for Hom functor, attempt 1
+- Exercise 3226: diagram chase for Presheaf, attempt 2
+- Exercise 3227: diagram chase for Subobject classifier, attempt 3
+- Exercise 3228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3229: diagram chase for Exponential object, attempt 1
+- Exercise 3230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3232: diagram chase for Forgetful functor, attempt 4
+- Exercise 3233: diagram chase for Free functor, attempt 1
+- Exercise 3234: diagram chase for Comma category, attempt 2
+- Exercise 3235: diagram chase for Slice category, attempt 3
+- Exercise 3236: diagram chase for Groupoid, attempt 4
+- Exercise 3237: diagram chase for Monoid, attempt 1
+- Exercise 3238: diagram chase for Preorder, attempt 2
+- Exercise 3239: diagram chase for Abelian category, attempt 3
+- Exercise 3240: diagram chase for Additive category, attempt 4
+- Exercise 3241: diagram chase for Exact sequence, attempt 1
+- Exercise 3242: diagram chase for Derived functor, attempt 2
+- Exercise 3243: diagram chase for Enriched category, attempt 3
+- Exercise 3244: diagram chase for 2-category, attempt 4
+- Exercise 3245: diagram chase for Bicategory, attempt 1
+- Exercise 3246: diagram chase for Higher category theory, attempt 2
+- Exercise 3247: diagram chase for Simplicial set, attempt 3
+- Exercise 3248: diagram chase for Nerve of a category, attempt 4
+- Exercise 3249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3250: diagram chase for Site, attempt 2
+- Exercise 3251: diagram chase for Étale space, attempt 3
+- Exercise 3252: diagram chase for Stalk, attempt 4
+- Exercise 3253: diagram chase for Sheafification, attempt 1
+- Exercise 3254: diagram chase for Elementary topos, attempt 2
+- Exercise 3255: diagram chase for Geometric morphism, attempt 3
+- Exercise 3256: diagram chase for Internal logic, attempt 4
+- Exercise 3257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3259: diagram chase for Kleisli category, attempt 3
+- Exercise 3260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3261: diagram chase for Comonad, attempt 1
+- Exercise 3262: diagram chase for Distributive law, attempt 2
+- Exercise 3263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3266: diagram chase for Monoidal functor, attempt 2
+- Exercise 3267: diagram chase for String diagram, attempt 3
+- Exercise 3268: diagram chase for Coherence theorem, attempt 4
+- Exercise 3269: diagram chase for Ends and coends, attempt 1
+- Exercise 3270: diagram chase for Profunctor, attempt 2
+- Exercise 3271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3272: diagram chase for Density theorem, attempt 4
+- Exercise 3273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3274: diagram chase for Duality, attempt 2
+- Exercise 3275: diagram chase for Diagram, attempt 3
+- Exercise 3276: diagram chase for Commutative diagram, attempt 4
+- Exercise 3277: diagram chase for Cone, attempt 1
+- Exercise 3278: diagram chase for Filtered colimit, attempt 2
+- Exercise 3279: diagram chase for Complete category, attempt 3
+- Exercise 3280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3282: diagram chase for Unit and counit, attempt 2
+- Exercise 3283: diagram chase for Triangle identities, attempt 3
+- Exercise 3284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3285: diagram chase for Lawvere theory, attempt 1
+- Exercise 3286: diagram chase for Operad, attempt 2
+- Exercise 3287: diagram chase for Categorical logic, attempt 3
+- Exercise 3288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3289: diagram chase for Category of sets, attempt 1
+- Exercise 3290: diagram chase for Concrete category, attempt 2
+- Exercise 3291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3293: diagram chase for Small and large categories, attempt 1
+- Exercise 3294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3295: diagram chase for Whiskering, attempt 3
+- Exercise 3296: diagram chase for Horizontal composition, attempt 4
+- Exercise 3297: diagram chase for Vertical composition, attempt 1
+- Exercise 3298: diagram chase for Interchange law, attempt 2
+- Exercise 3299: diagram chase for Monad, attempt 3
+- Exercise 3300: diagram chase for Pullback, attempt 4
+- Exercise 3301: diagram chase for Category, attempt 1
+- Exercise 3302: diagram chase for Functor, attempt 2
+- Exercise 3303: diagram chase for Natural transformation, attempt 3
+- Exercise 3304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3305: diagram chase for Adjoint functors, attempt 1
+- Exercise 3306: diagram chase for Limit, attempt 2
+- Exercise 3307: diagram chase for Colimit, attempt 3
+- Exercise 3308: diagram chase for Topos, attempt 4
+- Exercise 3309: diagram chase for Sheaf, attempt 1
+- Exercise 3310: diagram chase for Monoidal category, attempt 2
+- Exercise 3311: diagram chase for Kan extension, attempt 3
+- Exercise 3312: diagram chase for Product, attempt 4
+- Exercise 3313: diagram chase for Coproduct, attempt 1
+- Exercise 3314: diagram chase for Equalizer, attempt 2
+- Exercise 3315: diagram chase for Coequalizer, attempt 3
+- Exercise 3316: diagram chase for Pushout, attempt 4
+- Exercise 3317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3318: diagram chase for Isomorphism, attempt 2
+- Exercise 3319: diagram chase for Monomorphism, attempt 3
+- Exercise 3320: diagram chase for Epimorphism, attempt 4
+- Exercise 3321: diagram chase for Opposite category, attempt 1
+- Exercise 3322: diagram chase for Functor category, attempt 2
+- Exercise 3323: diagram chase for Representable functor, attempt 3
+- Exercise 3324: diagram chase for Universal property, attempt 4
+- Exercise 3325: diagram chase for Hom functor, attempt 1
+- Exercise 3326: diagram chase for Presheaf, attempt 2
+- Exercise 3327: diagram chase for Subobject classifier, attempt 3
+- Exercise 3328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3329: diagram chase for Exponential object, attempt 1
+- Exercise 3330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3332: diagram chase for Forgetful functor, attempt 4
+- Exercise 3333: diagram chase for Free functor, attempt 1
+- Exercise 3334: diagram chase for Comma category, attempt 2
+- Exercise 3335: diagram chase for Slice category, attempt 3
+- Exercise 3336: diagram chase for Groupoid, attempt 4
+- Exercise 3337: diagram chase for Monoid, attempt 1
+- Exercise 3338: diagram chase for Preorder, attempt 2
+- Exercise 3339: diagram chase for Abelian category, attempt 3
+- Exercise 3340: diagram chase for Additive category, attempt 4
+- Exercise 3341: diagram chase for Exact sequence, attempt 1
+- Exercise 3342: diagram chase for Derived functor, attempt 2
+- Exercise 3343: diagram chase for Enriched category, attempt 3
+- Exercise 3344: diagram chase for 2-category, attempt 4
+- Exercise 3345: diagram chase for Bicategory, attempt 1
+- Exercise 3346: diagram chase for Higher category theory, attempt 2
+- Exercise 3347: diagram chase for Simplicial set, attempt 3
+- Exercise 3348: diagram chase for Nerve of a category, attempt 4
+- Exercise 3349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3350: diagram chase for Site, attempt 2
+- Exercise 3351: diagram chase for Étale space, attempt 3
+- Exercise 3352: diagram chase for Stalk, attempt 4
+- Exercise 3353: diagram chase for Sheafification, attempt 1
+- Exercise 3354: diagram chase for Elementary topos, attempt 2
+- Exercise 3355: diagram chase for Geometric morphism, attempt 3
+- Exercise 3356: diagram chase for Internal logic, attempt 4
+- Exercise 3357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3359: diagram chase for Kleisli category, attempt 3
+- Exercise 3360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3361: diagram chase for Comonad, attempt 1
+- Exercise 3362: diagram chase for Distributive law, attempt 2
+- Exercise 3363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3366: diagram chase for Monoidal functor, attempt 2
+- Exercise 3367: diagram chase for String diagram, attempt 3
+- Exercise 3368: diagram chase for Coherence theorem, attempt 4
+- Exercise 3369: diagram chase for Ends and coends, attempt 1
+- Exercise 3370: diagram chase for Profunctor, attempt 2
+- Exercise 3371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3372: diagram chase for Density theorem, attempt 4
+- Exercise 3373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3374: diagram chase for Duality, attempt 2
+- Exercise 3375: diagram chase for Diagram, attempt 3
+- Exercise 3376: diagram chase for Commutative diagram, attempt 4
+- Exercise 3377: diagram chase for Cone, attempt 1
+- Exercise 3378: diagram chase for Filtered colimit, attempt 2
+- Exercise 3379: diagram chase for Complete category, attempt 3
+- Exercise 3380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3382: diagram chase for Unit and counit, attempt 2
+- Exercise 3383: diagram chase for Triangle identities, attempt 3
+- Exercise 3384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3385: diagram chase for Lawvere theory, attempt 1
+- Exercise 3386: diagram chase for Operad, attempt 2
+- Exercise 3387: diagram chase for Categorical logic, attempt 3
+- Exercise 3388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3389: diagram chase for Category of sets, attempt 1
+- Exercise 3390: diagram chase for Concrete category, attempt 2
+- Exercise 3391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3393: diagram chase for Small and large categories, attempt 1
+- Exercise 3394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3395: diagram chase for Whiskering, attempt 3
+- Exercise 3396: diagram chase for Horizontal composition, attempt 4
+- Exercise 3397: diagram chase for Vertical composition, attempt 1
+- Exercise 3398: diagram chase for Interchange law, attempt 2
+- Exercise 3399: diagram chase for Monad, attempt 3
+- Exercise 3400: diagram chase for Pullback, attempt 4
+- Exercise 3401: diagram chase for Category, attempt 1
+- Exercise 3402: diagram chase for Functor, attempt 2
+- Exercise 3403: diagram chase for Natural transformation, attempt 3
+- Exercise 3404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3405: diagram chase for Adjoint functors, attempt 1
+- Exercise 3406: diagram chase for Limit, attempt 2
+- Exercise 3407: diagram chase for Colimit, attempt 3
+- Exercise 3408: diagram chase for Topos, attempt 4
+- Exercise 3409: diagram chase for Sheaf, attempt 1
+- Exercise 3410: diagram chase for Monoidal category, attempt 2
+- Exercise 3411: diagram chase for Kan extension, attempt 3
+- Exercise 3412: diagram chase for Product, attempt 4
+- Exercise 3413: diagram chase for Coproduct, attempt 1
+- Exercise 3414: diagram chase for Equalizer, attempt 2
+- Exercise 3415: diagram chase for Coequalizer, attempt 3
+- Exercise 3416: diagram chase for Pushout, attempt 4
+- Exercise 3417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3418: diagram chase for Isomorphism, attempt 2
+- Exercise 3419: diagram chase for Monomorphism, attempt 3
+- Exercise 3420: diagram chase for Epimorphism, attempt 4
+- Exercise 3421: diagram chase for Opposite category, attempt 1
+- Exercise 3422: diagram chase for Functor category, attempt 2
+- Exercise 3423: diagram chase for Representable functor, attempt 3
+- Exercise 3424: diagram chase for Universal property, attempt 4
+- Exercise 3425: diagram chase for Hom functor, attempt 1
+- Exercise 3426: diagram chase for Presheaf, attempt 2
+- Exercise 3427: diagram chase for Subobject classifier, attempt 3
+- Exercise 3428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3429: diagram chase for Exponential object, attempt 1
+- Exercise 3430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3432: diagram chase for Forgetful functor, attempt 4
+- Exercise 3433: diagram chase for Free functor, attempt 1
+- Exercise 3434: diagram chase for Comma category, attempt 2
+- Exercise 3435: diagram chase for Slice category, attempt 3
+- Exercise 3436: diagram chase for Groupoid, attempt 4
+- Exercise 3437: diagram chase for Monoid, attempt 1
+- Exercise 3438: diagram chase for Preorder, attempt 2
+- Exercise 3439: diagram chase for Abelian category, attempt 3
+- Exercise 3440: diagram chase for Additive category, attempt 4
+- Exercise 3441: diagram chase for Exact sequence, attempt 1
+- Exercise 3442: diagram chase for Derived functor, attempt 2
+- Exercise 3443: diagram chase for Enriched category, attempt 3
+- Exercise 3444: diagram chase for 2-category, attempt 4
+- Exercise 3445: diagram chase for Bicategory, attempt 1
+- Exercise 3446: diagram chase for Higher category theory, attempt 2
+- Exercise 3447: diagram chase for Simplicial set, attempt 3
+- Exercise 3448: diagram chase for Nerve of a category, attempt 4
+- Exercise 3449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3450: diagram chase for Site, attempt 2
+- Exercise 3451: diagram chase for Étale space, attempt 3
+- Exercise 3452: diagram chase for Stalk, attempt 4
+- Exercise 3453: diagram chase for Sheafification, attempt 1
+- Exercise 3454: diagram chase for Elementary topos, attempt 2
+- Exercise 3455: diagram chase for Geometric morphism, attempt 3
+- Exercise 3456: diagram chase for Internal logic, attempt 4
+- Exercise 3457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3459: diagram chase for Kleisli category, attempt 3
+- Exercise 3460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3461: diagram chase for Comonad, attempt 1
+- Exercise 3462: diagram chase for Distributive law, attempt 2
+- Exercise 3463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3466: diagram chase for Monoidal functor, attempt 2
+- Exercise 3467: diagram chase for String diagram, attempt 3
+- Exercise 3468: diagram chase for Coherence theorem, attempt 4
+- Exercise 3469: diagram chase for Ends and coends, attempt 1
+- Exercise 3470: diagram chase for Profunctor, attempt 2
+- Exercise 3471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3472: diagram chase for Density theorem, attempt 4
+- Exercise 3473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3474: diagram chase for Duality, attempt 2
+- Exercise 3475: diagram chase for Diagram, attempt 3
+- Exercise 3476: diagram chase for Commutative diagram, attempt 4
+- Exercise 3477: diagram chase for Cone, attempt 1
+- Exercise 3478: diagram chase for Filtered colimit, attempt 2
+- Exercise 3479: diagram chase for Complete category, attempt 3
+- Exercise 3480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3482: diagram chase for Unit and counit, attempt 2
+- Exercise 3483: diagram chase for Triangle identities, attempt 3
+- Exercise 3484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3485: diagram chase for Lawvere theory, attempt 1
+- Exercise 3486: diagram chase for Operad, attempt 2
+- Exercise 3487: diagram chase for Categorical logic, attempt 3
+- Exercise 3488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3489: diagram chase for Category of sets, attempt 1
+- Exercise 3490: diagram chase for Concrete category, attempt 2
+- Exercise 3491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3493: diagram chase for Small and large categories, attempt 1
+- Exercise 3494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3495: diagram chase for Whiskering, attempt 3
+- Exercise 3496: diagram chase for Horizontal composition, attempt 4
+- Exercise 3497: diagram chase for Vertical composition, attempt 1
+- Exercise 3498: diagram chase for Interchange law, attempt 2
+- Exercise 3499: diagram chase for Monad, attempt 3
+- Exercise 3500: diagram chase for Pullback, attempt 4
+## Block 8
+
+- Exercise 3501: diagram chase for Category, attempt 1
+- Exercise 3502: diagram chase for Functor, attempt 2
+- Exercise 3503: diagram chase for Natural transformation, attempt 3
+- Exercise 3504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3505: diagram chase for Adjoint functors, attempt 1
+- Exercise 3506: diagram chase for Limit, attempt 2
+- Exercise 3507: diagram chase for Colimit, attempt 3
+- Exercise 3508: diagram chase for Topos, attempt 4
+- Exercise 3509: diagram chase for Sheaf, attempt 1
+- Exercise 3510: diagram chase for Monoidal category, attempt 2
+- Exercise 3511: diagram chase for Kan extension, attempt 3
+- Exercise 3512: diagram chase for Product, attempt 4
+- Exercise 3513: diagram chase for Coproduct, attempt 1
+- Exercise 3514: diagram chase for Equalizer, attempt 2
+- Exercise 3515: diagram chase for Coequalizer, attempt 3
+- Exercise 3516: diagram chase for Pushout, attempt 4
+- Exercise 3517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3518: diagram chase for Isomorphism, attempt 2
+- Exercise 3519: diagram chase for Monomorphism, attempt 3
+- Exercise 3520: diagram chase for Epimorphism, attempt 4
+- Exercise 3521: diagram chase for Opposite category, attempt 1
+- Exercise 3522: diagram chase for Functor category, attempt 2
+- Exercise 3523: diagram chase for Representable functor, attempt 3
+- Exercise 3524: diagram chase for Universal property, attempt 4
+- Exercise 3525: diagram chase for Hom functor, attempt 1
+- Exercise 3526: diagram chase for Presheaf, attempt 2
+- Exercise 3527: diagram chase for Subobject classifier, attempt 3
+- Exercise 3528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3529: diagram chase for Exponential object, attempt 1
+- Exercise 3530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3532: diagram chase for Forgetful functor, attempt 4
+- Exercise 3533: diagram chase for Free functor, attempt 1
+- Exercise 3534: diagram chase for Comma category, attempt 2
+- Exercise 3535: diagram chase for Slice category, attempt 3
+- Exercise 3536: diagram chase for Groupoid, attempt 4
+- Exercise 3537: diagram chase for Monoid, attempt 1
+- Exercise 3538: diagram chase for Preorder, attempt 2
+- Exercise 3539: diagram chase for Abelian category, attempt 3
+- Exercise 3540: diagram chase for Additive category, attempt 4
+- Exercise 3541: diagram chase for Exact sequence, attempt 1
+- Exercise 3542: diagram chase for Derived functor, attempt 2
+- Exercise 3543: diagram chase for Enriched category, attempt 3
+- Exercise 3544: diagram chase for 2-category, attempt 4
+- Exercise 3545: diagram chase for Bicategory, attempt 1
+- Exercise 3546: diagram chase for Higher category theory, attempt 2
+- Exercise 3547: diagram chase for Simplicial set, attempt 3
+- Exercise 3548: diagram chase for Nerve of a category, attempt 4
+- Exercise 3549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3550: diagram chase for Site, attempt 2
+- Exercise 3551: diagram chase for Étale space, attempt 3
+- Exercise 3552: diagram chase for Stalk, attempt 4
+- Exercise 3553: diagram chase for Sheafification, attempt 1
+- Exercise 3554: diagram chase for Elementary topos, attempt 2
+- Exercise 3555: diagram chase for Geometric morphism, attempt 3
+- Exercise 3556: diagram chase for Internal logic, attempt 4
+- Exercise 3557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3559: diagram chase for Kleisli category, attempt 3
+- Exercise 3560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3561: diagram chase for Comonad, attempt 1
+- Exercise 3562: diagram chase for Distributive law, attempt 2
+- Exercise 3563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3566: diagram chase for Monoidal functor, attempt 2
+- Exercise 3567: diagram chase for String diagram, attempt 3
+- Exercise 3568: diagram chase for Coherence theorem, attempt 4
+- Exercise 3569: diagram chase for Ends and coends, attempt 1
+- Exercise 3570: diagram chase for Profunctor, attempt 2
+- Exercise 3571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3572: diagram chase for Density theorem, attempt 4
+- Exercise 3573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3574: diagram chase for Duality, attempt 2
+- Exercise 3575: diagram chase for Diagram, attempt 3
+- Exercise 3576: diagram chase for Commutative diagram, attempt 4
+- Exercise 3577: diagram chase for Cone, attempt 1
+- Exercise 3578: diagram chase for Filtered colimit, attempt 2
+- Exercise 3579: diagram chase for Complete category, attempt 3
+- Exercise 3580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3582: diagram chase for Unit and counit, attempt 2
+- Exercise 3583: diagram chase for Triangle identities, attempt 3
+- Exercise 3584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3585: diagram chase for Lawvere theory, attempt 1
+- Exercise 3586: diagram chase for Operad, attempt 2
+- Exercise 3587: diagram chase for Categorical logic, attempt 3
+- Exercise 3588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3589: diagram chase for Category of sets, attempt 1
+- Exercise 3590: diagram chase for Concrete category, attempt 2
+- Exercise 3591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3593: diagram chase for Small and large categories, attempt 1
+- Exercise 3594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3595: diagram chase for Whiskering, attempt 3
+- Exercise 3596: diagram chase for Horizontal composition, attempt 4
+- Exercise 3597: diagram chase for Vertical composition, attempt 1
+- Exercise 3598: diagram chase for Interchange law, attempt 2
+- Exercise 3599: diagram chase for Monad, attempt 3
+- Exercise 3600: diagram chase for Pullback, attempt 4
+- Exercise 3601: diagram chase for Category, attempt 1
+- Exercise 3602: diagram chase for Functor, attempt 2
+- Exercise 3603: diagram chase for Natural transformation, attempt 3
+- Exercise 3604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3605: diagram chase for Adjoint functors, attempt 1
+- Exercise 3606: diagram chase for Limit, attempt 2
+- Exercise 3607: diagram chase for Colimit, attempt 3
+- Exercise 3608: diagram chase for Topos, attempt 4
+- Exercise 3609: diagram chase for Sheaf, attempt 1
+- Exercise 3610: diagram chase for Monoidal category, attempt 2
+- Exercise 3611: diagram chase for Kan extension, attempt 3
+- Exercise 3612: diagram chase for Product, attempt 4
+- Exercise 3613: diagram chase for Coproduct, attempt 1
+- Exercise 3614: diagram chase for Equalizer, attempt 2
+- Exercise 3615: diagram chase for Coequalizer, attempt 3
+- Exercise 3616: diagram chase for Pushout, attempt 4
+- Exercise 3617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3618: diagram chase for Isomorphism, attempt 2
+- Exercise 3619: diagram chase for Monomorphism, attempt 3
+- Exercise 3620: diagram chase for Epimorphism, attempt 4
+- Exercise 3621: diagram chase for Opposite category, attempt 1
+- Exercise 3622: diagram chase for Functor category, attempt 2
+- Exercise 3623: diagram chase for Representable functor, attempt 3
+- Exercise 3624: diagram chase for Universal property, attempt 4
+- Exercise 3625: diagram chase for Hom functor, attempt 1
+- Exercise 3626: diagram chase for Presheaf, attempt 2
+- Exercise 3627: diagram chase for Subobject classifier, attempt 3
+- Exercise 3628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3629: diagram chase for Exponential object, attempt 1
+- Exercise 3630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3632: diagram chase for Forgetful functor, attempt 4
+- Exercise 3633: diagram chase for Free functor, attempt 1
+- Exercise 3634: diagram chase for Comma category, attempt 2
+- Exercise 3635: diagram chase for Slice category, attempt 3
+- Exercise 3636: diagram chase for Groupoid, attempt 4
+- Exercise 3637: diagram chase for Monoid, attempt 1
+- Exercise 3638: diagram chase for Preorder, attempt 2
+- Exercise 3639: diagram chase for Abelian category, attempt 3
+- Exercise 3640: diagram chase for Additive category, attempt 4
+- Exercise 3641: diagram chase for Exact sequence, attempt 1
+- Exercise 3642: diagram chase for Derived functor, attempt 2
+- Exercise 3643: diagram chase for Enriched category, attempt 3
+- Exercise 3644: diagram chase for 2-category, attempt 4
+- Exercise 3645: diagram chase for Bicategory, attempt 1
+- Exercise 3646: diagram chase for Higher category theory, attempt 2
+- Exercise 3647: diagram chase for Simplicial set, attempt 3
+- Exercise 3648: diagram chase for Nerve of a category, attempt 4
+- Exercise 3649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3650: diagram chase for Site, attempt 2
+- Exercise 3651: diagram chase for Étale space, attempt 3
+- Exercise 3652: diagram chase for Stalk, attempt 4
+- Exercise 3653: diagram chase for Sheafification, attempt 1
+- Exercise 3654: diagram chase for Elementary topos, attempt 2
+- Exercise 3655: diagram chase for Geometric morphism, attempt 3
+- Exercise 3656: diagram chase for Internal logic, attempt 4
+- Exercise 3657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3659: diagram chase for Kleisli category, attempt 3
+- Exercise 3660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3661: diagram chase for Comonad, attempt 1
+- Exercise 3662: diagram chase for Distributive law, attempt 2
+- Exercise 3663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3666: diagram chase for Monoidal functor, attempt 2
+- Exercise 3667: diagram chase for String diagram, attempt 3
+- Exercise 3668: diagram chase for Coherence theorem, attempt 4
+- Exercise 3669: diagram chase for Ends and coends, attempt 1
+- Exercise 3670: diagram chase for Profunctor, attempt 2
+- Exercise 3671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3672: diagram chase for Density theorem, attempt 4
+- Exercise 3673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3674: diagram chase for Duality, attempt 2
+- Exercise 3675: diagram chase for Diagram, attempt 3
+- Exercise 3676: diagram chase for Commutative diagram, attempt 4
+- Exercise 3677: diagram chase for Cone, attempt 1
+- Exercise 3678: diagram chase for Filtered colimit, attempt 2
+- Exercise 3679: diagram chase for Complete category, attempt 3
+- Exercise 3680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3682: diagram chase for Unit and counit, attempt 2
+- Exercise 3683: diagram chase for Triangle identities, attempt 3
+- Exercise 3684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3685: diagram chase for Lawvere theory, attempt 1
+- Exercise 3686: diagram chase for Operad, attempt 2
+- Exercise 3687: diagram chase for Categorical logic, attempt 3
+- Exercise 3688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3689: diagram chase for Category of sets, attempt 1
+- Exercise 3690: diagram chase for Concrete category, attempt 2
+- Exercise 3691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3693: diagram chase for Small and large categories, attempt 1
+- Exercise 3694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3695: diagram chase for Whiskering, attempt 3
+- Exercise 3696: diagram chase for Horizontal composition, attempt 4
+- Exercise 3697: diagram chase for Vertical composition, attempt 1
+- Exercise 3698: diagram chase for Interchange law, attempt 2
+- Exercise 3699: diagram chase for Monad, attempt 3
+- Exercise 3700: diagram chase for Pullback, attempt 4
+- Exercise 3701: diagram chase for Category, attempt 1
+- Exercise 3702: diagram chase for Functor, attempt 2
+- Exercise 3703: diagram chase for Natural transformation, attempt 3
+- Exercise 3704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3705: diagram chase for Adjoint functors, attempt 1
+- Exercise 3706: diagram chase for Limit, attempt 2
+- Exercise 3707: diagram chase for Colimit, attempt 3
+- Exercise 3708: diagram chase for Topos, attempt 4
+- Exercise 3709: diagram chase for Sheaf, attempt 1
+- Exercise 3710: diagram chase for Monoidal category, attempt 2
+- Exercise 3711: diagram chase for Kan extension, attempt 3
+- Exercise 3712: diagram chase for Product, attempt 4
+- Exercise 3713: diagram chase for Coproduct, attempt 1
+- Exercise 3714: diagram chase for Equalizer, attempt 2
+- Exercise 3715: diagram chase for Coequalizer, attempt 3
+- Exercise 3716: diagram chase for Pushout, attempt 4
+- Exercise 3717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3718: diagram chase for Isomorphism, attempt 2
+- Exercise 3719: diagram chase for Monomorphism, attempt 3
+- Exercise 3720: diagram chase for Epimorphism, attempt 4
+- Exercise 3721: diagram chase for Opposite category, attempt 1
+- Exercise 3722: diagram chase for Functor category, attempt 2
+- Exercise 3723: diagram chase for Representable functor, attempt 3
+- Exercise 3724: diagram chase for Universal property, attempt 4
+- Exercise 3725: diagram chase for Hom functor, attempt 1
+- Exercise 3726: diagram chase for Presheaf, attempt 2
+- Exercise 3727: diagram chase for Subobject classifier, attempt 3
+- Exercise 3728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3729: diagram chase for Exponential object, attempt 1
+- Exercise 3730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3732: diagram chase for Forgetful functor, attempt 4
+- Exercise 3733: diagram chase for Free functor, attempt 1
+- Exercise 3734: diagram chase for Comma category, attempt 2
+- Exercise 3735: diagram chase for Slice category, attempt 3
+- Exercise 3736: diagram chase for Groupoid, attempt 4
+- Exercise 3737: diagram chase for Monoid, attempt 1
+- Exercise 3738: diagram chase for Preorder, attempt 2
+- Exercise 3739: diagram chase for Abelian category, attempt 3
+- Exercise 3740: diagram chase for Additive category, attempt 4
+- Exercise 3741: diagram chase for Exact sequence, attempt 1
+- Exercise 3742: diagram chase for Derived functor, attempt 2
+- Exercise 3743: diagram chase for Enriched category, attempt 3
+- Exercise 3744: diagram chase for 2-category, attempt 4
+- Exercise 3745: diagram chase for Bicategory, attempt 1
+- Exercise 3746: diagram chase for Higher category theory, attempt 2
+- Exercise 3747: diagram chase for Simplicial set, attempt 3
+- Exercise 3748: diagram chase for Nerve of a category, attempt 4
+- Exercise 3749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3750: diagram chase for Site, attempt 2
+- Exercise 3751: diagram chase for Étale space, attempt 3
+- Exercise 3752: diagram chase for Stalk, attempt 4
+- Exercise 3753: diagram chase for Sheafification, attempt 1
+- Exercise 3754: diagram chase for Elementary topos, attempt 2
+- Exercise 3755: diagram chase for Geometric morphism, attempt 3
+- Exercise 3756: diagram chase for Internal logic, attempt 4
+- Exercise 3757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3759: diagram chase for Kleisli category, attempt 3
+- Exercise 3760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3761: diagram chase for Comonad, attempt 1
+- Exercise 3762: diagram chase for Distributive law, attempt 2
+- Exercise 3763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3766: diagram chase for Monoidal functor, attempt 2
+- Exercise 3767: diagram chase for String diagram, attempt 3
+- Exercise 3768: diagram chase for Coherence theorem, attempt 4
+- Exercise 3769: diagram chase for Ends and coends, attempt 1
+- Exercise 3770: diagram chase for Profunctor, attempt 2
+- Exercise 3771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3772: diagram chase for Density theorem, attempt 4
+- Exercise 3773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3774: diagram chase for Duality, attempt 2
+- Exercise 3775: diagram chase for Diagram, attempt 3
+- Exercise 3776: diagram chase for Commutative diagram, attempt 4
+- Exercise 3777: diagram chase for Cone, attempt 1
+- Exercise 3778: diagram chase for Filtered colimit, attempt 2
+- Exercise 3779: diagram chase for Complete category, attempt 3
+- Exercise 3780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3782: diagram chase for Unit and counit, attempt 2
+- Exercise 3783: diagram chase for Triangle identities, attempt 3
+- Exercise 3784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3785: diagram chase for Lawvere theory, attempt 1
+- Exercise 3786: diagram chase for Operad, attempt 2
+- Exercise 3787: diagram chase for Categorical logic, attempt 3
+- Exercise 3788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3789: diagram chase for Category of sets, attempt 1
+- Exercise 3790: diagram chase for Concrete category, attempt 2
+- Exercise 3791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3793: diagram chase for Small and large categories, attempt 1
+- Exercise 3794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3795: diagram chase for Whiskering, attempt 3
+- Exercise 3796: diagram chase for Horizontal composition, attempt 4
+- Exercise 3797: diagram chase for Vertical composition, attempt 1
+- Exercise 3798: diagram chase for Interchange law, attempt 2
+- Exercise 3799: diagram chase for Monad, attempt 3
+- Exercise 3800: diagram chase for Pullback, attempt 4
+- Exercise 3801: diagram chase for Category, attempt 1
+- Exercise 3802: diagram chase for Functor, attempt 2
+- Exercise 3803: diagram chase for Natural transformation, attempt 3
+- Exercise 3804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3805: diagram chase for Adjoint functors, attempt 1
+- Exercise 3806: diagram chase for Limit, attempt 2
+- Exercise 3807: diagram chase for Colimit, attempt 3
+- Exercise 3808: diagram chase for Topos, attempt 4
+- Exercise 3809: diagram chase for Sheaf, attempt 1
+- Exercise 3810: diagram chase for Monoidal category, attempt 2
+- Exercise 3811: diagram chase for Kan extension, attempt 3
+- Exercise 3812: diagram chase for Product, attempt 4
+- Exercise 3813: diagram chase for Coproduct, attempt 1
+- Exercise 3814: diagram chase for Equalizer, attempt 2
+- Exercise 3815: diagram chase for Coequalizer, attempt 3
+- Exercise 3816: diagram chase for Pushout, attempt 4
+- Exercise 3817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3818: diagram chase for Isomorphism, attempt 2
+- Exercise 3819: diagram chase for Monomorphism, attempt 3
+- Exercise 3820: diagram chase for Epimorphism, attempt 4
+- Exercise 3821: diagram chase for Opposite category, attempt 1
+- Exercise 3822: diagram chase for Functor category, attempt 2
+- Exercise 3823: diagram chase for Representable functor, attempt 3
+- Exercise 3824: diagram chase for Universal property, attempt 4
+- Exercise 3825: diagram chase for Hom functor, attempt 1
+- Exercise 3826: diagram chase for Presheaf, attempt 2
+- Exercise 3827: diagram chase for Subobject classifier, attempt 3
+- Exercise 3828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3829: diagram chase for Exponential object, attempt 1
+- Exercise 3830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3832: diagram chase for Forgetful functor, attempt 4
+- Exercise 3833: diagram chase for Free functor, attempt 1
+- Exercise 3834: diagram chase for Comma category, attempt 2
+- Exercise 3835: diagram chase for Slice category, attempt 3
+- Exercise 3836: diagram chase for Groupoid, attempt 4
+- Exercise 3837: diagram chase for Monoid, attempt 1
+- Exercise 3838: diagram chase for Preorder, attempt 2
+- Exercise 3839: diagram chase for Abelian category, attempt 3
+- Exercise 3840: diagram chase for Additive category, attempt 4
+- Exercise 3841: diagram chase for Exact sequence, attempt 1
+- Exercise 3842: diagram chase for Derived functor, attempt 2
+- Exercise 3843: diagram chase for Enriched category, attempt 3
+- Exercise 3844: diagram chase for 2-category, attempt 4
+- Exercise 3845: diagram chase for Bicategory, attempt 1
+- Exercise 3846: diagram chase for Higher category theory, attempt 2
+- Exercise 3847: diagram chase for Simplicial set, attempt 3
+- Exercise 3848: diagram chase for Nerve of a category, attempt 4
+- Exercise 3849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3850: diagram chase for Site, attempt 2
+- Exercise 3851: diagram chase for Étale space, attempt 3
+- Exercise 3852: diagram chase for Stalk, attempt 4
+- Exercise 3853: diagram chase for Sheafification, attempt 1
+- Exercise 3854: diagram chase for Elementary topos, attempt 2
+- Exercise 3855: diagram chase for Geometric morphism, attempt 3
+- Exercise 3856: diagram chase for Internal logic, attempt 4
+- Exercise 3857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3859: diagram chase for Kleisli category, attempt 3
+- Exercise 3860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3861: diagram chase for Comonad, attempt 1
+- Exercise 3862: diagram chase for Distributive law, attempt 2
+- Exercise 3863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3866: diagram chase for Monoidal functor, attempt 2
+- Exercise 3867: diagram chase for String diagram, attempt 3
+- Exercise 3868: diagram chase for Coherence theorem, attempt 4
+- Exercise 3869: diagram chase for Ends and coends, attempt 1
+- Exercise 3870: diagram chase for Profunctor, attempt 2
+- Exercise 3871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3872: diagram chase for Density theorem, attempt 4
+- Exercise 3873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3874: diagram chase for Duality, attempt 2
+- Exercise 3875: diagram chase for Diagram, attempt 3
+- Exercise 3876: diagram chase for Commutative diagram, attempt 4
+- Exercise 3877: diagram chase for Cone, attempt 1
+- Exercise 3878: diagram chase for Filtered colimit, attempt 2
+- Exercise 3879: diagram chase for Complete category, attempt 3
+- Exercise 3880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3882: diagram chase for Unit and counit, attempt 2
+- Exercise 3883: diagram chase for Triangle identities, attempt 3
+- Exercise 3884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3885: diagram chase for Lawvere theory, attempt 1
+- Exercise 3886: diagram chase for Operad, attempt 2
+- Exercise 3887: diagram chase for Categorical logic, attempt 3
+- Exercise 3888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3889: diagram chase for Category of sets, attempt 1
+- Exercise 3890: diagram chase for Concrete category, attempt 2
+- Exercise 3891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3893: diagram chase for Small and large categories, attempt 1
+- Exercise 3894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3895: diagram chase for Whiskering, attempt 3
+- Exercise 3896: diagram chase for Horizontal composition, attempt 4
+- Exercise 3897: diagram chase for Vertical composition, attempt 1
+- Exercise 3898: diagram chase for Interchange law, attempt 2
+- Exercise 3899: diagram chase for Monad, attempt 3
+- Exercise 3900: diagram chase for Pullback, attempt 4
+- Exercise 3901: diagram chase for Category, attempt 1
+- Exercise 3902: diagram chase for Functor, attempt 2
+- Exercise 3903: diagram chase for Natural transformation, attempt 3
+- Exercise 3904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 3905: diagram chase for Adjoint functors, attempt 1
+- Exercise 3906: diagram chase for Limit, attempt 2
+- Exercise 3907: diagram chase for Colimit, attempt 3
+- Exercise 3908: diagram chase for Topos, attempt 4
+- Exercise 3909: diagram chase for Sheaf, attempt 1
+- Exercise 3910: diagram chase for Monoidal category, attempt 2
+- Exercise 3911: diagram chase for Kan extension, attempt 3
+- Exercise 3912: diagram chase for Product, attempt 4
+- Exercise 3913: diagram chase for Coproduct, attempt 1
+- Exercise 3914: diagram chase for Equalizer, attempt 2
+- Exercise 3915: diagram chase for Coequalizer, attempt 3
+- Exercise 3916: diagram chase for Pushout, attempt 4
+- Exercise 3917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 3918: diagram chase for Isomorphism, attempt 2
+- Exercise 3919: diagram chase for Monomorphism, attempt 3
+- Exercise 3920: diagram chase for Epimorphism, attempt 4
+- Exercise 3921: diagram chase for Opposite category, attempt 1
+- Exercise 3922: diagram chase for Functor category, attempt 2
+- Exercise 3923: diagram chase for Representable functor, attempt 3
+- Exercise 3924: diagram chase for Universal property, attempt 4
+- Exercise 3925: diagram chase for Hom functor, attempt 1
+- Exercise 3926: diagram chase for Presheaf, attempt 2
+- Exercise 3927: diagram chase for Subobject classifier, attempt 3
+- Exercise 3928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 3929: diagram chase for Exponential object, attempt 1
+- Exercise 3930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 3931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 3932: diagram chase for Forgetful functor, attempt 4
+- Exercise 3933: diagram chase for Free functor, attempt 1
+- Exercise 3934: diagram chase for Comma category, attempt 2
+- Exercise 3935: diagram chase for Slice category, attempt 3
+- Exercise 3936: diagram chase for Groupoid, attempt 4
+- Exercise 3937: diagram chase for Monoid, attempt 1
+- Exercise 3938: diagram chase for Preorder, attempt 2
+- Exercise 3939: diagram chase for Abelian category, attempt 3
+- Exercise 3940: diagram chase for Additive category, attempt 4
+- Exercise 3941: diagram chase for Exact sequence, attempt 1
+- Exercise 3942: diagram chase for Derived functor, attempt 2
+- Exercise 3943: diagram chase for Enriched category, attempt 3
+- Exercise 3944: diagram chase for 2-category, attempt 4
+- Exercise 3945: diagram chase for Bicategory, attempt 1
+- Exercise 3946: diagram chase for Higher category theory, attempt 2
+- Exercise 3947: diagram chase for Simplicial set, attempt 3
+- Exercise 3948: diagram chase for Nerve of a category, attempt 4
+- Exercise 3949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 3950: diagram chase for Site, attempt 2
+- Exercise 3951: diagram chase for Étale space, attempt 3
+- Exercise 3952: diagram chase for Stalk, attempt 4
+- Exercise 3953: diagram chase for Sheafification, attempt 1
+- Exercise 3954: diagram chase for Elementary topos, attempt 2
+- Exercise 3955: diagram chase for Geometric morphism, attempt 3
+- Exercise 3956: diagram chase for Internal logic, attempt 4
+- Exercise 3957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 3958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 3959: diagram chase for Kleisli category, attempt 3
+- Exercise 3960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 3961: diagram chase for Comonad, attempt 1
+- Exercise 3962: diagram chase for Distributive law, attempt 2
+- Exercise 3963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 3964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 3965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 3966: diagram chase for Monoidal functor, attempt 2
+- Exercise 3967: diagram chase for String diagram, attempt 3
+- Exercise 3968: diagram chase for Coherence theorem, attempt 4
+- Exercise 3969: diagram chase for Ends and coends, attempt 1
+- Exercise 3970: diagram chase for Profunctor, attempt 2
+- Exercise 3971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 3972: diagram chase for Density theorem, attempt 4
+- Exercise 3973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 3974: diagram chase for Duality, attempt 2
+- Exercise 3975: diagram chase for Diagram, attempt 3
+- Exercise 3976: diagram chase for Commutative diagram, attempt 4
+- Exercise 3977: diagram chase for Cone, attempt 1
+- Exercise 3978: diagram chase for Filtered colimit, attempt 2
+- Exercise 3979: diagram chase for Complete category, attempt 3
+- Exercise 3980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 3981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 3982: diagram chase for Unit and counit, attempt 2
+- Exercise 3983: diagram chase for Triangle identities, attempt 3
+- Exercise 3984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 3985: diagram chase for Lawvere theory, attempt 1
+- Exercise 3986: diagram chase for Operad, attempt 2
+- Exercise 3987: diagram chase for Categorical logic, attempt 3
+- Exercise 3988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 3989: diagram chase for Category of sets, attempt 1
+- Exercise 3990: diagram chase for Concrete category, attempt 2
+- Exercise 3991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 3992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 3993: diagram chase for Small and large categories, attempt 1
+- Exercise 3994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 3995: diagram chase for Whiskering, attempt 3
+- Exercise 3996: diagram chase for Horizontal composition, attempt 4
+- Exercise 3997: diagram chase for Vertical composition, attempt 1
+- Exercise 3998: diagram chase for Interchange law, attempt 2
+- Exercise 3999: diagram chase for Monad, attempt 3
+- Exercise 4000: diagram chase for Pullback, attempt 4
+## Block 9
+
+- Exercise 4001: diagram chase for Category, attempt 1
+- Exercise 4002: diagram chase for Functor, attempt 2
+- Exercise 4003: diagram chase for Natural transformation, attempt 3
+- Exercise 4004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4005: diagram chase for Adjoint functors, attempt 1
+- Exercise 4006: diagram chase for Limit, attempt 2
+- Exercise 4007: diagram chase for Colimit, attempt 3
+- Exercise 4008: diagram chase for Topos, attempt 4
+- Exercise 4009: diagram chase for Sheaf, attempt 1
+- Exercise 4010: diagram chase for Monoidal category, attempt 2
+- Exercise 4011: diagram chase for Kan extension, attempt 3
+- Exercise 4012: diagram chase for Product, attempt 4
+- Exercise 4013: diagram chase for Coproduct, attempt 1
+- Exercise 4014: diagram chase for Equalizer, attempt 2
+- Exercise 4015: diagram chase for Coequalizer, attempt 3
+- Exercise 4016: diagram chase for Pushout, attempt 4
+- Exercise 4017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4018: diagram chase for Isomorphism, attempt 2
+- Exercise 4019: diagram chase for Monomorphism, attempt 3
+- Exercise 4020: diagram chase for Epimorphism, attempt 4
+- Exercise 4021: diagram chase for Opposite category, attempt 1
+- Exercise 4022: diagram chase for Functor category, attempt 2
+- Exercise 4023: diagram chase for Representable functor, attempt 3
+- Exercise 4024: diagram chase for Universal property, attempt 4
+- Exercise 4025: diagram chase for Hom functor, attempt 1
+- Exercise 4026: diagram chase for Presheaf, attempt 2
+- Exercise 4027: diagram chase for Subobject classifier, attempt 3
+- Exercise 4028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4029: diagram chase for Exponential object, attempt 1
+- Exercise 4030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4032: diagram chase for Forgetful functor, attempt 4
+- Exercise 4033: diagram chase for Free functor, attempt 1
+- Exercise 4034: diagram chase for Comma category, attempt 2
+- Exercise 4035: diagram chase for Slice category, attempt 3
+- Exercise 4036: diagram chase for Groupoid, attempt 4
+- Exercise 4037: diagram chase for Monoid, attempt 1
+- Exercise 4038: diagram chase for Preorder, attempt 2
+- Exercise 4039: diagram chase for Abelian category, attempt 3
+- Exercise 4040: diagram chase for Additive category, attempt 4
+- Exercise 4041: diagram chase for Exact sequence, attempt 1
+- Exercise 4042: diagram chase for Derived functor, attempt 2
+- Exercise 4043: diagram chase for Enriched category, attempt 3
+- Exercise 4044: diagram chase for 2-category, attempt 4
+- Exercise 4045: diagram chase for Bicategory, attempt 1
+- Exercise 4046: diagram chase for Higher category theory, attempt 2
+- Exercise 4047: diagram chase for Simplicial set, attempt 3
+- Exercise 4048: diagram chase for Nerve of a category, attempt 4
+- Exercise 4049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4050: diagram chase for Site, attempt 2
+- Exercise 4051: diagram chase for Étale space, attempt 3
+- Exercise 4052: diagram chase for Stalk, attempt 4
+- Exercise 4053: diagram chase for Sheafification, attempt 1
+- Exercise 4054: diagram chase for Elementary topos, attempt 2
+- Exercise 4055: diagram chase for Geometric morphism, attempt 3
+- Exercise 4056: diagram chase for Internal logic, attempt 4
+- Exercise 4057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4059: diagram chase for Kleisli category, attempt 3
+- Exercise 4060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4061: diagram chase for Comonad, attempt 1
+- Exercise 4062: diagram chase for Distributive law, attempt 2
+- Exercise 4063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4066: diagram chase for Monoidal functor, attempt 2
+- Exercise 4067: diagram chase for String diagram, attempt 3
+- Exercise 4068: diagram chase for Coherence theorem, attempt 4
+- Exercise 4069: diagram chase for Ends and coends, attempt 1
+- Exercise 4070: diagram chase for Profunctor, attempt 2
+- Exercise 4071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4072: diagram chase for Density theorem, attempt 4
+- Exercise 4073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4074: diagram chase for Duality, attempt 2
+- Exercise 4075: diagram chase for Diagram, attempt 3
+- Exercise 4076: diagram chase for Commutative diagram, attempt 4
+- Exercise 4077: diagram chase for Cone, attempt 1
+- Exercise 4078: diagram chase for Filtered colimit, attempt 2
+- Exercise 4079: diagram chase for Complete category, attempt 3
+- Exercise 4080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4082: diagram chase for Unit and counit, attempt 2
+- Exercise 4083: diagram chase for Triangle identities, attempt 3
+- Exercise 4084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4085: diagram chase for Lawvere theory, attempt 1
+- Exercise 4086: diagram chase for Operad, attempt 2
+- Exercise 4087: diagram chase for Categorical logic, attempt 3
+- Exercise 4088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4089: diagram chase for Category of sets, attempt 1
+- Exercise 4090: diagram chase for Concrete category, attempt 2
+- Exercise 4091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4093: diagram chase for Small and large categories, attempt 1
+- Exercise 4094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4095: diagram chase for Whiskering, attempt 3
+- Exercise 4096: diagram chase for Horizontal composition, attempt 4
+- Exercise 4097: diagram chase for Vertical composition, attempt 1
+- Exercise 4098: diagram chase for Interchange law, attempt 2
+- Exercise 4099: diagram chase for Monad, attempt 3
+- Exercise 4100: diagram chase for Pullback, attempt 4
+- Exercise 4101: diagram chase for Category, attempt 1
+- Exercise 4102: diagram chase for Functor, attempt 2
+- Exercise 4103: diagram chase for Natural transformation, attempt 3
+- Exercise 4104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4105: diagram chase for Adjoint functors, attempt 1
+- Exercise 4106: diagram chase for Limit, attempt 2
+- Exercise 4107: diagram chase for Colimit, attempt 3
+- Exercise 4108: diagram chase for Topos, attempt 4
+- Exercise 4109: diagram chase for Sheaf, attempt 1
+- Exercise 4110: diagram chase for Monoidal category, attempt 2
+- Exercise 4111: diagram chase for Kan extension, attempt 3
+- Exercise 4112: diagram chase for Product, attempt 4
+- Exercise 4113: diagram chase for Coproduct, attempt 1
+- Exercise 4114: diagram chase for Equalizer, attempt 2
+- Exercise 4115: diagram chase for Coequalizer, attempt 3
+- Exercise 4116: diagram chase for Pushout, attempt 4
+- Exercise 4117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4118: diagram chase for Isomorphism, attempt 2
+- Exercise 4119: diagram chase for Monomorphism, attempt 3
+- Exercise 4120: diagram chase for Epimorphism, attempt 4
+- Exercise 4121: diagram chase for Opposite category, attempt 1
+- Exercise 4122: diagram chase for Functor category, attempt 2
+- Exercise 4123: diagram chase for Representable functor, attempt 3
+- Exercise 4124: diagram chase for Universal property, attempt 4
+- Exercise 4125: diagram chase for Hom functor, attempt 1
+- Exercise 4126: diagram chase for Presheaf, attempt 2
+- Exercise 4127: diagram chase for Subobject classifier, attempt 3
+- Exercise 4128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4129: diagram chase for Exponential object, attempt 1
+- Exercise 4130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4132: diagram chase for Forgetful functor, attempt 4
+- Exercise 4133: diagram chase for Free functor, attempt 1
+- Exercise 4134: diagram chase for Comma category, attempt 2
+- Exercise 4135: diagram chase for Slice category, attempt 3
+- Exercise 4136: diagram chase for Groupoid, attempt 4
+- Exercise 4137: diagram chase for Monoid, attempt 1
+- Exercise 4138: diagram chase for Preorder, attempt 2
+- Exercise 4139: diagram chase for Abelian category, attempt 3
+- Exercise 4140: diagram chase for Additive category, attempt 4
+- Exercise 4141: diagram chase for Exact sequence, attempt 1
+- Exercise 4142: diagram chase for Derived functor, attempt 2
+- Exercise 4143: diagram chase for Enriched category, attempt 3
+- Exercise 4144: diagram chase for 2-category, attempt 4
+- Exercise 4145: diagram chase for Bicategory, attempt 1
+- Exercise 4146: diagram chase for Higher category theory, attempt 2
+- Exercise 4147: diagram chase for Simplicial set, attempt 3
+- Exercise 4148: diagram chase for Nerve of a category, attempt 4
+- Exercise 4149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4150: diagram chase for Site, attempt 2
+- Exercise 4151: diagram chase for Étale space, attempt 3
+- Exercise 4152: diagram chase for Stalk, attempt 4
+- Exercise 4153: diagram chase for Sheafification, attempt 1
+- Exercise 4154: diagram chase for Elementary topos, attempt 2
+- Exercise 4155: diagram chase for Geometric morphism, attempt 3
+- Exercise 4156: diagram chase for Internal logic, attempt 4
+- Exercise 4157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4159: diagram chase for Kleisli category, attempt 3
+- Exercise 4160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4161: diagram chase for Comonad, attempt 1
+- Exercise 4162: diagram chase for Distributive law, attempt 2
+- Exercise 4163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4166: diagram chase for Monoidal functor, attempt 2
+- Exercise 4167: diagram chase for String diagram, attempt 3
+- Exercise 4168: diagram chase for Coherence theorem, attempt 4
+- Exercise 4169: diagram chase for Ends and coends, attempt 1
+- Exercise 4170: diagram chase for Profunctor, attempt 2
+- Exercise 4171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4172: diagram chase for Density theorem, attempt 4
+- Exercise 4173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4174: diagram chase for Duality, attempt 2
+- Exercise 4175: diagram chase for Diagram, attempt 3
+- Exercise 4176: diagram chase for Commutative diagram, attempt 4
+- Exercise 4177: diagram chase for Cone, attempt 1
+- Exercise 4178: diagram chase for Filtered colimit, attempt 2
+- Exercise 4179: diagram chase for Complete category, attempt 3
+- Exercise 4180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4182: diagram chase for Unit and counit, attempt 2
+- Exercise 4183: diagram chase for Triangle identities, attempt 3
+- Exercise 4184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4185: diagram chase for Lawvere theory, attempt 1
+- Exercise 4186: diagram chase for Operad, attempt 2
+- Exercise 4187: diagram chase for Categorical logic, attempt 3
+- Exercise 4188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4189: diagram chase for Category of sets, attempt 1
+- Exercise 4190: diagram chase for Concrete category, attempt 2
+- Exercise 4191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4193: diagram chase for Small and large categories, attempt 1
+- Exercise 4194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4195: diagram chase for Whiskering, attempt 3
+- Exercise 4196: diagram chase for Horizontal composition, attempt 4
+- Exercise 4197: diagram chase for Vertical composition, attempt 1
+- Exercise 4198: diagram chase for Interchange law, attempt 2
+- Exercise 4199: diagram chase for Monad, attempt 3
+- Exercise 4200: diagram chase for Pullback, attempt 4
+- Exercise 4201: diagram chase for Category, attempt 1
+- Exercise 4202: diagram chase for Functor, attempt 2
+- Exercise 4203: diagram chase for Natural transformation, attempt 3
+- Exercise 4204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4205: diagram chase for Adjoint functors, attempt 1
+- Exercise 4206: diagram chase for Limit, attempt 2
+- Exercise 4207: diagram chase for Colimit, attempt 3
+- Exercise 4208: diagram chase for Topos, attempt 4
+- Exercise 4209: diagram chase for Sheaf, attempt 1
+- Exercise 4210: diagram chase for Monoidal category, attempt 2
+- Exercise 4211: diagram chase for Kan extension, attempt 3
+- Exercise 4212: diagram chase for Product, attempt 4
+- Exercise 4213: diagram chase for Coproduct, attempt 1
+- Exercise 4214: diagram chase for Equalizer, attempt 2
+- Exercise 4215: diagram chase for Coequalizer, attempt 3
+- Exercise 4216: diagram chase for Pushout, attempt 4
+- Exercise 4217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4218: diagram chase for Isomorphism, attempt 2
+- Exercise 4219: diagram chase for Monomorphism, attempt 3
+- Exercise 4220: diagram chase for Epimorphism, attempt 4
+- Exercise 4221: diagram chase for Opposite category, attempt 1
+- Exercise 4222: diagram chase for Functor category, attempt 2
+- Exercise 4223: diagram chase for Representable functor, attempt 3
+- Exercise 4224: diagram chase for Universal property, attempt 4
+- Exercise 4225: diagram chase for Hom functor, attempt 1
+- Exercise 4226: diagram chase for Presheaf, attempt 2
+- Exercise 4227: diagram chase for Subobject classifier, attempt 3
+- Exercise 4228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4229: diagram chase for Exponential object, attempt 1
+- Exercise 4230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4232: diagram chase for Forgetful functor, attempt 4
+- Exercise 4233: diagram chase for Free functor, attempt 1
+- Exercise 4234: diagram chase for Comma category, attempt 2
+- Exercise 4235: diagram chase for Slice category, attempt 3
+- Exercise 4236: diagram chase for Groupoid, attempt 4
+- Exercise 4237: diagram chase for Monoid, attempt 1
+- Exercise 4238: diagram chase for Preorder, attempt 2
+- Exercise 4239: diagram chase for Abelian category, attempt 3
+- Exercise 4240: diagram chase for Additive category, attempt 4
+- Exercise 4241: diagram chase for Exact sequence, attempt 1
+- Exercise 4242: diagram chase for Derived functor, attempt 2
+- Exercise 4243: diagram chase for Enriched category, attempt 3
+- Exercise 4244: diagram chase for 2-category, attempt 4
+- Exercise 4245: diagram chase for Bicategory, attempt 1
+- Exercise 4246: diagram chase for Higher category theory, attempt 2
+- Exercise 4247: diagram chase for Simplicial set, attempt 3
+- Exercise 4248: diagram chase for Nerve of a category, attempt 4
+- Exercise 4249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4250: diagram chase for Site, attempt 2
+- Exercise 4251: diagram chase for Étale space, attempt 3
+- Exercise 4252: diagram chase for Stalk, attempt 4
+- Exercise 4253: diagram chase for Sheafification, attempt 1
+- Exercise 4254: diagram chase for Elementary topos, attempt 2
+- Exercise 4255: diagram chase for Geometric morphism, attempt 3
+- Exercise 4256: diagram chase for Internal logic, attempt 4
+- Exercise 4257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4259: diagram chase for Kleisli category, attempt 3
+- Exercise 4260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4261: diagram chase for Comonad, attempt 1
+- Exercise 4262: diagram chase for Distributive law, attempt 2
+- Exercise 4263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4266: diagram chase for Monoidal functor, attempt 2
+- Exercise 4267: diagram chase for String diagram, attempt 3
+- Exercise 4268: diagram chase for Coherence theorem, attempt 4
+- Exercise 4269: diagram chase for Ends and coends, attempt 1
+- Exercise 4270: diagram chase for Profunctor, attempt 2
+- Exercise 4271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4272: diagram chase for Density theorem, attempt 4
+- Exercise 4273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4274: diagram chase for Duality, attempt 2
+- Exercise 4275: diagram chase for Diagram, attempt 3
+- Exercise 4276: diagram chase for Commutative diagram, attempt 4
+- Exercise 4277: diagram chase for Cone, attempt 1
+- Exercise 4278: diagram chase for Filtered colimit, attempt 2
+- Exercise 4279: diagram chase for Complete category, attempt 3
+- Exercise 4280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4282: diagram chase for Unit and counit, attempt 2
+- Exercise 4283: diagram chase for Triangle identities, attempt 3
+- Exercise 4284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4285: diagram chase for Lawvere theory, attempt 1
+- Exercise 4286: diagram chase for Operad, attempt 2
+- Exercise 4287: diagram chase for Categorical logic, attempt 3
+- Exercise 4288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4289: diagram chase for Category of sets, attempt 1
+- Exercise 4290: diagram chase for Concrete category, attempt 2
+- Exercise 4291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4293: diagram chase for Small and large categories, attempt 1
+- Exercise 4294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4295: diagram chase for Whiskering, attempt 3
+- Exercise 4296: diagram chase for Horizontal composition, attempt 4
+- Exercise 4297: diagram chase for Vertical composition, attempt 1
+- Exercise 4298: diagram chase for Interchange law, attempt 2
+- Exercise 4299: diagram chase for Monad, attempt 3
+- Exercise 4300: diagram chase for Pullback, attempt 4
+- Exercise 4301: diagram chase for Category, attempt 1
+- Exercise 4302: diagram chase for Functor, attempt 2
+- Exercise 4303: diagram chase for Natural transformation, attempt 3
+- Exercise 4304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4305: diagram chase for Adjoint functors, attempt 1
+- Exercise 4306: diagram chase for Limit, attempt 2
+- Exercise 4307: diagram chase for Colimit, attempt 3
+- Exercise 4308: diagram chase for Topos, attempt 4
+- Exercise 4309: diagram chase for Sheaf, attempt 1
+- Exercise 4310: diagram chase for Monoidal category, attempt 2
+- Exercise 4311: diagram chase for Kan extension, attempt 3
+- Exercise 4312: diagram chase for Product, attempt 4
+- Exercise 4313: diagram chase for Coproduct, attempt 1
+- Exercise 4314: diagram chase for Equalizer, attempt 2
+- Exercise 4315: diagram chase for Coequalizer, attempt 3
+- Exercise 4316: diagram chase for Pushout, attempt 4
+- Exercise 4317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4318: diagram chase for Isomorphism, attempt 2
+- Exercise 4319: diagram chase for Monomorphism, attempt 3
+- Exercise 4320: diagram chase for Epimorphism, attempt 4
+- Exercise 4321: diagram chase for Opposite category, attempt 1
+- Exercise 4322: diagram chase for Functor category, attempt 2
+- Exercise 4323: diagram chase for Representable functor, attempt 3
+- Exercise 4324: diagram chase for Universal property, attempt 4
+- Exercise 4325: diagram chase for Hom functor, attempt 1
+- Exercise 4326: diagram chase for Presheaf, attempt 2
+- Exercise 4327: diagram chase for Subobject classifier, attempt 3
+- Exercise 4328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4329: diagram chase for Exponential object, attempt 1
+- Exercise 4330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4332: diagram chase for Forgetful functor, attempt 4
+- Exercise 4333: diagram chase for Free functor, attempt 1
+- Exercise 4334: diagram chase for Comma category, attempt 2
+- Exercise 4335: diagram chase for Slice category, attempt 3
+- Exercise 4336: diagram chase for Groupoid, attempt 4
+- Exercise 4337: diagram chase for Monoid, attempt 1
+- Exercise 4338: diagram chase for Preorder, attempt 2
+- Exercise 4339: diagram chase for Abelian category, attempt 3
+- Exercise 4340: diagram chase for Additive category, attempt 4
+- Exercise 4341: diagram chase for Exact sequence, attempt 1
+- Exercise 4342: diagram chase for Derived functor, attempt 2
+- Exercise 4343: diagram chase for Enriched category, attempt 3
+- Exercise 4344: diagram chase for 2-category, attempt 4
+- Exercise 4345: diagram chase for Bicategory, attempt 1
+- Exercise 4346: diagram chase for Higher category theory, attempt 2
+- Exercise 4347: diagram chase for Simplicial set, attempt 3
+- Exercise 4348: diagram chase for Nerve of a category, attempt 4
+- Exercise 4349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4350: diagram chase for Site, attempt 2
+- Exercise 4351: diagram chase for Étale space, attempt 3
+- Exercise 4352: diagram chase for Stalk, attempt 4
+- Exercise 4353: diagram chase for Sheafification, attempt 1
+- Exercise 4354: diagram chase for Elementary topos, attempt 2
+- Exercise 4355: diagram chase for Geometric morphism, attempt 3
+- Exercise 4356: diagram chase for Internal logic, attempt 4
+- Exercise 4357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4359: diagram chase for Kleisli category, attempt 3
+- Exercise 4360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4361: diagram chase for Comonad, attempt 1
+- Exercise 4362: diagram chase for Distributive law, attempt 2
+- Exercise 4363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4366: diagram chase for Monoidal functor, attempt 2
+- Exercise 4367: diagram chase for String diagram, attempt 3
+- Exercise 4368: diagram chase for Coherence theorem, attempt 4
+- Exercise 4369: diagram chase for Ends and coends, attempt 1
+- Exercise 4370: diagram chase for Profunctor, attempt 2
+- Exercise 4371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4372: diagram chase for Density theorem, attempt 4
+- Exercise 4373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4374: diagram chase for Duality, attempt 2
+- Exercise 4375: diagram chase for Diagram, attempt 3
+- Exercise 4376: diagram chase for Commutative diagram, attempt 4
+- Exercise 4377: diagram chase for Cone, attempt 1
+- Exercise 4378: diagram chase for Filtered colimit, attempt 2
+- Exercise 4379: diagram chase for Complete category, attempt 3
+- Exercise 4380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4382: diagram chase for Unit and counit, attempt 2
+- Exercise 4383: diagram chase for Triangle identities, attempt 3
+- Exercise 4384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4385: diagram chase for Lawvere theory, attempt 1
+- Exercise 4386: diagram chase for Operad, attempt 2
+- Exercise 4387: diagram chase for Categorical logic, attempt 3
+- Exercise 4388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4389: diagram chase for Category of sets, attempt 1
+- Exercise 4390: diagram chase for Concrete category, attempt 2
+- Exercise 4391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4393: diagram chase for Small and large categories, attempt 1
+- Exercise 4394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4395: diagram chase for Whiskering, attempt 3
+- Exercise 4396: diagram chase for Horizontal composition, attempt 4
+- Exercise 4397: diagram chase for Vertical composition, attempt 1
+- Exercise 4398: diagram chase for Interchange law, attempt 2
+- Exercise 4399: diagram chase for Monad, attempt 3
+- Exercise 4400: diagram chase for Pullback, attempt 4
+- Exercise 4401: diagram chase for Category, attempt 1
+- Exercise 4402: diagram chase for Functor, attempt 2
+- Exercise 4403: diagram chase for Natural transformation, attempt 3
+- Exercise 4404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4405: diagram chase for Adjoint functors, attempt 1
+- Exercise 4406: diagram chase for Limit, attempt 2
+- Exercise 4407: diagram chase for Colimit, attempt 3
+- Exercise 4408: diagram chase for Topos, attempt 4
+- Exercise 4409: diagram chase for Sheaf, attempt 1
+- Exercise 4410: diagram chase for Monoidal category, attempt 2
+- Exercise 4411: diagram chase for Kan extension, attempt 3
+- Exercise 4412: diagram chase for Product, attempt 4
+- Exercise 4413: diagram chase for Coproduct, attempt 1
+- Exercise 4414: diagram chase for Equalizer, attempt 2
+- Exercise 4415: diagram chase for Coequalizer, attempt 3
+- Exercise 4416: diagram chase for Pushout, attempt 4
+- Exercise 4417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4418: diagram chase for Isomorphism, attempt 2
+- Exercise 4419: diagram chase for Monomorphism, attempt 3
+- Exercise 4420: diagram chase for Epimorphism, attempt 4
+- Exercise 4421: diagram chase for Opposite category, attempt 1
+- Exercise 4422: diagram chase for Functor category, attempt 2
+- Exercise 4423: diagram chase for Representable functor, attempt 3
+- Exercise 4424: diagram chase for Universal property, attempt 4
+- Exercise 4425: diagram chase for Hom functor, attempt 1
+- Exercise 4426: diagram chase for Presheaf, attempt 2
+- Exercise 4427: diagram chase for Subobject classifier, attempt 3
+- Exercise 4428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4429: diagram chase for Exponential object, attempt 1
+- Exercise 4430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4432: diagram chase for Forgetful functor, attempt 4
+- Exercise 4433: diagram chase for Free functor, attempt 1
+- Exercise 4434: diagram chase for Comma category, attempt 2
+- Exercise 4435: diagram chase for Slice category, attempt 3
+- Exercise 4436: diagram chase for Groupoid, attempt 4
+- Exercise 4437: diagram chase for Monoid, attempt 1
+- Exercise 4438: diagram chase for Preorder, attempt 2
+- Exercise 4439: diagram chase for Abelian category, attempt 3
+- Exercise 4440: diagram chase for Additive category, attempt 4
+- Exercise 4441: diagram chase for Exact sequence, attempt 1
+- Exercise 4442: diagram chase for Derived functor, attempt 2
+- Exercise 4443: diagram chase for Enriched category, attempt 3
+- Exercise 4444: diagram chase for 2-category, attempt 4
+- Exercise 4445: diagram chase for Bicategory, attempt 1
+- Exercise 4446: diagram chase for Higher category theory, attempt 2
+- Exercise 4447: diagram chase for Simplicial set, attempt 3
+- Exercise 4448: diagram chase for Nerve of a category, attempt 4
+- Exercise 4449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4450: diagram chase for Site, attempt 2
+- Exercise 4451: diagram chase for Étale space, attempt 3
+- Exercise 4452: diagram chase for Stalk, attempt 4
+- Exercise 4453: diagram chase for Sheafification, attempt 1
+- Exercise 4454: diagram chase for Elementary topos, attempt 2
+- Exercise 4455: diagram chase for Geometric morphism, attempt 3
+- Exercise 4456: diagram chase for Internal logic, attempt 4
+- Exercise 4457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4459: diagram chase for Kleisli category, attempt 3
+- Exercise 4460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4461: diagram chase for Comonad, attempt 1
+- Exercise 4462: diagram chase for Distributive law, attempt 2
+- Exercise 4463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4466: diagram chase for Monoidal functor, attempt 2
+- Exercise 4467: diagram chase for String diagram, attempt 3
+- Exercise 4468: diagram chase for Coherence theorem, attempt 4
+- Exercise 4469: diagram chase for Ends and coends, attempt 1
+- Exercise 4470: diagram chase for Profunctor, attempt 2
+- Exercise 4471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4472: diagram chase for Density theorem, attempt 4
+- Exercise 4473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4474: diagram chase for Duality, attempt 2
+- Exercise 4475: diagram chase for Diagram, attempt 3
+- Exercise 4476: diagram chase for Commutative diagram, attempt 4
+- Exercise 4477: diagram chase for Cone, attempt 1
+- Exercise 4478: diagram chase for Filtered colimit, attempt 2
+- Exercise 4479: diagram chase for Complete category, attempt 3
+- Exercise 4480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4482: diagram chase for Unit and counit, attempt 2
+- Exercise 4483: diagram chase for Triangle identities, attempt 3
+- Exercise 4484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4485: diagram chase for Lawvere theory, attempt 1
+- Exercise 4486: diagram chase for Operad, attempt 2
+- Exercise 4487: diagram chase for Categorical logic, attempt 3
+- Exercise 4488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4489: diagram chase for Category of sets, attempt 1
+- Exercise 4490: diagram chase for Concrete category, attempt 2
+- Exercise 4491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4493: diagram chase for Small and large categories, attempt 1
+- Exercise 4494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4495: diagram chase for Whiskering, attempt 3
+- Exercise 4496: diagram chase for Horizontal composition, attempt 4
+- Exercise 4497: diagram chase for Vertical composition, attempt 1
+- Exercise 4498: diagram chase for Interchange law, attempt 2
+- Exercise 4499: diagram chase for Monad, attempt 3
+- Exercise 4500: diagram chase for Pullback, attempt 4
+## Block 10
+
+- Exercise 4501: diagram chase for Category, attempt 1
+- Exercise 4502: diagram chase for Functor, attempt 2
+- Exercise 4503: diagram chase for Natural transformation, attempt 3
+- Exercise 4504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4505: diagram chase for Adjoint functors, attempt 1
+- Exercise 4506: diagram chase for Limit, attempt 2
+- Exercise 4507: diagram chase for Colimit, attempt 3
+- Exercise 4508: diagram chase for Topos, attempt 4
+- Exercise 4509: diagram chase for Sheaf, attempt 1
+- Exercise 4510: diagram chase for Monoidal category, attempt 2
+- Exercise 4511: diagram chase for Kan extension, attempt 3
+- Exercise 4512: diagram chase for Product, attempt 4
+- Exercise 4513: diagram chase for Coproduct, attempt 1
+- Exercise 4514: diagram chase for Equalizer, attempt 2
+- Exercise 4515: diagram chase for Coequalizer, attempt 3
+- Exercise 4516: diagram chase for Pushout, attempt 4
+- Exercise 4517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4518: diagram chase for Isomorphism, attempt 2
+- Exercise 4519: diagram chase for Monomorphism, attempt 3
+- Exercise 4520: diagram chase for Epimorphism, attempt 4
+- Exercise 4521: diagram chase for Opposite category, attempt 1
+- Exercise 4522: diagram chase for Functor category, attempt 2
+- Exercise 4523: diagram chase for Representable functor, attempt 3
+- Exercise 4524: diagram chase for Universal property, attempt 4
+- Exercise 4525: diagram chase for Hom functor, attempt 1
+- Exercise 4526: diagram chase for Presheaf, attempt 2
+- Exercise 4527: diagram chase for Subobject classifier, attempt 3
+- Exercise 4528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4529: diagram chase for Exponential object, attempt 1
+- Exercise 4530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4532: diagram chase for Forgetful functor, attempt 4
+- Exercise 4533: diagram chase for Free functor, attempt 1
+- Exercise 4534: diagram chase for Comma category, attempt 2
+- Exercise 4535: diagram chase for Slice category, attempt 3
+- Exercise 4536: diagram chase for Groupoid, attempt 4
+- Exercise 4537: diagram chase for Monoid, attempt 1
+- Exercise 4538: diagram chase for Preorder, attempt 2
+- Exercise 4539: diagram chase for Abelian category, attempt 3
+- Exercise 4540: diagram chase for Additive category, attempt 4
+- Exercise 4541: diagram chase for Exact sequence, attempt 1
+- Exercise 4542: diagram chase for Derived functor, attempt 2
+- Exercise 4543: diagram chase for Enriched category, attempt 3
+- Exercise 4544: diagram chase for 2-category, attempt 4
+- Exercise 4545: diagram chase for Bicategory, attempt 1
+- Exercise 4546: diagram chase for Higher category theory, attempt 2
+- Exercise 4547: diagram chase for Simplicial set, attempt 3
+- Exercise 4548: diagram chase for Nerve of a category, attempt 4
+- Exercise 4549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4550: diagram chase for Site, attempt 2
+- Exercise 4551: diagram chase for Étale space, attempt 3
+- Exercise 4552: diagram chase for Stalk, attempt 4
+- Exercise 4553: diagram chase for Sheafification, attempt 1
+- Exercise 4554: diagram chase for Elementary topos, attempt 2
+- Exercise 4555: diagram chase for Geometric morphism, attempt 3
+- Exercise 4556: diagram chase for Internal logic, attempt 4
+- Exercise 4557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4559: diagram chase for Kleisli category, attempt 3
+- Exercise 4560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4561: diagram chase for Comonad, attempt 1
+- Exercise 4562: diagram chase for Distributive law, attempt 2
+- Exercise 4563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4566: diagram chase for Monoidal functor, attempt 2
+- Exercise 4567: diagram chase for String diagram, attempt 3
+- Exercise 4568: diagram chase for Coherence theorem, attempt 4
+- Exercise 4569: diagram chase for Ends and coends, attempt 1
+- Exercise 4570: diagram chase for Profunctor, attempt 2
+- Exercise 4571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4572: diagram chase for Density theorem, attempt 4
+- Exercise 4573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4574: diagram chase for Duality, attempt 2
+- Exercise 4575: diagram chase for Diagram, attempt 3
+- Exercise 4576: diagram chase for Commutative diagram, attempt 4
+- Exercise 4577: diagram chase for Cone, attempt 1
+- Exercise 4578: diagram chase for Filtered colimit, attempt 2
+- Exercise 4579: diagram chase for Complete category, attempt 3
+- Exercise 4580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4582: diagram chase for Unit and counit, attempt 2
+- Exercise 4583: diagram chase for Triangle identities, attempt 3
+- Exercise 4584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4585: diagram chase for Lawvere theory, attempt 1
+- Exercise 4586: diagram chase for Operad, attempt 2
+- Exercise 4587: diagram chase for Categorical logic, attempt 3
+- Exercise 4588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4589: diagram chase for Category of sets, attempt 1
+- Exercise 4590: diagram chase for Concrete category, attempt 2
+- Exercise 4591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4593: diagram chase for Small and large categories, attempt 1
+- Exercise 4594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4595: diagram chase for Whiskering, attempt 3
+- Exercise 4596: diagram chase for Horizontal composition, attempt 4
+- Exercise 4597: diagram chase for Vertical composition, attempt 1
+- Exercise 4598: diagram chase for Interchange law, attempt 2
+- Exercise 4599: diagram chase for Monad, attempt 3
+- Exercise 4600: diagram chase for Pullback, attempt 4
+- Exercise 4601: diagram chase for Category, attempt 1
+- Exercise 4602: diagram chase for Functor, attempt 2
+- Exercise 4603: diagram chase for Natural transformation, attempt 3
+- Exercise 4604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4605: diagram chase for Adjoint functors, attempt 1
+- Exercise 4606: diagram chase for Limit, attempt 2
+- Exercise 4607: diagram chase for Colimit, attempt 3
+- Exercise 4608: diagram chase for Topos, attempt 4
+- Exercise 4609: diagram chase for Sheaf, attempt 1
+- Exercise 4610: diagram chase for Monoidal category, attempt 2
+- Exercise 4611: diagram chase for Kan extension, attempt 3
+- Exercise 4612: diagram chase for Product, attempt 4
+- Exercise 4613: diagram chase for Coproduct, attempt 1
+- Exercise 4614: diagram chase for Equalizer, attempt 2
+- Exercise 4615: diagram chase for Coequalizer, attempt 3
+- Exercise 4616: diagram chase for Pushout, attempt 4
+- Exercise 4617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4618: diagram chase for Isomorphism, attempt 2
+- Exercise 4619: diagram chase for Monomorphism, attempt 3
+- Exercise 4620: diagram chase for Epimorphism, attempt 4
+- Exercise 4621: diagram chase for Opposite category, attempt 1
+- Exercise 4622: diagram chase for Functor category, attempt 2
+- Exercise 4623: diagram chase for Representable functor, attempt 3
+- Exercise 4624: diagram chase for Universal property, attempt 4
+- Exercise 4625: diagram chase for Hom functor, attempt 1
+- Exercise 4626: diagram chase for Presheaf, attempt 2
+- Exercise 4627: diagram chase for Subobject classifier, attempt 3
+- Exercise 4628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4629: diagram chase for Exponential object, attempt 1
+- Exercise 4630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4632: diagram chase for Forgetful functor, attempt 4
+- Exercise 4633: diagram chase for Free functor, attempt 1
+- Exercise 4634: diagram chase for Comma category, attempt 2
+- Exercise 4635: diagram chase for Slice category, attempt 3
+- Exercise 4636: diagram chase for Groupoid, attempt 4
+- Exercise 4637: diagram chase for Monoid, attempt 1
+- Exercise 4638: diagram chase for Preorder, attempt 2
+- Exercise 4639: diagram chase for Abelian category, attempt 3
+- Exercise 4640: diagram chase for Additive category, attempt 4
+- Exercise 4641: diagram chase for Exact sequence, attempt 1
+- Exercise 4642: diagram chase for Derived functor, attempt 2
+- Exercise 4643: diagram chase for Enriched category, attempt 3
+- Exercise 4644: diagram chase for 2-category, attempt 4
+- Exercise 4645: diagram chase for Bicategory, attempt 1
+- Exercise 4646: diagram chase for Higher category theory, attempt 2
+- Exercise 4647: diagram chase for Simplicial set, attempt 3
+- Exercise 4648: diagram chase for Nerve of a category, attempt 4
+- Exercise 4649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4650: diagram chase for Site, attempt 2
+- Exercise 4651: diagram chase for Étale space, attempt 3
+- Exercise 4652: diagram chase for Stalk, attempt 4
+- Exercise 4653: diagram chase for Sheafification, attempt 1
+- Exercise 4654: diagram chase for Elementary topos, attempt 2
+- Exercise 4655: diagram chase for Geometric morphism, attempt 3
+- Exercise 4656: diagram chase for Internal logic, attempt 4
+- Exercise 4657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4659: diagram chase for Kleisli category, attempt 3
+- Exercise 4660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4661: diagram chase for Comonad, attempt 1
+- Exercise 4662: diagram chase for Distributive law, attempt 2
+- Exercise 4663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4666: diagram chase for Monoidal functor, attempt 2
+- Exercise 4667: diagram chase for String diagram, attempt 3
+- Exercise 4668: diagram chase for Coherence theorem, attempt 4
+- Exercise 4669: diagram chase for Ends and coends, attempt 1
+- Exercise 4670: diagram chase for Profunctor, attempt 2
+- Exercise 4671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4672: diagram chase for Density theorem, attempt 4
+- Exercise 4673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4674: diagram chase for Duality, attempt 2
+- Exercise 4675: diagram chase for Diagram, attempt 3
+- Exercise 4676: diagram chase for Commutative diagram, attempt 4
+- Exercise 4677: diagram chase for Cone, attempt 1
+- Exercise 4678: diagram chase for Filtered colimit, attempt 2
+- Exercise 4679: diagram chase for Complete category, attempt 3
+- Exercise 4680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4682: diagram chase for Unit and counit, attempt 2
+- Exercise 4683: diagram chase for Triangle identities, attempt 3
+- Exercise 4684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4685: diagram chase for Lawvere theory, attempt 1
+- Exercise 4686: diagram chase for Operad, attempt 2
+- Exercise 4687: diagram chase for Categorical logic, attempt 3
+- Exercise 4688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4689: diagram chase for Category of sets, attempt 1
+- Exercise 4690: diagram chase for Concrete category, attempt 2
+- Exercise 4691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4693: diagram chase for Small and large categories, attempt 1
+- Exercise 4694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4695: diagram chase for Whiskering, attempt 3
+- Exercise 4696: diagram chase for Horizontal composition, attempt 4
+- Exercise 4697: diagram chase for Vertical composition, attempt 1
+- Exercise 4698: diagram chase for Interchange law, attempt 2
+- Exercise 4699: diagram chase for Monad, attempt 3
+- Exercise 4700: diagram chase for Pullback, attempt 4
+- Exercise 4701: diagram chase for Category, attempt 1
+- Exercise 4702: diagram chase for Functor, attempt 2
+- Exercise 4703: diagram chase for Natural transformation, attempt 3
+- Exercise 4704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4705: diagram chase for Adjoint functors, attempt 1
+- Exercise 4706: diagram chase for Limit, attempt 2
+- Exercise 4707: diagram chase for Colimit, attempt 3
+- Exercise 4708: diagram chase for Topos, attempt 4
+- Exercise 4709: diagram chase for Sheaf, attempt 1
+- Exercise 4710: diagram chase for Monoidal category, attempt 2
+- Exercise 4711: diagram chase for Kan extension, attempt 3
+- Exercise 4712: diagram chase for Product, attempt 4
+- Exercise 4713: diagram chase for Coproduct, attempt 1
+- Exercise 4714: diagram chase for Equalizer, attempt 2
+- Exercise 4715: diagram chase for Coequalizer, attempt 3
+- Exercise 4716: diagram chase for Pushout, attempt 4
+- Exercise 4717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4718: diagram chase for Isomorphism, attempt 2
+- Exercise 4719: diagram chase for Monomorphism, attempt 3
+- Exercise 4720: diagram chase for Epimorphism, attempt 4
+- Exercise 4721: diagram chase for Opposite category, attempt 1
+- Exercise 4722: diagram chase for Functor category, attempt 2
+- Exercise 4723: diagram chase for Representable functor, attempt 3
+- Exercise 4724: diagram chase for Universal property, attempt 4
+- Exercise 4725: diagram chase for Hom functor, attempt 1
+- Exercise 4726: diagram chase for Presheaf, attempt 2
+- Exercise 4727: diagram chase for Subobject classifier, attempt 3
+- Exercise 4728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4729: diagram chase for Exponential object, attempt 1
+- Exercise 4730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4732: diagram chase for Forgetful functor, attempt 4
+- Exercise 4733: diagram chase for Free functor, attempt 1
+- Exercise 4734: diagram chase for Comma category, attempt 2
+- Exercise 4735: diagram chase for Slice category, attempt 3
+- Exercise 4736: diagram chase for Groupoid, attempt 4
+- Exercise 4737: diagram chase for Monoid, attempt 1
+- Exercise 4738: diagram chase for Preorder, attempt 2
+- Exercise 4739: diagram chase for Abelian category, attempt 3
+- Exercise 4740: diagram chase for Additive category, attempt 4
+- Exercise 4741: diagram chase for Exact sequence, attempt 1
+- Exercise 4742: diagram chase for Derived functor, attempt 2
+- Exercise 4743: diagram chase for Enriched category, attempt 3
+- Exercise 4744: diagram chase for 2-category, attempt 4
+- Exercise 4745: diagram chase for Bicategory, attempt 1
+- Exercise 4746: diagram chase for Higher category theory, attempt 2
+- Exercise 4747: diagram chase for Simplicial set, attempt 3
+- Exercise 4748: diagram chase for Nerve of a category, attempt 4
+- Exercise 4749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4750: diagram chase for Site, attempt 2
+- Exercise 4751: diagram chase for Étale space, attempt 3
+- Exercise 4752: diagram chase for Stalk, attempt 4
+- Exercise 4753: diagram chase for Sheafification, attempt 1
+- Exercise 4754: diagram chase for Elementary topos, attempt 2
+- Exercise 4755: diagram chase for Geometric morphism, attempt 3
+- Exercise 4756: diagram chase for Internal logic, attempt 4
+- Exercise 4757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4759: diagram chase for Kleisli category, attempt 3
+- Exercise 4760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4761: diagram chase for Comonad, attempt 1
+- Exercise 4762: diagram chase for Distributive law, attempt 2
+- Exercise 4763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4766: diagram chase for Monoidal functor, attempt 2
+- Exercise 4767: diagram chase for String diagram, attempt 3
+- Exercise 4768: diagram chase for Coherence theorem, attempt 4
+- Exercise 4769: diagram chase for Ends and coends, attempt 1
+- Exercise 4770: diagram chase for Profunctor, attempt 2
+- Exercise 4771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4772: diagram chase for Density theorem, attempt 4
+- Exercise 4773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4774: diagram chase for Duality, attempt 2
+- Exercise 4775: diagram chase for Diagram, attempt 3
+- Exercise 4776: diagram chase for Commutative diagram, attempt 4
+- Exercise 4777: diagram chase for Cone, attempt 1
+- Exercise 4778: diagram chase for Filtered colimit, attempt 2
+- Exercise 4779: diagram chase for Complete category, attempt 3
+- Exercise 4780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4782: diagram chase for Unit and counit, attempt 2
+- Exercise 4783: diagram chase for Triangle identities, attempt 3
+- Exercise 4784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4785: diagram chase for Lawvere theory, attempt 1
+- Exercise 4786: diagram chase for Operad, attempt 2
+- Exercise 4787: diagram chase for Categorical logic, attempt 3
+- Exercise 4788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4789: diagram chase for Category of sets, attempt 1
+- Exercise 4790: diagram chase for Concrete category, attempt 2
+- Exercise 4791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4793: diagram chase for Small and large categories, attempt 1
+- Exercise 4794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4795: diagram chase for Whiskering, attempt 3
+- Exercise 4796: diagram chase for Horizontal composition, attempt 4
+- Exercise 4797: diagram chase for Vertical composition, attempt 1
+- Exercise 4798: diagram chase for Interchange law, attempt 2
+- Exercise 4799: diagram chase for Monad, attempt 3
+- Exercise 4800: diagram chase for Pullback, attempt 4
+- Exercise 4801: diagram chase for Category, attempt 1
+- Exercise 4802: diagram chase for Functor, attempt 2
+- Exercise 4803: diagram chase for Natural transformation, attempt 3
+- Exercise 4804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4805: diagram chase for Adjoint functors, attempt 1
+- Exercise 4806: diagram chase for Limit, attempt 2
+- Exercise 4807: diagram chase for Colimit, attempt 3
+- Exercise 4808: diagram chase for Topos, attempt 4
+- Exercise 4809: diagram chase for Sheaf, attempt 1
+- Exercise 4810: diagram chase for Monoidal category, attempt 2
+- Exercise 4811: diagram chase for Kan extension, attempt 3
+- Exercise 4812: diagram chase for Product, attempt 4
+- Exercise 4813: diagram chase for Coproduct, attempt 1
+- Exercise 4814: diagram chase for Equalizer, attempt 2
+- Exercise 4815: diagram chase for Coequalizer, attempt 3
+- Exercise 4816: diagram chase for Pushout, attempt 4
+- Exercise 4817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4818: diagram chase for Isomorphism, attempt 2
+- Exercise 4819: diagram chase for Monomorphism, attempt 3
+- Exercise 4820: diagram chase for Epimorphism, attempt 4
+- Exercise 4821: diagram chase for Opposite category, attempt 1
+- Exercise 4822: diagram chase for Functor category, attempt 2
+- Exercise 4823: diagram chase for Representable functor, attempt 3
+- Exercise 4824: diagram chase for Universal property, attempt 4
+- Exercise 4825: diagram chase for Hom functor, attempt 1
+- Exercise 4826: diagram chase for Presheaf, attempt 2
+- Exercise 4827: diagram chase for Subobject classifier, attempt 3
+- Exercise 4828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4829: diagram chase for Exponential object, attempt 1
+- Exercise 4830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4832: diagram chase for Forgetful functor, attempt 4
+- Exercise 4833: diagram chase for Free functor, attempt 1
+- Exercise 4834: diagram chase for Comma category, attempt 2
+- Exercise 4835: diagram chase for Slice category, attempt 3
+- Exercise 4836: diagram chase for Groupoid, attempt 4
+- Exercise 4837: diagram chase for Monoid, attempt 1
+- Exercise 4838: diagram chase for Preorder, attempt 2
+- Exercise 4839: diagram chase for Abelian category, attempt 3
+- Exercise 4840: diagram chase for Additive category, attempt 4
+- Exercise 4841: diagram chase for Exact sequence, attempt 1
+- Exercise 4842: diagram chase for Derived functor, attempt 2
+- Exercise 4843: diagram chase for Enriched category, attempt 3
+- Exercise 4844: diagram chase for 2-category, attempt 4
+- Exercise 4845: diagram chase for Bicategory, attempt 1
+- Exercise 4846: diagram chase for Higher category theory, attempt 2
+- Exercise 4847: diagram chase for Simplicial set, attempt 3
+- Exercise 4848: diagram chase for Nerve of a category, attempt 4
+- Exercise 4849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4850: diagram chase for Site, attempt 2
+- Exercise 4851: diagram chase for Étale space, attempt 3
+- Exercise 4852: diagram chase for Stalk, attempt 4
+- Exercise 4853: diagram chase for Sheafification, attempt 1
+- Exercise 4854: diagram chase for Elementary topos, attempt 2
+- Exercise 4855: diagram chase for Geometric morphism, attempt 3
+- Exercise 4856: diagram chase for Internal logic, attempt 4
+- Exercise 4857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4859: diagram chase for Kleisli category, attempt 3
+- Exercise 4860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4861: diagram chase for Comonad, attempt 1
+- Exercise 4862: diagram chase for Distributive law, attempt 2
+- Exercise 4863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4866: diagram chase for Monoidal functor, attempt 2
+- Exercise 4867: diagram chase for String diagram, attempt 3
+- Exercise 4868: diagram chase for Coherence theorem, attempt 4
+- Exercise 4869: diagram chase for Ends and coends, attempt 1
+- Exercise 4870: diagram chase for Profunctor, attempt 2
+- Exercise 4871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4872: diagram chase for Density theorem, attempt 4
+- Exercise 4873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4874: diagram chase for Duality, attempt 2
+- Exercise 4875: diagram chase for Diagram, attempt 3
+- Exercise 4876: diagram chase for Commutative diagram, attempt 4
+- Exercise 4877: diagram chase for Cone, attempt 1
+- Exercise 4878: diagram chase for Filtered colimit, attempt 2
+- Exercise 4879: diagram chase for Complete category, attempt 3
+- Exercise 4880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4882: diagram chase for Unit and counit, attempt 2
+- Exercise 4883: diagram chase for Triangle identities, attempt 3
+- Exercise 4884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4885: diagram chase for Lawvere theory, attempt 1
+- Exercise 4886: diagram chase for Operad, attempt 2
+- Exercise 4887: diagram chase for Categorical logic, attempt 3
+- Exercise 4888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4889: diagram chase for Category of sets, attempt 1
+- Exercise 4890: diagram chase for Concrete category, attempt 2
+- Exercise 4891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4893: diagram chase for Small and large categories, attempt 1
+- Exercise 4894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4895: diagram chase for Whiskering, attempt 3
+- Exercise 4896: diagram chase for Horizontal composition, attempt 4
+- Exercise 4897: diagram chase for Vertical composition, attempt 1
+- Exercise 4898: diagram chase for Interchange law, attempt 2
+- Exercise 4899: diagram chase for Monad, attempt 3
+- Exercise 4900: diagram chase for Pullback, attempt 4
+- Exercise 4901: diagram chase for Category, attempt 1
+- Exercise 4902: diagram chase for Functor, attempt 2
+- Exercise 4903: diagram chase for Natural transformation, attempt 3
+- Exercise 4904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 4905: diagram chase for Adjoint functors, attempt 1
+- Exercise 4906: diagram chase for Limit, attempt 2
+- Exercise 4907: diagram chase for Colimit, attempt 3
+- Exercise 4908: diagram chase for Topos, attempt 4
+- Exercise 4909: diagram chase for Sheaf, attempt 1
+- Exercise 4910: diagram chase for Monoidal category, attempt 2
+- Exercise 4911: diagram chase for Kan extension, attempt 3
+- Exercise 4912: diagram chase for Product, attempt 4
+- Exercise 4913: diagram chase for Coproduct, attempt 1
+- Exercise 4914: diagram chase for Equalizer, attempt 2
+- Exercise 4915: diagram chase for Coequalizer, attempt 3
+- Exercise 4916: diagram chase for Pushout, attempt 4
+- Exercise 4917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 4918: diagram chase for Isomorphism, attempt 2
+- Exercise 4919: diagram chase for Monomorphism, attempt 3
+- Exercise 4920: diagram chase for Epimorphism, attempt 4
+- Exercise 4921: diagram chase for Opposite category, attempt 1
+- Exercise 4922: diagram chase for Functor category, attempt 2
+- Exercise 4923: diagram chase for Representable functor, attempt 3
+- Exercise 4924: diagram chase for Universal property, attempt 4
+- Exercise 4925: diagram chase for Hom functor, attempt 1
+- Exercise 4926: diagram chase for Presheaf, attempt 2
+- Exercise 4927: diagram chase for Subobject classifier, attempt 3
+- Exercise 4928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 4929: diagram chase for Exponential object, attempt 1
+- Exercise 4930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 4931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 4932: diagram chase for Forgetful functor, attempt 4
+- Exercise 4933: diagram chase for Free functor, attempt 1
+- Exercise 4934: diagram chase for Comma category, attempt 2
+- Exercise 4935: diagram chase for Slice category, attempt 3
+- Exercise 4936: diagram chase for Groupoid, attempt 4
+- Exercise 4937: diagram chase for Monoid, attempt 1
+- Exercise 4938: diagram chase for Preorder, attempt 2
+- Exercise 4939: diagram chase for Abelian category, attempt 3
+- Exercise 4940: diagram chase for Additive category, attempt 4
+- Exercise 4941: diagram chase for Exact sequence, attempt 1
+- Exercise 4942: diagram chase for Derived functor, attempt 2
+- Exercise 4943: diagram chase for Enriched category, attempt 3
+- Exercise 4944: diagram chase for 2-category, attempt 4
+- Exercise 4945: diagram chase for Bicategory, attempt 1
+- Exercise 4946: diagram chase for Higher category theory, attempt 2
+- Exercise 4947: diagram chase for Simplicial set, attempt 3
+- Exercise 4948: diagram chase for Nerve of a category, attempt 4
+- Exercise 4949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 4950: diagram chase for Site, attempt 2
+- Exercise 4951: diagram chase for Étale space, attempt 3
+- Exercise 4952: diagram chase for Stalk, attempt 4
+- Exercise 4953: diagram chase for Sheafification, attempt 1
+- Exercise 4954: diagram chase for Elementary topos, attempt 2
+- Exercise 4955: diagram chase for Geometric morphism, attempt 3
+- Exercise 4956: diagram chase for Internal logic, attempt 4
+- Exercise 4957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 4958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 4959: diagram chase for Kleisli category, attempt 3
+- Exercise 4960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 4961: diagram chase for Comonad, attempt 1
+- Exercise 4962: diagram chase for Distributive law, attempt 2
+- Exercise 4963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 4964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 4965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 4966: diagram chase for Monoidal functor, attempt 2
+- Exercise 4967: diagram chase for String diagram, attempt 3
+- Exercise 4968: diagram chase for Coherence theorem, attempt 4
+- Exercise 4969: diagram chase for Ends and coends, attempt 1
+- Exercise 4970: diagram chase for Profunctor, attempt 2
+- Exercise 4971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 4972: diagram chase for Density theorem, attempt 4
+- Exercise 4973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 4974: diagram chase for Duality, attempt 2
+- Exercise 4975: diagram chase for Diagram, attempt 3
+- Exercise 4976: diagram chase for Commutative diagram, attempt 4
+- Exercise 4977: diagram chase for Cone, attempt 1
+- Exercise 4978: diagram chase for Filtered colimit, attempt 2
+- Exercise 4979: diagram chase for Complete category, attempt 3
+- Exercise 4980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 4981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 4982: diagram chase for Unit and counit, attempt 2
+- Exercise 4983: diagram chase for Triangle identities, attempt 3
+- Exercise 4984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 4985: diagram chase for Lawvere theory, attempt 1
+- Exercise 4986: diagram chase for Operad, attempt 2
+- Exercise 4987: diagram chase for Categorical logic, attempt 3
+- Exercise 4988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 4989: diagram chase for Category of sets, attempt 1
+- Exercise 4990: diagram chase for Concrete category, attempt 2
+- Exercise 4991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 4992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 4993: diagram chase for Small and large categories, attempt 1
+- Exercise 4994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 4995: diagram chase for Whiskering, attempt 3
+- Exercise 4996: diagram chase for Horizontal composition, attempt 4
+- Exercise 4997: diagram chase for Vertical composition, attempt 1
+- Exercise 4998: diagram chase for Interchange law, attempt 2
+- Exercise 4999: diagram chase for Monad, attempt 3
+- Exercise 5000: diagram chase for Pullback, attempt 4
+## Block 11
+
+- Exercise 5001: diagram chase for Category, attempt 1
+- Exercise 5002: diagram chase for Functor, attempt 2
+- Exercise 5003: diagram chase for Natural transformation, attempt 3
+- Exercise 5004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5005: diagram chase for Adjoint functors, attempt 1
+- Exercise 5006: diagram chase for Limit, attempt 2
+- Exercise 5007: diagram chase for Colimit, attempt 3
+- Exercise 5008: diagram chase for Topos, attempt 4
+- Exercise 5009: diagram chase for Sheaf, attempt 1
+- Exercise 5010: diagram chase for Monoidal category, attempt 2
+- Exercise 5011: diagram chase for Kan extension, attempt 3
+- Exercise 5012: diagram chase for Product, attempt 4
+- Exercise 5013: diagram chase for Coproduct, attempt 1
+- Exercise 5014: diagram chase for Equalizer, attempt 2
+- Exercise 5015: diagram chase for Coequalizer, attempt 3
+- Exercise 5016: diagram chase for Pushout, attempt 4
+- Exercise 5017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5018: diagram chase for Isomorphism, attempt 2
+- Exercise 5019: diagram chase for Monomorphism, attempt 3
+- Exercise 5020: diagram chase for Epimorphism, attempt 4
+- Exercise 5021: diagram chase for Opposite category, attempt 1
+- Exercise 5022: diagram chase for Functor category, attempt 2
+- Exercise 5023: diagram chase for Representable functor, attempt 3
+- Exercise 5024: diagram chase for Universal property, attempt 4
+- Exercise 5025: diagram chase for Hom functor, attempt 1
+- Exercise 5026: diagram chase for Presheaf, attempt 2
+- Exercise 5027: diagram chase for Subobject classifier, attempt 3
+- Exercise 5028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5029: diagram chase for Exponential object, attempt 1
+- Exercise 5030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5032: diagram chase for Forgetful functor, attempt 4
+- Exercise 5033: diagram chase for Free functor, attempt 1
+- Exercise 5034: diagram chase for Comma category, attempt 2
+- Exercise 5035: diagram chase for Slice category, attempt 3
+- Exercise 5036: diagram chase for Groupoid, attempt 4
+- Exercise 5037: diagram chase for Monoid, attempt 1
+- Exercise 5038: diagram chase for Preorder, attempt 2
+- Exercise 5039: diagram chase for Abelian category, attempt 3
+- Exercise 5040: diagram chase for Additive category, attempt 4
+- Exercise 5041: diagram chase for Exact sequence, attempt 1
+- Exercise 5042: diagram chase for Derived functor, attempt 2
+- Exercise 5043: diagram chase for Enriched category, attempt 3
+- Exercise 5044: diagram chase for 2-category, attempt 4
+- Exercise 5045: diagram chase for Bicategory, attempt 1
+- Exercise 5046: diagram chase for Higher category theory, attempt 2
+- Exercise 5047: diagram chase for Simplicial set, attempt 3
+- Exercise 5048: diagram chase for Nerve of a category, attempt 4
+- Exercise 5049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5050: diagram chase for Site, attempt 2
+- Exercise 5051: diagram chase for Étale space, attempt 3
+- Exercise 5052: diagram chase for Stalk, attempt 4
+- Exercise 5053: diagram chase for Sheafification, attempt 1
+- Exercise 5054: diagram chase for Elementary topos, attempt 2
+- Exercise 5055: diagram chase for Geometric morphism, attempt 3
+- Exercise 5056: diagram chase for Internal logic, attempt 4
+- Exercise 5057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5059: diagram chase for Kleisli category, attempt 3
+- Exercise 5060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5061: diagram chase for Comonad, attempt 1
+- Exercise 5062: diagram chase for Distributive law, attempt 2
+- Exercise 5063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5066: diagram chase for Monoidal functor, attempt 2
+- Exercise 5067: diagram chase for String diagram, attempt 3
+- Exercise 5068: diagram chase for Coherence theorem, attempt 4
+- Exercise 5069: diagram chase for Ends and coends, attempt 1
+- Exercise 5070: diagram chase for Profunctor, attempt 2
+- Exercise 5071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5072: diagram chase for Density theorem, attempt 4
+- Exercise 5073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5074: diagram chase for Duality, attempt 2
+- Exercise 5075: diagram chase for Diagram, attempt 3
+- Exercise 5076: diagram chase for Commutative diagram, attempt 4
+- Exercise 5077: diagram chase for Cone, attempt 1
+- Exercise 5078: diagram chase for Filtered colimit, attempt 2
+- Exercise 5079: diagram chase for Complete category, attempt 3
+- Exercise 5080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5082: diagram chase for Unit and counit, attempt 2
+- Exercise 5083: diagram chase for Triangle identities, attempt 3
+- Exercise 5084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5085: diagram chase for Lawvere theory, attempt 1
+- Exercise 5086: diagram chase for Operad, attempt 2
+- Exercise 5087: diagram chase for Categorical logic, attempt 3
+- Exercise 5088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5089: diagram chase for Category of sets, attempt 1
+- Exercise 5090: diagram chase for Concrete category, attempt 2
+- Exercise 5091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5093: diagram chase for Small and large categories, attempt 1
+- Exercise 5094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5095: diagram chase for Whiskering, attempt 3
+- Exercise 5096: diagram chase for Horizontal composition, attempt 4
+- Exercise 5097: diagram chase for Vertical composition, attempt 1
+- Exercise 5098: diagram chase for Interchange law, attempt 2
+- Exercise 5099: diagram chase for Monad, attempt 3
+- Exercise 5100: diagram chase for Pullback, attempt 4
+- Exercise 5101: diagram chase for Category, attempt 1
+- Exercise 5102: diagram chase for Functor, attempt 2
+- Exercise 5103: diagram chase for Natural transformation, attempt 3
+- Exercise 5104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5105: diagram chase for Adjoint functors, attempt 1
+- Exercise 5106: diagram chase for Limit, attempt 2
+- Exercise 5107: diagram chase for Colimit, attempt 3
+- Exercise 5108: diagram chase for Topos, attempt 4
+- Exercise 5109: diagram chase for Sheaf, attempt 1
+- Exercise 5110: diagram chase for Monoidal category, attempt 2
+- Exercise 5111: diagram chase for Kan extension, attempt 3
+- Exercise 5112: diagram chase for Product, attempt 4
+- Exercise 5113: diagram chase for Coproduct, attempt 1
+- Exercise 5114: diagram chase for Equalizer, attempt 2
+- Exercise 5115: diagram chase for Coequalizer, attempt 3
+- Exercise 5116: diagram chase for Pushout, attempt 4
+- Exercise 5117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5118: diagram chase for Isomorphism, attempt 2
+- Exercise 5119: diagram chase for Monomorphism, attempt 3
+- Exercise 5120: diagram chase for Epimorphism, attempt 4
+- Exercise 5121: diagram chase for Opposite category, attempt 1
+- Exercise 5122: diagram chase for Functor category, attempt 2
+- Exercise 5123: diagram chase for Representable functor, attempt 3
+- Exercise 5124: diagram chase for Universal property, attempt 4
+- Exercise 5125: diagram chase for Hom functor, attempt 1
+- Exercise 5126: diagram chase for Presheaf, attempt 2
+- Exercise 5127: diagram chase for Subobject classifier, attempt 3
+- Exercise 5128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5129: diagram chase for Exponential object, attempt 1
+- Exercise 5130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5132: diagram chase for Forgetful functor, attempt 4
+- Exercise 5133: diagram chase for Free functor, attempt 1
+- Exercise 5134: diagram chase for Comma category, attempt 2
+- Exercise 5135: diagram chase for Slice category, attempt 3
+- Exercise 5136: diagram chase for Groupoid, attempt 4
+- Exercise 5137: diagram chase for Monoid, attempt 1
+- Exercise 5138: diagram chase for Preorder, attempt 2
+- Exercise 5139: diagram chase for Abelian category, attempt 3
+- Exercise 5140: diagram chase for Additive category, attempt 4
+- Exercise 5141: diagram chase for Exact sequence, attempt 1
+- Exercise 5142: diagram chase for Derived functor, attempt 2
+- Exercise 5143: diagram chase for Enriched category, attempt 3
+- Exercise 5144: diagram chase for 2-category, attempt 4
+- Exercise 5145: diagram chase for Bicategory, attempt 1
+- Exercise 5146: diagram chase for Higher category theory, attempt 2
+- Exercise 5147: diagram chase for Simplicial set, attempt 3
+- Exercise 5148: diagram chase for Nerve of a category, attempt 4
+- Exercise 5149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5150: diagram chase for Site, attempt 2
+- Exercise 5151: diagram chase for Étale space, attempt 3
+- Exercise 5152: diagram chase for Stalk, attempt 4
+- Exercise 5153: diagram chase for Sheafification, attempt 1
+- Exercise 5154: diagram chase for Elementary topos, attempt 2
+- Exercise 5155: diagram chase for Geometric morphism, attempt 3
+- Exercise 5156: diagram chase for Internal logic, attempt 4
+- Exercise 5157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5159: diagram chase for Kleisli category, attempt 3
+- Exercise 5160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5161: diagram chase for Comonad, attempt 1
+- Exercise 5162: diagram chase for Distributive law, attempt 2
+- Exercise 5163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5166: diagram chase for Monoidal functor, attempt 2
+- Exercise 5167: diagram chase for String diagram, attempt 3
+- Exercise 5168: diagram chase for Coherence theorem, attempt 4
+- Exercise 5169: diagram chase for Ends and coends, attempt 1
+- Exercise 5170: diagram chase for Profunctor, attempt 2
+- Exercise 5171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5172: diagram chase for Density theorem, attempt 4
+- Exercise 5173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5174: diagram chase for Duality, attempt 2
+- Exercise 5175: diagram chase for Diagram, attempt 3
+- Exercise 5176: diagram chase for Commutative diagram, attempt 4
+- Exercise 5177: diagram chase for Cone, attempt 1
+- Exercise 5178: diagram chase for Filtered colimit, attempt 2
+- Exercise 5179: diagram chase for Complete category, attempt 3
+- Exercise 5180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5182: diagram chase for Unit and counit, attempt 2
+- Exercise 5183: diagram chase for Triangle identities, attempt 3
+- Exercise 5184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5185: diagram chase for Lawvere theory, attempt 1
+- Exercise 5186: diagram chase for Operad, attempt 2
+- Exercise 5187: diagram chase for Categorical logic, attempt 3
+- Exercise 5188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5189: diagram chase for Category of sets, attempt 1
+- Exercise 5190: diagram chase for Concrete category, attempt 2
+- Exercise 5191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5193: diagram chase for Small and large categories, attempt 1
+- Exercise 5194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5195: diagram chase for Whiskering, attempt 3
+- Exercise 5196: diagram chase for Horizontal composition, attempt 4
+- Exercise 5197: diagram chase for Vertical composition, attempt 1
+- Exercise 5198: diagram chase for Interchange law, attempt 2
+- Exercise 5199: diagram chase for Monad, attempt 3
+- Exercise 5200: diagram chase for Pullback, attempt 4
+- Exercise 5201: diagram chase for Category, attempt 1
+- Exercise 5202: diagram chase for Functor, attempt 2
+- Exercise 5203: diagram chase for Natural transformation, attempt 3
+- Exercise 5204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5205: diagram chase for Adjoint functors, attempt 1
+- Exercise 5206: diagram chase for Limit, attempt 2
+- Exercise 5207: diagram chase for Colimit, attempt 3
+- Exercise 5208: diagram chase for Topos, attempt 4
+- Exercise 5209: diagram chase for Sheaf, attempt 1
+- Exercise 5210: diagram chase for Monoidal category, attempt 2
+- Exercise 5211: diagram chase for Kan extension, attempt 3
+- Exercise 5212: diagram chase for Product, attempt 4
+- Exercise 5213: diagram chase for Coproduct, attempt 1
+- Exercise 5214: diagram chase for Equalizer, attempt 2
+- Exercise 5215: diagram chase for Coequalizer, attempt 3
+- Exercise 5216: diagram chase for Pushout, attempt 4
+- Exercise 5217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5218: diagram chase for Isomorphism, attempt 2
+- Exercise 5219: diagram chase for Monomorphism, attempt 3
+- Exercise 5220: diagram chase for Epimorphism, attempt 4
+- Exercise 5221: diagram chase for Opposite category, attempt 1
+- Exercise 5222: diagram chase for Functor category, attempt 2
+- Exercise 5223: diagram chase for Representable functor, attempt 3
+- Exercise 5224: diagram chase for Universal property, attempt 4
+- Exercise 5225: diagram chase for Hom functor, attempt 1
+- Exercise 5226: diagram chase for Presheaf, attempt 2
+- Exercise 5227: diagram chase for Subobject classifier, attempt 3
+- Exercise 5228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5229: diagram chase for Exponential object, attempt 1
+- Exercise 5230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5232: diagram chase for Forgetful functor, attempt 4
+- Exercise 5233: diagram chase for Free functor, attempt 1
+- Exercise 5234: diagram chase for Comma category, attempt 2
+- Exercise 5235: diagram chase for Slice category, attempt 3
+- Exercise 5236: diagram chase for Groupoid, attempt 4
+- Exercise 5237: diagram chase for Monoid, attempt 1
+- Exercise 5238: diagram chase for Preorder, attempt 2
+- Exercise 5239: diagram chase for Abelian category, attempt 3
+- Exercise 5240: diagram chase for Additive category, attempt 4
+- Exercise 5241: diagram chase for Exact sequence, attempt 1
+- Exercise 5242: diagram chase for Derived functor, attempt 2
+- Exercise 5243: diagram chase for Enriched category, attempt 3
+- Exercise 5244: diagram chase for 2-category, attempt 4
+- Exercise 5245: diagram chase for Bicategory, attempt 1
+- Exercise 5246: diagram chase for Higher category theory, attempt 2
+- Exercise 5247: diagram chase for Simplicial set, attempt 3
+- Exercise 5248: diagram chase for Nerve of a category, attempt 4
+- Exercise 5249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5250: diagram chase for Site, attempt 2
+- Exercise 5251: diagram chase for Étale space, attempt 3
+- Exercise 5252: diagram chase for Stalk, attempt 4
+- Exercise 5253: diagram chase for Sheafification, attempt 1
+- Exercise 5254: diagram chase for Elementary topos, attempt 2
+- Exercise 5255: diagram chase for Geometric morphism, attempt 3
+- Exercise 5256: diagram chase for Internal logic, attempt 4
+- Exercise 5257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5259: diagram chase for Kleisli category, attempt 3
+- Exercise 5260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5261: diagram chase for Comonad, attempt 1
+- Exercise 5262: diagram chase for Distributive law, attempt 2
+- Exercise 5263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5266: diagram chase for Monoidal functor, attempt 2
+- Exercise 5267: diagram chase for String diagram, attempt 3
+- Exercise 5268: diagram chase for Coherence theorem, attempt 4
+- Exercise 5269: diagram chase for Ends and coends, attempt 1
+- Exercise 5270: diagram chase for Profunctor, attempt 2
+- Exercise 5271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5272: diagram chase for Density theorem, attempt 4
+- Exercise 5273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5274: diagram chase for Duality, attempt 2
+- Exercise 5275: diagram chase for Diagram, attempt 3
+- Exercise 5276: diagram chase for Commutative diagram, attempt 4
+- Exercise 5277: diagram chase for Cone, attempt 1
+- Exercise 5278: diagram chase for Filtered colimit, attempt 2
+- Exercise 5279: diagram chase for Complete category, attempt 3
+- Exercise 5280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5282: diagram chase for Unit and counit, attempt 2
+- Exercise 5283: diagram chase for Triangle identities, attempt 3
+- Exercise 5284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5285: diagram chase for Lawvere theory, attempt 1
+- Exercise 5286: diagram chase for Operad, attempt 2
+- Exercise 5287: diagram chase for Categorical logic, attempt 3
+- Exercise 5288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5289: diagram chase for Category of sets, attempt 1
+- Exercise 5290: diagram chase for Concrete category, attempt 2
+- Exercise 5291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5293: diagram chase for Small and large categories, attempt 1
+- Exercise 5294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5295: diagram chase for Whiskering, attempt 3
+- Exercise 5296: diagram chase for Horizontal composition, attempt 4
+- Exercise 5297: diagram chase for Vertical composition, attempt 1
+- Exercise 5298: diagram chase for Interchange law, attempt 2
+- Exercise 5299: diagram chase for Monad, attempt 3
+- Exercise 5300: diagram chase for Pullback, attempt 4
+- Exercise 5301: diagram chase for Category, attempt 1
+- Exercise 5302: diagram chase for Functor, attempt 2
+- Exercise 5303: diagram chase for Natural transformation, attempt 3
+- Exercise 5304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5305: diagram chase for Adjoint functors, attempt 1
+- Exercise 5306: diagram chase for Limit, attempt 2
+- Exercise 5307: diagram chase for Colimit, attempt 3
+- Exercise 5308: diagram chase for Topos, attempt 4
+- Exercise 5309: diagram chase for Sheaf, attempt 1
+- Exercise 5310: diagram chase for Monoidal category, attempt 2
+- Exercise 5311: diagram chase for Kan extension, attempt 3
+- Exercise 5312: diagram chase for Product, attempt 4
+- Exercise 5313: diagram chase for Coproduct, attempt 1
+- Exercise 5314: diagram chase for Equalizer, attempt 2
+- Exercise 5315: diagram chase for Coequalizer, attempt 3
+- Exercise 5316: diagram chase for Pushout, attempt 4
+- Exercise 5317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5318: diagram chase for Isomorphism, attempt 2
+- Exercise 5319: diagram chase for Monomorphism, attempt 3
+- Exercise 5320: diagram chase for Epimorphism, attempt 4
+- Exercise 5321: diagram chase for Opposite category, attempt 1
+- Exercise 5322: diagram chase for Functor category, attempt 2
+- Exercise 5323: diagram chase for Representable functor, attempt 3
+- Exercise 5324: diagram chase for Universal property, attempt 4
+- Exercise 5325: diagram chase for Hom functor, attempt 1
+- Exercise 5326: diagram chase for Presheaf, attempt 2
+- Exercise 5327: diagram chase for Subobject classifier, attempt 3
+- Exercise 5328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5329: diagram chase for Exponential object, attempt 1
+- Exercise 5330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5332: diagram chase for Forgetful functor, attempt 4
+- Exercise 5333: diagram chase for Free functor, attempt 1
+- Exercise 5334: diagram chase for Comma category, attempt 2
+- Exercise 5335: diagram chase for Slice category, attempt 3
+- Exercise 5336: diagram chase for Groupoid, attempt 4
+- Exercise 5337: diagram chase for Monoid, attempt 1
+- Exercise 5338: diagram chase for Preorder, attempt 2
+- Exercise 5339: diagram chase for Abelian category, attempt 3
+- Exercise 5340: diagram chase for Additive category, attempt 4
+- Exercise 5341: diagram chase for Exact sequence, attempt 1
+- Exercise 5342: diagram chase for Derived functor, attempt 2
+- Exercise 5343: diagram chase for Enriched category, attempt 3
+- Exercise 5344: diagram chase for 2-category, attempt 4
+- Exercise 5345: diagram chase for Bicategory, attempt 1
+- Exercise 5346: diagram chase for Higher category theory, attempt 2
+- Exercise 5347: diagram chase for Simplicial set, attempt 3
+- Exercise 5348: diagram chase for Nerve of a category, attempt 4
+- Exercise 5349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5350: diagram chase for Site, attempt 2
+- Exercise 5351: diagram chase for Étale space, attempt 3
+- Exercise 5352: diagram chase for Stalk, attempt 4
+- Exercise 5353: diagram chase for Sheafification, attempt 1
+- Exercise 5354: diagram chase for Elementary topos, attempt 2
+- Exercise 5355: diagram chase for Geometric morphism, attempt 3
+- Exercise 5356: diagram chase for Internal logic, attempt 4
+- Exercise 5357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5359: diagram chase for Kleisli category, attempt 3
+- Exercise 5360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5361: diagram chase for Comonad, attempt 1
+- Exercise 5362: diagram chase for Distributive law, attempt 2
+- Exercise 5363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5366: diagram chase for Monoidal functor, attempt 2
+- Exercise 5367: diagram chase for String diagram, attempt 3
+- Exercise 5368: diagram chase for Coherence theorem, attempt 4
+- Exercise 5369: diagram chase for Ends and coends, attempt 1
+- Exercise 5370: diagram chase for Profunctor, attempt 2
+- Exercise 5371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5372: diagram chase for Density theorem, attempt 4
+- Exercise 5373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5374: diagram chase for Duality, attempt 2
+- Exercise 5375: diagram chase for Diagram, attempt 3
+- Exercise 5376: diagram chase for Commutative diagram, attempt 4
+- Exercise 5377: diagram chase for Cone, attempt 1
+- Exercise 5378: diagram chase for Filtered colimit, attempt 2
+- Exercise 5379: diagram chase for Complete category, attempt 3
+- Exercise 5380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5382: diagram chase for Unit and counit, attempt 2
+- Exercise 5383: diagram chase for Triangle identities, attempt 3
+- Exercise 5384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5385: diagram chase for Lawvere theory, attempt 1
+- Exercise 5386: diagram chase for Operad, attempt 2
+- Exercise 5387: diagram chase for Categorical logic, attempt 3
+- Exercise 5388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5389: diagram chase for Category of sets, attempt 1
+- Exercise 5390: diagram chase for Concrete category, attempt 2
+- Exercise 5391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5393: diagram chase for Small and large categories, attempt 1
+- Exercise 5394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5395: diagram chase for Whiskering, attempt 3
+- Exercise 5396: diagram chase for Horizontal composition, attempt 4
+- Exercise 5397: diagram chase for Vertical composition, attempt 1
+- Exercise 5398: diagram chase for Interchange law, attempt 2
+- Exercise 5399: diagram chase for Monad, attempt 3
+- Exercise 5400: diagram chase for Pullback, attempt 4
+- Exercise 5401: diagram chase for Category, attempt 1
+- Exercise 5402: diagram chase for Functor, attempt 2
+- Exercise 5403: diagram chase for Natural transformation, attempt 3
+- Exercise 5404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5405: diagram chase for Adjoint functors, attempt 1
+- Exercise 5406: diagram chase for Limit, attempt 2
+- Exercise 5407: diagram chase for Colimit, attempt 3
+- Exercise 5408: diagram chase for Topos, attempt 4
+- Exercise 5409: diagram chase for Sheaf, attempt 1
+- Exercise 5410: diagram chase for Monoidal category, attempt 2
+- Exercise 5411: diagram chase for Kan extension, attempt 3
+- Exercise 5412: diagram chase for Product, attempt 4
+- Exercise 5413: diagram chase for Coproduct, attempt 1
+- Exercise 5414: diagram chase for Equalizer, attempt 2
+- Exercise 5415: diagram chase for Coequalizer, attempt 3
+- Exercise 5416: diagram chase for Pushout, attempt 4
+- Exercise 5417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5418: diagram chase for Isomorphism, attempt 2
+- Exercise 5419: diagram chase for Monomorphism, attempt 3
+- Exercise 5420: diagram chase for Epimorphism, attempt 4
+- Exercise 5421: diagram chase for Opposite category, attempt 1
+- Exercise 5422: diagram chase for Functor category, attempt 2
+- Exercise 5423: diagram chase for Representable functor, attempt 3
+- Exercise 5424: diagram chase for Universal property, attempt 4
+- Exercise 5425: diagram chase for Hom functor, attempt 1
+- Exercise 5426: diagram chase for Presheaf, attempt 2
+- Exercise 5427: diagram chase for Subobject classifier, attempt 3
+- Exercise 5428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5429: diagram chase for Exponential object, attempt 1
+- Exercise 5430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5432: diagram chase for Forgetful functor, attempt 4
+- Exercise 5433: diagram chase for Free functor, attempt 1
+- Exercise 5434: diagram chase for Comma category, attempt 2
+- Exercise 5435: diagram chase for Slice category, attempt 3
+- Exercise 5436: diagram chase for Groupoid, attempt 4
+- Exercise 5437: diagram chase for Monoid, attempt 1
+- Exercise 5438: diagram chase for Preorder, attempt 2
+- Exercise 5439: diagram chase for Abelian category, attempt 3
+- Exercise 5440: diagram chase for Additive category, attempt 4
+- Exercise 5441: diagram chase for Exact sequence, attempt 1
+- Exercise 5442: diagram chase for Derived functor, attempt 2
+- Exercise 5443: diagram chase for Enriched category, attempt 3
+- Exercise 5444: diagram chase for 2-category, attempt 4
+- Exercise 5445: diagram chase for Bicategory, attempt 1
+- Exercise 5446: diagram chase for Higher category theory, attempt 2
+- Exercise 5447: diagram chase for Simplicial set, attempt 3
+- Exercise 5448: diagram chase for Nerve of a category, attempt 4
+- Exercise 5449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5450: diagram chase for Site, attempt 2
+- Exercise 5451: diagram chase for Étale space, attempt 3
+- Exercise 5452: diagram chase for Stalk, attempt 4
+- Exercise 5453: diagram chase for Sheafification, attempt 1
+- Exercise 5454: diagram chase for Elementary topos, attempt 2
+- Exercise 5455: diagram chase for Geometric morphism, attempt 3
+- Exercise 5456: diagram chase for Internal logic, attempt 4
+- Exercise 5457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5459: diagram chase for Kleisli category, attempt 3
+- Exercise 5460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5461: diagram chase for Comonad, attempt 1
+- Exercise 5462: diagram chase for Distributive law, attempt 2
+- Exercise 5463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5466: diagram chase for Monoidal functor, attempt 2
+- Exercise 5467: diagram chase for String diagram, attempt 3
+- Exercise 5468: diagram chase for Coherence theorem, attempt 4
+- Exercise 5469: diagram chase for Ends and coends, attempt 1
+- Exercise 5470: diagram chase for Profunctor, attempt 2
+- Exercise 5471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5472: diagram chase for Density theorem, attempt 4
+- Exercise 5473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5474: diagram chase for Duality, attempt 2
+- Exercise 5475: diagram chase for Diagram, attempt 3
+- Exercise 5476: diagram chase for Commutative diagram, attempt 4
+- Exercise 5477: diagram chase for Cone, attempt 1
+- Exercise 5478: diagram chase for Filtered colimit, attempt 2
+- Exercise 5479: diagram chase for Complete category, attempt 3
+- Exercise 5480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5482: diagram chase for Unit and counit, attempt 2
+- Exercise 5483: diagram chase for Triangle identities, attempt 3
+- Exercise 5484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5485: diagram chase for Lawvere theory, attempt 1
+- Exercise 5486: diagram chase for Operad, attempt 2
+- Exercise 5487: diagram chase for Categorical logic, attempt 3
+- Exercise 5488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5489: diagram chase for Category of sets, attempt 1
+- Exercise 5490: diagram chase for Concrete category, attempt 2
+- Exercise 5491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5493: diagram chase for Small and large categories, attempt 1
+- Exercise 5494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5495: diagram chase for Whiskering, attempt 3
+- Exercise 5496: diagram chase for Horizontal composition, attempt 4
+- Exercise 5497: diagram chase for Vertical composition, attempt 1
+- Exercise 5498: diagram chase for Interchange law, attempt 2
+- Exercise 5499: diagram chase for Monad, attempt 3
+- Exercise 5500: diagram chase for Pullback, attempt 4
+## Block 12
+
+- Exercise 5501: diagram chase for Category, attempt 1
+- Exercise 5502: diagram chase for Functor, attempt 2
+- Exercise 5503: diagram chase for Natural transformation, attempt 3
+- Exercise 5504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5505: diagram chase for Adjoint functors, attempt 1
+- Exercise 5506: diagram chase for Limit, attempt 2
+- Exercise 5507: diagram chase for Colimit, attempt 3
+- Exercise 5508: diagram chase for Topos, attempt 4
+- Exercise 5509: diagram chase for Sheaf, attempt 1
+- Exercise 5510: diagram chase for Monoidal category, attempt 2
+- Exercise 5511: diagram chase for Kan extension, attempt 3
+- Exercise 5512: diagram chase for Product, attempt 4
+- Exercise 5513: diagram chase for Coproduct, attempt 1
+- Exercise 5514: diagram chase for Equalizer, attempt 2
+- Exercise 5515: diagram chase for Coequalizer, attempt 3
+- Exercise 5516: diagram chase for Pushout, attempt 4
+- Exercise 5517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5518: diagram chase for Isomorphism, attempt 2
+- Exercise 5519: diagram chase for Monomorphism, attempt 3
+- Exercise 5520: diagram chase for Epimorphism, attempt 4
+- Exercise 5521: diagram chase for Opposite category, attempt 1
+- Exercise 5522: diagram chase for Functor category, attempt 2
+- Exercise 5523: diagram chase for Representable functor, attempt 3
+- Exercise 5524: diagram chase for Universal property, attempt 4
+- Exercise 5525: diagram chase for Hom functor, attempt 1
+- Exercise 5526: diagram chase for Presheaf, attempt 2
+- Exercise 5527: diagram chase for Subobject classifier, attempt 3
+- Exercise 5528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5529: diagram chase for Exponential object, attempt 1
+- Exercise 5530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5532: diagram chase for Forgetful functor, attempt 4
+- Exercise 5533: diagram chase for Free functor, attempt 1
+- Exercise 5534: diagram chase for Comma category, attempt 2
+- Exercise 5535: diagram chase for Slice category, attempt 3
+- Exercise 5536: diagram chase for Groupoid, attempt 4
+- Exercise 5537: diagram chase for Monoid, attempt 1
+- Exercise 5538: diagram chase for Preorder, attempt 2
+- Exercise 5539: diagram chase for Abelian category, attempt 3
+- Exercise 5540: diagram chase for Additive category, attempt 4
+- Exercise 5541: diagram chase for Exact sequence, attempt 1
+- Exercise 5542: diagram chase for Derived functor, attempt 2
+- Exercise 5543: diagram chase for Enriched category, attempt 3
+- Exercise 5544: diagram chase for 2-category, attempt 4
+- Exercise 5545: diagram chase for Bicategory, attempt 1
+- Exercise 5546: diagram chase for Higher category theory, attempt 2
+- Exercise 5547: diagram chase for Simplicial set, attempt 3
+- Exercise 5548: diagram chase for Nerve of a category, attempt 4
+- Exercise 5549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5550: diagram chase for Site, attempt 2
+- Exercise 5551: diagram chase for Étale space, attempt 3
+- Exercise 5552: diagram chase for Stalk, attempt 4
+- Exercise 5553: diagram chase for Sheafification, attempt 1
+- Exercise 5554: diagram chase for Elementary topos, attempt 2
+- Exercise 5555: diagram chase for Geometric morphism, attempt 3
+- Exercise 5556: diagram chase for Internal logic, attempt 4
+- Exercise 5557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5559: diagram chase for Kleisli category, attempt 3
+- Exercise 5560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5561: diagram chase for Comonad, attempt 1
+- Exercise 5562: diagram chase for Distributive law, attempt 2
+- Exercise 5563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5566: diagram chase for Monoidal functor, attempt 2
+- Exercise 5567: diagram chase for String diagram, attempt 3
+- Exercise 5568: diagram chase for Coherence theorem, attempt 4
+- Exercise 5569: diagram chase for Ends and coends, attempt 1
+- Exercise 5570: diagram chase for Profunctor, attempt 2
+- Exercise 5571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5572: diagram chase for Density theorem, attempt 4
+- Exercise 5573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5574: diagram chase for Duality, attempt 2
+- Exercise 5575: diagram chase for Diagram, attempt 3
+- Exercise 5576: diagram chase for Commutative diagram, attempt 4
+- Exercise 5577: diagram chase for Cone, attempt 1
+- Exercise 5578: diagram chase for Filtered colimit, attempt 2
+- Exercise 5579: diagram chase for Complete category, attempt 3
+- Exercise 5580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5582: diagram chase for Unit and counit, attempt 2
+- Exercise 5583: diagram chase for Triangle identities, attempt 3
+- Exercise 5584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5585: diagram chase for Lawvere theory, attempt 1
+- Exercise 5586: diagram chase for Operad, attempt 2
+- Exercise 5587: diagram chase for Categorical logic, attempt 3
+- Exercise 5588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5589: diagram chase for Category of sets, attempt 1
+- Exercise 5590: diagram chase for Concrete category, attempt 2
+- Exercise 5591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5593: diagram chase for Small and large categories, attempt 1
+- Exercise 5594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5595: diagram chase for Whiskering, attempt 3
+- Exercise 5596: diagram chase for Horizontal composition, attempt 4
+- Exercise 5597: diagram chase for Vertical composition, attempt 1
+- Exercise 5598: diagram chase for Interchange law, attempt 2
+- Exercise 5599: diagram chase for Monad, attempt 3
+- Exercise 5600: diagram chase for Pullback, attempt 4
+- Exercise 5601: diagram chase for Category, attempt 1
+- Exercise 5602: diagram chase for Functor, attempt 2
+- Exercise 5603: diagram chase for Natural transformation, attempt 3
+- Exercise 5604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5605: diagram chase for Adjoint functors, attempt 1
+- Exercise 5606: diagram chase for Limit, attempt 2
+- Exercise 5607: diagram chase for Colimit, attempt 3
+- Exercise 5608: diagram chase for Topos, attempt 4
+- Exercise 5609: diagram chase for Sheaf, attempt 1
+- Exercise 5610: diagram chase for Monoidal category, attempt 2
+- Exercise 5611: diagram chase for Kan extension, attempt 3
+- Exercise 5612: diagram chase for Product, attempt 4
+- Exercise 5613: diagram chase for Coproduct, attempt 1
+- Exercise 5614: diagram chase for Equalizer, attempt 2
+- Exercise 5615: diagram chase for Coequalizer, attempt 3
+- Exercise 5616: diagram chase for Pushout, attempt 4
+- Exercise 5617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5618: diagram chase for Isomorphism, attempt 2
+- Exercise 5619: diagram chase for Monomorphism, attempt 3
+- Exercise 5620: diagram chase for Epimorphism, attempt 4
+- Exercise 5621: diagram chase for Opposite category, attempt 1
+- Exercise 5622: diagram chase for Functor category, attempt 2
+- Exercise 5623: diagram chase for Representable functor, attempt 3
+- Exercise 5624: diagram chase for Universal property, attempt 4
+- Exercise 5625: diagram chase for Hom functor, attempt 1
+- Exercise 5626: diagram chase for Presheaf, attempt 2
+- Exercise 5627: diagram chase for Subobject classifier, attempt 3
+- Exercise 5628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5629: diagram chase for Exponential object, attempt 1
+- Exercise 5630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5632: diagram chase for Forgetful functor, attempt 4
+- Exercise 5633: diagram chase for Free functor, attempt 1
+- Exercise 5634: diagram chase for Comma category, attempt 2
+- Exercise 5635: diagram chase for Slice category, attempt 3
+- Exercise 5636: diagram chase for Groupoid, attempt 4
+- Exercise 5637: diagram chase for Monoid, attempt 1
+- Exercise 5638: diagram chase for Preorder, attempt 2
+- Exercise 5639: diagram chase for Abelian category, attempt 3
+- Exercise 5640: diagram chase for Additive category, attempt 4
+- Exercise 5641: diagram chase for Exact sequence, attempt 1
+- Exercise 5642: diagram chase for Derived functor, attempt 2
+- Exercise 5643: diagram chase for Enriched category, attempt 3
+- Exercise 5644: diagram chase for 2-category, attempt 4
+- Exercise 5645: diagram chase for Bicategory, attempt 1
+- Exercise 5646: diagram chase for Higher category theory, attempt 2
+- Exercise 5647: diagram chase for Simplicial set, attempt 3
+- Exercise 5648: diagram chase for Nerve of a category, attempt 4
+- Exercise 5649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5650: diagram chase for Site, attempt 2
+- Exercise 5651: diagram chase for Étale space, attempt 3
+- Exercise 5652: diagram chase for Stalk, attempt 4
+- Exercise 5653: diagram chase for Sheafification, attempt 1
+- Exercise 5654: diagram chase for Elementary topos, attempt 2
+- Exercise 5655: diagram chase for Geometric morphism, attempt 3
+- Exercise 5656: diagram chase for Internal logic, attempt 4
+- Exercise 5657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5659: diagram chase for Kleisli category, attempt 3
+- Exercise 5660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5661: diagram chase for Comonad, attempt 1
+- Exercise 5662: diagram chase for Distributive law, attempt 2
+- Exercise 5663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5666: diagram chase for Monoidal functor, attempt 2
+- Exercise 5667: diagram chase for String diagram, attempt 3
+- Exercise 5668: diagram chase for Coherence theorem, attempt 4
+- Exercise 5669: diagram chase for Ends and coends, attempt 1
+- Exercise 5670: diagram chase for Profunctor, attempt 2
+- Exercise 5671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5672: diagram chase for Density theorem, attempt 4
+- Exercise 5673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5674: diagram chase for Duality, attempt 2
+- Exercise 5675: diagram chase for Diagram, attempt 3
+- Exercise 5676: diagram chase for Commutative diagram, attempt 4
+- Exercise 5677: diagram chase for Cone, attempt 1
+- Exercise 5678: diagram chase for Filtered colimit, attempt 2
+- Exercise 5679: diagram chase for Complete category, attempt 3
+- Exercise 5680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5682: diagram chase for Unit and counit, attempt 2
+- Exercise 5683: diagram chase for Triangle identities, attempt 3
+- Exercise 5684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5685: diagram chase for Lawvere theory, attempt 1
+- Exercise 5686: diagram chase for Operad, attempt 2
+- Exercise 5687: diagram chase for Categorical logic, attempt 3
+- Exercise 5688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5689: diagram chase for Category of sets, attempt 1
+- Exercise 5690: diagram chase for Concrete category, attempt 2
+- Exercise 5691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5693: diagram chase for Small and large categories, attempt 1
+- Exercise 5694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5695: diagram chase for Whiskering, attempt 3
+- Exercise 5696: diagram chase for Horizontal composition, attempt 4
+- Exercise 5697: diagram chase for Vertical composition, attempt 1
+- Exercise 5698: diagram chase for Interchange law, attempt 2
+- Exercise 5699: diagram chase for Monad, attempt 3
+- Exercise 5700: diagram chase for Pullback, attempt 4
+- Exercise 5701: diagram chase for Category, attempt 1
+- Exercise 5702: diagram chase for Functor, attempt 2
+- Exercise 5703: diagram chase for Natural transformation, attempt 3
+- Exercise 5704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5705: diagram chase for Adjoint functors, attempt 1
+- Exercise 5706: diagram chase for Limit, attempt 2
+- Exercise 5707: diagram chase for Colimit, attempt 3
+- Exercise 5708: diagram chase for Topos, attempt 4
+- Exercise 5709: diagram chase for Sheaf, attempt 1
+- Exercise 5710: diagram chase for Monoidal category, attempt 2
+- Exercise 5711: diagram chase for Kan extension, attempt 3
+- Exercise 5712: diagram chase for Product, attempt 4
+- Exercise 5713: diagram chase for Coproduct, attempt 1
+- Exercise 5714: diagram chase for Equalizer, attempt 2
+- Exercise 5715: diagram chase for Coequalizer, attempt 3
+- Exercise 5716: diagram chase for Pushout, attempt 4
+- Exercise 5717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5718: diagram chase for Isomorphism, attempt 2
+- Exercise 5719: diagram chase for Monomorphism, attempt 3
+- Exercise 5720: diagram chase for Epimorphism, attempt 4
+- Exercise 5721: diagram chase for Opposite category, attempt 1
+- Exercise 5722: diagram chase for Functor category, attempt 2
+- Exercise 5723: diagram chase for Representable functor, attempt 3
+- Exercise 5724: diagram chase for Universal property, attempt 4
+- Exercise 5725: diagram chase for Hom functor, attempt 1
+- Exercise 5726: diagram chase for Presheaf, attempt 2
+- Exercise 5727: diagram chase for Subobject classifier, attempt 3
+- Exercise 5728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5729: diagram chase for Exponential object, attempt 1
+- Exercise 5730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5732: diagram chase for Forgetful functor, attempt 4
+- Exercise 5733: diagram chase for Free functor, attempt 1
+- Exercise 5734: diagram chase for Comma category, attempt 2
+- Exercise 5735: diagram chase for Slice category, attempt 3
+- Exercise 5736: diagram chase for Groupoid, attempt 4
+- Exercise 5737: diagram chase for Monoid, attempt 1
+- Exercise 5738: diagram chase for Preorder, attempt 2
+- Exercise 5739: diagram chase for Abelian category, attempt 3
+- Exercise 5740: diagram chase for Additive category, attempt 4
+- Exercise 5741: diagram chase for Exact sequence, attempt 1
+- Exercise 5742: diagram chase for Derived functor, attempt 2
+- Exercise 5743: diagram chase for Enriched category, attempt 3
+- Exercise 5744: diagram chase for 2-category, attempt 4
+- Exercise 5745: diagram chase for Bicategory, attempt 1
+- Exercise 5746: diagram chase for Higher category theory, attempt 2
+- Exercise 5747: diagram chase for Simplicial set, attempt 3
+- Exercise 5748: diagram chase for Nerve of a category, attempt 4
+- Exercise 5749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5750: diagram chase for Site, attempt 2
+- Exercise 5751: diagram chase for Étale space, attempt 3
+- Exercise 5752: diagram chase for Stalk, attempt 4
+- Exercise 5753: diagram chase for Sheafification, attempt 1
+- Exercise 5754: diagram chase for Elementary topos, attempt 2
+- Exercise 5755: diagram chase for Geometric morphism, attempt 3
+- Exercise 5756: diagram chase for Internal logic, attempt 4
+- Exercise 5757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5759: diagram chase for Kleisli category, attempt 3
+- Exercise 5760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5761: diagram chase for Comonad, attempt 1
+- Exercise 5762: diagram chase for Distributive law, attempt 2
+- Exercise 5763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5766: diagram chase for Monoidal functor, attempt 2
+- Exercise 5767: diagram chase for String diagram, attempt 3
+- Exercise 5768: diagram chase for Coherence theorem, attempt 4
+- Exercise 5769: diagram chase for Ends and coends, attempt 1
+- Exercise 5770: diagram chase for Profunctor, attempt 2
+- Exercise 5771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5772: diagram chase for Density theorem, attempt 4
+- Exercise 5773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5774: diagram chase for Duality, attempt 2
+- Exercise 5775: diagram chase for Diagram, attempt 3
+- Exercise 5776: diagram chase for Commutative diagram, attempt 4
+- Exercise 5777: diagram chase for Cone, attempt 1
+- Exercise 5778: diagram chase for Filtered colimit, attempt 2
+- Exercise 5779: diagram chase for Complete category, attempt 3
+- Exercise 5780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5782: diagram chase for Unit and counit, attempt 2
+- Exercise 5783: diagram chase for Triangle identities, attempt 3
+- Exercise 5784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5785: diagram chase for Lawvere theory, attempt 1
+- Exercise 5786: diagram chase for Operad, attempt 2
+- Exercise 5787: diagram chase for Categorical logic, attempt 3
+- Exercise 5788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5789: diagram chase for Category of sets, attempt 1
+- Exercise 5790: diagram chase for Concrete category, attempt 2
+- Exercise 5791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5793: diagram chase for Small and large categories, attempt 1
+- Exercise 5794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5795: diagram chase for Whiskering, attempt 3
+- Exercise 5796: diagram chase for Horizontal composition, attempt 4
+- Exercise 5797: diagram chase for Vertical composition, attempt 1
+- Exercise 5798: diagram chase for Interchange law, attempt 2
+- Exercise 5799: diagram chase for Monad, attempt 3
+- Exercise 5800: diagram chase for Pullback, attempt 4
+- Exercise 5801: diagram chase for Category, attempt 1
+- Exercise 5802: diagram chase for Functor, attempt 2
+- Exercise 5803: diagram chase for Natural transformation, attempt 3
+- Exercise 5804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5805: diagram chase for Adjoint functors, attempt 1
+- Exercise 5806: diagram chase for Limit, attempt 2
+- Exercise 5807: diagram chase for Colimit, attempt 3
+- Exercise 5808: diagram chase for Topos, attempt 4
+- Exercise 5809: diagram chase for Sheaf, attempt 1
+- Exercise 5810: diagram chase for Monoidal category, attempt 2
+- Exercise 5811: diagram chase for Kan extension, attempt 3
+- Exercise 5812: diagram chase for Product, attempt 4
+- Exercise 5813: diagram chase for Coproduct, attempt 1
+- Exercise 5814: diagram chase for Equalizer, attempt 2
+- Exercise 5815: diagram chase for Coequalizer, attempt 3
+- Exercise 5816: diagram chase for Pushout, attempt 4
+- Exercise 5817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5818: diagram chase for Isomorphism, attempt 2
+- Exercise 5819: diagram chase for Monomorphism, attempt 3
+- Exercise 5820: diagram chase for Epimorphism, attempt 4
+- Exercise 5821: diagram chase for Opposite category, attempt 1
+- Exercise 5822: diagram chase for Functor category, attempt 2
+- Exercise 5823: diagram chase for Representable functor, attempt 3
+- Exercise 5824: diagram chase for Universal property, attempt 4
+- Exercise 5825: diagram chase for Hom functor, attempt 1
+- Exercise 5826: diagram chase for Presheaf, attempt 2
+- Exercise 5827: diagram chase for Subobject classifier, attempt 3
+- Exercise 5828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5829: diagram chase for Exponential object, attempt 1
+- Exercise 5830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5832: diagram chase for Forgetful functor, attempt 4
+- Exercise 5833: diagram chase for Free functor, attempt 1
+- Exercise 5834: diagram chase for Comma category, attempt 2
+- Exercise 5835: diagram chase for Slice category, attempt 3
+- Exercise 5836: diagram chase for Groupoid, attempt 4
+- Exercise 5837: diagram chase for Monoid, attempt 1
+- Exercise 5838: diagram chase for Preorder, attempt 2
+- Exercise 5839: diagram chase for Abelian category, attempt 3
+- Exercise 5840: diagram chase for Additive category, attempt 4
+- Exercise 5841: diagram chase for Exact sequence, attempt 1
+- Exercise 5842: diagram chase for Derived functor, attempt 2
+- Exercise 5843: diagram chase for Enriched category, attempt 3
+- Exercise 5844: diagram chase for 2-category, attempt 4
+- Exercise 5845: diagram chase for Bicategory, attempt 1
+- Exercise 5846: diagram chase for Higher category theory, attempt 2
+- Exercise 5847: diagram chase for Simplicial set, attempt 3
+- Exercise 5848: diagram chase for Nerve of a category, attempt 4
+- Exercise 5849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5850: diagram chase for Site, attempt 2
+- Exercise 5851: diagram chase for Étale space, attempt 3
+- Exercise 5852: diagram chase for Stalk, attempt 4
+- Exercise 5853: diagram chase for Sheafification, attempt 1
+- Exercise 5854: diagram chase for Elementary topos, attempt 2
+- Exercise 5855: diagram chase for Geometric morphism, attempt 3
+- Exercise 5856: diagram chase for Internal logic, attempt 4
+- Exercise 5857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5859: diagram chase for Kleisli category, attempt 3
+- Exercise 5860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5861: diagram chase for Comonad, attempt 1
+- Exercise 5862: diagram chase for Distributive law, attempt 2
+- Exercise 5863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5866: diagram chase for Monoidal functor, attempt 2
+- Exercise 5867: diagram chase for String diagram, attempt 3
+- Exercise 5868: diagram chase for Coherence theorem, attempt 4
+- Exercise 5869: diagram chase for Ends and coends, attempt 1
+- Exercise 5870: diagram chase for Profunctor, attempt 2
+- Exercise 5871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5872: diagram chase for Density theorem, attempt 4
+- Exercise 5873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5874: diagram chase for Duality, attempt 2
+- Exercise 5875: diagram chase for Diagram, attempt 3
+- Exercise 5876: diagram chase for Commutative diagram, attempt 4
+- Exercise 5877: diagram chase for Cone, attempt 1
+- Exercise 5878: diagram chase for Filtered colimit, attempt 2
+- Exercise 5879: diagram chase for Complete category, attempt 3
+- Exercise 5880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5882: diagram chase for Unit and counit, attempt 2
+- Exercise 5883: diagram chase for Triangle identities, attempt 3
+- Exercise 5884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5885: diagram chase for Lawvere theory, attempt 1
+- Exercise 5886: diagram chase for Operad, attempt 2
+- Exercise 5887: diagram chase for Categorical logic, attempt 3
+- Exercise 5888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5889: diagram chase for Category of sets, attempt 1
+- Exercise 5890: diagram chase for Concrete category, attempt 2
+- Exercise 5891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5893: diagram chase for Small and large categories, attempt 1
+- Exercise 5894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5895: diagram chase for Whiskering, attempt 3
+- Exercise 5896: diagram chase for Horizontal composition, attempt 4
+- Exercise 5897: diagram chase for Vertical composition, attempt 1
+- Exercise 5898: diagram chase for Interchange law, attempt 2
+- Exercise 5899: diagram chase for Monad, attempt 3
+- Exercise 5900: diagram chase for Pullback, attempt 4
+- Exercise 5901: diagram chase for Category, attempt 1
+- Exercise 5902: diagram chase for Functor, attempt 2
+- Exercise 5903: diagram chase for Natural transformation, attempt 3
+- Exercise 5904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 5905: diagram chase for Adjoint functors, attempt 1
+- Exercise 5906: diagram chase for Limit, attempt 2
+- Exercise 5907: diagram chase for Colimit, attempt 3
+- Exercise 5908: diagram chase for Topos, attempt 4
+- Exercise 5909: diagram chase for Sheaf, attempt 1
+- Exercise 5910: diagram chase for Monoidal category, attempt 2
+- Exercise 5911: diagram chase for Kan extension, attempt 3
+- Exercise 5912: diagram chase for Product, attempt 4
+- Exercise 5913: diagram chase for Coproduct, attempt 1
+- Exercise 5914: diagram chase for Equalizer, attempt 2
+- Exercise 5915: diagram chase for Coequalizer, attempt 3
+- Exercise 5916: diagram chase for Pushout, attempt 4
+- Exercise 5917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 5918: diagram chase for Isomorphism, attempt 2
+- Exercise 5919: diagram chase for Monomorphism, attempt 3
+- Exercise 5920: diagram chase for Epimorphism, attempt 4
+- Exercise 5921: diagram chase for Opposite category, attempt 1
+- Exercise 5922: diagram chase for Functor category, attempt 2
+- Exercise 5923: diagram chase for Representable functor, attempt 3
+- Exercise 5924: diagram chase for Universal property, attempt 4
+- Exercise 5925: diagram chase for Hom functor, attempt 1
+- Exercise 5926: diagram chase for Presheaf, attempt 2
+- Exercise 5927: diagram chase for Subobject classifier, attempt 3
+- Exercise 5928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 5929: diagram chase for Exponential object, attempt 1
+- Exercise 5930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 5931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 5932: diagram chase for Forgetful functor, attempt 4
+- Exercise 5933: diagram chase for Free functor, attempt 1
+- Exercise 5934: diagram chase for Comma category, attempt 2
+- Exercise 5935: diagram chase for Slice category, attempt 3
+- Exercise 5936: diagram chase for Groupoid, attempt 4
+- Exercise 5937: diagram chase for Monoid, attempt 1
+- Exercise 5938: diagram chase for Preorder, attempt 2
+- Exercise 5939: diagram chase for Abelian category, attempt 3
+- Exercise 5940: diagram chase for Additive category, attempt 4
+- Exercise 5941: diagram chase for Exact sequence, attempt 1
+- Exercise 5942: diagram chase for Derived functor, attempt 2
+- Exercise 5943: diagram chase for Enriched category, attempt 3
+- Exercise 5944: diagram chase for 2-category, attempt 4
+- Exercise 5945: diagram chase for Bicategory, attempt 1
+- Exercise 5946: diagram chase for Higher category theory, attempt 2
+- Exercise 5947: diagram chase for Simplicial set, attempt 3
+- Exercise 5948: diagram chase for Nerve of a category, attempt 4
+- Exercise 5949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 5950: diagram chase for Site, attempt 2
+- Exercise 5951: diagram chase for Étale space, attempt 3
+- Exercise 5952: diagram chase for Stalk, attempt 4
+- Exercise 5953: diagram chase for Sheafification, attempt 1
+- Exercise 5954: diagram chase for Elementary topos, attempt 2
+- Exercise 5955: diagram chase for Geometric morphism, attempt 3
+- Exercise 5956: diagram chase for Internal logic, attempt 4
+- Exercise 5957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 5958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 5959: diagram chase for Kleisli category, attempt 3
+- Exercise 5960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 5961: diagram chase for Comonad, attempt 1
+- Exercise 5962: diagram chase for Distributive law, attempt 2
+- Exercise 5963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 5964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 5965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 5966: diagram chase for Monoidal functor, attempt 2
+- Exercise 5967: diagram chase for String diagram, attempt 3
+- Exercise 5968: diagram chase for Coherence theorem, attempt 4
+- Exercise 5969: diagram chase for Ends and coends, attempt 1
+- Exercise 5970: diagram chase for Profunctor, attempt 2
+- Exercise 5971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 5972: diagram chase for Density theorem, attempt 4
+- Exercise 5973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 5974: diagram chase for Duality, attempt 2
+- Exercise 5975: diagram chase for Diagram, attempt 3
+- Exercise 5976: diagram chase for Commutative diagram, attempt 4
+- Exercise 5977: diagram chase for Cone, attempt 1
+- Exercise 5978: diagram chase for Filtered colimit, attempt 2
+- Exercise 5979: diagram chase for Complete category, attempt 3
+- Exercise 5980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 5981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 5982: diagram chase for Unit and counit, attempt 2
+- Exercise 5983: diagram chase for Triangle identities, attempt 3
+- Exercise 5984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 5985: diagram chase for Lawvere theory, attempt 1
+- Exercise 5986: diagram chase for Operad, attempt 2
+- Exercise 5987: diagram chase for Categorical logic, attempt 3
+- Exercise 5988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 5989: diagram chase for Category of sets, attempt 1
+- Exercise 5990: diagram chase for Concrete category, attempt 2
+- Exercise 5991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 5992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 5993: diagram chase for Small and large categories, attempt 1
+- Exercise 5994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 5995: diagram chase for Whiskering, attempt 3
+- Exercise 5996: diagram chase for Horizontal composition, attempt 4
+- Exercise 5997: diagram chase for Vertical composition, attempt 1
+- Exercise 5998: diagram chase for Interchange law, attempt 2
+- Exercise 5999: diagram chase for Monad, attempt 3
+- Exercise 6000: diagram chase for Pullback, attempt 4
+## Block 13
+
+- Exercise 6001: diagram chase for Category, attempt 1
+- Exercise 6002: diagram chase for Functor, attempt 2
+- Exercise 6003: diagram chase for Natural transformation, attempt 3
+- Exercise 6004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6005: diagram chase for Adjoint functors, attempt 1
+- Exercise 6006: diagram chase for Limit, attempt 2
+- Exercise 6007: diagram chase for Colimit, attempt 3
+- Exercise 6008: diagram chase for Topos, attempt 4
+- Exercise 6009: diagram chase for Sheaf, attempt 1
+- Exercise 6010: diagram chase for Monoidal category, attempt 2
+- Exercise 6011: diagram chase for Kan extension, attempt 3
+- Exercise 6012: diagram chase for Product, attempt 4
+- Exercise 6013: diagram chase for Coproduct, attempt 1
+- Exercise 6014: diagram chase for Equalizer, attempt 2
+- Exercise 6015: diagram chase for Coequalizer, attempt 3
+- Exercise 6016: diagram chase for Pushout, attempt 4
+- Exercise 6017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6018: diagram chase for Isomorphism, attempt 2
+- Exercise 6019: diagram chase for Monomorphism, attempt 3
+- Exercise 6020: diagram chase for Epimorphism, attempt 4
+- Exercise 6021: diagram chase for Opposite category, attempt 1
+- Exercise 6022: diagram chase for Functor category, attempt 2
+- Exercise 6023: diagram chase for Representable functor, attempt 3
+- Exercise 6024: diagram chase for Universal property, attempt 4
+- Exercise 6025: diagram chase for Hom functor, attempt 1
+- Exercise 6026: diagram chase for Presheaf, attempt 2
+- Exercise 6027: diagram chase for Subobject classifier, attempt 3
+- Exercise 6028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6029: diagram chase for Exponential object, attempt 1
+- Exercise 6030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6032: diagram chase for Forgetful functor, attempt 4
+- Exercise 6033: diagram chase for Free functor, attempt 1
+- Exercise 6034: diagram chase for Comma category, attempt 2
+- Exercise 6035: diagram chase for Slice category, attempt 3
+- Exercise 6036: diagram chase for Groupoid, attempt 4
+- Exercise 6037: diagram chase for Monoid, attempt 1
+- Exercise 6038: diagram chase for Preorder, attempt 2
+- Exercise 6039: diagram chase for Abelian category, attempt 3
+- Exercise 6040: diagram chase for Additive category, attempt 4
+- Exercise 6041: diagram chase for Exact sequence, attempt 1
+- Exercise 6042: diagram chase for Derived functor, attempt 2
+- Exercise 6043: diagram chase for Enriched category, attempt 3
+- Exercise 6044: diagram chase for 2-category, attempt 4
+- Exercise 6045: diagram chase for Bicategory, attempt 1
+- Exercise 6046: diagram chase for Higher category theory, attempt 2
+- Exercise 6047: diagram chase for Simplicial set, attempt 3
+- Exercise 6048: diagram chase for Nerve of a category, attempt 4
+- Exercise 6049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6050: diagram chase for Site, attempt 2
+- Exercise 6051: diagram chase for Étale space, attempt 3
+- Exercise 6052: diagram chase for Stalk, attempt 4
+- Exercise 6053: diagram chase for Sheafification, attempt 1
+- Exercise 6054: diagram chase for Elementary topos, attempt 2
+- Exercise 6055: diagram chase for Geometric morphism, attempt 3
+- Exercise 6056: diagram chase for Internal logic, attempt 4
+- Exercise 6057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6059: diagram chase for Kleisli category, attempt 3
+- Exercise 6060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6061: diagram chase for Comonad, attempt 1
+- Exercise 6062: diagram chase for Distributive law, attempt 2
+- Exercise 6063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6066: diagram chase for Monoidal functor, attempt 2
+- Exercise 6067: diagram chase for String diagram, attempt 3
+- Exercise 6068: diagram chase for Coherence theorem, attempt 4
+- Exercise 6069: diagram chase for Ends and coends, attempt 1
+- Exercise 6070: diagram chase for Profunctor, attempt 2
+- Exercise 6071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6072: diagram chase for Density theorem, attempt 4
+- Exercise 6073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6074: diagram chase for Duality, attempt 2
+- Exercise 6075: diagram chase for Diagram, attempt 3
+- Exercise 6076: diagram chase for Commutative diagram, attempt 4
+- Exercise 6077: diagram chase for Cone, attempt 1
+- Exercise 6078: diagram chase for Filtered colimit, attempt 2
+- Exercise 6079: diagram chase for Complete category, attempt 3
+- Exercise 6080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6082: diagram chase for Unit and counit, attempt 2
+- Exercise 6083: diagram chase for Triangle identities, attempt 3
+- Exercise 6084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6085: diagram chase for Lawvere theory, attempt 1
+- Exercise 6086: diagram chase for Operad, attempt 2
+- Exercise 6087: diagram chase for Categorical logic, attempt 3
+- Exercise 6088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6089: diagram chase for Category of sets, attempt 1
+- Exercise 6090: diagram chase for Concrete category, attempt 2
+- Exercise 6091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6093: diagram chase for Small and large categories, attempt 1
+- Exercise 6094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6095: diagram chase for Whiskering, attempt 3
+- Exercise 6096: diagram chase for Horizontal composition, attempt 4
+- Exercise 6097: diagram chase for Vertical composition, attempt 1
+- Exercise 6098: diagram chase for Interchange law, attempt 2
+- Exercise 6099: diagram chase for Monad, attempt 3
+- Exercise 6100: diagram chase for Pullback, attempt 4
+- Exercise 6101: diagram chase for Category, attempt 1
+- Exercise 6102: diagram chase for Functor, attempt 2
+- Exercise 6103: diagram chase for Natural transformation, attempt 3
+- Exercise 6104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6105: diagram chase for Adjoint functors, attempt 1
+- Exercise 6106: diagram chase for Limit, attempt 2
+- Exercise 6107: diagram chase for Colimit, attempt 3
+- Exercise 6108: diagram chase for Topos, attempt 4
+- Exercise 6109: diagram chase for Sheaf, attempt 1
+- Exercise 6110: diagram chase for Monoidal category, attempt 2
+- Exercise 6111: diagram chase for Kan extension, attempt 3
+- Exercise 6112: diagram chase for Product, attempt 4
+- Exercise 6113: diagram chase for Coproduct, attempt 1
+- Exercise 6114: diagram chase for Equalizer, attempt 2
+- Exercise 6115: diagram chase for Coequalizer, attempt 3
+- Exercise 6116: diagram chase for Pushout, attempt 4
+- Exercise 6117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6118: diagram chase for Isomorphism, attempt 2
+- Exercise 6119: diagram chase for Monomorphism, attempt 3
+- Exercise 6120: diagram chase for Epimorphism, attempt 4
+- Exercise 6121: diagram chase for Opposite category, attempt 1
+- Exercise 6122: diagram chase for Functor category, attempt 2
+- Exercise 6123: diagram chase for Representable functor, attempt 3
+- Exercise 6124: diagram chase for Universal property, attempt 4
+- Exercise 6125: diagram chase for Hom functor, attempt 1
+- Exercise 6126: diagram chase for Presheaf, attempt 2
+- Exercise 6127: diagram chase for Subobject classifier, attempt 3
+- Exercise 6128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6129: diagram chase for Exponential object, attempt 1
+- Exercise 6130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6132: diagram chase for Forgetful functor, attempt 4
+- Exercise 6133: diagram chase for Free functor, attempt 1
+- Exercise 6134: diagram chase for Comma category, attempt 2
+- Exercise 6135: diagram chase for Slice category, attempt 3
+- Exercise 6136: diagram chase for Groupoid, attempt 4
+- Exercise 6137: diagram chase for Monoid, attempt 1
+- Exercise 6138: diagram chase for Preorder, attempt 2
+- Exercise 6139: diagram chase for Abelian category, attempt 3
+- Exercise 6140: diagram chase for Additive category, attempt 4
+- Exercise 6141: diagram chase for Exact sequence, attempt 1
+- Exercise 6142: diagram chase for Derived functor, attempt 2
+- Exercise 6143: diagram chase for Enriched category, attempt 3
+- Exercise 6144: diagram chase for 2-category, attempt 4
+- Exercise 6145: diagram chase for Bicategory, attempt 1
+- Exercise 6146: diagram chase for Higher category theory, attempt 2
+- Exercise 6147: diagram chase for Simplicial set, attempt 3
+- Exercise 6148: diagram chase for Nerve of a category, attempt 4
+- Exercise 6149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6150: diagram chase for Site, attempt 2
+- Exercise 6151: diagram chase for Étale space, attempt 3
+- Exercise 6152: diagram chase for Stalk, attempt 4
+- Exercise 6153: diagram chase for Sheafification, attempt 1
+- Exercise 6154: diagram chase for Elementary topos, attempt 2
+- Exercise 6155: diagram chase for Geometric morphism, attempt 3
+- Exercise 6156: diagram chase for Internal logic, attempt 4
+- Exercise 6157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6159: diagram chase for Kleisli category, attempt 3
+- Exercise 6160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6161: diagram chase for Comonad, attempt 1
+- Exercise 6162: diagram chase for Distributive law, attempt 2
+- Exercise 6163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6166: diagram chase for Monoidal functor, attempt 2
+- Exercise 6167: diagram chase for String diagram, attempt 3
+- Exercise 6168: diagram chase for Coherence theorem, attempt 4
+- Exercise 6169: diagram chase for Ends and coends, attempt 1
+- Exercise 6170: diagram chase for Profunctor, attempt 2
+- Exercise 6171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6172: diagram chase for Density theorem, attempt 4
+- Exercise 6173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6174: diagram chase for Duality, attempt 2
+- Exercise 6175: diagram chase for Diagram, attempt 3
+- Exercise 6176: diagram chase for Commutative diagram, attempt 4
+- Exercise 6177: diagram chase for Cone, attempt 1
+- Exercise 6178: diagram chase for Filtered colimit, attempt 2
+- Exercise 6179: diagram chase for Complete category, attempt 3
+- Exercise 6180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6182: diagram chase for Unit and counit, attempt 2
+- Exercise 6183: diagram chase for Triangle identities, attempt 3
+- Exercise 6184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6185: diagram chase for Lawvere theory, attempt 1
+- Exercise 6186: diagram chase for Operad, attempt 2
+- Exercise 6187: diagram chase for Categorical logic, attempt 3
+- Exercise 6188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6189: diagram chase for Category of sets, attempt 1
+- Exercise 6190: diagram chase for Concrete category, attempt 2
+- Exercise 6191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6193: diagram chase for Small and large categories, attempt 1
+- Exercise 6194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6195: diagram chase for Whiskering, attempt 3
+- Exercise 6196: diagram chase for Horizontal composition, attempt 4
+- Exercise 6197: diagram chase for Vertical composition, attempt 1
+- Exercise 6198: diagram chase for Interchange law, attempt 2
+- Exercise 6199: diagram chase for Monad, attempt 3
+- Exercise 6200: diagram chase for Pullback, attempt 4
+- Exercise 6201: diagram chase for Category, attempt 1
+- Exercise 6202: diagram chase for Functor, attempt 2
+- Exercise 6203: diagram chase for Natural transformation, attempt 3
+- Exercise 6204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6205: diagram chase for Adjoint functors, attempt 1
+- Exercise 6206: diagram chase for Limit, attempt 2
+- Exercise 6207: diagram chase for Colimit, attempt 3
+- Exercise 6208: diagram chase for Topos, attempt 4
+- Exercise 6209: diagram chase for Sheaf, attempt 1
+- Exercise 6210: diagram chase for Monoidal category, attempt 2
+- Exercise 6211: diagram chase for Kan extension, attempt 3
+- Exercise 6212: diagram chase for Product, attempt 4
+- Exercise 6213: diagram chase for Coproduct, attempt 1
+- Exercise 6214: diagram chase for Equalizer, attempt 2
+- Exercise 6215: diagram chase for Coequalizer, attempt 3
+- Exercise 6216: diagram chase for Pushout, attempt 4
+- Exercise 6217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6218: diagram chase for Isomorphism, attempt 2
+- Exercise 6219: diagram chase for Monomorphism, attempt 3
+- Exercise 6220: diagram chase for Epimorphism, attempt 4
+- Exercise 6221: diagram chase for Opposite category, attempt 1
+- Exercise 6222: diagram chase for Functor category, attempt 2
+- Exercise 6223: diagram chase for Representable functor, attempt 3
+- Exercise 6224: diagram chase for Universal property, attempt 4
+- Exercise 6225: diagram chase for Hom functor, attempt 1
+- Exercise 6226: diagram chase for Presheaf, attempt 2
+- Exercise 6227: diagram chase for Subobject classifier, attempt 3
+- Exercise 6228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6229: diagram chase for Exponential object, attempt 1
+- Exercise 6230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6232: diagram chase for Forgetful functor, attempt 4
+- Exercise 6233: diagram chase for Free functor, attempt 1
+- Exercise 6234: diagram chase for Comma category, attempt 2
+- Exercise 6235: diagram chase for Slice category, attempt 3
+- Exercise 6236: diagram chase for Groupoid, attempt 4
+- Exercise 6237: diagram chase for Monoid, attempt 1
+- Exercise 6238: diagram chase for Preorder, attempt 2
+- Exercise 6239: diagram chase for Abelian category, attempt 3
+- Exercise 6240: diagram chase for Additive category, attempt 4
+- Exercise 6241: diagram chase for Exact sequence, attempt 1
+- Exercise 6242: diagram chase for Derived functor, attempt 2
+- Exercise 6243: diagram chase for Enriched category, attempt 3
+- Exercise 6244: diagram chase for 2-category, attempt 4
+- Exercise 6245: diagram chase for Bicategory, attempt 1
+- Exercise 6246: diagram chase for Higher category theory, attempt 2
+- Exercise 6247: diagram chase for Simplicial set, attempt 3
+- Exercise 6248: diagram chase for Nerve of a category, attempt 4
+- Exercise 6249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6250: diagram chase for Site, attempt 2
+- Exercise 6251: diagram chase for Étale space, attempt 3
+- Exercise 6252: diagram chase for Stalk, attempt 4
+- Exercise 6253: diagram chase for Sheafification, attempt 1
+- Exercise 6254: diagram chase for Elementary topos, attempt 2
+- Exercise 6255: diagram chase for Geometric morphism, attempt 3
+- Exercise 6256: diagram chase for Internal logic, attempt 4
+- Exercise 6257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6259: diagram chase for Kleisli category, attempt 3
+- Exercise 6260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6261: diagram chase for Comonad, attempt 1
+- Exercise 6262: diagram chase for Distributive law, attempt 2
+- Exercise 6263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6266: diagram chase for Monoidal functor, attempt 2
+- Exercise 6267: diagram chase for String diagram, attempt 3
+- Exercise 6268: diagram chase for Coherence theorem, attempt 4
+- Exercise 6269: diagram chase for Ends and coends, attempt 1
+- Exercise 6270: diagram chase for Profunctor, attempt 2
+- Exercise 6271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6272: diagram chase for Density theorem, attempt 4
+- Exercise 6273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6274: diagram chase for Duality, attempt 2
+- Exercise 6275: diagram chase for Diagram, attempt 3
+- Exercise 6276: diagram chase for Commutative diagram, attempt 4
+- Exercise 6277: diagram chase for Cone, attempt 1
+- Exercise 6278: diagram chase for Filtered colimit, attempt 2
+- Exercise 6279: diagram chase for Complete category, attempt 3
+- Exercise 6280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6282: diagram chase for Unit and counit, attempt 2
+- Exercise 6283: diagram chase for Triangle identities, attempt 3
+- Exercise 6284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6285: diagram chase for Lawvere theory, attempt 1
+- Exercise 6286: diagram chase for Operad, attempt 2
+- Exercise 6287: diagram chase for Categorical logic, attempt 3
+- Exercise 6288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6289: diagram chase for Category of sets, attempt 1
+- Exercise 6290: diagram chase for Concrete category, attempt 2
+- Exercise 6291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6293: diagram chase for Small and large categories, attempt 1
+- Exercise 6294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6295: diagram chase for Whiskering, attempt 3
+- Exercise 6296: diagram chase for Horizontal composition, attempt 4
+- Exercise 6297: diagram chase for Vertical composition, attempt 1
+- Exercise 6298: diagram chase for Interchange law, attempt 2
+- Exercise 6299: diagram chase for Monad, attempt 3
+- Exercise 6300: diagram chase for Pullback, attempt 4
+- Exercise 6301: diagram chase for Category, attempt 1
+- Exercise 6302: diagram chase for Functor, attempt 2
+- Exercise 6303: diagram chase for Natural transformation, attempt 3
+- Exercise 6304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6305: diagram chase for Adjoint functors, attempt 1
+- Exercise 6306: diagram chase for Limit, attempt 2
+- Exercise 6307: diagram chase for Colimit, attempt 3
+- Exercise 6308: diagram chase for Topos, attempt 4
+- Exercise 6309: diagram chase for Sheaf, attempt 1
+- Exercise 6310: diagram chase for Monoidal category, attempt 2
+- Exercise 6311: diagram chase for Kan extension, attempt 3
+- Exercise 6312: diagram chase for Product, attempt 4
+- Exercise 6313: diagram chase for Coproduct, attempt 1
+- Exercise 6314: diagram chase for Equalizer, attempt 2
+- Exercise 6315: diagram chase for Coequalizer, attempt 3
+- Exercise 6316: diagram chase for Pushout, attempt 4
+- Exercise 6317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6318: diagram chase for Isomorphism, attempt 2
+- Exercise 6319: diagram chase for Monomorphism, attempt 3
+- Exercise 6320: diagram chase for Epimorphism, attempt 4
+- Exercise 6321: diagram chase for Opposite category, attempt 1
+- Exercise 6322: diagram chase for Functor category, attempt 2
+- Exercise 6323: diagram chase for Representable functor, attempt 3
+- Exercise 6324: diagram chase for Universal property, attempt 4
+- Exercise 6325: diagram chase for Hom functor, attempt 1
+- Exercise 6326: diagram chase for Presheaf, attempt 2
+- Exercise 6327: diagram chase for Subobject classifier, attempt 3
+- Exercise 6328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6329: diagram chase for Exponential object, attempt 1
+- Exercise 6330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6332: diagram chase for Forgetful functor, attempt 4
+- Exercise 6333: diagram chase for Free functor, attempt 1
+- Exercise 6334: diagram chase for Comma category, attempt 2
+- Exercise 6335: diagram chase for Slice category, attempt 3
+- Exercise 6336: diagram chase for Groupoid, attempt 4
+- Exercise 6337: diagram chase for Monoid, attempt 1
+- Exercise 6338: diagram chase for Preorder, attempt 2
+- Exercise 6339: diagram chase for Abelian category, attempt 3
+- Exercise 6340: diagram chase for Additive category, attempt 4
+- Exercise 6341: diagram chase for Exact sequence, attempt 1
+- Exercise 6342: diagram chase for Derived functor, attempt 2
+- Exercise 6343: diagram chase for Enriched category, attempt 3
+- Exercise 6344: diagram chase for 2-category, attempt 4
+- Exercise 6345: diagram chase for Bicategory, attempt 1
+- Exercise 6346: diagram chase for Higher category theory, attempt 2
+- Exercise 6347: diagram chase for Simplicial set, attempt 3
+- Exercise 6348: diagram chase for Nerve of a category, attempt 4
+- Exercise 6349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6350: diagram chase for Site, attempt 2
+- Exercise 6351: diagram chase for Étale space, attempt 3
+- Exercise 6352: diagram chase for Stalk, attempt 4
+- Exercise 6353: diagram chase for Sheafification, attempt 1
+- Exercise 6354: diagram chase for Elementary topos, attempt 2
+- Exercise 6355: diagram chase for Geometric morphism, attempt 3
+- Exercise 6356: diagram chase for Internal logic, attempt 4
+- Exercise 6357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6359: diagram chase for Kleisli category, attempt 3
+- Exercise 6360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6361: diagram chase for Comonad, attempt 1
+- Exercise 6362: diagram chase for Distributive law, attempt 2
+- Exercise 6363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6366: diagram chase for Monoidal functor, attempt 2
+- Exercise 6367: diagram chase for String diagram, attempt 3
+- Exercise 6368: diagram chase for Coherence theorem, attempt 4
+- Exercise 6369: diagram chase for Ends and coends, attempt 1
+- Exercise 6370: diagram chase for Profunctor, attempt 2
+- Exercise 6371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6372: diagram chase for Density theorem, attempt 4
+- Exercise 6373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6374: diagram chase for Duality, attempt 2
+- Exercise 6375: diagram chase for Diagram, attempt 3
+- Exercise 6376: diagram chase for Commutative diagram, attempt 4
+- Exercise 6377: diagram chase for Cone, attempt 1
+- Exercise 6378: diagram chase for Filtered colimit, attempt 2
+- Exercise 6379: diagram chase for Complete category, attempt 3
+- Exercise 6380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6382: diagram chase for Unit and counit, attempt 2
+- Exercise 6383: diagram chase for Triangle identities, attempt 3
+- Exercise 6384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6385: diagram chase for Lawvere theory, attempt 1
+- Exercise 6386: diagram chase for Operad, attempt 2
+- Exercise 6387: diagram chase for Categorical logic, attempt 3
+- Exercise 6388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6389: diagram chase for Category of sets, attempt 1
+- Exercise 6390: diagram chase for Concrete category, attempt 2
+- Exercise 6391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6393: diagram chase for Small and large categories, attempt 1
+- Exercise 6394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6395: diagram chase for Whiskering, attempt 3
+- Exercise 6396: diagram chase for Horizontal composition, attempt 4
+- Exercise 6397: diagram chase for Vertical composition, attempt 1
+- Exercise 6398: diagram chase for Interchange law, attempt 2
+- Exercise 6399: diagram chase for Monad, attempt 3
+- Exercise 6400: diagram chase for Pullback, attempt 4
+- Exercise 6401: diagram chase for Category, attempt 1
+- Exercise 6402: diagram chase for Functor, attempt 2
+- Exercise 6403: diagram chase for Natural transformation, attempt 3
+- Exercise 6404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6405: diagram chase for Adjoint functors, attempt 1
+- Exercise 6406: diagram chase for Limit, attempt 2
+- Exercise 6407: diagram chase for Colimit, attempt 3
+- Exercise 6408: diagram chase for Topos, attempt 4
+- Exercise 6409: diagram chase for Sheaf, attempt 1
+- Exercise 6410: diagram chase for Monoidal category, attempt 2
+- Exercise 6411: diagram chase for Kan extension, attempt 3
+- Exercise 6412: diagram chase for Product, attempt 4
+- Exercise 6413: diagram chase for Coproduct, attempt 1
+- Exercise 6414: diagram chase for Equalizer, attempt 2
+- Exercise 6415: diagram chase for Coequalizer, attempt 3
+- Exercise 6416: diagram chase for Pushout, attempt 4
+- Exercise 6417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6418: diagram chase for Isomorphism, attempt 2
+- Exercise 6419: diagram chase for Monomorphism, attempt 3
+- Exercise 6420: diagram chase for Epimorphism, attempt 4
+- Exercise 6421: diagram chase for Opposite category, attempt 1
+- Exercise 6422: diagram chase for Functor category, attempt 2
+- Exercise 6423: diagram chase for Representable functor, attempt 3
+- Exercise 6424: diagram chase for Universal property, attempt 4
+- Exercise 6425: diagram chase for Hom functor, attempt 1
+- Exercise 6426: diagram chase for Presheaf, attempt 2
+- Exercise 6427: diagram chase for Subobject classifier, attempt 3
+- Exercise 6428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6429: diagram chase for Exponential object, attempt 1
+- Exercise 6430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6432: diagram chase for Forgetful functor, attempt 4
+- Exercise 6433: diagram chase for Free functor, attempt 1
+- Exercise 6434: diagram chase for Comma category, attempt 2
+- Exercise 6435: diagram chase for Slice category, attempt 3
+- Exercise 6436: diagram chase for Groupoid, attempt 4
+- Exercise 6437: diagram chase for Monoid, attempt 1
+- Exercise 6438: diagram chase for Preorder, attempt 2
+- Exercise 6439: diagram chase for Abelian category, attempt 3
+- Exercise 6440: diagram chase for Additive category, attempt 4
+- Exercise 6441: diagram chase for Exact sequence, attempt 1
+- Exercise 6442: diagram chase for Derived functor, attempt 2
+- Exercise 6443: diagram chase for Enriched category, attempt 3
+- Exercise 6444: diagram chase for 2-category, attempt 4
+- Exercise 6445: diagram chase for Bicategory, attempt 1
+- Exercise 6446: diagram chase for Higher category theory, attempt 2
+- Exercise 6447: diagram chase for Simplicial set, attempt 3
+- Exercise 6448: diagram chase for Nerve of a category, attempt 4
+- Exercise 6449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6450: diagram chase for Site, attempt 2
+- Exercise 6451: diagram chase for Étale space, attempt 3
+- Exercise 6452: diagram chase for Stalk, attempt 4
+- Exercise 6453: diagram chase for Sheafification, attempt 1
+- Exercise 6454: diagram chase for Elementary topos, attempt 2
+- Exercise 6455: diagram chase for Geometric morphism, attempt 3
+- Exercise 6456: diagram chase for Internal logic, attempt 4
+- Exercise 6457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6459: diagram chase for Kleisli category, attempt 3
+- Exercise 6460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6461: diagram chase for Comonad, attempt 1
+- Exercise 6462: diagram chase for Distributive law, attempt 2
+- Exercise 6463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6466: diagram chase for Monoidal functor, attempt 2
+- Exercise 6467: diagram chase for String diagram, attempt 3
+- Exercise 6468: diagram chase for Coherence theorem, attempt 4
+- Exercise 6469: diagram chase for Ends and coends, attempt 1
+- Exercise 6470: diagram chase for Profunctor, attempt 2
+- Exercise 6471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6472: diagram chase for Density theorem, attempt 4
+- Exercise 6473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6474: diagram chase for Duality, attempt 2
+- Exercise 6475: diagram chase for Diagram, attempt 3
+- Exercise 6476: diagram chase for Commutative diagram, attempt 4
+- Exercise 6477: diagram chase for Cone, attempt 1
+- Exercise 6478: diagram chase for Filtered colimit, attempt 2
+- Exercise 6479: diagram chase for Complete category, attempt 3
+- Exercise 6480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6482: diagram chase for Unit and counit, attempt 2
+- Exercise 6483: diagram chase for Triangle identities, attempt 3
+- Exercise 6484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6485: diagram chase for Lawvere theory, attempt 1
+- Exercise 6486: diagram chase for Operad, attempt 2
+- Exercise 6487: diagram chase for Categorical logic, attempt 3
+- Exercise 6488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6489: diagram chase for Category of sets, attempt 1
+- Exercise 6490: diagram chase for Concrete category, attempt 2
+- Exercise 6491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6493: diagram chase for Small and large categories, attempt 1
+- Exercise 6494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6495: diagram chase for Whiskering, attempt 3
+- Exercise 6496: diagram chase for Horizontal composition, attempt 4
+- Exercise 6497: diagram chase for Vertical composition, attempt 1
+- Exercise 6498: diagram chase for Interchange law, attempt 2
+- Exercise 6499: diagram chase for Monad, attempt 3
+- Exercise 6500: diagram chase for Pullback, attempt 4
+## Block 14
+
+- Exercise 6501: diagram chase for Category, attempt 1
+- Exercise 6502: diagram chase for Functor, attempt 2
+- Exercise 6503: diagram chase for Natural transformation, attempt 3
+- Exercise 6504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6505: diagram chase for Adjoint functors, attempt 1
+- Exercise 6506: diagram chase for Limit, attempt 2
+- Exercise 6507: diagram chase for Colimit, attempt 3
+- Exercise 6508: diagram chase for Topos, attempt 4
+- Exercise 6509: diagram chase for Sheaf, attempt 1
+- Exercise 6510: diagram chase for Monoidal category, attempt 2
+- Exercise 6511: diagram chase for Kan extension, attempt 3
+- Exercise 6512: diagram chase for Product, attempt 4
+- Exercise 6513: diagram chase for Coproduct, attempt 1
+- Exercise 6514: diagram chase for Equalizer, attempt 2
+- Exercise 6515: diagram chase for Coequalizer, attempt 3
+- Exercise 6516: diagram chase for Pushout, attempt 4
+- Exercise 6517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6518: diagram chase for Isomorphism, attempt 2
+- Exercise 6519: diagram chase for Monomorphism, attempt 3
+- Exercise 6520: diagram chase for Epimorphism, attempt 4
+- Exercise 6521: diagram chase for Opposite category, attempt 1
+- Exercise 6522: diagram chase for Functor category, attempt 2
+- Exercise 6523: diagram chase for Representable functor, attempt 3
+- Exercise 6524: diagram chase for Universal property, attempt 4
+- Exercise 6525: diagram chase for Hom functor, attempt 1
+- Exercise 6526: diagram chase for Presheaf, attempt 2
+- Exercise 6527: diagram chase for Subobject classifier, attempt 3
+- Exercise 6528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6529: diagram chase for Exponential object, attempt 1
+- Exercise 6530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6532: diagram chase for Forgetful functor, attempt 4
+- Exercise 6533: diagram chase for Free functor, attempt 1
+- Exercise 6534: diagram chase for Comma category, attempt 2
+- Exercise 6535: diagram chase for Slice category, attempt 3
+- Exercise 6536: diagram chase for Groupoid, attempt 4
+- Exercise 6537: diagram chase for Monoid, attempt 1
+- Exercise 6538: diagram chase for Preorder, attempt 2
+- Exercise 6539: diagram chase for Abelian category, attempt 3
+- Exercise 6540: diagram chase for Additive category, attempt 4
+- Exercise 6541: diagram chase for Exact sequence, attempt 1
+- Exercise 6542: diagram chase for Derived functor, attempt 2
+- Exercise 6543: diagram chase for Enriched category, attempt 3
+- Exercise 6544: diagram chase for 2-category, attempt 4
+- Exercise 6545: diagram chase for Bicategory, attempt 1
+- Exercise 6546: diagram chase for Higher category theory, attempt 2
+- Exercise 6547: diagram chase for Simplicial set, attempt 3
+- Exercise 6548: diagram chase for Nerve of a category, attempt 4
+- Exercise 6549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6550: diagram chase for Site, attempt 2
+- Exercise 6551: diagram chase for Étale space, attempt 3
+- Exercise 6552: diagram chase for Stalk, attempt 4
+- Exercise 6553: diagram chase for Sheafification, attempt 1
+- Exercise 6554: diagram chase for Elementary topos, attempt 2
+- Exercise 6555: diagram chase for Geometric morphism, attempt 3
+- Exercise 6556: diagram chase for Internal logic, attempt 4
+- Exercise 6557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6559: diagram chase for Kleisli category, attempt 3
+- Exercise 6560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6561: diagram chase for Comonad, attempt 1
+- Exercise 6562: diagram chase for Distributive law, attempt 2
+- Exercise 6563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6566: diagram chase for Monoidal functor, attempt 2
+- Exercise 6567: diagram chase for String diagram, attempt 3
+- Exercise 6568: diagram chase for Coherence theorem, attempt 4
+- Exercise 6569: diagram chase for Ends and coends, attempt 1
+- Exercise 6570: diagram chase for Profunctor, attempt 2
+- Exercise 6571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6572: diagram chase for Density theorem, attempt 4
+- Exercise 6573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6574: diagram chase for Duality, attempt 2
+- Exercise 6575: diagram chase for Diagram, attempt 3
+- Exercise 6576: diagram chase for Commutative diagram, attempt 4
+- Exercise 6577: diagram chase for Cone, attempt 1
+- Exercise 6578: diagram chase for Filtered colimit, attempt 2
+- Exercise 6579: diagram chase for Complete category, attempt 3
+- Exercise 6580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6582: diagram chase for Unit and counit, attempt 2
+- Exercise 6583: diagram chase for Triangle identities, attempt 3
+- Exercise 6584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6585: diagram chase for Lawvere theory, attempt 1
+- Exercise 6586: diagram chase for Operad, attempt 2
+- Exercise 6587: diagram chase for Categorical logic, attempt 3
+- Exercise 6588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6589: diagram chase for Category of sets, attempt 1
+- Exercise 6590: diagram chase for Concrete category, attempt 2
+- Exercise 6591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6593: diagram chase for Small and large categories, attempt 1
+- Exercise 6594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6595: diagram chase for Whiskering, attempt 3
+- Exercise 6596: diagram chase for Horizontal composition, attempt 4
+- Exercise 6597: diagram chase for Vertical composition, attempt 1
+- Exercise 6598: diagram chase for Interchange law, attempt 2
+- Exercise 6599: diagram chase for Monad, attempt 3
+- Exercise 6600: diagram chase for Pullback, attempt 4
+- Exercise 6601: diagram chase for Category, attempt 1
+- Exercise 6602: diagram chase for Functor, attempt 2
+- Exercise 6603: diagram chase for Natural transformation, attempt 3
+- Exercise 6604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6605: diagram chase for Adjoint functors, attempt 1
+- Exercise 6606: diagram chase for Limit, attempt 2
+- Exercise 6607: diagram chase for Colimit, attempt 3
+- Exercise 6608: diagram chase for Topos, attempt 4
+- Exercise 6609: diagram chase for Sheaf, attempt 1
+- Exercise 6610: diagram chase for Monoidal category, attempt 2
+- Exercise 6611: diagram chase for Kan extension, attempt 3
+- Exercise 6612: diagram chase for Product, attempt 4
+- Exercise 6613: diagram chase for Coproduct, attempt 1
+- Exercise 6614: diagram chase for Equalizer, attempt 2
+- Exercise 6615: diagram chase for Coequalizer, attempt 3
+- Exercise 6616: diagram chase for Pushout, attempt 4
+- Exercise 6617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6618: diagram chase for Isomorphism, attempt 2
+- Exercise 6619: diagram chase for Monomorphism, attempt 3
+- Exercise 6620: diagram chase for Epimorphism, attempt 4
+- Exercise 6621: diagram chase for Opposite category, attempt 1
+- Exercise 6622: diagram chase for Functor category, attempt 2
+- Exercise 6623: diagram chase for Representable functor, attempt 3
+- Exercise 6624: diagram chase for Universal property, attempt 4
+- Exercise 6625: diagram chase for Hom functor, attempt 1
+- Exercise 6626: diagram chase for Presheaf, attempt 2
+- Exercise 6627: diagram chase for Subobject classifier, attempt 3
+- Exercise 6628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6629: diagram chase for Exponential object, attempt 1
+- Exercise 6630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6632: diagram chase for Forgetful functor, attempt 4
+- Exercise 6633: diagram chase for Free functor, attempt 1
+- Exercise 6634: diagram chase for Comma category, attempt 2
+- Exercise 6635: diagram chase for Slice category, attempt 3
+- Exercise 6636: diagram chase for Groupoid, attempt 4
+- Exercise 6637: diagram chase for Monoid, attempt 1
+- Exercise 6638: diagram chase for Preorder, attempt 2
+- Exercise 6639: diagram chase for Abelian category, attempt 3
+- Exercise 6640: diagram chase for Additive category, attempt 4
+- Exercise 6641: diagram chase for Exact sequence, attempt 1
+- Exercise 6642: diagram chase for Derived functor, attempt 2
+- Exercise 6643: diagram chase for Enriched category, attempt 3
+- Exercise 6644: diagram chase for 2-category, attempt 4
+- Exercise 6645: diagram chase for Bicategory, attempt 1
+- Exercise 6646: diagram chase for Higher category theory, attempt 2
+- Exercise 6647: diagram chase for Simplicial set, attempt 3
+- Exercise 6648: diagram chase for Nerve of a category, attempt 4
+- Exercise 6649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6650: diagram chase for Site, attempt 2
+- Exercise 6651: diagram chase for Étale space, attempt 3
+- Exercise 6652: diagram chase for Stalk, attempt 4
+- Exercise 6653: diagram chase for Sheafification, attempt 1
+- Exercise 6654: diagram chase for Elementary topos, attempt 2
+- Exercise 6655: diagram chase for Geometric morphism, attempt 3
+- Exercise 6656: diagram chase for Internal logic, attempt 4
+- Exercise 6657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6659: diagram chase for Kleisli category, attempt 3
+- Exercise 6660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6661: diagram chase for Comonad, attempt 1
+- Exercise 6662: diagram chase for Distributive law, attempt 2
+- Exercise 6663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6666: diagram chase for Monoidal functor, attempt 2
+- Exercise 6667: diagram chase for String diagram, attempt 3
+- Exercise 6668: diagram chase for Coherence theorem, attempt 4
+- Exercise 6669: diagram chase for Ends and coends, attempt 1
+- Exercise 6670: diagram chase for Profunctor, attempt 2
+- Exercise 6671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6672: diagram chase for Density theorem, attempt 4
+- Exercise 6673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6674: diagram chase for Duality, attempt 2
+- Exercise 6675: diagram chase for Diagram, attempt 3
+- Exercise 6676: diagram chase for Commutative diagram, attempt 4
+- Exercise 6677: diagram chase for Cone, attempt 1
+- Exercise 6678: diagram chase for Filtered colimit, attempt 2
+- Exercise 6679: diagram chase for Complete category, attempt 3
+- Exercise 6680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6682: diagram chase for Unit and counit, attempt 2
+- Exercise 6683: diagram chase for Triangle identities, attempt 3
+- Exercise 6684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6685: diagram chase for Lawvere theory, attempt 1
+- Exercise 6686: diagram chase for Operad, attempt 2
+- Exercise 6687: diagram chase for Categorical logic, attempt 3
+- Exercise 6688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6689: diagram chase for Category of sets, attempt 1
+- Exercise 6690: diagram chase for Concrete category, attempt 2
+- Exercise 6691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6693: diagram chase for Small and large categories, attempt 1
+- Exercise 6694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6695: diagram chase for Whiskering, attempt 3
+- Exercise 6696: diagram chase for Horizontal composition, attempt 4
+- Exercise 6697: diagram chase for Vertical composition, attempt 1
+- Exercise 6698: diagram chase for Interchange law, attempt 2
+- Exercise 6699: diagram chase for Monad, attempt 3
+- Exercise 6700: diagram chase for Pullback, attempt 4
+- Exercise 6701: diagram chase for Category, attempt 1
+- Exercise 6702: diagram chase for Functor, attempt 2
+- Exercise 6703: diagram chase for Natural transformation, attempt 3
+- Exercise 6704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6705: diagram chase for Adjoint functors, attempt 1
+- Exercise 6706: diagram chase for Limit, attempt 2
+- Exercise 6707: diagram chase for Colimit, attempt 3
+- Exercise 6708: diagram chase for Topos, attempt 4
+- Exercise 6709: diagram chase for Sheaf, attempt 1
+- Exercise 6710: diagram chase for Monoidal category, attempt 2
+- Exercise 6711: diagram chase for Kan extension, attempt 3
+- Exercise 6712: diagram chase for Product, attempt 4
+- Exercise 6713: diagram chase for Coproduct, attempt 1
+- Exercise 6714: diagram chase for Equalizer, attempt 2
+- Exercise 6715: diagram chase for Coequalizer, attempt 3
+- Exercise 6716: diagram chase for Pushout, attempt 4
+- Exercise 6717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6718: diagram chase for Isomorphism, attempt 2
+- Exercise 6719: diagram chase for Monomorphism, attempt 3
+- Exercise 6720: diagram chase for Epimorphism, attempt 4
+- Exercise 6721: diagram chase for Opposite category, attempt 1
+- Exercise 6722: diagram chase for Functor category, attempt 2
+- Exercise 6723: diagram chase for Representable functor, attempt 3
+- Exercise 6724: diagram chase for Universal property, attempt 4
+- Exercise 6725: diagram chase for Hom functor, attempt 1
+- Exercise 6726: diagram chase for Presheaf, attempt 2
+- Exercise 6727: diagram chase for Subobject classifier, attempt 3
+- Exercise 6728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6729: diagram chase for Exponential object, attempt 1
+- Exercise 6730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6732: diagram chase for Forgetful functor, attempt 4
+- Exercise 6733: diagram chase for Free functor, attempt 1
+- Exercise 6734: diagram chase for Comma category, attempt 2
+- Exercise 6735: diagram chase for Slice category, attempt 3
+- Exercise 6736: diagram chase for Groupoid, attempt 4
+- Exercise 6737: diagram chase for Monoid, attempt 1
+- Exercise 6738: diagram chase for Preorder, attempt 2
+- Exercise 6739: diagram chase for Abelian category, attempt 3
+- Exercise 6740: diagram chase for Additive category, attempt 4
+- Exercise 6741: diagram chase for Exact sequence, attempt 1
+- Exercise 6742: diagram chase for Derived functor, attempt 2
+- Exercise 6743: diagram chase for Enriched category, attempt 3
+- Exercise 6744: diagram chase for 2-category, attempt 4
+- Exercise 6745: diagram chase for Bicategory, attempt 1
+- Exercise 6746: diagram chase for Higher category theory, attempt 2
+- Exercise 6747: diagram chase for Simplicial set, attempt 3
+- Exercise 6748: diagram chase for Nerve of a category, attempt 4
+- Exercise 6749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6750: diagram chase for Site, attempt 2
+- Exercise 6751: diagram chase for Étale space, attempt 3
+- Exercise 6752: diagram chase for Stalk, attempt 4
+- Exercise 6753: diagram chase for Sheafification, attempt 1
+- Exercise 6754: diagram chase for Elementary topos, attempt 2
+- Exercise 6755: diagram chase for Geometric morphism, attempt 3
+- Exercise 6756: diagram chase for Internal logic, attempt 4
+- Exercise 6757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6759: diagram chase for Kleisli category, attempt 3
+- Exercise 6760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6761: diagram chase for Comonad, attempt 1
+- Exercise 6762: diagram chase for Distributive law, attempt 2
+- Exercise 6763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6766: diagram chase for Monoidal functor, attempt 2
+- Exercise 6767: diagram chase for String diagram, attempt 3
+- Exercise 6768: diagram chase for Coherence theorem, attempt 4
+- Exercise 6769: diagram chase for Ends and coends, attempt 1
+- Exercise 6770: diagram chase for Profunctor, attempt 2
+- Exercise 6771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6772: diagram chase for Density theorem, attempt 4
+- Exercise 6773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6774: diagram chase for Duality, attempt 2
+- Exercise 6775: diagram chase for Diagram, attempt 3
+- Exercise 6776: diagram chase for Commutative diagram, attempt 4
+- Exercise 6777: diagram chase for Cone, attempt 1
+- Exercise 6778: diagram chase for Filtered colimit, attempt 2
+- Exercise 6779: diagram chase for Complete category, attempt 3
+- Exercise 6780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6782: diagram chase for Unit and counit, attempt 2
+- Exercise 6783: diagram chase for Triangle identities, attempt 3
+- Exercise 6784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6785: diagram chase for Lawvere theory, attempt 1
+- Exercise 6786: diagram chase for Operad, attempt 2
+- Exercise 6787: diagram chase for Categorical logic, attempt 3
+- Exercise 6788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6789: diagram chase for Category of sets, attempt 1
+- Exercise 6790: diagram chase for Concrete category, attempt 2
+- Exercise 6791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6793: diagram chase for Small and large categories, attempt 1
+- Exercise 6794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6795: diagram chase for Whiskering, attempt 3
+- Exercise 6796: diagram chase for Horizontal composition, attempt 4
+- Exercise 6797: diagram chase for Vertical composition, attempt 1
+- Exercise 6798: diagram chase for Interchange law, attempt 2
+- Exercise 6799: diagram chase for Monad, attempt 3
+- Exercise 6800: diagram chase for Pullback, attempt 4
+- Exercise 6801: diagram chase for Category, attempt 1
+- Exercise 6802: diagram chase for Functor, attempt 2
+- Exercise 6803: diagram chase for Natural transformation, attempt 3
+- Exercise 6804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6805: diagram chase for Adjoint functors, attempt 1
+- Exercise 6806: diagram chase for Limit, attempt 2
+- Exercise 6807: diagram chase for Colimit, attempt 3
+- Exercise 6808: diagram chase for Topos, attempt 4
+- Exercise 6809: diagram chase for Sheaf, attempt 1
+- Exercise 6810: diagram chase for Monoidal category, attempt 2
+- Exercise 6811: diagram chase for Kan extension, attempt 3
+- Exercise 6812: diagram chase for Product, attempt 4
+- Exercise 6813: diagram chase for Coproduct, attempt 1
+- Exercise 6814: diagram chase for Equalizer, attempt 2
+- Exercise 6815: diagram chase for Coequalizer, attempt 3
+- Exercise 6816: diagram chase for Pushout, attempt 4
+- Exercise 6817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6818: diagram chase for Isomorphism, attempt 2
+- Exercise 6819: diagram chase for Monomorphism, attempt 3
+- Exercise 6820: diagram chase for Epimorphism, attempt 4
+- Exercise 6821: diagram chase for Opposite category, attempt 1
+- Exercise 6822: diagram chase for Functor category, attempt 2
+- Exercise 6823: diagram chase for Representable functor, attempt 3
+- Exercise 6824: diagram chase for Universal property, attempt 4
+- Exercise 6825: diagram chase for Hom functor, attempt 1
+- Exercise 6826: diagram chase for Presheaf, attempt 2
+- Exercise 6827: diagram chase for Subobject classifier, attempt 3
+- Exercise 6828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6829: diagram chase for Exponential object, attempt 1
+- Exercise 6830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6832: diagram chase for Forgetful functor, attempt 4
+- Exercise 6833: diagram chase for Free functor, attempt 1
+- Exercise 6834: diagram chase for Comma category, attempt 2
+- Exercise 6835: diagram chase for Slice category, attempt 3
+- Exercise 6836: diagram chase for Groupoid, attempt 4
+- Exercise 6837: diagram chase for Monoid, attempt 1
+- Exercise 6838: diagram chase for Preorder, attempt 2
+- Exercise 6839: diagram chase for Abelian category, attempt 3
+- Exercise 6840: diagram chase for Additive category, attempt 4
+- Exercise 6841: diagram chase for Exact sequence, attempt 1
+- Exercise 6842: diagram chase for Derived functor, attempt 2
+- Exercise 6843: diagram chase for Enriched category, attempt 3
+- Exercise 6844: diagram chase for 2-category, attempt 4
+- Exercise 6845: diagram chase for Bicategory, attempt 1
+- Exercise 6846: diagram chase for Higher category theory, attempt 2
+- Exercise 6847: diagram chase for Simplicial set, attempt 3
+- Exercise 6848: diagram chase for Nerve of a category, attempt 4
+- Exercise 6849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6850: diagram chase for Site, attempt 2
+- Exercise 6851: diagram chase for Étale space, attempt 3
+- Exercise 6852: diagram chase for Stalk, attempt 4
+- Exercise 6853: diagram chase for Sheafification, attempt 1
+- Exercise 6854: diagram chase for Elementary topos, attempt 2
+- Exercise 6855: diagram chase for Geometric morphism, attempt 3
+- Exercise 6856: diagram chase for Internal logic, attempt 4
+- Exercise 6857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6859: diagram chase for Kleisli category, attempt 3
+- Exercise 6860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6861: diagram chase for Comonad, attempt 1
+- Exercise 6862: diagram chase for Distributive law, attempt 2
+- Exercise 6863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6866: diagram chase for Monoidal functor, attempt 2
+- Exercise 6867: diagram chase for String diagram, attempt 3
+- Exercise 6868: diagram chase for Coherence theorem, attempt 4
+- Exercise 6869: diagram chase for Ends and coends, attempt 1
+- Exercise 6870: diagram chase for Profunctor, attempt 2
+- Exercise 6871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6872: diagram chase for Density theorem, attempt 4
+- Exercise 6873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6874: diagram chase for Duality, attempt 2
+- Exercise 6875: diagram chase for Diagram, attempt 3
+- Exercise 6876: diagram chase for Commutative diagram, attempt 4
+- Exercise 6877: diagram chase for Cone, attempt 1
+- Exercise 6878: diagram chase for Filtered colimit, attempt 2
+- Exercise 6879: diagram chase for Complete category, attempt 3
+- Exercise 6880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6882: diagram chase for Unit and counit, attempt 2
+- Exercise 6883: diagram chase for Triangle identities, attempt 3
+- Exercise 6884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6885: diagram chase for Lawvere theory, attempt 1
+- Exercise 6886: diagram chase for Operad, attempt 2
+- Exercise 6887: diagram chase for Categorical logic, attempt 3
+- Exercise 6888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6889: diagram chase for Category of sets, attempt 1
+- Exercise 6890: diagram chase for Concrete category, attempt 2
+- Exercise 6891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6893: diagram chase for Small and large categories, attempt 1
+- Exercise 6894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6895: diagram chase for Whiskering, attempt 3
+- Exercise 6896: diagram chase for Horizontal composition, attempt 4
+- Exercise 6897: diagram chase for Vertical composition, attempt 1
+- Exercise 6898: diagram chase for Interchange law, attempt 2
+- Exercise 6899: diagram chase for Monad, attempt 3
+- Exercise 6900: diagram chase for Pullback, attempt 4
+- Exercise 6901: diagram chase for Category, attempt 1
+- Exercise 6902: diagram chase for Functor, attempt 2
+- Exercise 6903: diagram chase for Natural transformation, attempt 3
+- Exercise 6904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 6905: diagram chase for Adjoint functors, attempt 1
+- Exercise 6906: diagram chase for Limit, attempt 2
+- Exercise 6907: diagram chase for Colimit, attempt 3
+- Exercise 6908: diagram chase for Topos, attempt 4
+- Exercise 6909: diagram chase for Sheaf, attempt 1
+- Exercise 6910: diagram chase for Monoidal category, attempt 2
+- Exercise 6911: diagram chase for Kan extension, attempt 3
+- Exercise 6912: diagram chase for Product, attempt 4
+- Exercise 6913: diagram chase for Coproduct, attempt 1
+- Exercise 6914: diagram chase for Equalizer, attempt 2
+- Exercise 6915: diagram chase for Coequalizer, attempt 3
+- Exercise 6916: diagram chase for Pushout, attempt 4
+- Exercise 6917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 6918: diagram chase for Isomorphism, attempt 2
+- Exercise 6919: diagram chase for Monomorphism, attempt 3
+- Exercise 6920: diagram chase for Epimorphism, attempt 4
+- Exercise 6921: diagram chase for Opposite category, attempt 1
+- Exercise 6922: diagram chase for Functor category, attempt 2
+- Exercise 6923: diagram chase for Representable functor, attempt 3
+- Exercise 6924: diagram chase for Universal property, attempt 4
+- Exercise 6925: diagram chase for Hom functor, attempt 1
+- Exercise 6926: diagram chase for Presheaf, attempt 2
+- Exercise 6927: diagram chase for Subobject classifier, attempt 3
+- Exercise 6928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 6929: diagram chase for Exponential object, attempt 1
+- Exercise 6930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 6931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 6932: diagram chase for Forgetful functor, attempt 4
+- Exercise 6933: diagram chase for Free functor, attempt 1
+- Exercise 6934: diagram chase for Comma category, attempt 2
+- Exercise 6935: diagram chase for Slice category, attempt 3
+- Exercise 6936: diagram chase for Groupoid, attempt 4
+- Exercise 6937: diagram chase for Monoid, attempt 1
+- Exercise 6938: diagram chase for Preorder, attempt 2
+- Exercise 6939: diagram chase for Abelian category, attempt 3
+- Exercise 6940: diagram chase for Additive category, attempt 4
+- Exercise 6941: diagram chase for Exact sequence, attempt 1
+- Exercise 6942: diagram chase for Derived functor, attempt 2
+- Exercise 6943: diagram chase for Enriched category, attempt 3
+- Exercise 6944: diagram chase for 2-category, attempt 4
+- Exercise 6945: diagram chase for Bicategory, attempt 1
+- Exercise 6946: diagram chase for Higher category theory, attempt 2
+- Exercise 6947: diagram chase for Simplicial set, attempt 3
+- Exercise 6948: diagram chase for Nerve of a category, attempt 4
+- Exercise 6949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 6950: diagram chase for Site, attempt 2
+- Exercise 6951: diagram chase for Étale space, attempt 3
+- Exercise 6952: diagram chase for Stalk, attempt 4
+- Exercise 6953: diagram chase for Sheafification, attempt 1
+- Exercise 6954: diagram chase for Elementary topos, attempt 2
+- Exercise 6955: diagram chase for Geometric morphism, attempt 3
+- Exercise 6956: diagram chase for Internal logic, attempt 4
+- Exercise 6957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 6958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 6959: diagram chase for Kleisli category, attempt 3
+- Exercise 6960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 6961: diagram chase for Comonad, attempt 1
+- Exercise 6962: diagram chase for Distributive law, attempt 2
+- Exercise 6963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 6964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 6965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 6966: diagram chase for Monoidal functor, attempt 2
+- Exercise 6967: diagram chase for String diagram, attempt 3
+- Exercise 6968: diagram chase for Coherence theorem, attempt 4
+- Exercise 6969: diagram chase for Ends and coends, attempt 1
+- Exercise 6970: diagram chase for Profunctor, attempt 2
+- Exercise 6971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 6972: diagram chase for Density theorem, attempt 4
+- Exercise 6973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 6974: diagram chase for Duality, attempt 2
+- Exercise 6975: diagram chase for Diagram, attempt 3
+- Exercise 6976: diagram chase for Commutative diagram, attempt 4
+- Exercise 6977: diagram chase for Cone, attempt 1
+- Exercise 6978: diagram chase for Filtered colimit, attempt 2
+- Exercise 6979: diagram chase for Complete category, attempt 3
+- Exercise 6980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 6981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 6982: diagram chase for Unit and counit, attempt 2
+- Exercise 6983: diagram chase for Triangle identities, attempt 3
+- Exercise 6984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 6985: diagram chase for Lawvere theory, attempt 1
+- Exercise 6986: diagram chase for Operad, attempt 2
+- Exercise 6987: diagram chase for Categorical logic, attempt 3
+- Exercise 6988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 6989: diagram chase for Category of sets, attempt 1
+- Exercise 6990: diagram chase for Concrete category, attempt 2
+- Exercise 6991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 6992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 6993: diagram chase for Small and large categories, attempt 1
+- Exercise 6994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 6995: diagram chase for Whiskering, attempt 3
+- Exercise 6996: diagram chase for Horizontal composition, attempt 4
+- Exercise 6997: diagram chase for Vertical composition, attempt 1
+- Exercise 6998: diagram chase for Interchange law, attempt 2
+- Exercise 6999: diagram chase for Monad, attempt 3
+- Exercise 7000: diagram chase for Pullback, attempt 4
+## Block 15
+
+- Exercise 7001: diagram chase for Category, attempt 1
+- Exercise 7002: diagram chase for Functor, attempt 2
+- Exercise 7003: diagram chase for Natural transformation, attempt 3
+- Exercise 7004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7005: diagram chase for Adjoint functors, attempt 1
+- Exercise 7006: diagram chase for Limit, attempt 2
+- Exercise 7007: diagram chase for Colimit, attempt 3
+- Exercise 7008: diagram chase for Topos, attempt 4
+- Exercise 7009: diagram chase for Sheaf, attempt 1
+- Exercise 7010: diagram chase for Monoidal category, attempt 2
+- Exercise 7011: diagram chase for Kan extension, attempt 3
+- Exercise 7012: diagram chase for Product, attempt 4
+- Exercise 7013: diagram chase for Coproduct, attempt 1
+- Exercise 7014: diagram chase for Equalizer, attempt 2
+- Exercise 7015: diagram chase for Coequalizer, attempt 3
+- Exercise 7016: diagram chase for Pushout, attempt 4
+- Exercise 7017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7018: diagram chase for Isomorphism, attempt 2
+- Exercise 7019: diagram chase for Monomorphism, attempt 3
+- Exercise 7020: diagram chase for Epimorphism, attempt 4
+- Exercise 7021: diagram chase for Opposite category, attempt 1
+- Exercise 7022: diagram chase for Functor category, attempt 2
+- Exercise 7023: diagram chase for Representable functor, attempt 3
+- Exercise 7024: diagram chase for Universal property, attempt 4
+- Exercise 7025: diagram chase for Hom functor, attempt 1
+- Exercise 7026: diagram chase for Presheaf, attempt 2
+- Exercise 7027: diagram chase for Subobject classifier, attempt 3
+- Exercise 7028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7029: diagram chase for Exponential object, attempt 1
+- Exercise 7030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7032: diagram chase for Forgetful functor, attempt 4
+- Exercise 7033: diagram chase for Free functor, attempt 1
+- Exercise 7034: diagram chase for Comma category, attempt 2
+- Exercise 7035: diagram chase for Slice category, attempt 3
+- Exercise 7036: diagram chase for Groupoid, attempt 4
+- Exercise 7037: diagram chase for Monoid, attempt 1
+- Exercise 7038: diagram chase for Preorder, attempt 2
+- Exercise 7039: diagram chase for Abelian category, attempt 3
+- Exercise 7040: diagram chase for Additive category, attempt 4
+- Exercise 7041: diagram chase for Exact sequence, attempt 1
+- Exercise 7042: diagram chase for Derived functor, attempt 2
+- Exercise 7043: diagram chase for Enriched category, attempt 3
+- Exercise 7044: diagram chase for 2-category, attempt 4
+- Exercise 7045: diagram chase for Bicategory, attempt 1
+- Exercise 7046: diagram chase for Higher category theory, attempt 2
+- Exercise 7047: diagram chase for Simplicial set, attempt 3
+- Exercise 7048: diagram chase for Nerve of a category, attempt 4
+- Exercise 7049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7050: diagram chase for Site, attempt 2
+- Exercise 7051: diagram chase for Étale space, attempt 3
+- Exercise 7052: diagram chase for Stalk, attempt 4
+- Exercise 7053: diagram chase for Sheafification, attempt 1
+- Exercise 7054: diagram chase for Elementary topos, attempt 2
+- Exercise 7055: diagram chase for Geometric morphism, attempt 3
+- Exercise 7056: diagram chase for Internal logic, attempt 4
+- Exercise 7057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7059: diagram chase for Kleisli category, attempt 3
+- Exercise 7060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7061: diagram chase for Comonad, attempt 1
+- Exercise 7062: diagram chase for Distributive law, attempt 2
+- Exercise 7063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7066: diagram chase for Monoidal functor, attempt 2
+- Exercise 7067: diagram chase for String diagram, attempt 3
+- Exercise 7068: diagram chase for Coherence theorem, attempt 4
+- Exercise 7069: diagram chase for Ends and coends, attempt 1
+- Exercise 7070: diagram chase for Profunctor, attempt 2
+- Exercise 7071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7072: diagram chase for Density theorem, attempt 4
+- Exercise 7073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7074: diagram chase for Duality, attempt 2
+- Exercise 7075: diagram chase for Diagram, attempt 3
+- Exercise 7076: diagram chase for Commutative diagram, attempt 4
+- Exercise 7077: diagram chase for Cone, attempt 1
+- Exercise 7078: diagram chase for Filtered colimit, attempt 2
+- Exercise 7079: diagram chase for Complete category, attempt 3
+- Exercise 7080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7082: diagram chase for Unit and counit, attempt 2
+- Exercise 7083: diagram chase for Triangle identities, attempt 3
+- Exercise 7084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7085: diagram chase for Lawvere theory, attempt 1
+- Exercise 7086: diagram chase for Operad, attempt 2
+- Exercise 7087: diagram chase for Categorical logic, attempt 3
+- Exercise 7088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7089: diagram chase for Category of sets, attempt 1
+- Exercise 7090: diagram chase for Concrete category, attempt 2
+- Exercise 7091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7093: diagram chase for Small and large categories, attempt 1
+- Exercise 7094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7095: diagram chase for Whiskering, attempt 3
+- Exercise 7096: diagram chase for Horizontal composition, attempt 4
+- Exercise 7097: diagram chase for Vertical composition, attempt 1
+- Exercise 7098: diagram chase for Interchange law, attempt 2
+- Exercise 7099: diagram chase for Monad, attempt 3
+- Exercise 7100: diagram chase for Pullback, attempt 4
+- Exercise 7101: diagram chase for Category, attempt 1
+- Exercise 7102: diagram chase for Functor, attempt 2
+- Exercise 7103: diagram chase for Natural transformation, attempt 3
+- Exercise 7104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7105: diagram chase for Adjoint functors, attempt 1
+- Exercise 7106: diagram chase for Limit, attempt 2
+- Exercise 7107: diagram chase for Colimit, attempt 3
+- Exercise 7108: diagram chase for Topos, attempt 4
+- Exercise 7109: diagram chase for Sheaf, attempt 1
+- Exercise 7110: diagram chase for Monoidal category, attempt 2
+- Exercise 7111: diagram chase for Kan extension, attempt 3
+- Exercise 7112: diagram chase for Product, attempt 4
+- Exercise 7113: diagram chase for Coproduct, attempt 1
+- Exercise 7114: diagram chase for Equalizer, attempt 2
+- Exercise 7115: diagram chase for Coequalizer, attempt 3
+- Exercise 7116: diagram chase for Pushout, attempt 4
+- Exercise 7117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7118: diagram chase for Isomorphism, attempt 2
+- Exercise 7119: diagram chase for Monomorphism, attempt 3
+- Exercise 7120: diagram chase for Epimorphism, attempt 4
+- Exercise 7121: diagram chase for Opposite category, attempt 1
+- Exercise 7122: diagram chase for Functor category, attempt 2
+- Exercise 7123: diagram chase for Representable functor, attempt 3
+- Exercise 7124: diagram chase for Universal property, attempt 4
+- Exercise 7125: diagram chase for Hom functor, attempt 1
+- Exercise 7126: diagram chase for Presheaf, attempt 2
+- Exercise 7127: diagram chase for Subobject classifier, attempt 3
+- Exercise 7128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7129: diagram chase for Exponential object, attempt 1
+- Exercise 7130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7132: diagram chase for Forgetful functor, attempt 4
+- Exercise 7133: diagram chase for Free functor, attempt 1
+- Exercise 7134: diagram chase for Comma category, attempt 2
+- Exercise 7135: diagram chase for Slice category, attempt 3
+- Exercise 7136: diagram chase for Groupoid, attempt 4
+- Exercise 7137: diagram chase for Monoid, attempt 1
+- Exercise 7138: diagram chase for Preorder, attempt 2
+- Exercise 7139: diagram chase for Abelian category, attempt 3
+- Exercise 7140: diagram chase for Additive category, attempt 4
+- Exercise 7141: diagram chase for Exact sequence, attempt 1
+- Exercise 7142: diagram chase for Derived functor, attempt 2
+- Exercise 7143: diagram chase for Enriched category, attempt 3
+- Exercise 7144: diagram chase for 2-category, attempt 4
+- Exercise 7145: diagram chase for Bicategory, attempt 1
+- Exercise 7146: diagram chase for Higher category theory, attempt 2
+- Exercise 7147: diagram chase for Simplicial set, attempt 3
+- Exercise 7148: diagram chase for Nerve of a category, attempt 4
+- Exercise 7149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7150: diagram chase for Site, attempt 2
+- Exercise 7151: diagram chase for Étale space, attempt 3
+- Exercise 7152: diagram chase for Stalk, attempt 4
+- Exercise 7153: diagram chase for Sheafification, attempt 1
+- Exercise 7154: diagram chase for Elementary topos, attempt 2
+- Exercise 7155: diagram chase for Geometric morphism, attempt 3
+- Exercise 7156: diagram chase for Internal logic, attempt 4
+- Exercise 7157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7159: diagram chase for Kleisli category, attempt 3
+- Exercise 7160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7161: diagram chase for Comonad, attempt 1
+- Exercise 7162: diagram chase for Distributive law, attempt 2
+- Exercise 7163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7166: diagram chase for Monoidal functor, attempt 2
+- Exercise 7167: diagram chase for String diagram, attempt 3
+- Exercise 7168: diagram chase for Coherence theorem, attempt 4
+- Exercise 7169: diagram chase for Ends and coends, attempt 1
+- Exercise 7170: diagram chase for Profunctor, attempt 2
+- Exercise 7171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7172: diagram chase for Density theorem, attempt 4
+- Exercise 7173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7174: diagram chase for Duality, attempt 2
+- Exercise 7175: diagram chase for Diagram, attempt 3
+- Exercise 7176: diagram chase for Commutative diagram, attempt 4
+- Exercise 7177: diagram chase for Cone, attempt 1
+- Exercise 7178: diagram chase for Filtered colimit, attempt 2
+- Exercise 7179: diagram chase for Complete category, attempt 3
+- Exercise 7180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7182: diagram chase for Unit and counit, attempt 2
+- Exercise 7183: diagram chase for Triangle identities, attempt 3
+- Exercise 7184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7185: diagram chase for Lawvere theory, attempt 1
+- Exercise 7186: diagram chase for Operad, attempt 2
+- Exercise 7187: diagram chase for Categorical logic, attempt 3
+- Exercise 7188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7189: diagram chase for Category of sets, attempt 1
+- Exercise 7190: diagram chase for Concrete category, attempt 2
+- Exercise 7191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7193: diagram chase for Small and large categories, attempt 1
+- Exercise 7194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7195: diagram chase for Whiskering, attempt 3
+- Exercise 7196: diagram chase for Horizontal composition, attempt 4
+- Exercise 7197: diagram chase for Vertical composition, attempt 1
+- Exercise 7198: diagram chase for Interchange law, attempt 2
+- Exercise 7199: diagram chase for Monad, attempt 3
+- Exercise 7200: diagram chase for Pullback, attempt 4
+- Exercise 7201: diagram chase for Category, attempt 1
+- Exercise 7202: diagram chase for Functor, attempt 2
+- Exercise 7203: diagram chase for Natural transformation, attempt 3
+- Exercise 7204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7205: diagram chase for Adjoint functors, attempt 1
+- Exercise 7206: diagram chase for Limit, attempt 2
+- Exercise 7207: diagram chase for Colimit, attempt 3
+- Exercise 7208: diagram chase for Topos, attempt 4
+- Exercise 7209: diagram chase for Sheaf, attempt 1
+- Exercise 7210: diagram chase for Monoidal category, attempt 2
+- Exercise 7211: diagram chase for Kan extension, attempt 3
+- Exercise 7212: diagram chase for Product, attempt 4
+- Exercise 7213: diagram chase for Coproduct, attempt 1
+- Exercise 7214: diagram chase for Equalizer, attempt 2
+- Exercise 7215: diagram chase for Coequalizer, attempt 3
+- Exercise 7216: diagram chase for Pushout, attempt 4
+- Exercise 7217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7218: diagram chase for Isomorphism, attempt 2
+- Exercise 7219: diagram chase for Monomorphism, attempt 3
+- Exercise 7220: diagram chase for Epimorphism, attempt 4
+- Exercise 7221: diagram chase for Opposite category, attempt 1
+- Exercise 7222: diagram chase for Functor category, attempt 2
+- Exercise 7223: diagram chase for Representable functor, attempt 3
+- Exercise 7224: diagram chase for Universal property, attempt 4
+- Exercise 7225: diagram chase for Hom functor, attempt 1
+- Exercise 7226: diagram chase for Presheaf, attempt 2
+- Exercise 7227: diagram chase for Subobject classifier, attempt 3
+- Exercise 7228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7229: diagram chase for Exponential object, attempt 1
+- Exercise 7230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7232: diagram chase for Forgetful functor, attempt 4
+- Exercise 7233: diagram chase for Free functor, attempt 1
+- Exercise 7234: diagram chase for Comma category, attempt 2
+- Exercise 7235: diagram chase for Slice category, attempt 3
+- Exercise 7236: diagram chase for Groupoid, attempt 4
+- Exercise 7237: diagram chase for Monoid, attempt 1
+- Exercise 7238: diagram chase for Preorder, attempt 2
+- Exercise 7239: diagram chase for Abelian category, attempt 3
+- Exercise 7240: diagram chase for Additive category, attempt 4
+- Exercise 7241: diagram chase for Exact sequence, attempt 1
+- Exercise 7242: diagram chase for Derived functor, attempt 2
+- Exercise 7243: diagram chase for Enriched category, attempt 3
+- Exercise 7244: diagram chase for 2-category, attempt 4
+- Exercise 7245: diagram chase for Bicategory, attempt 1
+- Exercise 7246: diagram chase for Higher category theory, attempt 2
+- Exercise 7247: diagram chase for Simplicial set, attempt 3
+- Exercise 7248: diagram chase for Nerve of a category, attempt 4
+- Exercise 7249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7250: diagram chase for Site, attempt 2
+- Exercise 7251: diagram chase for Étale space, attempt 3
+- Exercise 7252: diagram chase for Stalk, attempt 4
+- Exercise 7253: diagram chase for Sheafification, attempt 1
+- Exercise 7254: diagram chase for Elementary topos, attempt 2
+- Exercise 7255: diagram chase for Geometric morphism, attempt 3
+- Exercise 7256: diagram chase for Internal logic, attempt 4
+- Exercise 7257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7259: diagram chase for Kleisli category, attempt 3
+- Exercise 7260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7261: diagram chase for Comonad, attempt 1
+- Exercise 7262: diagram chase for Distributive law, attempt 2
+- Exercise 7263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7266: diagram chase for Monoidal functor, attempt 2
+- Exercise 7267: diagram chase for String diagram, attempt 3
+- Exercise 7268: diagram chase for Coherence theorem, attempt 4
+- Exercise 7269: diagram chase for Ends and coends, attempt 1
+- Exercise 7270: diagram chase for Profunctor, attempt 2
+- Exercise 7271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7272: diagram chase for Density theorem, attempt 4
+- Exercise 7273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7274: diagram chase for Duality, attempt 2
+- Exercise 7275: diagram chase for Diagram, attempt 3
+- Exercise 7276: diagram chase for Commutative diagram, attempt 4
+- Exercise 7277: diagram chase for Cone, attempt 1
+- Exercise 7278: diagram chase for Filtered colimit, attempt 2
+- Exercise 7279: diagram chase for Complete category, attempt 3
+- Exercise 7280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7282: diagram chase for Unit and counit, attempt 2
+- Exercise 7283: diagram chase for Triangle identities, attempt 3
+- Exercise 7284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7285: diagram chase for Lawvere theory, attempt 1
+- Exercise 7286: diagram chase for Operad, attempt 2
+- Exercise 7287: diagram chase for Categorical logic, attempt 3
+- Exercise 7288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7289: diagram chase for Category of sets, attempt 1
+- Exercise 7290: diagram chase for Concrete category, attempt 2
+- Exercise 7291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7293: diagram chase for Small and large categories, attempt 1
+- Exercise 7294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7295: diagram chase for Whiskering, attempt 3
+- Exercise 7296: diagram chase for Horizontal composition, attempt 4
+- Exercise 7297: diagram chase for Vertical composition, attempt 1
+- Exercise 7298: diagram chase for Interchange law, attempt 2
+- Exercise 7299: diagram chase for Monad, attempt 3
+- Exercise 7300: diagram chase for Pullback, attempt 4
+- Exercise 7301: diagram chase for Category, attempt 1
+- Exercise 7302: diagram chase for Functor, attempt 2
+- Exercise 7303: diagram chase for Natural transformation, attempt 3
+- Exercise 7304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7305: diagram chase for Adjoint functors, attempt 1
+- Exercise 7306: diagram chase for Limit, attempt 2
+- Exercise 7307: diagram chase for Colimit, attempt 3
+- Exercise 7308: diagram chase for Topos, attempt 4
+- Exercise 7309: diagram chase for Sheaf, attempt 1
+- Exercise 7310: diagram chase for Monoidal category, attempt 2
+- Exercise 7311: diagram chase for Kan extension, attempt 3
+- Exercise 7312: diagram chase for Product, attempt 4
+- Exercise 7313: diagram chase for Coproduct, attempt 1
+- Exercise 7314: diagram chase for Equalizer, attempt 2
+- Exercise 7315: diagram chase for Coequalizer, attempt 3
+- Exercise 7316: diagram chase for Pushout, attempt 4
+- Exercise 7317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7318: diagram chase for Isomorphism, attempt 2
+- Exercise 7319: diagram chase for Monomorphism, attempt 3
+- Exercise 7320: diagram chase for Epimorphism, attempt 4
+- Exercise 7321: diagram chase for Opposite category, attempt 1
+- Exercise 7322: diagram chase for Functor category, attempt 2
+- Exercise 7323: diagram chase for Representable functor, attempt 3
+- Exercise 7324: diagram chase for Universal property, attempt 4
+- Exercise 7325: diagram chase for Hom functor, attempt 1
+- Exercise 7326: diagram chase for Presheaf, attempt 2
+- Exercise 7327: diagram chase for Subobject classifier, attempt 3
+- Exercise 7328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7329: diagram chase for Exponential object, attempt 1
+- Exercise 7330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7332: diagram chase for Forgetful functor, attempt 4
+- Exercise 7333: diagram chase for Free functor, attempt 1
+- Exercise 7334: diagram chase for Comma category, attempt 2
+- Exercise 7335: diagram chase for Slice category, attempt 3
+- Exercise 7336: diagram chase for Groupoid, attempt 4
+- Exercise 7337: diagram chase for Monoid, attempt 1
+- Exercise 7338: diagram chase for Preorder, attempt 2
+- Exercise 7339: diagram chase for Abelian category, attempt 3
+- Exercise 7340: diagram chase for Additive category, attempt 4
+- Exercise 7341: diagram chase for Exact sequence, attempt 1
+- Exercise 7342: diagram chase for Derived functor, attempt 2
+- Exercise 7343: diagram chase for Enriched category, attempt 3
+- Exercise 7344: diagram chase for 2-category, attempt 4
+- Exercise 7345: diagram chase for Bicategory, attempt 1
+- Exercise 7346: diagram chase for Higher category theory, attempt 2
+- Exercise 7347: diagram chase for Simplicial set, attempt 3
+- Exercise 7348: diagram chase for Nerve of a category, attempt 4
+- Exercise 7349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7350: diagram chase for Site, attempt 2
+- Exercise 7351: diagram chase for Étale space, attempt 3
+- Exercise 7352: diagram chase for Stalk, attempt 4
+- Exercise 7353: diagram chase for Sheafification, attempt 1
+- Exercise 7354: diagram chase for Elementary topos, attempt 2
+- Exercise 7355: diagram chase for Geometric morphism, attempt 3
+- Exercise 7356: diagram chase for Internal logic, attempt 4
+- Exercise 7357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7359: diagram chase for Kleisli category, attempt 3
+- Exercise 7360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7361: diagram chase for Comonad, attempt 1
+- Exercise 7362: diagram chase for Distributive law, attempt 2
+- Exercise 7363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7366: diagram chase for Monoidal functor, attempt 2
+- Exercise 7367: diagram chase for String diagram, attempt 3
+- Exercise 7368: diagram chase for Coherence theorem, attempt 4
+- Exercise 7369: diagram chase for Ends and coends, attempt 1
+- Exercise 7370: diagram chase for Profunctor, attempt 2
+- Exercise 7371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7372: diagram chase for Density theorem, attempt 4
+- Exercise 7373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7374: diagram chase for Duality, attempt 2
+- Exercise 7375: diagram chase for Diagram, attempt 3
+- Exercise 7376: diagram chase for Commutative diagram, attempt 4
+- Exercise 7377: diagram chase for Cone, attempt 1
+- Exercise 7378: diagram chase for Filtered colimit, attempt 2
+- Exercise 7379: diagram chase for Complete category, attempt 3
+- Exercise 7380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7382: diagram chase for Unit and counit, attempt 2
+- Exercise 7383: diagram chase for Triangle identities, attempt 3
+- Exercise 7384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7385: diagram chase for Lawvere theory, attempt 1
+- Exercise 7386: diagram chase for Operad, attempt 2
+- Exercise 7387: diagram chase for Categorical logic, attempt 3
+- Exercise 7388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7389: diagram chase for Category of sets, attempt 1
+- Exercise 7390: diagram chase for Concrete category, attempt 2
+- Exercise 7391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7393: diagram chase for Small and large categories, attempt 1
+- Exercise 7394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7395: diagram chase for Whiskering, attempt 3
+- Exercise 7396: diagram chase for Horizontal composition, attempt 4
+- Exercise 7397: diagram chase for Vertical composition, attempt 1
+- Exercise 7398: diagram chase for Interchange law, attempt 2
+- Exercise 7399: diagram chase for Monad, attempt 3
+- Exercise 7400: diagram chase for Pullback, attempt 4
+- Exercise 7401: diagram chase for Category, attempt 1
+- Exercise 7402: diagram chase for Functor, attempt 2
+- Exercise 7403: diagram chase for Natural transformation, attempt 3
+- Exercise 7404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7405: diagram chase for Adjoint functors, attempt 1
+- Exercise 7406: diagram chase for Limit, attempt 2
+- Exercise 7407: diagram chase for Colimit, attempt 3
+- Exercise 7408: diagram chase for Topos, attempt 4
+- Exercise 7409: diagram chase for Sheaf, attempt 1
+- Exercise 7410: diagram chase for Monoidal category, attempt 2
+- Exercise 7411: diagram chase for Kan extension, attempt 3
+- Exercise 7412: diagram chase for Product, attempt 4
+- Exercise 7413: diagram chase for Coproduct, attempt 1
+- Exercise 7414: diagram chase for Equalizer, attempt 2
+- Exercise 7415: diagram chase for Coequalizer, attempt 3
+- Exercise 7416: diagram chase for Pushout, attempt 4
+- Exercise 7417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7418: diagram chase for Isomorphism, attempt 2
+- Exercise 7419: diagram chase for Monomorphism, attempt 3
+- Exercise 7420: diagram chase for Epimorphism, attempt 4
+- Exercise 7421: diagram chase for Opposite category, attempt 1
+- Exercise 7422: diagram chase for Functor category, attempt 2
+- Exercise 7423: diagram chase for Representable functor, attempt 3
+- Exercise 7424: diagram chase for Universal property, attempt 4
+- Exercise 7425: diagram chase for Hom functor, attempt 1
+- Exercise 7426: diagram chase for Presheaf, attempt 2
+- Exercise 7427: diagram chase for Subobject classifier, attempt 3
+- Exercise 7428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7429: diagram chase for Exponential object, attempt 1
+- Exercise 7430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7432: diagram chase for Forgetful functor, attempt 4
+- Exercise 7433: diagram chase for Free functor, attempt 1
+- Exercise 7434: diagram chase for Comma category, attempt 2
+- Exercise 7435: diagram chase for Slice category, attempt 3
+- Exercise 7436: diagram chase for Groupoid, attempt 4
+- Exercise 7437: diagram chase for Monoid, attempt 1
+- Exercise 7438: diagram chase for Preorder, attempt 2
+- Exercise 7439: diagram chase for Abelian category, attempt 3
+- Exercise 7440: diagram chase for Additive category, attempt 4
+- Exercise 7441: diagram chase for Exact sequence, attempt 1
+- Exercise 7442: diagram chase for Derived functor, attempt 2
+- Exercise 7443: diagram chase for Enriched category, attempt 3
+- Exercise 7444: diagram chase for 2-category, attempt 4
+- Exercise 7445: diagram chase for Bicategory, attempt 1
+- Exercise 7446: diagram chase for Higher category theory, attempt 2
+- Exercise 7447: diagram chase for Simplicial set, attempt 3
+- Exercise 7448: diagram chase for Nerve of a category, attempt 4
+- Exercise 7449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7450: diagram chase for Site, attempt 2
+- Exercise 7451: diagram chase for Étale space, attempt 3
+- Exercise 7452: diagram chase for Stalk, attempt 4
+- Exercise 7453: diagram chase for Sheafification, attempt 1
+- Exercise 7454: diagram chase for Elementary topos, attempt 2
+- Exercise 7455: diagram chase for Geometric morphism, attempt 3
+- Exercise 7456: diagram chase for Internal logic, attempt 4
+- Exercise 7457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7459: diagram chase for Kleisli category, attempt 3
+- Exercise 7460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7461: diagram chase for Comonad, attempt 1
+- Exercise 7462: diagram chase for Distributive law, attempt 2
+- Exercise 7463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7466: diagram chase for Monoidal functor, attempt 2
+- Exercise 7467: diagram chase for String diagram, attempt 3
+- Exercise 7468: diagram chase for Coherence theorem, attempt 4
+- Exercise 7469: diagram chase for Ends and coends, attempt 1
+- Exercise 7470: diagram chase for Profunctor, attempt 2
+- Exercise 7471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7472: diagram chase for Density theorem, attempt 4
+- Exercise 7473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7474: diagram chase for Duality, attempt 2
+- Exercise 7475: diagram chase for Diagram, attempt 3
+- Exercise 7476: diagram chase for Commutative diagram, attempt 4
+- Exercise 7477: diagram chase for Cone, attempt 1
+- Exercise 7478: diagram chase for Filtered colimit, attempt 2
+- Exercise 7479: diagram chase for Complete category, attempt 3
+- Exercise 7480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7482: diagram chase for Unit and counit, attempt 2
+- Exercise 7483: diagram chase for Triangle identities, attempt 3
+- Exercise 7484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7485: diagram chase for Lawvere theory, attempt 1
+- Exercise 7486: diagram chase for Operad, attempt 2
+- Exercise 7487: diagram chase for Categorical logic, attempt 3
+- Exercise 7488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7489: diagram chase for Category of sets, attempt 1
+- Exercise 7490: diagram chase for Concrete category, attempt 2
+- Exercise 7491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7493: diagram chase for Small and large categories, attempt 1
+- Exercise 7494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7495: diagram chase for Whiskering, attempt 3
+- Exercise 7496: diagram chase for Horizontal composition, attempt 4
+- Exercise 7497: diagram chase for Vertical composition, attempt 1
+- Exercise 7498: diagram chase for Interchange law, attempt 2
+- Exercise 7499: diagram chase for Monad, attempt 3
+- Exercise 7500: diagram chase for Pullback, attempt 4
+## Block 16
+
+- Exercise 7501: diagram chase for Category, attempt 1
+- Exercise 7502: diagram chase for Functor, attempt 2
+- Exercise 7503: diagram chase for Natural transformation, attempt 3
+- Exercise 7504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7505: diagram chase for Adjoint functors, attempt 1
+- Exercise 7506: diagram chase for Limit, attempt 2
+- Exercise 7507: diagram chase for Colimit, attempt 3
+- Exercise 7508: diagram chase for Topos, attempt 4
+- Exercise 7509: diagram chase for Sheaf, attempt 1
+- Exercise 7510: diagram chase for Monoidal category, attempt 2
+- Exercise 7511: diagram chase for Kan extension, attempt 3
+- Exercise 7512: diagram chase for Product, attempt 4
+- Exercise 7513: diagram chase for Coproduct, attempt 1
+- Exercise 7514: diagram chase for Equalizer, attempt 2
+- Exercise 7515: diagram chase for Coequalizer, attempt 3
+- Exercise 7516: diagram chase for Pushout, attempt 4
+- Exercise 7517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7518: diagram chase for Isomorphism, attempt 2
+- Exercise 7519: diagram chase for Monomorphism, attempt 3
+- Exercise 7520: diagram chase for Epimorphism, attempt 4
+- Exercise 7521: diagram chase for Opposite category, attempt 1
+- Exercise 7522: diagram chase for Functor category, attempt 2
+- Exercise 7523: diagram chase for Representable functor, attempt 3
+- Exercise 7524: diagram chase for Universal property, attempt 4
+- Exercise 7525: diagram chase for Hom functor, attempt 1
+- Exercise 7526: diagram chase for Presheaf, attempt 2
+- Exercise 7527: diagram chase for Subobject classifier, attempt 3
+- Exercise 7528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7529: diagram chase for Exponential object, attempt 1
+- Exercise 7530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7532: diagram chase for Forgetful functor, attempt 4
+- Exercise 7533: diagram chase for Free functor, attempt 1
+- Exercise 7534: diagram chase for Comma category, attempt 2
+- Exercise 7535: diagram chase for Slice category, attempt 3
+- Exercise 7536: diagram chase for Groupoid, attempt 4
+- Exercise 7537: diagram chase for Monoid, attempt 1
+- Exercise 7538: diagram chase for Preorder, attempt 2
+- Exercise 7539: diagram chase for Abelian category, attempt 3
+- Exercise 7540: diagram chase for Additive category, attempt 4
+- Exercise 7541: diagram chase for Exact sequence, attempt 1
+- Exercise 7542: diagram chase for Derived functor, attempt 2
+- Exercise 7543: diagram chase for Enriched category, attempt 3
+- Exercise 7544: diagram chase for 2-category, attempt 4
+- Exercise 7545: diagram chase for Bicategory, attempt 1
+- Exercise 7546: diagram chase for Higher category theory, attempt 2
+- Exercise 7547: diagram chase for Simplicial set, attempt 3
+- Exercise 7548: diagram chase for Nerve of a category, attempt 4
+- Exercise 7549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7550: diagram chase for Site, attempt 2
+- Exercise 7551: diagram chase for Étale space, attempt 3
+- Exercise 7552: diagram chase for Stalk, attempt 4
+- Exercise 7553: diagram chase for Sheafification, attempt 1
+- Exercise 7554: diagram chase for Elementary topos, attempt 2
+- Exercise 7555: diagram chase for Geometric morphism, attempt 3
+- Exercise 7556: diagram chase for Internal logic, attempt 4
+- Exercise 7557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7559: diagram chase for Kleisli category, attempt 3
+- Exercise 7560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7561: diagram chase for Comonad, attempt 1
+- Exercise 7562: diagram chase for Distributive law, attempt 2
+- Exercise 7563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7566: diagram chase for Monoidal functor, attempt 2
+- Exercise 7567: diagram chase for String diagram, attempt 3
+- Exercise 7568: diagram chase for Coherence theorem, attempt 4
+- Exercise 7569: diagram chase for Ends and coends, attempt 1
+- Exercise 7570: diagram chase for Profunctor, attempt 2
+- Exercise 7571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7572: diagram chase for Density theorem, attempt 4
+- Exercise 7573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7574: diagram chase for Duality, attempt 2
+- Exercise 7575: diagram chase for Diagram, attempt 3
+- Exercise 7576: diagram chase for Commutative diagram, attempt 4
+- Exercise 7577: diagram chase for Cone, attempt 1
+- Exercise 7578: diagram chase for Filtered colimit, attempt 2
+- Exercise 7579: diagram chase for Complete category, attempt 3
+- Exercise 7580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7582: diagram chase for Unit and counit, attempt 2
+- Exercise 7583: diagram chase for Triangle identities, attempt 3
+- Exercise 7584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7585: diagram chase for Lawvere theory, attempt 1
+- Exercise 7586: diagram chase for Operad, attempt 2
+- Exercise 7587: diagram chase for Categorical logic, attempt 3
+- Exercise 7588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7589: diagram chase for Category of sets, attempt 1
+- Exercise 7590: diagram chase for Concrete category, attempt 2
+- Exercise 7591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7593: diagram chase for Small and large categories, attempt 1
+- Exercise 7594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7595: diagram chase for Whiskering, attempt 3
+- Exercise 7596: diagram chase for Horizontal composition, attempt 4
+- Exercise 7597: diagram chase for Vertical composition, attempt 1
+- Exercise 7598: diagram chase for Interchange law, attempt 2
+- Exercise 7599: diagram chase for Monad, attempt 3
+- Exercise 7600: diagram chase for Pullback, attempt 4
+- Exercise 7601: diagram chase for Category, attempt 1
+- Exercise 7602: diagram chase for Functor, attempt 2
+- Exercise 7603: diagram chase for Natural transformation, attempt 3
+- Exercise 7604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7605: diagram chase for Adjoint functors, attempt 1
+- Exercise 7606: diagram chase for Limit, attempt 2
+- Exercise 7607: diagram chase for Colimit, attempt 3
+- Exercise 7608: diagram chase for Topos, attempt 4
+- Exercise 7609: diagram chase for Sheaf, attempt 1
+- Exercise 7610: diagram chase for Monoidal category, attempt 2
+- Exercise 7611: diagram chase for Kan extension, attempt 3
+- Exercise 7612: diagram chase for Product, attempt 4
+- Exercise 7613: diagram chase for Coproduct, attempt 1
+- Exercise 7614: diagram chase for Equalizer, attempt 2
+- Exercise 7615: diagram chase for Coequalizer, attempt 3
+- Exercise 7616: diagram chase for Pushout, attempt 4
+- Exercise 7617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7618: diagram chase for Isomorphism, attempt 2
+- Exercise 7619: diagram chase for Monomorphism, attempt 3
+- Exercise 7620: diagram chase for Epimorphism, attempt 4
+- Exercise 7621: diagram chase for Opposite category, attempt 1
+- Exercise 7622: diagram chase for Functor category, attempt 2
+- Exercise 7623: diagram chase for Representable functor, attempt 3
+- Exercise 7624: diagram chase for Universal property, attempt 4
+- Exercise 7625: diagram chase for Hom functor, attempt 1
+- Exercise 7626: diagram chase for Presheaf, attempt 2
+- Exercise 7627: diagram chase for Subobject classifier, attempt 3
+- Exercise 7628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7629: diagram chase for Exponential object, attempt 1
+- Exercise 7630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7632: diagram chase for Forgetful functor, attempt 4
+- Exercise 7633: diagram chase for Free functor, attempt 1
+- Exercise 7634: diagram chase for Comma category, attempt 2
+- Exercise 7635: diagram chase for Slice category, attempt 3
+- Exercise 7636: diagram chase for Groupoid, attempt 4
+- Exercise 7637: diagram chase for Monoid, attempt 1
+- Exercise 7638: diagram chase for Preorder, attempt 2
+- Exercise 7639: diagram chase for Abelian category, attempt 3
+- Exercise 7640: diagram chase for Additive category, attempt 4
+- Exercise 7641: diagram chase for Exact sequence, attempt 1
+- Exercise 7642: diagram chase for Derived functor, attempt 2
+- Exercise 7643: diagram chase for Enriched category, attempt 3
+- Exercise 7644: diagram chase for 2-category, attempt 4
+- Exercise 7645: diagram chase for Bicategory, attempt 1
+- Exercise 7646: diagram chase for Higher category theory, attempt 2
+- Exercise 7647: diagram chase for Simplicial set, attempt 3
+- Exercise 7648: diagram chase for Nerve of a category, attempt 4
+- Exercise 7649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7650: diagram chase for Site, attempt 2
+- Exercise 7651: diagram chase for Étale space, attempt 3
+- Exercise 7652: diagram chase for Stalk, attempt 4
+- Exercise 7653: diagram chase for Sheafification, attempt 1
+- Exercise 7654: diagram chase for Elementary topos, attempt 2
+- Exercise 7655: diagram chase for Geometric morphism, attempt 3
+- Exercise 7656: diagram chase for Internal logic, attempt 4
+- Exercise 7657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7659: diagram chase for Kleisli category, attempt 3
+- Exercise 7660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7661: diagram chase for Comonad, attempt 1
+- Exercise 7662: diagram chase for Distributive law, attempt 2
+- Exercise 7663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7666: diagram chase for Monoidal functor, attempt 2
+- Exercise 7667: diagram chase for String diagram, attempt 3
+- Exercise 7668: diagram chase for Coherence theorem, attempt 4
+- Exercise 7669: diagram chase for Ends and coends, attempt 1
+- Exercise 7670: diagram chase for Profunctor, attempt 2
+- Exercise 7671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7672: diagram chase for Density theorem, attempt 4
+- Exercise 7673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7674: diagram chase for Duality, attempt 2
+- Exercise 7675: diagram chase for Diagram, attempt 3
+- Exercise 7676: diagram chase for Commutative diagram, attempt 4
+- Exercise 7677: diagram chase for Cone, attempt 1
+- Exercise 7678: diagram chase for Filtered colimit, attempt 2
+- Exercise 7679: diagram chase for Complete category, attempt 3
+- Exercise 7680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7682: diagram chase for Unit and counit, attempt 2
+- Exercise 7683: diagram chase for Triangle identities, attempt 3
+- Exercise 7684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7685: diagram chase for Lawvere theory, attempt 1
+- Exercise 7686: diagram chase for Operad, attempt 2
+- Exercise 7687: diagram chase for Categorical logic, attempt 3
+- Exercise 7688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7689: diagram chase for Category of sets, attempt 1
+- Exercise 7690: diagram chase for Concrete category, attempt 2
+- Exercise 7691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7693: diagram chase for Small and large categories, attempt 1
+- Exercise 7694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7695: diagram chase for Whiskering, attempt 3
+- Exercise 7696: diagram chase for Horizontal composition, attempt 4
+- Exercise 7697: diagram chase for Vertical composition, attempt 1
+- Exercise 7698: diagram chase for Interchange law, attempt 2
+- Exercise 7699: diagram chase for Monad, attempt 3
+- Exercise 7700: diagram chase for Pullback, attempt 4
+- Exercise 7701: diagram chase for Category, attempt 1
+- Exercise 7702: diagram chase for Functor, attempt 2
+- Exercise 7703: diagram chase for Natural transformation, attempt 3
+- Exercise 7704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7705: diagram chase for Adjoint functors, attempt 1
+- Exercise 7706: diagram chase for Limit, attempt 2
+- Exercise 7707: diagram chase for Colimit, attempt 3
+- Exercise 7708: diagram chase for Topos, attempt 4
+- Exercise 7709: diagram chase for Sheaf, attempt 1
+- Exercise 7710: diagram chase for Monoidal category, attempt 2
+- Exercise 7711: diagram chase for Kan extension, attempt 3
+- Exercise 7712: diagram chase for Product, attempt 4
+- Exercise 7713: diagram chase for Coproduct, attempt 1
+- Exercise 7714: diagram chase for Equalizer, attempt 2
+- Exercise 7715: diagram chase for Coequalizer, attempt 3
+- Exercise 7716: diagram chase for Pushout, attempt 4
+- Exercise 7717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7718: diagram chase for Isomorphism, attempt 2
+- Exercise 7719: diagram chase for Monomorphism, attempt 3
+- Exercise 7720: diagram chase for Epimorphism, attempt 4
+- Exercise 7721: diagram chase for Opposite category, attempt 1
+- Exercise 7722: diagram chase for Functor category, attempt 2
+- Exercise 7723: diagram chase for Representable functor, attempt 3
+- Exercise 7724: diagram chase for Universal property, attempt 4
+- Exercise 7725: diagram chase for Hom functor, attempt 1
+- Exercise 7726: diagram chase for Presheaf, attempt 2
+- Exercise 7727: diagram chase for Subobject classifier, attempt 3
+- Exercise 7728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7729: diagram chase for Exponential object, attempt 1
+- Exercise 7730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7732: diagram chase for Forgetful functor, attempt 4
+- Exercise 7733: diagram chase for Free functor, attempt 1
+- Exercise 7734: diagram chase for Comma category, attempt 2
+- Exercise 7735: diagram chase for Slice category, attempt 3
+- Exercise 7736: diagram chase for Groupoid, attempt 4
+- Exercise 7737: diagram chase for Monoid, attempt 1
+- Exercise 7738: diagram chase for Preorder, attempt 2
+- Exercise 7739: diagram chase for Abelian category, attempt 3
+- Exercise 7740: diagram chase for Additive category, attempt 4
+- Exercise 7741: diagram chase for Exact sequence, attempt 1
+- Exercise 7742: diagram chase for Derived functor, attempt 2
+- Exercise 7743: diagram chase for Enriched category, attempt 3
+- Exercise 7744: diagram chase for 2-category, attempt 4
+- Exercise 7745: diagram chase for Bicategory, attempt 1
+- Exercise 7746: diagram chase for Higher category theory, attempt 2
+- Exercise 7747: diagram chase for Simplicial set, attempt 3
+- Exercise 7748: diagram chase for Nerve of a category, attempt 4
+- Exercise 7749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7750: diagram chase for Site, attempt 2
+- Exercise 7751: diagram chase for Étale space, attempt 3
+- Exercise 7752: diagram chase for Stalk, attempt 4
+- Exercise 7753: diagram chase for Sheafification, attempt 1
+- Exercise 7754: diagram chase for Elementary topos, attempt 2
+- Exercise 7755: diagram chase for Geometric morphism, attempt 3
+- Exercise 7756: diagram chase for Internal logic, attempt 4
+- Exercise 7757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7759: diagram chase for Kleisli category, attempt 3
+- Exercise 7760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7761: diagram chase for Comonad, attempt 1
+- Exercise 7762: diagram chase for Distributive law, attempt 2
+- Exercise 7763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7766: diagram chase for Monoidal functor, attempt 2
+- Exercise 7767: diagram chase for String diagram, attempt 3
+- Exercise 7768: diagram chase for Coherence theorem, attempt 4
+- Exercise 7769: diagram chase for Ends and coends, attempt 1
+- Exercise 7770: diagram chase for Profunctor, attempt 2
+- Exercise 7771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7772: diagram chase for Density theorem, attempt 4
+- Exercise 7773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7774: diagram chase for Duality, attempt 2
+- Exercise 7775: diagram chase for Diagram, attempt 3
+- Exercise 7776: diagram chase for Commutative diagram, attempt 4
+- Exercise 7777: diagram chase for Cone, attempt 1
+- Exercise 7778: diagram chase for Filtered colimit, attempt 2
+- Exercise 7779: diagram chase for Complete category, attempt 3
+- Exercise 7780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7782: diagram chase for Unit and counit, attempt 2
+- Exercise 7783: diagram chase for Triangle identities, attempt 3
+- Exercise 7784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7785: diagram chase for Lawvere theory, attempt 1
+- Exercise 7786: diagram chase for Operad, attempt 2
+- Exercise 7787: diagram chase for Categorical logic, attempt 3
+- Exercise 7788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7789: diagram chase for Category of sets, attempt 1
+- Exercise 7790: diagram chase for Concrete category, attempt 2
+- Exercise 7791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7793: diagram chase for Small and large categories, attempt 1
+- Exercise 7794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7795: diagram chase for Whiskering, attempt 3
+- Exercise 7796: diagram chase for Horizontal composition, attempt 4
+- Exercise 7797: diagram chase for Vertical composition, attempt 1
+- Exercise 7798: diagram chase for Interchange law, attempt 2
+- Exercise 7799: diagram chase for Monad, attempt 3
+- Exercise 7800: diagram chase for Pullback, attempt 4
+- Exercise 7801: diagram chase for Category, attempt 1
+- Exercise 7802: diagram chase for Functor, attempt 2
+- Exercise 7803: diagram chase for Natural transformation, attempt 3
+- Exercise 7804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7805: diagram chase for Adjoint functors, attempt 1
+- Exercise 7806: diagram chase for Limit, attempt 2
+- Exercise 7807: diagram chase for Colimit, attempt 3
+- Exercise 7808: diagram chase for Topos, attempt 4
+- Exercise 7809: diagram chase for Sheaf, attempt 1
+- Exercise 7810: diagram chase for Monoidal category, attempt 2
+- Exercise 7811: diagram chase for Kan extension, attempt 3
+- Exercise 7812: diagram chase for Product, attempt 4
+- Exercise 7813: diagram chase for Coproduct, attempt 1
+- Exercise 7814: diagram chase for Equalizer, attempt 2
+- Exercise 7815: diagram chase for Coequalizer, attempt 3
+- Exercise 7816: diagram chase for Pushout, attempt 4
+- Exercise 7817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7818: diagram chase for Isomorphism, attempt 2
+- Exercise 7819: diagram chase for Monomorphism, attempt 3
+- Exercise 7820: diagram chase for Epimorphism, attempt 4
+- Exercise 7821: diagram chase for Opposite category, attempt 1
+- Exercise 7822: diagram chase for Functor category, attempt 2
+- Exercise 7823: diagram chase for Representable functor, attempt 3
+- Exercise 7824: diagram chase for Universal property, attempt 4
+- Exercise 7825: diagram chase for Hom functor, attempt 1
+- Exercise 7826: diagram chase for Presheaf, attempt 2
+- Exercise 7827: diagram chase for Subobject classifier, attempt 3
+- Exercise 7828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7829: diagram chase for Exponential object, attempt 1
+- Exercise 7830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7832: diagram chase for Forgetful functor, attempt 4
+- Exercise 7833: diagram chase for Free functor, attempt 1
+- Exercise 7834: diagram chase for Comma category, attempt 2
+- Exercise 7835: diagram chase for Slice category, attempt 3
+- Exercise 7836: diagram chase for Groupoid, attempt 4
+- Exercise 7837: diagram chase for Monoid, attempt 1
+- Exercise 7838: diagram chase for Preorder, attempt 2
+- Exercise 7839: diagram chase for Abelian category, attempt 3
+- Exercise 7840: diagram chase for Additive category, attempt 4
+- Exercise 7841: diagram chase for Exact sequence, attempt 1
+- Exercise 7842: diagram chase for Derived functor, attempt 2
+- Exercise 7843: diagram chase for Enriched category, attempt 3
+- Exercise 7844: diagram chase for 2-category, attempt 4
+- Exercise 7845: diagram chase for Bicategory, attempt 1
+- Exercise 7846: diagram chase for Higher category theory, attempt 2
+- Exercise 7847: diagram chase for Simplicial set, attempt 3
+- Exercise 7848: diagram chase for Nerve of a category, attempt 4
+- Exercise 7849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7850: diagram chase for Site, attempt 2
+- Exercise 7851: diagram chase for Étale space, attempt 3
+- Exercise 7852: diagram chase for Stalk, attempt 4
+- Exercise 7853: diagram chase for Sheafification, attempt 1
+- Exercise 7854: diagram chase for Elementary topos, attempt 2
+- Exercise 7855: diagram chase for Geometric morphism, attempt 3
+- Exercise 7856: diagram chase for Internal logic, attempt 4
+- Exercise 7857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7859: diagram chase for Kleisli category, attempt 3
+- Exercise 7860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7861: diagram chase for Comonad, attempt 1
+- Exercise 7862: diagram chase for Distributive law, attempt 2
+- Exercise 7863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7866: diagram chase for Monoidal functor, attempt 2
+- Exercise 7867: diagram chase for String diagram, attempt 3
+- Exercise 7868: diagram chase for Coherence theorem, attempt 4
+- Exercise 7869: diagram chase for Ends and coends, attempt 1
+- Exercise 7870: diagram chase for Profunctor, attempt 2
+- Exercise 7871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7872: diagram chase for Density theorem, attempt 4
+- Exercise 7873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7874: diagram chase for Duality, attempt 2
+- Exercise 7875: diagram chase for Diagram, attempt 3
+- Exercise 7876: diagram chase for Commutative diagram, attempt 4
+- Exercise 7877: diagram chase for Cone, attempt 1
+- Exercise 7878: diagram chase for Filtered colimit, attempt 2
+- Exercise 7879: diagram chase for Complete category, attempt 3
+- Exercise 7880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7882: diagram chase for Unit and counit, attempt 2
+- Exercise 7883: diagram chase for Triangle identities, attempt 3
+- Exercise 7884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7885: diagram chase for Lawvere theory, attempt 1
+- Exercise 7886: diagram chase for Operad, attempt 2
+- Exercise 7887: diagram chase for Categorical logic, attempt 3
+- Exercise 7888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7889: diagram chase for Category of sets, attempt 1
+- Exercise 7890: diagram chase for Concrete category, attempt 2
+- Exercise 7891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7893: diagram chase for Small and large categories, attempt 1
+- Exercise 7894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7895: diagram chase for Whiskering, attempt 3
+- Exercise 7896: diagram chase for Horizontal composition, attempt 4
+- Exercise 7897: diagram chase for Vertical composition, attempt 1
+- Exercise 7898: diagram chase for Interchange law, attempt 2
+- Exercise 7899: diagram chase for Monad, attempt 3
+- Exercise 7900: diagram chase for Pullback, attempt 4
+- Exercise 7901: diagram chase for Category, attempt 1
+- Exercise 7902: diagram chase for Functor, attempt 2
+- Exercise 7903: diagram chase for Natural transformation, attempt 3
+- Exercise 7904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 7905: diagram chase for Adjoint functors, attempt 1
+- Exercise 7906: diagram chase for Limit, attempt 2
+- Exercise 7907: diagram chase for Colimit, attempt 3
+- Exercise 7908: diagram chase for Topos, attempt 4
+- Exercise 7909: diagram chase for Sheaf, attempt 1
+- Exercise 7910: diagram chase for Monoidal category, attempt 2
+- Exercise 7911: diagram chase for Kan extension, attempt 3
+- Exercise 7912: diagram chase for Product, attempt 4
+- Exercise 7913: diagram chase for Coproduct, attempt 1
+- Exercise 7914: diagram chase for Equalizer, attempt 2
+- Exercise 7915: diagram chase for Coequalizer, attempt 3
+- Exercise 7916: diagram chase for Pushout, attempt 4
+- Exercise 7917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 7918: diagram chase for Isomorphism, attempt 2
+- Exercise 7919: diagram chase for Monomorphism, attempt 3
+- Exercise 7920: diagram chase for Epimorphism, attempt 4
+- Exercise 7921: diagram chase for Opposite category, attempt 1
+- Exercise 7922: diagram chase for Functor category, attempt 2
+- Exercise 7923: diagram chase for Representable functor, attempt 3
+- Exercise 7924: diagram chase for Universal property, attempt 4
+- Exercise 7925: diagram chase for Hom functor, attempt 1
+- Exercise 7926: diagram chase for Presheaf, attempt 2
+- Exercise 7927: diagram chase for Subobject classifier, attempt 3
+- Exercise 7928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 7929: diagram chase for Exponential object, attempt 1
+- Exercise 7930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 7931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 7932: diagram chase for Forgetful functor, attempt 4
+- Exercise 7933: diagram chase for Free functor, attempt 1
+- Exercise 7934: diagram chase for Comma category, attempt 2
+- Exercise 7935: diagram chase for Slice category, attempt 3
+- Exercise 7936: diagram chase for Groupoid, attempt 4
+- Exercise 7937: diagram chase for Monoid, attempt 1
+- Exercise 7938: diagram chase for Preorder, attempt 2
+- Exercise 7939: diagram chase for Abelian category, attempt 3
+- Exercise 7940: diagram chase for Additive category, attempt 4
+- Exercise 7941: diagram chase for Exact sequence, attempt 1
+- Exercise 7942: diagram chase for Derived functor, attempt 2
+- Exercise 7943: diagram chase for Enriched category, attempt 3
+- Exercise 7944: diagram chase for 2-category, attempt 4
+- Exercise 7945: diagram chase for Bicategory, attempt 1
+- Exercise 7946: diagram chase for Higher category theory, attempt 2
+- Exercise 7947: diagram chase for Simplicial set, attempt 3
+- Exercise 7948: diagram chase for Nerve of a category, attempt 4
+- Exercise 7949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 7950: diagram chase for Site, attempt 2
+- Exercise 7951: diagram chase for Étale space, attempt 3
+- Exercise 7952: diagram chase for Stalk, attempt 4
+- Exercise 7953: diagram chase for Sheafification, attempt 1
+- Exercise 7954: diagram chase for Elementary topos, attempt 2
+- Exercise 7955: diagram chase for Geometric morphism, attempt 3
+- Exercise 7956: diagram chase for Internal logic, attempt 4
+- Exercise 7957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 7958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 7959: diagram chase for Kleisli category, attempt 3
+- Exercise 7960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 7961: diagram chase for Comonad, attempt 1
+- Exercise 7962: diagram chase for Distributive law, attempt 2
+- Exercise 7963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 7964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 7965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 7966: diagram chase for Monoidal functor, attempt 2
+- Exercise 7967: diagram chase for String diagram, attempt 3
+- Exercise 7968: diagram chase for Coherence theorem, attempt 4
+- Exercise 7969: diagram chase for Ends and coends, attempt 1
+- Exercise 7970: diagram chase for Profunctor, attempt 2
+- Exercise 7971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 7972: diagram chase for Density theorem, attempt 4
+- Exercise 7973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 7974: diagram chase for Duality, attempt 2
+- Exercise 7975: diagram chase for Diagram, attempt 3
+- Exercise 7976: diagram chase for Commutative diagram, attempt 4
+- Exercise 7977: diagram chase for Cone, attempt 1
+- Exercise 7978: diagram chase for Filtered colimit, attempt 2
+- Exercise 7979: diagram chase for Complete category, attempt 3
+- Exercise 7980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 7981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 7982: diagram chase for Unit and counit, attempt 2
+- Exercise 7983: diagram chase for Triangle identities, attempt 3
+- Exercise 7984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 7985: diagram chase for Lawvere theory, attempt 1
+- Exercise 7986: diagram chase for Operad, attempt 2
+- Exercise 7987: diagram chase for Categorical logic, attempt 3
+- Exercise 7988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 7989: diagram chase for Category of sets, attempt 1
+- Exercise 7990: diagram chase for Concrete category, attempt 2
+- Exercise 7991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 7992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 7993: diagram chase for Small and large categories, attempt 1
+- Exercise 7994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 7995: diagram chase for Whiskering, attempt 3
+- Exercise 7996: diagram chase for Horizontal composition, attempt 4
+- Exercise 7997: diagram chase for Vertical composition, attempt 1
+- Exercise 7998: diagram chase for Interchange law, attempt 2
+- Exercise 7999: diagram chase for Monad, attempt 3
+- Exercise 8000: diagram chase for Pullback, attempt 4
+## Block 17
+
+- Exercise 8001: diagram chase for Category, attempt 1
+- Exercise 8002: diagram chase for Functor, attempt 2
+- Exercise 8003: diagram chase for Natural transformation, attempt 3
+- Exercise 8004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8005: diagram chase for Adjoint functors, attempt 1
+- Exercise 8006: diagram chase for Limit, attempt 2
+- Exercise 8007: diagram chase for Colimit, attempt 3
+- Exercise 8008: diagram chase for Topos, attempt 4
+- Exercise 8009: diagram chase for Sheaf, attempt 1
+- Exercise 8010: diagram chase for Monoidal category, attempt 2
+- Exercise 8011: diagram chase for Kan extension, attempt 3
+- Exercise 8012: diagram chase for Product, attempt 4
+- Exercise 8013: diagram chase for Coproduct, attempt 1
+- Exercise 8014: diagram chase for Equalizer, attempt 2
+- Exercise 8015: diagram chase for Coequalizer, attempt 3
+- Exercise 8016: diagram chase for Pushout, attempt 4
+- Exercise 8017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8018: diagram chase for Isomorphism, attempt 2
+- Exercise 8019: diagram chase for Monomorphism, attempt 3
+- Exercise 8020: diagram chase for Epimorphism, attempt 4
+- Exercise 8021: diagram chase for Opposite category, attempt 1
+- Exercise 8022: diagram chase for Functor category, attempt 2
+- Exercise 8023: diagram chase for Representable functor, attempt 3
+- Exercise 8024: diagram chase for Universal property, attempt 4
+- Exercise 8025: diagram chase for Hom functor, attempt 1
+- Exercise 8026: diagram chase for Presheaf, attempt 2
+- Exercise 8027: diagram chase for Subobject classifier, attempt 3
+- Exercise 8028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8029: diagram chase for Exponential object, attempt 1
+- Exercise 8030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8032: diagram chase for Forgetful functor, attempt 4
+- Exercise 8033: diagram chase for Free functor, attempt 1
+- Exercise 8034: diagram chase for Comma category, attempt 2
+- Exercise 8035: diagram chase for Slice category, attempt 3
+- Exercise 8036: diagram chase for Groupoid, attempt 4
+- Exercise 8037: diagram chase for Monoid, attempt 1
+- Exercise 8038: diagram chase for Preorder, attempt 2
+- Exercise 8039: diagram chase for Abelian category, attempt 3
+- Exercise 8040: diagram chase for Additive category, attempt 4
+- Exercise 8041: diagram chase for Exact sequence, attempt 1
+- Exercise 8042: diagram chase for Derived functor, attempt 2
+- Exercise 8043: diagram chase for Enriched category, attempt 3
+- Exercise 8044: diagram chase for 2-category, attempt 4
+- Exercise 8045: diagram chase for Bicategory, attempt 1
+- Exercise 8046: diagram chase for Higher category theory, attempt 2
+- Exercise 8047: diagram chase for Simplicial set, attempt 3
+- Exercise 8048: diagram chase for Nerve of a category, attempt 4
+- Exercise 8049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8050: diagram chase for Site, attempt 2
+- Exercise 8051: diagram chase for Étale space, attempt 3
+- Exercise 8052: diagram chase for Stalk, attempt 4
+- Exercise 8053: diagram chase for Sheafification, attempt 1
+- Exercise 8054: diagram chase for Elementary topos, attempt 2
+- Exercise 8055: diagram chase for Geometric morphism, attempt 3
+- Exercise 8056: diagram chase for Internal logic, attempt 4
+- Exercise 8057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8059: diagram chase for Kleisli category, attempt 3
+- Exercise 8060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8061: diagram chase for Comonad, attempt 1
+- Exercise 8062: diagram chase for Distributive law, attempt 2
+- Exercise 8063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8066: diagram chase for Monoidal functor, attempt 2
+- Exercise 8067: diagram chase for String diagram, attempt 3
+- Exercise 8068: diagram chase for Coherence theorem, attempt 4
+- Exercise 8069: diagram chase for Ends and coends, attempt 1
+- Exercise 8070: diagram chase for Profunctor, attempt 2
+- Exercise 8071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8072: diagram chase for Density theorem, attempt 4
+- Exercise 8073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8074: diagram chase for Duality, attempt 2
+- Exercise 8075: diagram chase for Diagram, attempt 3
+- Exercise 8076: diagram chase for Commutative diagram, attempt 4
+- Exercise 8077: diagram chase for Cone, attempt 1
+- Exercise 8078: diagram chase for Filtered colimit, attempt 2
+- Exercise 8079: diagram chase for Complete category, attempt 3
+- Exercise 8080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8082: diagram chase for Unit and counit, attempt 2
+- Exercise 8083: diagram chase for Triangle identities, attempt 3
+- Exercise 8084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8085: diagram chase for Lawvere theory, attempt 1
+- Exercise 8086: diagram chase for Operad, attempt 2
+- Exercise 8087: diagram chase for Categorical logic, attempt 3
+- Exercise 8088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8089: diagram chase for Category of sets, attempt 1
+- Exercise 8090: diagram chase for Concrete category, attempt 2
+- Exercise 8091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8093: diagram chase for Small and large categories, attempt 1
+- Exercise 8094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8095: diagram chase for Whiskering, attempt 3
+- Exercise 8096: diagram chase for Horizontal composition, attempt 4
+- Exercise 8097: diagram chase for Vertical composition, attempt 1
+- Exercise 8098: diagram chase for Interchange law, attempt 2
+- Exercise 8099: diagram chase for Monad, attempt 3
+- Exercise 8100: diagram chase for Pullback, attempt 4
+- Exercise 8101: diagram chase for Category, attempt 1
+- Exercise 8102: diagram chase for Functor, attempt 2
+- Exercise 8103: diagram chase for Natural transformation, attempt 3
+- Exercise 8104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8105: diagram chase for Adjoint functors, attempt 1
+- Exercise 8106: diagram chase for Limit, attempt 2
+- Exercise 8107: diagram chase for Colimit, attempt 3
+- Exercise 8108: diagram chase for Topos, attempt 4
+- Exercise 8109: diagram chase for Sheaf, attempt 1
+- Exercise 8110: diagram chase for Monoidal category, attempt 2
+- Exercise 8111: diagram chase for Kan extension, attempt 3
+- Exercise 8112: diagram chase for Product, attempt 4
+- Exercise 8113: diagram chase for Coproduct, attempt 1
+- Exercise 8114: diagram chase for Equalizer, attempt 2
+- Exercise 8115: diagram chase for Coequalizer, attempt 3
+- Exercise 8116: diagram chase for Pushout, attempt 4
+- Exercise 8117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8118: diagram chase for Isomorphism, attempt 2
+- Exercise 8119: diagram chase for Monomorphism, attempt 3
+- Exercise 8120: diagram chase for Epimorphism, attempt 4
+- Exercise 8121: diagram chase for Opposite category, attempt 1
+- Exercise 8122: diagram chase for Functor category, attempt 2
+- Exercise 8123: diagram chase for Representable functor, attempt 3
+- Exercise 8124: diagram chase for Universal property, attempt 4
+- Exercise 8125: diagram chase for Hom functor, attempt 1
+- Exercise 8126: diagram chase for Presheaf, attempt 2
+- Exercise 8127: diagram chase for Subobject classifier, attempt 3
+- Exercise 8128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8129: diagram chase for Exponential object, attempt 1
+- Exercise 8130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8132: diagram chase for Forgetful functor, attempt 4
+- Exercise 8133: diagram chase for Free functor, attempt 1
+- Exercise 8134: diagram chase for Comma category, attempt 2
+- Exercise 8135: diagram chase for Slice category, attempt 3
+- Exercise 8136: diagram chase for Groupoid, attempt 4
+- Exercise 8137: diagram chase for Monoid, attempt 1
+- Exercise 8138: diagram chase for Preorder, attempt 2
+- Exercise 8139: diagram chase for Abelian category, attempt 3
+- Exercise 8140: diagram chase for Additive category, attempt 4
+- Exercise 8141: diagram chase for Exact sequence, attempt 1
+- Exercise 8142: diagram chase for Derived functor, attempt 2
+- Exercise 8143: diagram chase for Enriched category, attempt 3
+- Exercise 8144: diagram chase for 2-category, attempt 4
+- Exercise 8145: diagram chase for Bicategory, attempt 1
+- Exercise 8146: diagram chase for Higher category theory, attempt 2
+- Exercise 8147: diagram chase for Simplicial set, attempt 3
+- Exercise 8148: diagram chase for Nerve of a category, attempt 4
+- Exercise 8149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8150: diagram chase for Site, attempt 2
+- Exercise 8151: diagram chase for Étale space, attempt 3
+- Exercise 8152: diagram chase for Stalk, attempt 4
+- Exercise 8153: diagram chase for Sheafification, attempt 1
+- Exercise 8154: diagram chase for Elementary topos, attempt 2
+- Exercise 8155: diagram chase for Geometric morphism, attempt 3
+- Exercise 8156: diagram chase for Internal logic, attempt 4
+- Exercise 8157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8159: diagram chase for Kleisli category, attempt 3
+- Exercise 8160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8161: diagram chase for Comonad, attempt 1
+- Exercise 8162: diagram chase for Distributive law, attempt 2
+- Exercise 8163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8166: diagram chase for Monoidal functor, attempt 2
+- Exercise 8167: diagram chase for String diagram, attempt 3
+- Exercise 8168: diagram chase for Coherence theorem, attempt 4
+- Exercise 8169: diagram chase for Ends and coends, attempt 1
+- Exercise 8170: diagram chase for Profunctor, attempt 2
+- Exercise 8171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8172: diagram chase for Density theorem, attempt 4
+- Exercise 8173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8174: diagram chase for Duality, attempt 2
+- Exercise 8175: diagram chase for Diagram, attempt 3
+- Exercise 8176: diagram chase for Commutative diagram, attempt 4
+- Exercise 8177: diagram chase for Cone, attempt 1
+- Exercise 8178: diagram chase for Filtered colimit, attempt 2
+- Exercise 8179: diagram chase for Complete category, attempt 3
+- Exercise 8180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8182: diagram chase for Unit and counit, attempt 2
+- Exercise 8183: diagram chase for Triangle identities, attempt 3
+- Exercise 8184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8185: diagram chase for Lawvere theory, attempt 1
+- Exercise 8186: diagram chase for Operad, attempt 2
+- Exercise 8187: diagram chase for Categorical logic, attempt 3
+- Exercise 8188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8189: diagram chase for Category of sets, attempt 1
+- Exercise 8190: diagram chase for Concrete category, attempt 2
+- Exercise 8191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8193: diagram chase for Small and large categories, attempt 1
+- Exercise 8194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8195: diagram chase for Whiskering, attempt 3
+- Exercise 8196: diagram chase for Horizontal composition, attempt 4
+- Exercise 8197: diagram chase for Vertical composition, attempt 1
+- Exercise 8198: diagram chase for Interchange law, attempt 2
+- Exercise 8199: diagram chase for Monad, attempt 3
+- Exercise 8200: diagram chase for Pullback, attempt 4
+- Exercise 8201: diagram chase for Category, attempt 1
+- Exercise 8202: diagram chase for Functor, attempt 2
+- Exercise 8203: diagram chase for Natural transformation, attempt 3
+- Exercise 8204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8205: diagram chase for Adjoint functors, attempt 1
+- Exercise 8206: diagram chase for Limit, attempt 2
+- Exercise 8207: diagram chase for Colimit, attempt 3
+- Exercise 8208: diagram chase for Topos, attempt 4
+- Exercise 8209: diagram chase for Sheaf, attempt 1
+- Exercise 8210: diagram chase for Monoidal category, attempt 2
+- Exercise 8211: diagram chase for Kan extension, attempt 3
+- Exercise 8212: diagram chase for Product, attempt 4
+- Exercise 8213: diagram chase for Coproduct, attempt 1
+- Exercise 8214: diagram chase for Equalizer, attempt 2
+- Exercise 8215: diagram chase for Coequalizer, attempt 3
+- Exercise 8216: diagram chase for Pushout, attempt 4
+- Exercise 8217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8218: diagram chase for Isomorphism, attempt 2
+- Exercise 8219: diagram chase for Monomorphism, attempt 3
+- Exercise 8220: diagram chase for Epimorphism, attempt 4
+- Exercise 8221: diagram chase for Opposite category, attempt 1
+- Exercise 8222: diagram chase for Functor category, attempt 2
+- Exercise 8223: diagram chase for Representable functor, attempt 3
+- Exercise 8224: diagram chase for Universal property, attempt 4
+- Exercise 8225: diagram chase for Hom functor, attempt 1
+- Exercise 8226: diagram chase for Presheaf, attempt 2
+- Exercise 8227: diagram chase for Subobject classifier, attempt 3
+- Exercise 8228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8229: diagram chase for Exponential object, attempt 1
+- Exercise 8230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8232: diagram chase for Forgetful functor, attempt 4
+- Exercise 8233: diagram chase for Free functor, attempt 1
+- Exercise 8234: diagram chase for Comma category, attempt 2
+- Exercise 8235: diagram chase for Slice category, attempt 3
+- Exercise 8236: diagram chase for Groupoid, attempt 4
+- Exercise 8237: diagram chase for Monoid, attempt 1
+- Exercise 8238: diagram chase for Preorder, attempt 2
+- Exercise 8239: diagram chase for Abelian category, attempt 3
+- Exercise 8240: diagram chase for Additive category, attempt 4
+- Exercise 8241: diagram chase for Exact sequence, attempt 1
+- Exercise 8242: diagram chase for Derived functor, attempt 2
+- Exercise 8243: diagram chase for Enriched category, attempt 3
+- Exercise 8244: diagram chase for 2-category, attempt 4
+- Exercise 8245: diagram chase for Bicategory, attempt 1
+- Exercise 8246: diagram chase for Higher category theory, attempt 2
+- Exercise 8247: diagram chase for Simplicial set, attempt 3
+- Exercise 8248: diagram chase for Nerve of a category, attempt 4
+- Exercise 8249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8250: diagram chase for Site, attempt 2
+- Exercise 8251: diagram chase for Étale space, attempt 3
+- Exercise 8252: diagram chase for Stalk, attempt 4
+- Exercise 8253: diagram chase for Sheafification, attempt 1
+- Exercise 8254: diagram chase for Elementary topos, attempt 2
+- Exercise 8255: diagram chase for Geometric morphism, attempt 3
+- Exercise 8256: diagram chase for Internal logic, attempt 4
+- Exercise 8257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8259: diagram chase for Kleisli category, attempt 3
+- Exercise 8260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8261: diagram chase for Comonad, attempt 1
+- Exercise 8262: diagram chase for Distributive law, attempt 2
+- Exercise 8263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8266: diagram chase for Monoidal functor, attempt 2
+- Exercise 8267: diagram chase for String diagram, attempt 3
+- Exercise 8268: diagram chase for Coherence theorem, attempt 4
+- Exercise 8269: diagram chase for Ends and coends, attempt 1
+- Exercise 8270: diagram chase for Profunctor, attempt 2
+- Exercise 8271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8272: diagram chase for Density theorem, attempt 4
+- Exercise 8273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8274: diagram chase for Duality, attempt 2
+- Exercise 8275: diagram chase for Diagram, attempt 3
+- Exercise 8276: diagram chase for Commutative diagram, attempt 4
+- Exercise 8277: diagram chase for Cone, attempt 1
+- Exercise 8278: diagram chase for Filtered colimit, attempt 2
+- Exercise 8279: diagram chase for Complete category, attempt 3
+- Exercise 8280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8282: diagram chase for Unit and counit, attempt 2
+- Exercise 8283: diagram chase for Triangle identities, attempt 3
+- Exercise 8284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8285: diagram chase for Lawvere theory, attempt 1
+- Exercise 8286: diagram chase for Operad, attempt 2
+- Exercise 8287: diagram chase for Categorical logic, attempt 3
+- Exercise 8288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8289: diagram chase for Category of sets, attempt 1
+- Exercise 8290: diagram chase for Concrete category, attempt 2
+- Exercise 8291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8293: diagram chase for Small and large categories, attempt 1
+- Exercise 8294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8295: diagram chase for Whiskering, attempt 3
+- Exercise 8296: diagram chase for Horizontal composition, attempt 4
+- Exercise 8297: diagram chase for Vertical composition, attempt 1
+- Exercise 8298: diagram chase for Interchange law, attempt 2
+- Exercise 8299: diagram chase for Monad, attempt 3
+- Exercise 8300: diagram chase for Pullback, attempt 4
+- Exercise 8301: diagram chase for Category, attempt 1
+- Exercise 8302: diagram chase for Functor, attempt 2
+- Exercise 8303: diagram chase for Natural transformation, attempt 3
+- Exercise 8304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8305: diagram chase for Adjoint functors, attempt 1
+- Exercise 8306: diagram chase for Limit, attempt 2
+- Exercise 8307: diagram chase for Colimit, attempt 3
+- Exercise 8308: diagram chase for Topos, attempt 4
+- Exercise 8309: diagram chase for Sheaf, attempt 1
+- Exercise 8310: diagram chase for Monoidal category, attempt 2
+- Exercise 8311: diagram chase for Kan extension, attempt 3
+- Exercise 8312: diagram chase for Product, attempt 4
+- Exercise 8313: diagram chase for Coproduct, attempt 1
+- Exercise 8314: diagram chase for Equalizer, attempt 2
+- Exercise 8315: diagram chase for Coequalizer, attempt 3
+- Exercise 8316: diagram chase for Pushout, attempt 4
+- Exercise 8317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8318: diagram chase for Isomorphism, attempt 2
+- Exercise 8319: diagram chase for Monomorphism, attempt 3
+- Exercise 8320: diagram chase for Epimorphism, attempt 4
+- Exercise 8321: diagram chase for Opposite category, attempt 1
+- Exercise 8322: diagram chase for Functor category, attempt 2
+- Exercise 8323: diagram chase for Representable functor, attempt 3
+- Exercise 8324: diagram chase for Universal property, attempt 4
+- Exercise 8325: diagram chase for Hom functor, attempt 1
+- Exercise 8326: diagram chase for Presheaf, attempt 2
+- Exercise 8327: diagram chase for Subobject classifier, attempt 3
+- Exercise 8328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8329: diagram chase for Exponential object, attempt 1
+- Exercise 8330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8332: diagram chase for Forgetful functor, attempt 4
+- Exercise 8333: diagram chase for Free functor, attempt 1
+- Exercise 8334: diagram chase for Comma category, attempt 2
+- Exercise 8335: diagram chase for Slice category, attempt 3
+- Exercise 8336: diagram chase for Groupoid, attempt 4
+- Exercise 8337: diagram chase for Monoid, attempt 1
+- Exercise 8338: diagram chase for Preorder, attempt 2
+- Exercise 8339: diagram chase for Abelian category, attempt 3
+- Exercise 8340: diagram chase for Additive category, attempt 4
+- Exercise 8341: diagram chase for Exact sequence, attempt 1
+- Exercise 8342: diagram chase for Derived functor, attempt 2
+- Exercise 8343: diagram chase for Enriched category, attempt 3
+- Exercise 8344: diagram chase for 2-category, attempt 4
+- Exercise 8345: diagram chase for Bicategory, attempt 1
+- Exercise 8346: diagram chase for Higher category theory, attempt 2
+- Exercise 8347: diagram chase for Simplicial set, attempt 3
+- Exercise 8348: diagram chase for Nerve of a category, attempt 4
+- Exercise 8349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8350: diagram chase for Site, attempt 2
+- Exercise 8351: diagram chase for Étale space, attempt 3
+- Exercise 8352: diagram chase for Stalk, attempt 4
+- Exercise 8353: diagram chase for Sheafification, attempt 1
+- Exercise 8354: diagram chase for Elementary topos, attempt 2
+- Exercise 8355: diagram chase for Geometric morphism, attempt 3
+- Exercise 8356: diagram chase for Internal logic, attempt 4
+- Exercise 8357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8359: diagram chase for Kleisli category, attempt 3
+- Exercise 8360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8361: diagram chase for Comonad, attempt 1
+- Exercise 8362: diagram chase for Distributive law, attempt 2
+- Exercise 8363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8366: diagram chase for Monoidal functor, attempt 2
+- Exercise 8367: diagram chase for String diagram, attempt 3
+- Exercise 8368: diagram chase for Coherence theorem, attempt 4
+- Exercise 8369: diagram chase for Ends and coends, attempt 1
+- Exercise 8370: diagram chase for Profunctor, attempt 2
+- Exercise 8371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8372: diagram chase for Density theorem, attempt 4
+- Exercise 8373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8374: diagram chase for Duality, attempt 2
+- Exercise 8375: diagram chase for Diagram, attempt 3
+- Exercise 8376: diagram chase for Commutative diagram, attempt 4
+- Exercise 8377: diagram chase for Cone, attempt 1
+- Exercise 8378: diagram chase for Filtered colimit, attempt 2
+- Exercise 8379: diagram chase for Complete category, attempt 3
+- Exercise 8380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8382: diagram chase for Unit and counit, attempt 2
+- Exercise 8383: diagram chase for Triangle identities, attempt 3
+- Exercise 8384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8385: diagram chase for Lawvere theory, attempt 1
+- Exercise 8386: diagram chase for Operad, attempt 2
+- Exercise 8387: diagram chase for Categorical logic, attempt 3
+- Exercise 8388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8389: diagram chase for Category of sets, attempt 1
+- Exercise 8390: diagram chase for Concrete category, attempt 2
+- Exercise 8391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8393: diagram chase for Small and large categories, attempt 1
+- Exercise 8394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8395: diagram chase for Whiskering, attempt 3
+- Exercise 8396: diagram chase for Horizontal composition, attempt 4
+- Exercise 8397: diagram chase for Vertical composition, attempt 1
+- Exercise 8398: diagram chase for Interchange law, attempt 2
+- Exercise 8399: diagram chase for Monad, attempt 3
+- Exercise 8400: diagram chase for Pullback, attempt 4
+- Exercise 8401: diagram chase for Category, attempt 1
+- Exercise 8402: diagram chase for Functor, attempt 2
+- Exercise 8403: diagram chase for Natural transformation, attempt 3
+- Exercise 8404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8405: diagram chase for Adjoint functors, attempt 1
+- Exercise 8406: diagram chase for Limit, attempt 2
+- Exercise 8407: diagram chase for Colimit, attempt 3
+- Exercise 8408: diagram chase for Topos, attempt 4
+- Exercise 8409: diagram chase for Sheaf, attempt 1
+- Exercise 8410: diagram chase for Monoidal category, attempt 2
+- Exercise 8411: diagram chase for Kan extension, attempt 3
+- Exercise 8412: diagram chase for Product, attempt 4
+- Exercise 8413: diagram chase for Coproduct, attempt 1
+- Exercise 8414: diagram chase for Equalizer, attempt 2
+- Exercise 8415: diagram chase for Coequalizer, attempt 3
+- Exercise 8416: diagram chase for Pushout, attempt 4
+- Exercise 8417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8418: diagram chase for Isomorphism, attempt 2
+- Exercise 8419: diagram chase for Monomorphism, attempt 3
+- Exercise 8420: diagram chase for Epimorphism, attempt 4
+- Exercise 8421: diagram chase for Opposite category, attempt 1
+- Exercise 8422: diagram chase for Functor category, attempt 2
+- Exercise 8423: diagram chase for Representable functor, attempt 3
+- Exercise 8424: diagram chase for Universal property, attempt 4
+- Exercise 8425: diagram chase for Hom functor, attempt 1
+- Exercise 8426: diagram chase for Presheaf, attempt 2
+- Exercise 8427: diagram chase for Subobject classifier, attempt 3
+- Exercise 8428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8429: diagram chase for Exponential object, attempt 1
+- Exercise 8430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8432: diagram chase for Forgetful functor, attempt 4
+- Exercise 8433: diagram chase for Free functor, attempt 1
+- Exercise 8434: diagram chase for Comma category, attempt 2
+- Exercise 8435: diagram chase for Slice category, attempt 3
+- Exercise 8436: diagram chase for Groupoid, attempt 4
+- Exercise 8437: diagram chase for Monoid, attempt 1
+- Exercise 8438: diagram chase for Preorder, attempt 2
+- Exercise 8439: diagram chase for Abelian category, attempt 3
+- Exercise 8440: diagram chase for Additive category, attempt 4
+- Exercise 8441: diagram chase for Exact sequence, attempt 1
+- Exercise 8442: diagram chase for Derived functor, attempt 2
+- Exercise 8443: diagram chase for Enriched category, attempt 3
+- Exercise 8444: diagram chase for 2-category, attempt 4
+- Exercise 8445: diagram chase for Bicategory, attempt 1
+- Exercise 8446: diagram chase for Higher category theory, attempt 2
+- Exercise 8447: diagram chase for Simplicial set, attempt 3
+- Exercise 8448: diagram chase for Nerve of a category, attempt 4
+- Exercise 8449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8450: diagram chase for Site, attempt 2
+- Exercise 8451: diagram chase for Étale space, attempt 3
+- Exercise 8452: diagram chase for Stalk, attempt 4
+- Exercise 8453: diagram chase for Sheafification, attempt 1
+- Exercise 8454: diagram chase for Elementary topos, attempt 2
+- Exercise 8455: diagram chase for Geometric morphism, attempt 3
+- Exercise 8456: diagram chase for Internal logic, attempt 4
+- Exercise 8457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8459: diagram chase for Kleisli category, attempt 3
+- Exercise 8460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8461: diagram chase for Comonad, attempt 1
+- Exercise 8462: diagram chase for Distributive law, attempt 2
+- Exercise 8463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8466: diagram chase for Monoidal functor, attempt 2
+- Exercise 8467: diagram chase for String diagram, attempt 3
+- Exercise 8468: diagram chase for Coherence theorem, attempt 4
+- Exercise 8469: diagram chase for Ends and coends, attempt 1
+- Exercise 8470: diagram chase for Profunctor, attempt 2
+- Exercise 8471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8472: diagram chase for Density theorem, attempt 4
+- Exercise 8473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8474: diagram chase for Duality, attempt 2
+- Exercise 8475: diagram chase for Diagram, attempt 3
+- Exercise 8476: diagram chase for Commutative diagram, attempt 4
+- Exercise 8477: diagram chase for Cone, attempt 1
+- Exercise 8478: diagram chase for Filtered colimit, attempt 2
+- Exercise 8479: diagram chase for Complete category, attempt 3
+- Exercise 8480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8482: diagram chase for Unit and counit, attempt 2
+- Exercise 8483: diagram chase for Triangle identities, attempt 3
+- Exercise 8484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8485: diagram chase for Lawvere theory, attempt 1
+- Exercise 8486: diagram chase for Operad, attempt 2
+- Exercise 8487: diagram chase for Categorical logic, attempt 3
+- Exercise 8488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8489: diagram chase for Category of sets, attempt 1
+- Exercise 8490: diagram chase for Concrete category, attempt 2
+- Exercise 8491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8493: diagram chase for Small and large categories, attempt 1
+- Exercise 8494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8495: diagram chase for Whiskering, attempt 3
+- Exercise 8496: diagram chase for Horizontal composition, attempt 4
+- Exercise 8497: diagram chase for Vertical composition, attempt 1
+- Exercise 8498: diagram chase for Interchange law, attempt 2
+- Exercise 8499: diagram chase for Monad, attempt 3
+- Exercise 8500: diagram chase for Pullback, attempt 4
+## Block 18
+
+- Exercise 8501: diagram chase for Category, attempt 1
+- Exercise 8502: diagram chase for Functor, attempt 2
+- Exercise 8503: diagram chase for Natural transformation, attempt 3
+- Exercise 8504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8505: diagram chase for Adjoint functors, attempt 1
+- Exercise 8506: diagram chase for Limit, attempt 2
+- Exercise 8507: diagram chase for Colimit, attempt 3
+- Exercise 8508: diagram chase for Topos, attempt 4
+- Exercise 8509: diagram chase for Sheaf, attempt 1
+- Exercise 8510: diagram chase for Monoidal category, attempt 2
+- Exercise 8511: diagram chase for Kan extension, attempt 3
+- Exercise 8512: diagram chase for Product, attempt 4
+- Exercise 8513: diagram chase for Coproduct, attempt 1
+- Exercise 8514: diagram chase for Equalizer, attempt 2
+- Exercise 8515: diagram chase for Coequalizer, attempt 3
+- Exercise 8516: diagram chase for Pushout, attempt 4
+- Exercise 8517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8518: diagram chase for Isomorphism, attempt 2
+- Exercise 8519: diagram chase for Monomorphism, attempt 3
+- Exercise 8520: diagram chase for Epimorphism, attempt 4
+- Exercise 8521: diagram chase for Opposite category, attempt 1
+- Exercise 8522: diagram chase for Functor category, attempt 2
+- Exercise 8523: diagram chase for Representable functor, attempt 3
+- Exercise 8524: diagram chase for Universal property, attempt 4
+- Exercise 8525: diagram chase for Hom functor, attempt 1
+- Exercise 8526: diagram chase for Presheaf, attempt 2
+- Exercise 8527: diagram chase for Subobject classifier, attempt 3
+- Exercise 8528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8529: diagram chase for Exponential object, attempt 1
+- Exercise 8530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8532: diagram chase for Forgetful functor, attempt 4
+- Exercise 8533: diagram chase for Free functor, attempt 1
+- Exercise 8534: diagram chase for Comma category, attempt 2
+- Exercise 8535: diagram chase for Slice category, attempt 3
+- Exercise 8536: diagram chase for Groupoid, attempt 4
+- Exercise 8537: diagram chase for Monoid, attempt 1
+- Exercise 8538: diagram chase for Preorder, attempt 2
+- Exercise 8539: diagram chase for Abelian category, attempt 3
+- Exercise 8540: diagram chase for Additive category, attempt 4
+- Exercise 8541: diagram chase for Exact sequence, attempt 1
+- Exercise 8542: diagram chase for Derived functor, attempt 2
+- Exercise 8543: diagram chase for Enriched category, attempt 3
+- Exercise 8544: diagram chase for 2-category, attempt 4
+- Exercise 8545: diagram chase for Bicategory, attempt 1
+- Exercise 8546: diagram chase for Higher category theory, attempt 2
+- Exercise 8547: diagram chase for Simplicial set, attempt 3
+- Exercise 8548: diagram chase for Nerve of a category, attempt 4
+- Exercise 8549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8550: diagram chase for Site, attempt 2
+- Exercise 8551: diagram chase for Étale space, attempt 3
+- Exercise 8552: diagram chase for Stalk, attempt 4
+- Exercise 8553: diagram chase for Sheafification, attempt 1
+- Exercise 8554: diagram chase for Elementary topos, attempt 2
+- Exercise 8555: diagram chase for Geometric morphism, attempt 3
+- Exercise 8556: diagram chase for Internal logic, attempt 4
+- Exercise 8557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8559: diagram chase for Kleisli category, attempt 3
+- Exercise 8560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8561: diagram chase for Comonad, attempt 1
+- Exercise 8562: diagram chase for Distributive law, attempt 2
+- Exercise 8563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8566: diagram chase for Monoidal functor, attempt 2
+- Exercise 8567: diagram chase for String diagram, attempt 3
+- Exercise 8568: diagram chase for Coherence theorem, attempt 4
+- Exercise 8569: diagram chase for Ends and coends, attempt 1
+- Exercise 8570: diagram chase for Profunctor, attempt 2
+- Exercise 8571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8572: diagram chase for Density theorem, attempt 4
+- Exercise 8573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8574: diagram chase for Duality, attempt 2
+- Exercise 8575: diagram chase for Diagram, attempt 3
+- Exercise 8576: diagram chase for Commutative diagram, attempt 4
+- Exercise 8577: diagram chase for Cone, attempt 1
+- Exercise 8578: diagram chase for Filtered colimit, attempt 2
+- Exercise 8579: diagram chase for Complete category, attempt 3
+- Exercise 8580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8582: diagram chase for Unit and counit, attempt 2
+- Exercise 8583: diagram chase for Triangle identities, attempt 3
+- Exercise 8584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8585: diagram chase for Lawvere theory, attempt 1
+- Exercise 8586: diagram chase for Operad, attempt 2
+- Exercise 8587: diagram chase for Categorical logic, attempt 3
+- Exercise 8588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8589: diagram chase for Category of sets, attempt 1
+- Exercise 8590: diagram chase for Concrete category, attempt 2
+- Exercise 8591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8593: diagram chase for Small and large categories, attempt 1
+- Exercise 8594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8595: diagram chase for Whiskering, attempt 3
+- Exercise 8596: diagram chase for Horizontal composition, attempt 4
+- Exercise 8597: diagram chase for Vertical composition, attempt 1
+- Exercise 8598: diagram chase for Interchange law, attempt 2
+- Exercise 8599: diagram chase for Monad, attempt 3
+- Exercise 8600: diagram chase for Pullback, attempt 4
+- Exercise 8601: diagram chase for Category, attempt 1
+- Exercise 8602: diagram chase for Functor, attempt 2
+- Exercise 8603: diagram chase for Natural transformation, attempt 3
+- Exercise 8604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8605: diagram chase for Adjoint functors, attempt 1
+- Exercise 8606: diagram chase for Limit, attempt 2
+- Exercise 8607: diagram chase for Colimit, attempt 3
+- Exercise 8608: diagram chase for Topos, attempt 4
+- Exercise 8609: diagram chase for Sheaf, attempt 1
+- Exercise 8610: diagram chase for Monoidal category, attempt 2
+- Exercise 8611: diagram chase for Kan extension, attempt 3
+- Exercise 8612: diagram chase for Product, attempt 4
+- Exercise 8613: diagram chase for Coproduct, attempt 1
+- Exercise 8614: diagram chase for Equalizer, attempt 2
+- Exercise 8615: diagram chase for Coequalizer, attempt 3
+- Exercise 8616: diagram chase for Pushout, attempt 4
+- Exercise 8617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8618: diagram chase for Isomorphism, attempt 2
+- Exercise 8619: diagram chase for Monomorphism, attempt 3
+- Exercise 8620: diagram chase for Epimorphism, attempt 4
+- Exercise 8621: diagram chase for Opposite category, attempt 1
+- Exercise 8622: diagram chase for Functor category, attempt 2
+- Exercise 8623: diagram chase for Representable functor, attempt 3
+- Exercise 8624: diagram chase for Universal property, attempt 4
+- Exercise 8625: diagram chase for Hom functor, attempt 1
+- Exercise 8626: diagram chase for Presheaf, attempt 2
+- Exercise 8627: diagram chase for Subobject classifier, attempt 3
+- Exercise 8628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8629: diagram chase for Exponential object, attempt 1
+- Exercise 8630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8632: diagram chase for Forgetful functor, attempt 4
+- Exercise 8633: diagram chase for Free functor, attempt 1
+- Exercise 8634: diagram chase for Comma category, attempt 2
+- Exercise 8635: diagram chase for Slice category, attempt 3
+- Exercise 8636: diagram chase for Groupoid, attempt 4
+- Exercise 8637: diagram chase for Monoid, attempt 1
+- Exercise 8638: diagram chase for Preorder, attempt 2
+- Exercise 8639: diagram chase for Abelian category, attempt 3
+- Exercise 8640: diagram chase for Additive category, attempt 4
+- Exercise 8641: diagram chase for Exact sequence, attempt 1
+- Exercise 8642: diagram chase for Derived functor, attempt 2
+- Exercise 8643: diagram chase for Enriched category, attempt 3
+- Exercise 8644: diagram chase for 2-category, attempt 4
+- Exercise 8645: diagram chase for Bicategory, attempt 1
+- Exercise 8646: diagram chase for Higher category theory, attempt 2
+- Exercise 8647: diagram chase for Simplicial set, attempt 3
+- Exercise 8648: diagram chase for Nerve of a category, attempt 4
+- Exercise 8649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8650: diagram chase for Site, attempt 2
+- Exercise 8651: diagram chase for Étale space, attempt 3
+- Exercise 8652: diagram chase for Stalk, attempt 4
+- Exercise 8653: diagram chase for Sheafification, attempt 1
+- Exercise 8654: diagram chase for Elementary topos, attempt 2
+- Exercise 8655: diagram chase for Geometric morphism, attempt 3
+- Exercise 8656: diagram chase for Internal logic, attempt 4
+- Exercise 8657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8659: diagram chase for Kleisli category, attempt 3
+- Exercise 8660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8661: diagram chase for Comonad, attempt 1
+- Exercise 8662: diagram chase for Distributive law, attempt 2
+- Exercise 8663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8666: diagram chase for Monoidal functor, attempt 2
+- Exercise 8667: diagram chase for String diagram, attempt 3
+- Exercise 8668: diagram chase for Coherence theorem, attempt 4
+- Exercise 8669: diagram chase for Ends and coends, attempt 1
+- Exercise 8670: diagram chase for Profunctor, attempt 2
+- Exercise 8671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8672: diagram chase for Density theorem, attempt 4
+- Exercise 8673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8674: diagram chase for Duality, attempt 2
+- Exercise 8675: diagram chase for Diagram, attempt 3
+- Exercise 8676: diagram chase for Commutative diagram, attempt 4
+- Exercise 8677: diagram chase for Cone, attempt 1
+- Exercise 8678: diagram chase for Filtered colimit, attempt 2
+- Exercise 8679: diagram chase for Complete category, attempt 3
+- Exercise 8680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8682: diagram chase for Unit and counit, attempt 2
+- Exercise 8683: diagram chase for Triangle identities, attempt 3
+- Exercise 8684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8685: diagram chase for Lawvere theory, attempt 1
+- Exercise 8686: diagram chase for Operad, attempt 2
+- Exercise 8687: diagram chase for Categorical logic, attempt 3
+- Exercise 8688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8689: diagram chase for Category of sets, attempt 1
+- Exercise 8690: diagram chase for Concrete category, attempt 2
+- Exercise 8691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8693: diagram chase for Small and large categories, attempt 1
+- Exercise 8694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8695: diagram chase for Whiskering, attempt 3
+- Exercise 8696: diagram chase for Horizontal composition, attempt 4
+- Exercise 8697: diagram chase for Vertical composition, attempt 1
+- Exercise 8698: diagram chase for Interchange law, attempt 2
+- Exercise 8699: diagram chase for Monad, attempt 3
+- Exercise 8700: diagram chase for Pullback, attempt 4
+- Exercise 8701: diagram chase for Category, attempt 1
+- Exercise 8702: diagram chase for Functor, attempt 2
+- Exercise 8703: diagram chase for Natural transformation, attempt 3
+- Exercise 8704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8705: diagram chase for Adjoint functors, attempt 1
+- Exercise 8706: diagram chase for Limit, attempt 2
+- Exercise 8707: diagram chase for Colimit, attempt 3
+- Exercise 8708: diagram chase for Topos, attempt 4
+- Exercise 8709: diagram chase for Sheaf, attempt 1
+- Exercise 8710: diagram chase for Monoidal category, attempt 2
+- Exercise 8711: diagram chase for Kan extension, attempt 3
+- Exercise 8712: diagram chase for Product, attempt 4
+- Exercise 8713: diagram chase for Coproduct, attempt 1
+- Exercise 8714: diagram chase for Equalizer, attempt 2
+- Exercise 8715: diagram chase for Coequalizer, attempt 3
+- Exercise 8716: diagram chase for Pushout, attempt 4
+- Exercise 8717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8718: diagram chase for Isomorphism, attempt 2
+- Exercise 8719: diagram chase for Monomorphism, attempt 3
+- Exercise 8720: diagram chase for Epimorphism, attempt 4
+- Exercise 8721: diagram chase for Opposite category, attempt 1
+- Exercise 8722: diagram chase for Functor category, attempt 2
+- Exercise 8723: diagram chase for Representable functor, attempt 3
+- Exercise 8724: diagram chase for Universal property, attempt 4
+- Exercise 8725: diagram chase for Hom functor, attempt 1
+- Exercise 8726: diagram chase for Presheaf, attempt 2
+- Exercise 8727: diagram chase for Subobject classifier, attempt 3
+- Exercise 8728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8729: diagram chase for Exponential object, attempt 1
+- Exercise 8730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8732: diagram chase for Forgetful functor, attempt 4
+- Exercise 8733: diagram chase for Free functor, attempt 1
+- Exercise 8734: diagram chase for Comma category, attempt 2
+- Exercise 8735: diagram chase for Slice category, attempt 3
+- Exercise 8736: diagram chase for Groupoid, attempt 4
+- Exercise 8737: diagram chase for Monoid, attempt 1
+- Exercise 8738: diagram chase for Preorder, attempt 2
+- Exercise 8739: diagram chase for Abelian category, attempt 3
+- Exercise 8740: diagram chase for Additive category, attempt 4
+- Exercise 8741: diagram chase for Exact sequence, attempt 1
+- Exercise 8742: diagram chase for Derived functor, attempt 2
+- Exercise 8743: diagram chase for Enriched category, attempt 3
+- Exercise 8744: diagram chase for 2-category, attempt 4
+- Exercise 8745: diagram chase for Bicategory, attempt 1
+- Exercise 8746: diagram chase for Higher category theory, attempt 2
+- Exercise 8747: diagram chase for Simplicial set, attempt 3
+- Exercise 8748: diagram chase for Nerve of a category, attempt 4
+- Exercise 8749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8750: diagram chase for Site, attempt 2
+- Exercise 8751: diagram chase for Étale space, attempt 3
+- Exercise 8752: diagram chase for Stalk, attempt 4
+- Exercise 8753: diagram chase for Sheafification, attempt 1
+- Exercise 8754: diagram chase for Elementary topos, attempt 2
+- Exercise 8755: diagram chase for Geometric morphism, attempt 3
+- Exercise 8756: diagram chase for Internal logic, attempt 4
+- Exercise 8757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8759: diagram chase for Kleisli category, attempt 3
+- Exercise 8760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8761: diagram chase for Comonad, attempt 1
+- Exercise 8762: diagram chase for Distributive law, attempt 2
+- Exercise 8763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8766: diagram chase for Monoidal functor, attempt 2
+- Exercise 8767: diagram chase for String diagram, attempt 3
+- Exercise 8768: diagram chase for Coherence theorem, attempt 4
+- Exercise 8769: diagram chase for Ends and coends, attempt 1
+- Exercise 8770: diagram chase for Profunctor, attempt 2
+- Exercise 8771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8772: diagram chase for Density theorem, attempt 4
+- Exercise 8773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8774: diagram chase for Duality, attempt 2
+- Exercise 8775: diagram chase for Diagram, attempt 3
+- Exercise 8776: diagram chase for Commutative diagram, attempt 4
+- Exercise 8777: diagram chase for Cone, attempt 1
+- Exercise 8778: diagram chase for Filtered colimit, attempt 2
+- Exercise 8779: diagram chase for Complete category, attempt 3
+- Exercise 8780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8782: diagram chase for Unit and counit, attempt 2
+- Exercise 8783: diagram chase for Triangle identities, attempt 3
+- Exercise 8784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8785: diagram chase for Lawvere theory, attempt 1
+- Exercise 8786: diagram chase for Operad, attempt 2
+- Exercise 8787: diagram chase for Categorical logic, attempt 3
+- Exercise 8788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8789: diagram chase for Category of sets, attempt 1
+- Exercise 8790: diagram chase for Concrete category, attempt 2
+- Exercise 8791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8793: diagram chase for Small and large categories, attempt 1
+- Exercise 8794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8795: diagram chase for Whiskering, attempt 3
+- Exercise 8796: diagram chase for Horizontal composition, attempt 4
+- Exercise 8797: diagram chase for Vertical composition, attempt 1
+- Exercise 8798: diagram chase for Interchange law, attempt 2
+- Exercise 8799: diagram chase for Monad, attempt 3
+- Exercise 8800: diagram chase for Pullback, attempt 4
+- Exercise 8801: diagram chase for Category, attempt 1
+- Exercise 8802: diagram chase for Functor, attempt 2
+- Exercise 8803: diagram chase for Natural transformation, attempt 3
+- Exercise 8804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8805: diagram chase for Adjoint functors, attempt 1
+- Exercise 8806: diagram chase for Limit, attempt 2
+- Exercise 8807: diagram chase for Colimit, attempt 3
+- Exercise 8808: diagram chase for Topos, attempt 4
+- Exercise 8809: diagram chase for Sheaf, attempt 1
+- Exercise 8810: diagram chase for Monoidal category, attempt 2
+- Exercise 8811: diagram chase for Kan extension, attempt 3
+- Exercise 8812: diagram chase for Product, attempt 4
+- Exercise 8813: diagram chase for Coproduct, attempt 1
+- Exercise 8814: diagram chase for Equalizer, attempt 2
+- Exercise 8815: diagram chase for Coequalizer, attempt 3
+- Exercise 8816: diagram chase for Pushout, attempt 4
+- Exercise 8817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8818: diagram chase for Isomorphism, attempt 2
+- Exercise 8819: diagram chase for Monomorphism, attempt 3
+- Exercise 8820: diagram chase for Epimorphism, attempt 4
+- Exercise 8821: diagram chase for Opposite category, attempt 1
+- Exercise 8822: diagram chase for Functor category, attempt 2
+- Exercise 8823: diagram chase for Representable functor, attempt 3
+- Exercise 8824: diagram chase for Universal property, attempt 4
+- Exercise 8825: diagram chase for Hom functor, attempt 1
+- Exercise 8826: diagram chase for Presheaf, attempt 2
+- Exercise 8827: diagram chase for Subobject classifier, attempt 3
+- Exercise 8828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8829: diagram chase for Exponential object, attempt 1
+- Exercise 8830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8832: diagram chase for Forgetful functor, attempt 4
+- Exercise 8833: diagram chase for Free functor, attempt 1
+- Exercise 8834: diagram chase for Comma category, attempt 2
+- Exercise 8835: diagram chase for Slice category, attempt 3
+- Exercise 8836: diagram chase for Groupoid, attempt 4
+- Exercise 8837: diagram chase for Monoid, attempt 1
+- Exercise 8838: diagram chase for Preorder, attempt 2
+- Exercise 8839: diagram chase for Abelian category, attempt 3
+- Exercise 8840: diagram chase for Additive category, attempt 4
+- Exercise 8841: diagram chase for Exact sequence, attempt 1
+- Exercise 8842: diagram chase for Derived functor, attempt 2
+- Exercise 8843: diagram chase for Enriched category, attempt 3
+- Exercise 8844: diagram chase for 2-category, attempt 4
+- Exercise 8845: diagram chase for Bicategory, attempt 1
+- Exercise 8846: diagram chase for Higher category theory, attempt 2
+- Exercise 8847: diagram chase for Simplicial set, attempt 3
+- Exercise 8848: diagram chase for Nerve of a category, attempt 4
+- Exercise 8849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8850: diagram chase for Site, attempt 2
+- Exercise 8851: diagram chase for Étale space, attempt 3
+- Exercise 8852: diagram chase for Stalk, attempt 4
+- Exercise 8853: diagram chase for Sheafification, attempt 1
+- Exercise 8854: diagram chase for Elementary topos, attempt 2
+- Exercise 8855: diagram chase for Geometric morphism, attempt 3
+- Exercise 8856: diagram chase for Internal logic, attempt 4
+- Exercise 8857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8859: diagram chase for Kleisli category, attempt 3
+- Exercise 8860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8861: diagram chase for Comonad, attempt 1
+- Exercise 8862: diagram chase for Distributive law, attempt 2
+- Exercise 8863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8866: diagram chase for Monoidal functor, attempt 2
+- Exercise 8867: diagram chase for String diagram, attempt 3
+- Exercise 8868: diagram chase for Coherence theorem, attempt 4
+- Exercise 8869: diagram chase for Ends and coends, attempt 1
+- Exercise 8870: diagram chase for Profunctor, attempt 2
+- Exercise 8871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8872: diagram chase for Density theorem, attempt 4
+- Exercise 8873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8874: diagram chase for Duality, attempt 2
+- Exercise 8875: diagram chase for Diagram, attempt 3
+- Exercise 8876: diagram chase for Commutative diagram, attempt 4
+- Exercise 8877: diagram chase for Cone, attempt 1
+- Exercise 8878: diagram chase for Filtered colimit, attempt 2
+- Exercise 8879: diagram chase for Complete category, attempt 3
+- Exercise 8880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8882: diagram chase for Unit and counit, attempt 2
+- Exercise 8883: diagram chase for Triangle identities, attempt 3
+- Exercise 8884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8885: diagram chase for Lawvere theory, attempt 1
+- Exercise 8886: diagram chase for Operad, attempt 2
+- Exercise 8887: diagram chase for Categorical logic, attempt 3
+- Exercise 8888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8889: diagram chase for Category of sets, attempt 1
+- Exercise 8890: diagram chase for Concrete category, attempt 2
+- Exercise 8891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8893: diagram chase for Small and large categories, attempt 1
+- Exercise 8894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8895: diagram chase for Whiskering, attempt 3
+- Exercise 8896: diagram chase for Horizontal composition, attempt 4
+- Exercise 8897: diagram chase for Vertical composition, attempt 1
+- Exercise 8898: diagram chase for Interchange law, attempt 2
+- Exercise 8899: diagram chase for Monad, attempt 3
+- Exercise 8900: diagram chase for Pullback, attempt 4
+- Exercise 8901: diagram chase for Category, attempt 1
+- Exercise 8902: diagram chase for Functor, attempt 2
+- Exercise 8903: diagram chase for Natural transformation, attempt 3
+- Exercise 8904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 8905: diagram chase for Adjoint functors, attempt 1
+- Exercise 8906: diagram chase for Limit, attempt 2
+- Exercise 8907: diagram chase for Colimit, attempt 3
+- Exercise 8908: diagram chase for Topos, attempt 4
+- Exercise 8909: diagram chase for Sheaf, attempt 1
+- Exercise 8910: diagram chase for Monoidal category, attempt 2
+- Exercise 8911: diagram chase for Kan extension, attempt 3
+- Exercise 8912: diagram chase for Product, attempt 4
+- Exercise 8913: diagram chase for Coproduct, attempt 1
+- Exercise 8914: diagram chase for Equalizer, attempt 2
+- Exercise 8915: diagram chase for Coequalizer, attempt 3
+- Exercise 8916: diagram chase for Pushout, attempt 4
+- Exercise 8917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 8918: diagram chase for Isomorphism, attempt 2
+- Exercise 8919: diagram chase for Monomorphism, attempt 3
+- Exercise 8920: diagram chase for Epimorphism, attempt 4
+- Exercise 8921: diagram chase for Opposite category, attempt 1
+- Exercise 8922: diagram chase for Functor category, attempt 2
+- Exercise 8923: diagram chase for Representable functor, attempt 3
+- Exercise 8924: diagram chase for Universal property, attempt 4
+- Exercise 8925: diagram chase for Hom functor, attempt 1
+- Exercise 8926: diagram chase for Presheaf, attempt 2
+- Exercise 8927: diagram chase for Subobject classifier, attempt 3
+- Exercise 8928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 8929: diagram chase for Exponential object, attempt 1
+- Exercise 8930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 8931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 8932: diagram chase for Forgetful functor, attempt 4
+- Exercise 8933: diagram chase for Free functor, attempt 1
+- Exercise 8934: diagram chase for Comma category, attempt 2
+- Exercise 8935: diagram chase for Slice category, attempt 3
+- Exercise 8936: diagram chase for Groupoid, attempt 4
+- Exercise 8937: diagram chase for Monoid, attempt 1
+- Exercise 8938: diagram chase for Preorder, attempt 2
+- Exercise 8939: diagram chase for Abelian category, attempt 3
+- Exercise 8940: diagram chase for Additive category, attempt 4
+- Exercise 8941: diagram chase for Exact sequence, attempt 1
+- Exercise 8942: diagram chase for Derived functor, attempt 2
+- Exercise 8943: diagram chase for Enriched category, attempt 3
+- Exercise 8944: diagram chase for 2-category, attempt 4
+- Exercise 8945: diagram chase for Bicategory, attempt 1
+- Exercise 8946: diagram chase for Higher category theory, attempt 2
+- Exercise 8947: diagram chase for Simplicial set, attempt 3
+- Exercise 8948: diagram chase for Nerve of a category, attempt 4
+- Exercise 8949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 8950: diagram chase for Site, attempt 2
+- Exercise 8951: diagram chase for Étale space, attempt 3
+- Exercise 8952: diagram chase for Stalk, attempt 4
+- Exercise 8953: diagram chase for Sheafification, attempt 1
+- Exercise 8954: diagram chase for Elementary topos, attempt 2
+- Exercise 8955: diagram chase for Geometric morphism, attempt 3
+- Exercise 8956: diagram chase for Internal logic, attempt 4
+- Exercise 8957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 8958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 8959: diagram chase for Kleisli category, attempt 3
+- Exercise 8960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 8961: diagram chase for Comonad, attempt 1
+- Exercise 8962: diagram chase for Distributive law, attempt 2
+- Exercise 8963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 8964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 8965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 8966: diagram chase for Monoidal functor, attempt 2
+- Exercise 8967: diagram chase for String diagram, attempt 3
+- Exercise 8968: diagram chase for Coherence theorem, attempt 4
+- Exercise 8969: diagram chase for Ends and coends, attempt 1
+- Exercise 8970: diagram chase for Profunctor, attempt 2
+- Exercise 8971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 8972: diagram chase for Density theorem, attempt 4
+- Exercise 8973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 8974: diagram chase for Duality, attempt 2
+- Exercise 8975: diagram chase for Diagram, attempt 3
+- Exercise 8976: diagram chase for Commutative diagram, attempt 4
+- Exercise 8977: diagram chase for Cone, attempt 1
+- Exercise 8978: diagram chase for Filtered colimit, attempt 2
+- Exercise 8979: diagram chase for Complete category, attempt 3
+- Exercise 8980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 8981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 8982: diagram chase for Unit and counit, attempt 2
+- Exercise 8983: diagram chase for Triangle identities, attempt 3
+- Exercise 8984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 8985: diagram chase for Lawvere theory, attempt 1
+- Exercise 8986: diagram chase for Operad, attempt 2
+- Exercise 8987: diagram chase for Categorical logic, attempt 3
+- Exercise 8988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 8989: diagram chase for Category of sets, attempt 1
+- Exercise 8990: diagram chase for Concrete category, attempt 2
+- Exercise 8991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 8992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 8993: diagram chase for Small and large categories, attempt 1
+- Exercise 8994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 8995: diagram chase for Whiskering, attempt 3
+- Exercise 8996: diagram chase for Horizontal composition, attempt 4
+- Exercise 8997: diagram chase for Vertical composition, attempt 1
+- Exercise 8998: diagram chase for Interchange law, attempt 2
+- Exercise 8999: diagram chase for Monad, attempt 3
+- Exercise 9000: diagram chase for Pullback, attempt 4
+## Block 19
+
+- Exercise 9001: diagram chase for Category, attempt 1
+- Exercise 9002: diagram chase for Functor, attempt 2
+- Exercise 9003: diagram chase for Natural transformation, attempt 3
+- Exercise 9004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9005: diagram chase for Adjoint functors, attempt 1
+- Exercise 9006: diagram chase for Limit, attempt 2
+- Exercise 9007: diagram chase for Colimit, attempt 3
+- Exercise 9008: diagram chase for Topos, attempt 4
+- Exercise 9009: diagram chase for Sheaf, attempt 1
+- Exercise 9010: diagram chase for Monoidal category, attempt 2
+- Exercise 9011: diagram chase for Kan extension, attempt 3
+- Exercise 9012: diagram chase for Product, attempt 4
+- Exercise 9013: diagram chase for Coproduct, attempt 1
+- Exercise 9014: diagram chase for Equalizer, attempt 2
+- Exercise 9015: diagram chase for Coequalizer, attempt 3
+- Exercise 9016: diagram chase for Pushout, attempt 4
+- Exercise 9017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9018: diagram chase for Isomorphism, attempt 2
+- Exercise 9019: diagram chase for Monomorphism, attempt 3
+- Exercise 9020: diagram chase for Epimorphism, attempt 4
+- Exercise 9021: diagram chase for Opposite category, attempt 1
+- Exercise 9022: diagram chase for Functor category, attempt 2
+- Exercise 9023: diagram chase for Representable functor, attempt 3
+- Exercise 9024: diagram chase for Universal property, attempt 4
+- Exercise 9025: diagram chase for Hom functor, attempt 1
+- Exercise 9026: diagram chase for Presheaf, attempt 2
+- Exercise 9027: diagram chase for Subobject classifier, attempt 3
+- Exercise 9028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9029: diagram chase for Exponential object, attempt 1
+- Exercise 9030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9032: diagram chase for Forgetful functor, attempt 4
+- Exercise 9033: diagram chase for Free functor, attempt 1
+- Exercise 9034: diagram chase for Comma category, attempt 2
+- Exercise 9035: diagram chase for Slice category, attempt 3
+- Exercise 9036: diagram chase for Groupoid, attempt 4
+- Exercise 9037: diagram chase for Monoid, attempt 1
+- Exercise 9038: diagram chase for Preorder, attempt 2
+- Exercise 9039: diagram chase for Abelian category, attempt 3
+- Exercise 9040: diagram chase for Additive category, attempt 4
+- Exercise 9041: diagram chase for Exact sequence, attempt 1
+- Exercise 9042: diagram chase for Derived functor, attempt 2
+- Exercise 9043: diagram chase for Enriched category, attempt 3
+- Exercise 9044: diagram chase for 2-category, attempt 4
+- Exercise 9045: diagram chase for Bicategory, attempt 1
+- Exercise 9046: diagram chase for Higher category theory, attempt 2
+- Exercise 9047: diagram chase for Simplicial set, attempt 3
+- Exercise 9048: diagram chase for Nerve of a category, attempt 4
+- Exercise 9049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9050: diagram chase for Site, attempt 2
+- Exercise 9051: diagram chase for Étale space, attempt 3
+- Exercise 9052: diagram chase for Stalk, attempt 4
+- Exercise 9053: diagram chase for Sheafification, attempt 1
+- Exercise 9054: diagram chase for Elementary topos, attempt 2
+- Exercise 9055: diagram chase for Geometric morphism, attempt 3
+- Exercise 9056: diagram chase for Internal logic, attempt 4
+- Exercise 9057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9059: diagram chase for Kleisli category, attempt 3
+- Exercise 9060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9061: diagram chase for Comonad, attempt 1
+- Exercise 9062: diagram chase for Distributive law, attempt 2
+- Exercise 9063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9066: diagram chase for Monoidal functor, attempt 2
+- Exercise 9067: diagram chase for String diagram, attempt 3
+- Exercise 9068: diagram chase for Coherence theorem, attempt 4
+- Exercise 9069: diagram chase for Ends and coends, attempt 1
+- Exercise 9070: diagram chase for Profunctor, attempt 2
+- Exercise 9071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9072: diagram chase for Density theorem, attempt 4
+- Exercise 9073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9074: diagram chase for Duality, attempt 2
+- Exercise 9075: diagram chase for Diagram, attempt 3
+- Exercise 9076: diagram chase for Commutative diagram, attempt 4
+- Exercise 9077: diagram chase for Cone, attempt 1
+- Exercise 9078: diagram chase for Filtered colimit, attempt 2
+- Exercise 9079: diagram chase for Complete category, attempt 3
+- Exercise 9080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9082: diagram chase for Unit and counit, attempt 2
+- Exercise 9083: diagram chase for Triangle identities, attempt 3
+- Exercise 9084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9085: diagram chase for Lawvere theory, attempt 1
+- Exercise 9086: diagram chase for Operad, attempt 2
+- Exercise 9087: diagram chase for Categorical logic, attempt 3
+- Exercise 9088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9089: diagram chase for Category of sets, attempt 1
+- Exercise 9090: diagram chase for Concrete category, attempt 2
+- Exercise 9091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9093: diagram chase for Small and large categories, attempt 1
+- Exercise 9094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9095: diagram chase for Whiskering, attempt 3
+- Exercise 9096: diagram chase for Horizontal composition, attempt 4
+- Exercise 9097: diagram chase for Vertical composition, attempt 1
+- Exercise 9098: diagram chase for Interchange law, attempt 2
+- Exercise 9099: diagram chase for Monad, attempt 3
+- Exercise 9100: diagram chase for Pullback, attempt 4
+- Exercise 9101: diagram chase for Category, attempt 1
+- Exercise 9102: diagram chase for Functor, attempt 2
+- Exercise 9103: diagram chase for Natural transformation, attempt 3
+- Exercise 9104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9105: diagram chase for Adjoint functors, attempt 1
+- Exercise 9106: diagram chase for Limit, attempt 2
+- Exercise 9107: diagram chase for Colimit, attempt 3
+- Exercise 9108: diagram chase for Topos, attempt 4
+- Exercise 9109: diagram chase for Sheaf, attempt 1
+- Exercise 9110: diagram chase for Monoidal category, attempt 2
+- Exercise 9111: diagram chase for Kan extension, attempt 3
+- Exercise 9112: diagram chase for Product, attempt 4
+- Exercise 9113: diagram chase for Coproduct, attempt 1
+- Exercise 9114: diagram chase for Equalizer, attempt 2
+- Exercise 9115: diagram chase for Coequalizer, attempt 3
+- Exercise 9116: diagram chase for Pushout, attempt 4
+- Exercise 9117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9118: diagram chase for Isomorphism, attempt 2
+- Exercise 9119: diagram chase for Monomorphism, attempt 3
+- Exercise 9120: diagram chase for Epimorphism, attempt 4
+- Exercise 9121: diagram chase for Opposite category, attempt 1
+- Exercise 9122: diagram chase for Functor category, attempt 2
+- Exercise 9123: diagram chase for Representable functor, attempt 3
+- Exercise 9124: diagram chase for Universal property, attempt 4
+- Exercise 9125: diagram chase for Hom functor, attempt 1
+- Exercise 9126: diagram chase for Presheaf, attempt 2
+- Exercise 9127: diagram chase for Subobject classifier, attempt 3
+- Exercise 9128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9129: diagram chase for Exponential object, attempt 1
+- Exercise 9130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9132: diagram chase for Forgetful functor, attempt 4
+- Exercise 9133: diagram chase for Free functor, attempt 1
+- Exercise 9134: diagram chase for Comma category, attempt 2
+- Exercise 9135: diagram chase for Slice category, attempt 3
+- Exercise 9136: diagram chase for Groupoid, attempt 4
+- Exercise 9137: diagram chase for Monoid, attempt 1
+- Exercise 9138: diagram chase for Preorder, attempt 2
+- Exercise 9139: diagram chase for Abelian category, attempt 3
+- Exercise 9140: diagram chase for Additive category, attempt 4
+- Exercise 9141: diagram chase for Exact sequence, attempt 1
+- Exercise 9142: diagram chase for Derived functor, attempt 2
+- Exercise 9143: diagram chase for Enriched category, attempt 3
+- Exercise 9144: diagram chase for 2-category, attempt 4
+- Exercise 9145: diagram chase for Bicategory, attempt 1
+- Exercise 9146: diagram chase for Higher category theory, attempt 2
+- Exercise 9147: diagram chase for Simplicial set, attempt 3
+- Exercise 9148: diagram chase for Nerve of a category, attempt 4
+- Exercise 9149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9150: diagram chase for Site, attempt 2
+- Exercise 9151: diagram chase for Étale space, attempt 3
+- Exercise 9152: diagram chase for Stalk, attempt 4
+- Exercise 9153: diagram chase for Sheafification, attempt 1
+- Exercise 9154: diagram chase for Elementary topos, attempt 2
+- Exercise 9155: diagram chase for Geometric morphism, attempt 3
+- Exercise 9156: diagram chase for Internal logic, attempt 4
+- Exercise 9157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9159: diagram chase for Kleisli category, attempt 3
+- Exercise 9160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9161: diagram chase for Comonad, attempt 1
+- Exercise 9162: diagram chase for Distributive law, attempt 2
+- Exercise 9163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9166: diagram chase for Monoidal functor, attempt 2
+- Exercise 9167: diagram chase for String diagram, attempt 3
+- Exercise 9168: diagram chase for Coherence theorem, attempt 4
+- Exercise 9169: diagram chase for Ends and coends, attempt 1
+- Exercise 9170: diagram chase for Profunctor, attempt 2
+- Exercise 9171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9172: diagram chase for Density theorem, attempt 4
+- Exercise 9173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9174: diagram chase for Duality, attempt 2
+- Exercise 9175: diagram chase for Diagram, attempt 3
+- Exercise 9176: diagram chase for Commutative diagram, attempt 4
+- Exercise 9177: diagram chase for Cone, attempt 1
+- Exercise 9178: diagram chase for Filtered colimit, attempt 2
+- Exercise 9179: diagram chase for Complete category, attempt 3
+- Exercise 9180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9182: diagram chase for Unit and counit, attempt 2
+- Exercise 9183: diagram chase for Triangle identities, attempt 3
+- Exercise 9184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9185: diagram chase for Lawvere theory, attempt 1
+- Exercise 9186: diagram chase for Operad, attempt 2
+- Exercise 9187: diagram chase for Categorical logic, attempt 3
+- Exercise 9188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9189: diagram chase for Category of sets, attempt 1
+- Exercise 9190: diagram chase for Concrete category, attempt 2
+- Exercise 9191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9193: diagram chase for Small and large categories, attempt 1
+- Exercise 9194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9195: diagram chase for Whiskering, attempt 3
+- Exercise 9196: diagram chase for Horizontal composition, attempt 4
+- Exercise 9197: diagram chase for Vertical composition, attempt 1
+- Exercise 9198: diagram chase for Interchange law, attempt 2
+- Exercise 9199: diagram chase for Monad, attempt 3
+- Exercise 9200: diagram chase for Pullback, attempt 4
+- Exercise 9201: diagram chase for Category, attempt 1
+- Exercise 9202: diagram chase for Functor, attempt 2
+- Exercise 9203: diagram chase for Natural transformation, attempt 3
+- Exercise 9204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9205: diagram chase for Adjoint functors, attempt 1
+- Exercise 9206: diagram chase for Limit, attempt 2
+- Exercise 9207: diagram chase for Colimit, attempt 3
+- Exercise 9208: diagram chase for Topos, attempt 4
+- Exercise 9209: diagram chase for Sheaf, attempt 1
+- Exercise 9210: diagram chase for Monoidal category, attempt 2
+- Exercise 9211: diagram chase for Kan extension, attempt 3
+- Exercise 9212: diagram chase for Product, attempt 4
+- Exercise 9213: diagram chase for Coproduct, attempt 1
+- Exercise 9214: diagram chase for Equalizer, attempt 2
+- Exercise 9215: diagram chase for Coequalizer, attempt 3
+- Exercise 9216: diagram chase for Pushout, attempt 4
+- Exercise 9217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9218: diagram chase for Isomorphism, attempt 2
+- Exercise 9219: diagram chase for Monomorphism, attempt 3
+- Exercise 9220: diagram chase for Epimorphism, attempt 4
+- Exercise 9221: diagram chase for Opposite category, attempt 1
+- Exercise 9222: diagram chase for Functor category, attempt 2
+- Exercise 9223: diagram chase for Representable functor, attempt 3
+- Exercise 9224: diagram chase for Universal property, attempt 4
+- Exercise 9225: diagram chase for Hom functor, attempt 1
+- Exercise 9226: diagram chase for Presheaf, attempt 2
+- Exercise 9227: diagram chase for Subobject classifier, attempt 3
+- Exercise 9228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9229: diagram chase for Exponential object, attempt 1
+- Exercise 9230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9232: diagram chase for Forgetful functor, attempt 4
+- Exercise 9233: diagram chase for Free functor, attempt 1
+- Exercise 9234: diagram chase for Comma category, attempt 2
+- Exercise 9235: diagram chase for Slice category, attempt 3
+- Exercise 9236: diagram chase for Groupoid, attempt 4
+- Exercise 9237: diagram chase for Monoid, attempt 1
+- Exercise 9238: diagram chase for Preorder, attempt 2
+- Exercise 9239: diagram chase for Abelian category, attempt 3
+- Exercise 9240: diagram chase for Additive category, attempt 4
+- Exercise 9241: diagram chase for Exact sequence, attempt 1
+- Exercise 9242: diagram chase for Derived functor, attempt 2
+- Exercise 9243: diagram chase for Enriched category, attempt 3
+- Exercise 9244: diagram chase for 2-category, attempt 4
+- Exercise 9245: diagram chase for Bicategory, attempt 1
+- Exercise 9246: diagram chase for Higher category theory, attempt 2
+- Exercise 9247: diagram chase for Simplicial set, attempt 3
+- Exercise 9248: diagram chase for Nerve of a category, attempt 4
+- Exercise 9249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9250: diagram chase for Site, attempt 2
+- Exercise 9251: diagram chase for Étale space, attempt 3
+- Exercise 9252: diagram chase for Stalk, attempt 4
+- Exercise 9253: diagram chase for Sheafification, attempt 1
+- Exercise 9254: diagram chase for Elementary topos, attempt 2
+- Exercise 9255: diagram chase for Geometric morphism, attempt 3
+- Exercise 9256: diagram chase for Internal logic, attempt 4
+- Exercise 9257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9259: diagram chase for Kleisli category, attempt 3
+- Exercise 9260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9261: diagram chase for Comonad, attempt 1
+- Exercise 9262: diagram chase for Distributive law, attempt 2
+- Exercise 9263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9266: diagram chase for Monoidal functor, attempt 2
+- Exercise 9267: diagram chase for String diagram, attempt 3
+- Exercise 9268: diagram chase for Coherence theorem, attempt 4
+- Exercise 9269: diagram chase for Ends and coends, attempt 1
+- Exercise 9270: diagram chase for Profunctor, attempt 2
+- Exercise 9271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9272: diagram chase for Density theorem, attempt 4
+- Exercise 9273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9274: diagram chase for Duality, attempt 2
+- Exercise 9275: diagram chase for Diagram, attempt 3
+- Exercise 9276: diagram chase for Commutative diagram, attempt 4
+- Exercise 9277: diagram chase for Cone, attempt 1
+- Exercise 9278: diagram chase for Filtered colimit, attempt 2
+- Exercise 9279: diagram chase for Complete category, attempt 3
+- Exercise 9280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9282: diagram chase for Unit and counit, attempt 2
+- Exercise 9283: diagram chase for Triangle identities, attempt 3
+- Exercise 9284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9285: diagram chase for Lawvere theory, attempt 1
+- Exercise 9286: diagram chase for Operad, attempt 2
+- Exercise 9287: diagram chase for Categorical logic, attempt 3
+- Exercise 9288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9289: diagram chase for Category of sets, attempt 1
+- Exercise 9290: diagram chase for Concrete category, attempt 2
+- Exercise 9291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9293: diagram chase for Small and large categories, attempt 1
+- Exercise 9294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9295: diagram chase for Whiskering, attempt 3
+- Exercise 9296: diagram chase for Horizontal composition, attempt 4
+- Exercise 9297: diagram chase for Vertical composition, attempt 1
+- Exercise 9298: diagram chase for Interchange law, attempt 2
+- Exercise 9299: diagram chase for Monad, attempt 3
+- Exercise 9300: diagram chase for Pullback, attempt 4
+- Exercise 9301: diagram chase for Category, attempt 1
+- Exercise 9302: diagram chase for Functor, attempt 2
+- Exercise 9303: diagram chase for Natural transformation, attempt 3
+- Exercise 9304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9305: diagram chase for Adjoint functors, attempt 1
+- Exercise 9306: diagram chase for Limit, attempt 2
+- Exercise 9307: diagram chase for Colimit, attempt 3
+- Exercise 9308: diagram chase for Topos, attempt 4
+- Exercise 9309: diagram chase for Sheaf, attempt 1
+- Exercise 9310: diagram chase for Monoidal category, attempt 2
+- Exercise 9311: diagram chase for Kan extension, attempt 3
+- Exercise 9312: diagram chase for Product, attempt 4
+- Exercise 9313: diagram chase for Coproduct, attempt 1
+- Exercise 9314: diagram chase for Equalizer, attempt 2
+- Exercise 9315: diagram chase for Coequalizer, attempt 3
+- Exercise 9316: diagram chase for Pushout, attempt 4
+- Exercise 9317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9318: diagram chase for Isomorphism, attempt 2
+- Exercise 9319: diagram chase for Monomorphism, attempt 3
+- Exercise 9320: diagram chase for Epimorphism, attempt 4
+- Exercise 9321: diagram chase for Opposite category, attempt 1
+- Exercise 9322: diagram chase for Functor category, attempt 2
+- Exercise 9323: diagram chase for Representable functor, attempt 3
+- Exercise 9324: diagram chase for Universal property, attempt 4
+- Exercise 9325: diagram chase for Hom functor, attempt 1
+- Exercise 9326: diagram chase for Presheaf, attempt 2
+- Exercise 9327: diagram chase for Subobject classifier, attempt 3
+- Exercise 9328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9329: diagram chase for Exponential object, attempt 1
+- Exercise 9330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9332: diagram chase for Forgetful functor, attempt 4
+- Exercise 9333: diagram chase for Free functor, attempt 1
+- Exercise 9334: diagram chase for Comma category, attempt 2
+- Exercise 9335: diagram chase for Slice category, attempt 3
+- Exercise 9336: diagram chase for Groupoid, attempt 4
+- Exercise 9337: diagram chase for Monoid, attempt 1
+- Exercise 9338: diagram chase for Preorder, attempt 2
+- Exercise 9339: diagram chase for Abelian category, attempt 3
+- Exercise 9340: diagram chase for Additive category, attempt 4
+- Exercise 9341: diagram chase for Exact sequence, attempt 1
+- Exercise 9342: diagram chase for Derived functor, attempt 2
+- Exercise 9343: diagram chase for Enriched category, attempt 3
+- Exercise 9344: diagram chase for 2-category, attempt 4
+- Exercise 9345: diagram chase for Bicategory, attempt 1
+- Exercise 9346: diagram chase for Higher category theory, attempt 2
+- Exercise 9347: diagram chase for Simplicial set, attempt 3
+- Exercise 9348: diagram chase for Nerve of a category, attempt 4
+- Exercise 9349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9350: diagram chase for Site, attempt 2
+- Exercise 9351: diagram chase for Étale space, attempt 3
+- Exercise 9352: diagram chase for Stalk, attempt 4
+- Exercise 9353: diagram chase for Sheafification, attempt 1
+- Exercise 9354: diagram chase for Elementary topos, attempt 2
+- Exercise 9355: diagram chase for Geometric morphism, attempt 3
+- Exercise 9356: diagram chase for Internal logic, attempt 4
+- Exercise 9357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9359: diagram chase for Kleisli category, attempt 3
+- Exercise 9360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9361: diagram chase for Comonad, attempt 1
+- Exercise 9362: diagram chase for Distributive law, attempt 2
+- Exercise 9363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9366: diagram chase for Monoidal functor, attempt 2
+- Exercise 9367: diagram chase for String diagram, attempt 3
+- Exercise 9368: diagram chase for Coherence theorem, attempt 4
+- Exercise 9369: diagram chase for Ends and coends, attempt 1
+- Exercise 9370: diagram chase for Profunctor, attempt 2
+- Exercise 9371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9372: diagram chase for Density theorem, attempt 4
+- Exercise 9373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9374: diagram chase for Duality, attempt 2
+- Exercise 9375: diagram chase for Diagram, attempt 3
+- Exercise 9376: diagram chase for Commutative diagram, attempt 4
+- Exercise 9377: diagram chase for Cone, attempt 1
+- Exercise 9378: diagram chase for Filtered colimit, attempt 2
+- Exercise 9379: diagram chase for Complete category, attempt 3
+- Exercise 9380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9382: diagram chase for Unit and counit, attempt 2
+- Exercise 9383: diagram chase for Triangle identities, attempt 3
+- Exercise 9384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9385: diagram chase for Lawvere theory, attempt 1
+- Exercise 9386: diagram chase for Operad, attempt 2
+- Exercise 9387: diagram chase for Categorical logic, attempt 3
+- Exercise 9388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9389: diagram chase for Category of sets, attempt 1
+- Exercise 9390: diagram chase for Concrete category, attempt 2
+- Exercise 9391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9393: diagram chase for Small and large categories, attempt 1
+- Exercise 9394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9395: diagram chase for Whiskering, attempt 3
+- Exercise 9396: diagram chase for Horizontal composition, attempt 4
+- Exercise 9397: diagram chase for Vertical composition, attempt 1
+- Exercise 9398: diagram chase for Interchange law, attempt 2
+- Exercise 9399: diagram chase for Monad, attempt 3
+- Exercise 9400: diagram chase for Pullback, attempt 4
+- Exercise 9401: diagram chase for Category, attempt 1
+- Exercise 9402: diagram chase for Functor, attempt 2
+- Exercise 9403: diagram chase for Natural transformation, attempt 3
+- Exercise 9404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9405: diagram chase for Adjoint functors, attempt 1
+- Exercise 9406: diagram chase for Limit, attempt 2
+- Exercise 9407: diagram chase for Colimit, attempt 3
+- Exercise 9408: diagram chase for Topos, attempt 4
+- Exercise 9409: diagram chase for Sheaf, attempt 1
+- Exercise 9410: diagram chase for Monoidal category, attempt 2
+- Exercise 9411: diagram chase for Kan extension, attempt 3
+- Exercise 9412: diagram chase for Product, attempt 4
+- Exercise 9413: diagram chase for Coproduct, attempt 1
+- Exercise 9414: diagram chase for Equalizer, attempt 2
+- Exercise 9415: diagram chase for Coequalizer, attempt 3
+- Exercise 9416: diagram chase for Pushout, attempt 4
+- Exercise 9417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9418: diagram chase for Isomorphism, attempt 2
+- Exercise 9419: diagram chase for Monomorphism, attempt 3
+- Exercise 9420: diagram chase for Epimorphism, attempt 4
+- Exercise 9421: diagram chase for Opposite category, attempt 1
+- Exercise 9422: diagram chase for Functor category, attempt 2
+- Exercise 9423: diagram chase for Representable functor, attempt 3
+- Exercise 9424: diagram chase for Universal property, attempt 4
+- Exercise 9425: diagram chase for Hom functor, attempt 1
+- Exercise 9426: diagram chase for Presheaf, attempt 2
+- Exercise 9427: diagram chase for Subobject classifier, attempt 3
+- Exercise 9428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9429: diagram chase for Exponential object, attempt 1
+- Exercise 9430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9432: diagram chase for Forgetful functor, attempt 4
+- Exercise 9433: diagram chase for Free functor, attempt 1
+- Exercise 9434: diagram chase for Comma category, attempt 2
+- Exercise 9435: diagram chase for Slice category, attempt 3
+- Exercise 9436: diagram chase for Groupoid, attempt 4
+- Exercise 9437: diagram chase for Monoid, attempt 1
+- Exercise 9438: diagram chase for Preorder, attempt 2
+- Exercise 9439: diagram chase for Abelian category, attempt 3
+- Exercise 9440: diagram chase for Additive category, attempt 4
+- Exercise 9441: diagram chase for Exact sequence, attempt 1
+- Exercise 9442: diagram chase for Derived functor, attempt 2
+- Exercise 9443: diagram chase for Enriched category, attempt 3
+- Exercise 9444: diagram chase for 2-category, attempt 4
+- Exercise 9445: diagram chase for Bicategory, attempt 1
+- Exercise 9446: diagram chase for Higher category theory, attempt 2
+- Exercise 9447: diagram chase for Simplicial set, attempt 3
+- Exercise 9448: diagram chase for Nerve of a category, attempt 4
+- Exercise 9449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9450: diagram chase for Site, attempt 2
+- Exercise 9451: diagram chase for Étale space, attempt 3
+- Exercise 9452: diagram chase for Stalk, attempt 4
+- Exercise 9453: diagram chase for Sheafification, attempt 1
+- Exercise 9454: diagram chase for Elementary topos, attempt 2
+- Exercise 9455: diagram chase for Geometric morphism, attempt 3
+- Exercise 9456: diagram chase for Internal logic, attempt 4
+- Exercise 9457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9459: diagram chase for Kleisli category, attempt 3
+- Exercise 9460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9461: diagram chase for Comonad, attempt 1
+- Exercise 9462: diagram chase for Distributive law, attempt 2
+- Exercise 9463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9466: diagram chase for Monoidal functor, attempt 2
+- Exercise 9467: diagram chase for String diagram, attempt 3
+- Exercise 9468: diagram chase for Coherence theorem, attempt 4
+- Exercise 9469: diagram chase for Ends and coends, attempt 1
+- Exercise 9470: diagram chase for Profunctor, attempt 2
+- Exercise 9471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9472: diagram chase for Density theorem, attempt 4
+- Exercise 9473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9474: diagram chase for Duality, attempt 2
+- Exercise 9475: diagram chase for Diagram, attempt 3
+- Exercise 9476: diagram chase for Commutative diagram, attempt 4
+- Exercise 9477: diagram chase for Cone, attempt 1
+- Exercise 9478: diagram chase for Filtered colimit, attempt 2
+- Exercise 9479: diagram chase for Complete category, attempt 3
+- Exercise 9480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9482: diagram chase for Unit and counit, attempt 2
+- Exercise 9483: diagram chase for Triangle identities, attempt 3
+- Exercise 9484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9485: diagram chase for Lawvere theory, attempt 1
+- Exercise 9486: diagram chase for Operad, attempt 2
+- Exercise 9487: diagram chase for Categorical logic, attempt 3
+- Exercise 9488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9489: diagram chase for Category of sets, attempt 1
+- Exercise 9490: diagram chase for Concrete category, attempt 2
+- Exercise 9491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9493: diagram chase for Small and large categories, attempt 1
+- Exercise 9494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9495: diagram chase for Whiskering, attempt 3
+- Exercise 9496: diagram chase for Horizontal composition, attempt 4
+- Exercise 9497: diagram chase for Vertical composition, attempt 1
+- Exercise 9498: diagram chase for Interchange law, attempt 2
+- Exercise 9499: diagram chase for Monad, attempt 3
+- Exercise 9500: diagram chase for Pullback, attempt 4
+## Block 20
+
+- Exercise 9501: diagram chase for Category, attempt 1
+- Exercise 9502: diagram chase for Functor, attempt 2
+- Exercise 9503: diagram chase for Natural transformation, attempt 3
+- Exercise 9504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9505: diagram chase for Adjoint functors, attempt 1
+- Exercise 9506: diagram chase for Limit, attempt 2
+- Exercise 9507: diagram chase for Colimit, attempt 3
+- Exercise 9508: diagram chase for Topos, attempt 4
+- Exercise 9509: diagram chase for Sheaf, attempt 1
+- Exercise 9510: diagram chase for Monoidal category, attempt 2
+- Exercise 9511: diagram chase for Kan extension, attempt 3
+- Exercise 9512: diagram chase for Product, attempt 4
+- Exercise 9513: diagram chase for Coproduct, attempt 1
+- Exercise 9514: diagram chase for Equalizer, attempt 2
+- Exercise 9515: diagram chase for Coequalizer, attempt 3
+- Exercise 9516: diagram chase for Pushout, attempt 4
+- Exercise 9517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9518: diagram chase for Isomorphism, attempt 2
+- Exercise 9519: diagram chase for Monomorphism, attempt 3
+- Exercise 9520: diagram chase for Epimorphism, attempt 4
+- Exercise 9521: diagram chase for Opposite category, attempt 1
+- Exercise 9522: diagram chase for Functor category, attempt 2
+- Exercise 9523: diagram chase for Representable functor, attempt 3
+- Exercise 9524: diagram chase for Universal property, attempt 4
+- Exercise 9525: diagram chase for Hom functor, attempt 1
+- Exercise 9526: diagram chase for Presheaf, attempt 2
+- Exercise 9527: diagram chase for Subobject classifier, attempt 3
+- Exercise 9528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9529: diagram chase for Exponential object, attempt 1
+- Exercise 9530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9532: diagram chase for Forgetful functor, attempt 4
+- Exercise 9533: diagram chase for Free functor, attempt 1
+- Exercise 9534: diagram chase for Comma category, attempt 2
+- Exercise 9535: diagram chase for Slice category, attempt 3
+- Exercise 9536: diagram chase for Groupoid, attempt 4
+- Exercise 9537: diagram chase for Monoid, attempt 1
+- Exercise 9538: diagram chase for Preorder, attempt 2
+- Exercise 9539: diagram chase for Abelian category, attempt 3
+- Exercise 9540: diagram chase for Additive category, attempt 4
+- Exercise 9541: diagram chase for Exact sequence, attempt 1
+- Exercise 9542: diagram chase for Derived functor, attempt 2
+- Exercise 9543: diagram chase for Enriched category, attempt 3
+- Exercise 9544: diagram chase for 2-category, attempt 4
+- Exercise 9545: diagram chase for Bicategory, attempt 1
+- Exercise 9546: diagram chase for Higher category theory, attempt 2
+- Exercise 9547: diagram chase for Simplicial set, attempt 3
+- Exercise 9548: diagram chase for Nerve of a category, attempt 4
+- Exercise 9549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9550: diagram chase for Site, attempt 2
+- Exercise 9551: diagram chase for Étale space, attempt 3
+- Exercise 9552: diagram chase for Stalk, attempt 4
+- Exercise 9553: diagram chase for Sheafification, attempt 1
+- Exercise 9554: diagram chase for Elementary topos, attempt 2
+- Exercise 9555: diagram chase for Geometric morphism, attempt 3
+- Exercise 9556: diagram chase for Internal logic, attempt 4
+- Exercise 9557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9559: diagram chase for Kleisli category, attempt 3
+- Exercise 9560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9561: diagram chase for Comonad, attempt 1
+- Exercise 9562: diagram chase for Distributive law, attempt 2
+- Exercise 9563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9566: diagram chase for Monoidal functor, attempt 2
+- Exercise 9567: diagram chase for String diagram, attempt 3
+- Exercise 9568: diagram chase for Coherence theorem, attempt 4
+- Exercise 9569: diagram chase for Ends and coends, attempt 1
+- Exercise 9570: diagram chase for Profunctor, attempt 2
+- Exercise 9571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9572: diagram chase for Density theorem, attempt 4
+- Exercise 9573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9574: diagram chase for Duality, attempt 2
+- Exercise 9575: diagram chase for Diagram, attempt 3
+- Exercise 9576: diagram chase for Commutative diagram, attempt 4
+- Exercise 9577: diagram chase for Cone, attempt 1
+- Exercise 9578: diagram chase for Filtered colimit, attempt 2
+- Exercise 9579: diagram chase for Complete category, attempt 3
+- Exercise 9580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9582: diagram chase for Unit and counit, attempt 2
+- Exercise 9583: diagram chase for Triangle identities, attempt 3
+- Exercise 9584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9585: diagram chase for Lawvere theory, attempt 1
+- Exercise 9586: diagram chase for Operad, attempt 2
+- Exercise 9587: diagram chase for Categorical logic, attempt 3
+- Exercise 9588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9589: diagram chase for Category of sets, attempt 1
+- Exercise 9590: diagram chase for Concrete category, attempt 2
+- Exercise 9591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9593: diagram chase for Small and large categories, attempt 1
+- Exercise 9594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9595: diagram chase for Whiskering, attempt 3
+- Exercise 9596: diagram chase for Horizontal composition, attempt 4
+- Exercise 9597: diagram chase for Vertical composition, attempt 1
+- Exercise 9598: diagram chase for Interchange law, attempt 2
+- Exercise 9599: diagram chase for Monad, attempt 3
+- Exercise 9600: diagram chase for Pullback, attempt 4
+- Exercise 9601: diagram chase for Category, attempt 1
+- Exercise 9602: diagram chase for Functor, attempt 2
+- Exercise 9603: diagram chase for Natural transformation, attempt 3
+- Exercise 9604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9605: diagram chase for Adjoint functors, attempt 1
+- Exercise 9606: diagram chase for Limit, attempt 2
+- Exercise 9607: diagram chase for Colimit, attempt 3
+- Exercise 9608: diagram chase for Topos, attempt 4
+- Exercise 9609: diagram chase for Sheaf, attempt 1
+- Exercise 9610: diagram chase for Monoidal category, attempt 2
+- Exercise 9611: diagram chase for Kan extension, attempt 3
+- Exercise 9612: diagram chase for Product, attempt 4
+- Exercise 9613: diagram chase for Coproduct, attempt 1
+- Exercise 9614: diagram chase for Equalizer, attempt 2
+- Exercise 9615: diagram chase for Coequalizer, attempt 3
+- Exercise 9616: diagram chase for Pushout, attempt 4
+- Exercise 9617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9618: diagram chase for Isomorphism, attempt 2
+- Exercise 9619: diagram chase for Monomorphism, attempt 3
+- Exercise 9620: diagram chase for Epimorphism, attempt 4
+- Exercise 9621: diagram chase for Opposite category, attempt 1
+- Exercise 9622: diagram chase for Functor category, attempt 2
+- Exercise 9623: diagram chase for Representable functor, attempt 3
+- Exercise 9624: diagram chase for Universal property, attempt 4
+- Exercise 9625: diagram chase for Hom functor, attempt 1
+- Exercise 9626: diagram chase for Presheaf, attempt 2
+- Exercise 9627: diagram chase for Subobject classifier, attempt 3
+- Exercise 9628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9629: diagram chase for Exponential object, attempt 1
+- Exercise 9630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9632: diagram chase for Forgetful functor, attempt 4
+- Exercise 9633: diagram chase for Free functor, attempt 1
+- Exercise 9634: diagram chase for Comma category, attempt 2
+- Exercise 9635: diagram chase for Slice category, attempt 3
+- Exercise 9636: diagram chase for Groupoid, attempt 4
+- Exercise 9637: diagram chase for Monoid, attempt 1
+- Exercise 9638: diagram chase for Preorder, attempt 2
+- Exercise 9639: diagram chase for Abelian category, attempt 3
+- Exercise 9640: diagram chase for Additive category, attempt 4
+- Exercise 9641: diagram chase for Exact sequence, attempt 1
+- Exercise 9642: diagram chase for Derived functor, attempt 2
+- Exercise 9643: diagram chase for Enriched category, attempt 3
+- Exercise 9644: diagram chase for 2-category, attempt 4
+- Exercise 9645: diagram chase for Bicategory, attempt 1
+- Exercise 9646: diagram chase for Higher category theory, attempt 2
+- Exercise 9647: diagram chase for Simplicial set, attempt 3
+- Exercise 9648: diagram chase for Nerve of a category, attempt 4
+- Exercise 9649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9650: diagram chase for Site, attempt 2
+- Exercise 9651: diagram chase for Étale space, attempt 3
+- Exercise 9652: diagram chase for Stalk, attempt 4
+- Exercise 9653: diagram chase for Sheafification, attempt 1
+- Exercise 9654: diagram chase for Elementary topos, attempt 2
+- Exercise 9655: diagram chase for Geometric morphism, attempt 3
+- Exercise 9656: diagram chase for Internal logic, attempt 4
+- Exercise 9657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9659: diagram chase for Kleisli category, attempt 3
+- Exercise 9660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9661: diagram chase for Comonad, attempt 1
+- Exercise 9662: diagram chase for Distributive law, attempt 2
+- Exercise 9663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9666: diagram chase for Monoidal functor, attempt 2
+- Exercise 9667: diagram chase for String diagram, attempt 3
+- Exercise 9668: diagram chase for Coherence theorem, attempt 4
+- Exercise 9669: diagram chase for Ends and coends, attempt 1
+- Exercise 9670: diagram chase for Profunctor, attempt 2
+- Exercise 9671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9672: diagram chase for Density theorem, attempt 4
+- Exercise 9673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9674: diagram chase for Duality, attempt 2
+- Exercise 9675: diagram chase for Diagram, attempt 3
+- Exercise 9676: diagram chase for Commutative diagram, attempt 4
+- Exercise 9677: diagram chase for Cone, attempt 1
+- Exercise 9678: diagram chase for Filtered colimit, attempt 2
+- Exercise 9679: diagram chase for Complete category, attempt 3
+- Exercise 9680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9682: diagram chase for Unit and counit, attempt 2
+- Exercise 9683: diagram chase for Triangle identities, attempt 3
+- Exercise 9684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9685: diagram chase for Lawvere theory, attempt 1
+- Exercise 9686: diagram chase for Operad, attempt 2
+- Exercise 9687: diagram chase for Categorical logic, attempt 3
+- Exercise 9688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9689: diagram chase for Category of sets, attempt 1
+- Exercise 9690: diagram chase for Concrete category, attempt 2
+- Exercise 9691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9693: diagram chase for Small and large categories, attempt 1
+- Exercise 9694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9695: diagram chase for Whiskering, attempt 3
+- Exercise 9696: diagram chase for Horizontal composition, attempt 4
+- Exercise 9697: diagram chase for Vertical composition, attempt 1
+- Exercise 9698: diagram chase for Interchange law, attempt 2
+- Exercise 9699: diagram chase for Monad, attempt 3
+- Exercise 9700: diagram chase for Pullback, attempt 4
+- Exercise 9701: diagram chase for Category, attempt 1
+- Exercise 9702: diagram chase for Functor, attempt 2
+- Exercise 9703: diagram chase for Natural transformation, attempt 3
+- Exercise 9704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9705: diagram chase for Adjoint functors, attempt 1
+- Exercise 9706: diagram chase for Limit, attempt 2
+- Exercise 9707: diagram chase for Colimit, attempt 3
+- Exercise 9708: diagram chase for Topos, attempt 4
+- Exercise 9709: diagram chase for Sheaf, attempt 1
+- Exercise 9710: diagram chase for Monoidal category, attempt 2
+- Exercise 9711: diagram chase for Kan extension, attempt 3
+- Exercise 9712: diagram chase for Product, attempt 4
+- Exercise 9713: diagram chase for Coproduct, attempt 1
+- Exercise 9714: diagram chase for Equalizer, attempt 2
+- Exercise 9715: diagram chase for Coequalizer, attempt 3
+- Exercise 9716: diagram chase for Pushout, attempt 4
+- Exercise 9717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9718: diagram chase for Isomorphism, attempt 2
+- Exercise 9719: diagram chase for Monomorphism, attempt 3
+- Exercise 9720: diagram chase for Epimorphism, attempt 4
+- Exercise 9721: diagram chase for Opposite category, attempt 1
+- Exercise 9722: diagram chase for Functor category, attempt 2
+- Exercise 9723: diagram chase for Representable functor, attempt 3
+- Exercise 9724: diagram chase for Universal property, attempt 4
+- Exercise 9725: diagram chase for Hom functor, attempt 1
+- Exercise 9726: diagram chase for Presheaf, attempt 2
+- Exercise 9727: diagram chase for Subobject classifier, attempt 3
+- Exercise 9728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9729: diagram chase for Exponential object, attempt 1
+- Exercise 9730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9732: diagram chase for Forgetful functor, attempt 4
+- Exercise 9733: diagram chase for Free functor, attempt 1
+- Exercise 9734: diagram chase for Comma category, attempt 2
+- Exercise 9735: diagram chase for Slice category, attempt 3
+- Exercise 9736: diagram chase for Groupoid, attempt 4
+- Exercise 9737: diagram chase for Monoid, attempt 1
+- Exercise 9738: diagram chase for Preorder, attempt 2
+- Exercise 9739: diagram chase for Abelian category, attempt 3
+- Exercise 9740: diagram chase for Additive category, attempt 4
+- Exercise 9741: diagram chase for Exact sequence, attempt 1
+- Exercise 9742: diagram chase for Derived functor, attempt 2
+- Exercise 9743: diagram chase for Enriched category, attempt 3
+- Exercise 9744: diagram chase for 2-category, attempt 4
+- Exercise 9745: diagram chase for Bicategory, attempt 1
+- Exercise 9746: diagram chase for Higher category theory, attempt 2
+- Exercise 9747: diagram chase for Simplicial set, attempt 3
+- Exercise 9748: diagram chase for Nerve of a category, attempt 4
+- Exercise 9749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9750: diagram chase for Site, attempt 2
+- Exercise 9751: diagram chase for Étale space, attempt 3
+- Exercise 9752: diagram chase for Stalk, attempt 4
+- Exercise 9753: diagram chase for Sheafification, attempt 1
+- Exercise 9754: diagram chase for Elementary topos, attempt 2
+- Exercise 9755: diagram chase for Geometric morphism, attempt 3
+- Exercise 9756: diagram chase for Internal logic, attempt 4
+- Exercise 9757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9759: diagram chase for Kleisli category, attempt 3
+- Exercise 9760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9761: diagram chase for Comonad, attempt 1
+- Exercise 9762: diagram chase for Distributive law, attempt 2
+- Exercise 9763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9766: diagram chase for Monoidal functor, attempt 2
+- Exercise 9767: diagram chase for String diagram, attempt 3
+- Exercise 9768: diagram chase for Coherence theorem, attempt 4
+- Exercise 9769: diagram chase for Ends and coends, attempt 1
+- Exercise 9770: diagram chase for Profunctor, attempt 2
+- Exercise 9771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9772: diagram chase for Density theorem, attempt 4
+- Exercise 9773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9774: diagram chase for Duality, attempt 2
+- Exercise 9775: diagram chase for Diagram, attempt 3
+- Exercise 9776: diagram chase for Commutative diagram, attempt 4
+- Exercise 9777: diagram chase for Cone, attempt 1
+- Exercise 9778: diagram chase for Filtered colimit, attempt 2
+- Exercise 9779: diagram chase for Complete category, attempt 3
+- Exercise 9780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9782: diagram chase for Unit and counit, attempt 2
+- Exercise 9783: diagram chase for Triangle identities, attempt 3
+- Exercise 9784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9785: diagram chase for Lawvere theory, attempt 1
+- Exercise 9786: diagram chase for Operad, attempt 2
+- Exercise 9787: diagram chase for Categorical logic, attempt 3
+- Exercise 9788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9789: diagram chase for Category of sets, attempt 1
+- Exercise 9790: diagram chase for Concrete category, attempt 2
+- Exercise 9791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9793: diagram chase for Small and large categories, attempt 1
+- Exercise 9794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9795: diagram chase for Whiskering, attempt 3
+- Exercise 9796: diagram chase for Horizontal composition, attempt 4
+- Exercise 9797: diagram chase for Vertical composition, attempt 1
+- Exercise 9798: diagram chase for Interchange law, attempt 2
+- Exercise 9799: diagram chase for Monad, attempt 3
+- Exercise 9800: diagram chase for Pullback, attempt 4
+- Exercise 9801: diagram chase for Category, attempt 1
+- Exercise 9802: diagram chase for Functor, attempt 2
+- Exercise 9803: diagram chase for Natural transformation, attempt 3
+- Exercise 9804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9805: diagram chase for Adjoint functors, attempt 1
+- Exercise 9806: diagram chase for Limit, attempt 2
+- Exercise 9807: diagram chase for Colimit, attempt 3
+- Exercise 9808: diagram chase for Topos, attempt 4
+- Exercise 9809: diagram chase for Sheaf, attempt 1
+- Exercise 9810: diagram chase for Monoidal category, attempt 2
+- Exercise 9811: diagram chase for Kan extension, attempt 3
+- Exercise 9812: diagram chase for Product, attempt 4
+- Exercise 9813: diagram chase for Coproduct, attempt 1
+- Exercise 9814: diagram chase for Equalizer, attempt 2
+- Exercise 9815: diagram chase for Coequalizer, attempt 3
+- Exercise 9816: diagram chase for Pushout, attempt 4
+- Exercise 9817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9818: diagram chase for Isomorphism, attempt 2
+- Exercise 9819: diagram chase for Monomorphism, attempt 3
+- Exercise 9820: diagram chase for Epimorphism, attempt 4
+- Exercise 9821: diagram chase for Opposite category, attempt 1
+- Exercise 9822: diagram chase for Functor category, attempt 2
+- Exercise 9823: diagram chase for Representable functor, attempt 3
+- Exercise 9824: diagram chase for Universal property, attempt 4
+- Exercise 9825: diagram chase for Hom functor, attempt 1
+- Exercise 9826: diagram chase for Presheaf, attempt 2
+- Exercise 9827: diagram chase for Subobject classifier, attempt 3
+- Exercise 9828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9829: diagram chase for Exponential object, attempt 1
+- Exercise 9830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9832: diagram chase for Forgetful functor, attempt 4
+- Exercise 9833: diagram chase for Free functor, attempt 1
+- Exercise 9834: diagram chase for Comma category, attempt 2
+- Exercise 9835: diagram chase for Slice category, attempt 3
+- Exercise 9836: diagram chase for Groupoid, attempt 4
+- Exercise 9837: diagram chase for Monoid, attempt 1
+- Exercise 9838: diagram chase for Preorder, attempt 2
+- Exercise 9839: diagram chase for Abelian category, attempt 3
+- Exercise 9840: diagram chase for Additive category, attempt 4
+- Exercise 9841: diagram chase for Exact sequence, attempt 1
+- Exercise 9842: diagram chase for Derived functor, attempt 2
+- Exercise 9843: diagram chase for Enriched category, attempt 3
+- Exercise 9844: diagram chase for 2-category, attempt 4
+- Exercise 9845: diagram chase for Bicategory, attempt 1
+- Exercise 9846: diagram chase for Higher category theory, attempt 2
+- Exercise 9847: diagram chase for Simplicial set, attempt 3
+- Exercise 9848: diagram chase for Nerve of a category, attempt 4
+- Exercise 9849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9850: diagram chase for Site, attempt 2
+- Exercise 9851: diagram chase for Étale space, attempt 3
+- Exercise 9852: diagram chase for Stalk, attempt 4
+- Exercise 9853: diagram chase for Sheafification, attempt 1
+- Exercise 9854: diagram chase for Elementary topos, attempt 2
+- Exercise 9855: diagram chase for Geometric morphism, attempt 3
+- Exercise 9856: diagram chase for Internal logic, attempt 4
+- Exercise 9857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9859: diagram chase for Kleisli category, attempt 3
+- Exercise 9860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9861: diagram chase for Comonad, attempt 1
+- Exercise 9862: diagram chase for Distributive law, attempt 2
+- Exercise 9863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9866: diagram chase for Monoidal functor, attempt 2
+- Exercise 9867: diagram chase for String diagram, attempt 3
+- Exercise 9868: diagram chase for Coherence theorem, attempt 4
+- Exercise 9869: diagram chase for Ends and coends, attempt 1
+- Exercise 9870: diagram chase for Profunctor, attempt 2
+- Exercise 9871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9872: diagram chase for Density theorem, attempt 4
+- Exercise 9873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9874: diagram chase for Duality, attempt 2
+- Exercise 9875: diagram chase for Diagram, attempt 3
+- Exercise 9876: diagram chase for Commutative diagram, attempt 4
+- Exercise 9877: diagram chase for Cone, attempt 1
+- Exercise 9878: diagram chase for Filtered colimit, attempt 2
+- Exercise 9879: diagram chase for Complete category, attempt 3
+- Exercise 9880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9882: diagram chase for Unit and counit, attempt 2
+- Exercise 9883: diagram chase for Triangle identities, attempt 3
+- Exercise 9884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9885: diagram chase for Lawvere theory, attempt 1
+- Exercise 9886: diagram chase for Operad, attempt 2
+- Exercise 9887: diagram chase for Categorical logic, attempt 3
+- Exercise 9888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9889: diagram chase for Category of sets, attempt 1
+- Exercise 9890: diagram chase for Concrete category, attempt 2
+- Exercise 9891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9893: diagram chase for Small and large categories, attempt 1
+- Exercise 9894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9895: diagram chase for Whiskering, attempt 3
+- Exercise 9896: diagram chase for Horizontal composition, attempt 4
+- Exercise 9897: diagram chase for Vertical composition, attempt 1
+- Exercise 9898: diagram chase for Interchange law, attempt 2
+- Exercise 9899: diagram chase for Monad, attempt 3
+- Exercise 9900: diagram chase for Pullback, attempt 4
+- Exercise 9901: diagram chase for Category, attempt 1
+- Exercise 9902: diagram chase for Functor, attempt 2
+- Exercise 9903: diagram chase for Natural transformation, attempt 3
+- Exercise 9904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 9905: diagram chase for Adjoint functors, attempt 1
+- Exercise 9906: diagram chase for Limit, attempt 2
+- Exercise 9907: diagram chase for Colimit, attempt 3
+- Exercise 9908: diagram chase for Topos, attempt 4
+- Exercise 9909: diagram chase for Sheaf, attempt 1
+- Exercise 9910: diagram chase for Monoidal category, attempt 2
+- Exercise 9911: diagram chase for Kan extension, attempt 3
+- Exercise 9912: diagram chase for Product, attempt 4
+- Exercise 9913: diagram chase for Coproduct, attempt 1
+- Exercise 9914: diagram chase for Equalizer, attempt 2
+- Exercise 9915: diagram chase for Coequalizer, attempt 3
+- Exercise 9916: diagram chase for Pushout, attempt 4
+- Exercise 9917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 9918: diagram chase for Isomorphism, attempt 2
+- Exercise 9919: diagram chase for Monomorphism, attempt 3
+- Exercise 9920: diagram chase for Epimorphism, attempt 4
+- Exercise 9921: diagram chase for Opposite category, attempt 1
+- Exercise 9922: diagram chase for Functor category, attempt 2
+- Exercise 9923: diagram chase for Representable functor, attempt 3
+- Exercise 9924: diagram chase for Universal property, attempt 4
+- Exercise 9925: diagram chase for Hom functor, attempt 1
+- Exercise 9926: diagram chase for Presheaf, attempt 2
+- Exercise 9927: diagram chase for Subobject classifier, attempt 3
+- Exercise 9928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 9929: diagram chase for Exponential object, attempt 1
+- Exercise 9930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 9931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 9932: diagram chase for Forgetful functor, attempt 4
+- Exercise 9933: diagram chase for Free functor, attempt 1
+- Exercise 9934: diagram chase for Comma category, attempt 2
+- Exercise 9935: diagram chase for Slice category, attempt 3
+- Exercise 9936: diagram chase for Groupoid, attempt 4
+- Exercise 9937: diagram chase for Monoid, attempt 1
+- Exercise 9938: diagram chase for Preorder, attempt 2
+- Exercise 9939: diagram chase for Abelian category, attempt 3
+- Exercise 9940: diagram chase for Additive category, attempt 4
+- Exercise 9941: diagram chase for Exact sequence, attempt 1
+- Exercise 9942: diagram chase for Derived functor, attempt 2
+- Exercise 9943: diagram chase for Enriched category, attempt 3
+- Exercise 9944: diagram chase for 2-category, attempt 4
+- Exercise 9945: diagram chase for Bicategory, attempt 1
+- Exercise 9946: diagram chase for Higher category theory, attempt 2
+- Exercise 9947: diagram chase for Simplicial set, attempt 3
+- Exercise 9948: diagram chase for Nerve of a category, attempt 4
+- Exercise 9949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 9950: diagram chase for Site, attempt 2
+- Exercise 9951: diagram chase for Étale space, attempt 3
+- Exercise 9952: diagram chase for Stalk, attempt 4
+- Exercise 9953: diagram chase for Sheafification, attempt 1
+- Exercise 9954: diagram chase for Elementary topos, attempt 2
+- Exercise 9955: diagram chase for Geometric morphism, attempt 3
+- Exercise 9956: diagram chase for Internal logic, attempt 4
+- Exercise 9957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 9958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 9959: diagram chase for Kleisli category, attempt 3
+- Exercise 9960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 9961: diagram chase for Comonad, attempt 1
+- Exercise 9962: diagram chase for Distributive law, attempt 2
+- Exercise 9963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 9964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 9965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 9966: diagram chase for Monoidal functor, attempt 2
+- Exercise 9967: diagram chase for String diagram, attempt 3
+- Exercise 9968: diagram chase for Coherence theorem, attempt 4
+- Exercise 9969: diagram chase for Ends and coends, attempt 1
+- Exercise 9970: diagram chase for Profunctor, attempt 2
+- Exercise 9971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 9972: diagram chase for Density theorem, attempt 4
+- Exercise 9973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 9974: diagram chase for Duality, attempt 2
+- Exercise 9975: diagram chase for Diagram, attempt 3
+- Exercise 9976: diagram chase for Commutative diagram, attempt 4
+- Exercise 9977: diagram chase for Cone, attempt 1
+- Exercise 9978: diagram chase for Filtered colimit, attempt 2
+- Exercise 9979: diagram chase for Complete category, attempt 3
+- Exercise 9980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 9981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 9982: diagram chase for Unit and counit, attempt 2
+- Exercise 9983: diagram chase for Triangle identities, attempt 3
+- Exercise 9984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 9985: diagram chase for Lawvere theory, attempt 1
+- Exercise 9986: diagram chase for Operad, attempt 2
+- Exercise 9987: diagram chase for Categorical logic, attempt 3
+- Exercise 9988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 9989: diagram chase for Category of sets, attempt 1
+- Exercise 9990: diagram chase for Concrete category, attempt 2
+- Exercise 9991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 9992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 9993: diagram chase for Small and large categories, attempt 1
+- Exercise 9994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 9995: diagram chase for Whiskering, attempt 3
+- Exercise 9996: diagram chase for Horizontal composition, attempt 4
+- Exercise 9997: diagram chase for Vertical composition, attempt 1
+- Exercise 9998: diagram chase for Interchange law, attempt 2
+- Exercise 9999: diagram chase for Monad, attempt 3
+- Exercise 10000: diagram chase for Pullback, attempt 4
+## Block 21
+
+- Exercise 10001: diagram chase for Category, attempt 1
+- Exercise 10002: diagram chase for Functor, attempt 2
+- Exercise 10003: diagram chase for Natural transformation, attempt 3
+- Exercise 10004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10005: diagram chase for Adjoint functors, attempt 1
+- Exercise 10006: diagram chase for Limit, attempt 2
+- Exercise 10007: diagram chase for Colimit, attempt 3
+- Exercise 10008: diagram chase for Topos, attempt 4
+- Exercise 10009: diagram chase for Sheaf, attempt 1
+- Exercise 10010: diagram chase for Monoidal category, attempt 2
+- Exercise 10011: diagram chase for Kan extension, attempt 3
+- Exercise 10012: diagram chase for Product, attempt 4
+- Exercise 10013: diagram chase for Coproduct, attempt 1
+- Exercise 10014: diagram chase for Equalizer, attempt 2
+- Exercise 10015: diagram chase for Coequalizer, attempt 3
+- Exercise 10016: diagram chase for Pushout, attempt 4
+- Exercise 10017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10018: diagram chase for Isomorphism, attempt 2
+- Exercise 10019: diagram chase for Monomorphism, attempt 3
+- Exercise 10020: diagram chase for Epimorphism, attempt 4
+- Exercise 10021: diagram chase for Opposite category, attempt 1
+- Exercise 10022: diagram chase for Functor category, attempt 2
+- Exercise 10023: diagram chase for Representable functor, attempt 3
+- Exercise 10024: diagram chase for Universal property, attempt 4
+- Exercise 10025: diagram chase for Hom functor, attempt 1
+- Exercise 10026: diagram chase for Presheaf, attempt 2
+- Exercise 10027: diagram chase for Subobject classifier, attempt 3
+- Exercise 10028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10029: diagram chase for Exponential object, attempt 1
+- Exercise 10030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10032: diagram chase for Forgetful functor, attempt 4
+- Exercise 10033: diagram chase for Free functor, attempt 1
+- Exercise 10034: diagram chase for Comma category, attempt 2
+- Exercise 10035: diagram chase for Slice category, attempt 3
+- Exercise 10036: diagram chase for Groupoid, attempt 4
+- Exercise 10037: diagram chase for Monoid, attempt 1
+- Exercise 10038: diagram chase for Preorder, attempt 2
+- Exercise 10039: diagram chase for Abelian category, attempt 3
+- Exercise 10040: diagram chase for Additive category, attempt 4
+- Exercise 10041: diagram chase for Exact sequence, attempt 1
+- Exercise 10042: diagram chase for Derived functor, attempt 2
+- Exercise 10043: diagram chase for Enriched category, attempt 3
+- Exercise 10044: diagram chase for 2-category, attempt 4
+- Exercise 10045: diagram chase for Bicategory, attempt 1
+- Exercise 10046: diagram chase for Higher category theory, attempt 2
+- Exercise 10047: diagram chase for Simplicial set, attempt 3
+- Exercise 10048: diagram chase for Nerve of a category, attempt 4
+- Exercise 10049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10050: diagram chase for Site, attempt 2
+- Exercise 10051: diagram chase for Étale space, attempt 3
+- Exercise 10052: diagram chase for Stalk, attempt 4
+- Exercise 10053: diagram chase for Sheafification, attempt 1
+- Exercise 10054: diagram chase for Elementary topos, attempt 2
+- Exercise 10055: diagram chase for Geometric morphism, attempt 3
+- Exercise 10056: diagram chase for Internal logic, attempt 4
+- Exercise 10057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10059: diagram chase for Kleisli category, attempt 3
+- Exercise 10060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10061: diagram chase for Comonad, attempt 1
+- Exercise 10062: diagram chase for Distributive law, attempt 2
+- Exercise 10063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10066: diagram chase for Monoidal functor, attempt 2
+- Exercise 10067: diagram chase for String diagram, attempt 3
+- Exercise 10068: diagram chase for Coherence theorem, attempt 4
+- Exercise 10069: diagram chase for Ends and coends, attempt 1
+- Exercise 10070: diagram chase for Profunctor, attempt 2
+- Exercise 10071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10072: diagram chase for Density theorem, attempt 4
+- Exercise 10073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10074: diagram chase for Duality, attempt 2
+- Exercise 10075: diagram chase for Diagram, attempt 3
+- Exercise 10076: diagram chase for Commutative diagram, attempt 4
+- Exercise 10077: diagram chase for Cone, attempt 1
+- Exercise 10078: diagram chase for Filtered colimit, attempt 2
+- Exercise 10079: diagram chase for Complete category, attempt 3
+- Exercise 10080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10082: diagram chase for Unit and counit, attempt 2
+- Exercise 10083: diagram chase for Triangle identities, attempt 3
+- Exercise 10084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10085: diagram chase for Lawvere theory, attempt 1
+- Exercise 10086: diagram chase for Operad, attempt 2
+- Exercise 10087: diagram chase for Categorical logic, attempt 3
+- Exercise 10088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10089: diagram chase for Category of sets, attempt 1
+- Exercise 10090: diagram chase for Concrete category, attempt 2
+- Exercise 10091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10093: diagram chase for Small and large categories, attempt 1
+- Exercise 10094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10095: diagram chase for Whiskering, attempt 3
+- Exercise 10096: diagram chase for Horizontal composition, attempt 4
+- Exercise 10097: diagram chase for Vertical composition, attempt 1
+- Exercise 10098: diagram chase for Interchange law, attempt 2
+- Exercise 10099: diagram chase for Monad, attempt 3
+- Exercise 10100: diagram chase for Pullback, attempt 4
+- Exercise 10101: diagram chase for Category, attempt 1
+- Exercise 10102: diagram chase for Functor, attempt 2
+- Exercise 10103: diagram chase for Natural transformation, attempt 3
+- Exercise 10104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10105: diagram chase for Adjoint functors, attempt 1
+- Exercise 10106: diagram chase for Limit, attempt 2
+- Exercise 10107: diagram chase for Colimit, attempt 3
+- Exercise 10108: diagram chase for Topos, attempt 4
+- Exercise 10109: diagram chase for Sheaf, attempt 1
+- Exercise 10110: diagram chase for Monoidal category, attempt 2
+- Exercise 10111: diagram chase for Kan extension, attempt 3
+- Exercise 10112: diagram chase for Product, attempt 4
+- Exercise 10113: diagram chase for Coproduct, attempt 1
+- Exercise 10114: diagram chase for Equalizer, attempt 2
+- Exercise 10115: diagram chase for Coequalizer, attempt 3
+- Exercise 10116: diagram chase for Pushout, attempt 4
+- Exercise 10117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10118: diagram chase for Isomorphism, attempt 2
+- Exercise 10119: diagram chase for Monomorphism, attempt 3
+- Exercise 10120: diagram chase for Epimorphism, attempt 4
+- Exercise 10121: diagram chase for Opposite category, attempt 1
+- Exercise 10122: diagram chase for Functor category, attempt 2
+- Exercise 10123: diagram chase for Representable functor, attempt 3
+- Exercise 10124: diagram chase for Universal property, attempt 4
+- Exercise 10125: diagram chase for Hom functor, attempt 1
+- Exercise 10126: diagram chase for Presheaf, attempt 2
+- Exercise 10127: diagram chase for Subobject classifier, attempt 3
+- Exercise 10128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10129: diagram chase for Exponential object, attempt 1
+- Exercise 10130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10132: diagram chase for Forgetful functor, attempt 4
+- Exercise 10133: diagram chase for Free functor, attempt 1
+- Exercise 10134: diagram chase for Comma category, attempt 2
+- Exercise 10135: diagram chase for Slice category, attempt 3
+- Exercise 10136: diagram chase for Groupoid, attempt 4
+- Exercise 10137: diagram chase for Monoid, attempt 1
+- Exercise 10138: diagram chase for Preorder, attempt 2
+- Exercise 10139: diagram chase for Abelian category, attempt 3
+- Exercise 10140: diagram chase for Additive category, attempt 4
+- Exercise 10141: diagram chase for Exact sequence, attempt 1
+- Exercise 10142: diagram chase for Derived functor, attempt 2
+- Exercise 10143: diagram chase for Enriched category, attempt 3
+- Exercise 10144: diagram chase for 2-category, attempt 4
+- Exercise 10145: diagram chase for Bicategory, attempt 1
+- Exercise 10146: diagram chase for Higher category theory, attempt 2
+- Exercise 10147: diagram chase for Simplicial set, attempt 3
+- Exercise 10148: diagram chase for Nerve of a category, attempt 4
+- Exercise 10149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10150: diagram chase for Site, attempt 2
+- Exercise 10151: diagram chase for Étale space, attempt 3
+- Exercise 10152: diagram chase for Stalk, attempt 4
+- Exercise 10153: diagram chase for Sheafification, attempt 1
+- Exercise 10154: diagram chase for Elementary topos, attempt 2
+- Exercise 10155: diagram chase for Geometric morphism, attempt 3
+- Exercise 10156: diagram chase for Internal logic, attempt 4
+- Exercise 10157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10159: diagram chase for Kleisli category, attempt 3
+- Exercise 10160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10161: diagram chase for Comonad, attempt 1
+- Exercise 10162: diagram chase for Distributive law, attempt 2
+- Exercise 10163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10166: diagram chase for Monoidal functor, attempt 2
+- Exercise 10167: diagram chase for String diagram, attempt 3
+- Exercise 10168: diagram chase for Coherence theorem, attempt 4
+- Exercise 10169: diagram chase for Ends and coends, attempt 1
+- Exercise 10170: diagram chase for Profunctor, attempt 2
+- Exercise 10171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10172: diagram chase for Density theorem, attempt 4
+- Exercise 10173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10174: diagram chase for Duality, attempt 2
+- Exercise 10175: diagram chase for Diagram, attempt 3
+- Exercise 10176: diagram chase for Commutative diagram, attempt 4
+- Exercise 10177: diagram chase for Cone, attempt 1
+- Exercise 10178: diagram chase for Filtered colimit, attempt 2
+- Exercise 10179: diagram chase for Complete category, attempt 3
+- Exercise 10180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10182: diagram chase for Unit and counit, attempt 2
+- Exercise 10183: diagram chase for Triangle identities, attempt 3
+- Exercise 10184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10185: diagram chase for Lawvere theory, attempt 1
+- Exercise 10186: diagram chase for Operad, attempt 2
+- Exercise 10187: diagram chase for Categorical logic, attempt 3
+- Exercise 10188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10189: diagram chase for Category of sets, attempt 1
+- Exercise 10190: diagram chase for Concrete category, attempt 2
+- Exercise 10191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10193: diagram chase for Small and large categories, attempt 1
+- Exercise 10194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10195: diagram chase for Whiskering, attempt 3
+- Exercise 10196: diagram chase for Horizontal composition, attempt 4
+- Exercise 10197: diagram chase for Vertical composition, attempt 1
+- Exercise 10198: diagram chase for Interchange law, attempt 2
+- Exercise 10199: diagram chase for Monad, attempt 3
+- Exercise 10200: diagram chase for Pullback, attempt 4
+- Exercise 10201: diagram chase for Category, attempt 1
+- Exercise 10202: diagram chase for Functor, attempt 2
+- Exercise 10203: diagram chase for Natural transformation, attempt 3
+- Exercise 10204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10205: diagram chase for Adjoint functors, attempt 1
+- Exercise 10206: diagram chase for Limit, attempt 2
+- Exercise 10207: diagram chase for Colimit, attempt 3
+- Exercise 10208: diagram chase for Topos, attempt 4
+- Exercise 10209: diagram chase for Sheaf, attempt 1
+- Exercise 10210: diagram chase for Monoidal category, attempt 2
+- Exercise 10211: diagram chase for Kan extension, attempt 3
+- Exercise 10212: diagram chase for Product, attempt 4
+- Exercise 10213: diagram chase for Coproduct, attempt 1
+- Exercise 10214: diagram chase for Equalizer, attempt 2
+- Exercise 10215: diagram chase for Coequalizer, attempt 3
+- Exercise 10216: diagram chase for Pushout, attempt 4
+- Exercise 10217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10218: diagram chase for Isomorphism, attempt 2
+- Exercise 10219: diagram chase for Monomorphism, attempt 3
+- Exercise 10220: diagram chase for Epimorphism, attempt 4
+- Exercise 10221: diagram chase for Opposite category, attempt 1
+- Exercise 10222: diagram chase for Functor category, attempt 2
+- Exercise 10223: diagram chase for Representable functor, attempt 3
+- Exercise 10224: diagram chase for Universal property, attempt 4
+- Exercise 10225: diagram chase for Hom functor, attempt 1
+- Exercise 10226: diagram chase for Presheaf, attempt 2
+- Exercise 10227: diagram chase for Subobject classifier, attempt 3
+- Exercise 10228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10229: diagram chase for Exponential object, attempt 1
+- Exercise 10230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10232: diagram chase for Forgetful functor, attempt 4
+- Exercise 10233: diagram chase for Free functor, attempt 1
+- Exercise 10234: diagram chase for Comma category, attempt 2
+- Exercise 10235: diagram chase for Slice category, attempt 3
+- Exercise 10236: diagram chase for Groupoid, attempt 4
+- Exercise 10237: diagram chase for Monoid, attempt 1
+- Exercise 10238: diagram chase for Preorder, attempt 2
+- Exercise 10239: diagram chase for Abelian category, attempt 3
+- Exercise 10240: diagram chase for Additive category, attempt 4
+- Exercise 10241: diagram chase for Exact sequence, attempt 1
+- Exercise 10242: diagram chase for Derived functor, attempt 2
+- Exercise 10243: diagram chase for Enriched category, attempt 3
+- Exercise 10244: diagram chase for 2-category, attempt 4
+- Exercise 10245: diagram chase for Bicategory, attempt 1
+- Exercise 10246: diagram chase for Higher category theory, attempt 2
+- Exercise 10247: diagram chase for Simplicial set, attempt 3
+- Exercise 10248: diagram chase for Nerve of a category, attempt 4
+- Exercise 10249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10250: diagram chase for Site, attempt 2
+- Exercise 10251: diagram chase for Étale space, attempt 3
+- Exercise 10252: diagram chase for Stalk, attempt 4
+- Exercise 10253: diagram chase for Sheafification, attempt 1
+- Exercise 10254: diagram chase for Elementary topos, attempt 2
+- Exercise 10255: diagram chase for Geometric morphism, attempt 3
+- Exercise 10256: diagram chase for Internal logic, attempt 4
+- Exercise 10257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10259: diagram chase for Kleisli category, attempt 3
+- Exercise 10260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10261: diagram chase for Comonad, attempt 1
+- Exercise 10262: diagram chase for Distributive law, attempt 2
+- Exercise 10263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10266: diagram chase for Monoidal functor, attempt 2
+- Exercise 10267: diagram chase for String diagram, attempt 3
+- Exercise 10268: diagram chase for Coherence theorem, attempt 4
+- Exercise 10269: diagram chase for Ends and coends, attempt 1
+- Exercise 10270: diagram chase for Profunctor, attempt 2
+- Exercise 10271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10272: diagram chase for Density theorem, attempt 4
+- Exercise 10273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10274: diagram chase for Duality, attempt 2
+- Exercise 10275: diagram chase for Diagram, attempt 3
+- Exercise 10276: diagram chase for Commutative diagram, attempt 4
+- Exercise 10277: diagram chase for Cone, attempt 1
+- Exercise 10278: diagram chase for Filtered colimit, attempt 2
+- Exercise 10279: diagram chase for Complete category, attempt 3
+- Exercise 10280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10282: diagram chase for Unit and counit, attempt 2
+- Exercise 10283: diagram chase for Triangle identities, attempt 3
+- Exercise 10284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10285: diagram chase for Lawvere theory, attempt 1
+- Exercise 10286: diagram chase for Operad, attempt 2
+- Exercise 10287: diagram chase for Categorical logic, attempt 3
+- Exercise 10288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10289: diagram chase for Category of sets, attempt 1
+- Exercise 10290: diagram chase for Concrete category, attempt 2
+- Exercise 10291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10293: diagram chase for Small and large categories, attempt 1
+- Exercise 10294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10295: diagram chase for Whiskering, attempt 3
+- Exercise 10296: diagram chase for Horizontal composition, attempt 4
+- Exercise 10297: diagram chase for Vertical composition, attempt 1
+- Exercise 10298: diagram chase for Interchange law, attempt 2
+- Exercise 10299: diagram chase for Monad, attempt 3
+- Exercise 10300: diagram chase for Pullback, attempt 4
+- Exercise 10301: diagram chase for Category, attempt 1
+- Exercise 10302: diagram chase for Functor, attempt 2
+- Exercise 10303: diagram chase for Natural transformation, attempt 3
+- Exercise 10304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10305: diagram chase for Adjoint functors, attempt 1
+- Exercise 10306: diagram chase for Limit, attempt 2
+- Exercise 10307: diagram chase for Colimit, attempt 3
+- Exercise 10308: diagram chase for Topos, attempt 4
+- Exercise 10309: diagram chase for Sheaf, attempt 1
+- Exercise 10310: diagram chase for Monoidal category, attempt 2
+- Exercise 10311: diagram chase for Kan extension, attempt 3
+- Exercise 10312: diagram chase for Product, attempt 4
+- Exercise 10313: diagram chase for Coproduct, attempt 1
+- Exercise 10314: diagram chase for Equalizer, attempt 2
+- Exercise 10315: diagram chase for Coequalizer, attempt 3
+- Exercise 10316: diagram chase for Pushout, attempt 4
+- Exercise 10317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10318: diagram chase for Isomorphism, attempt 2
+- Exercise 10319: diagram chase for Monomorphism, attempt 3
+- Exercise 10320: diagram chase for Epimorphism, attempt 4
+- Exercise 10321: diagram chase for Opposite category, attempt 1
+- Exercise 10322: diagram chase for Functor category, attempt 2
+- Exercise 10323: diagram chase for Representable functor, attempt 3
+- Exercise 10324: diagram chase for Universal property, attempt 4
+- Exercise 10325: diagram chase for Hom functor, attempt 1
+- Exercise 10326: diagram chase for Presheaf, attempt 2
+- Exercise 10327: diagram chase for Subobject classifier, attempt 3
+- Exercise 10328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10329: diagram chase for Exponential object, attempt 1
+- Exercise 10330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10332: diagram chase for Forgetful functor, attempt 4
+- Exercise 10333: diagram chase for Free functor, attempt 1
+- Exercise 10334: diagram chase for Comma category, attempt 2
+- Exercise 10335: diagram chase for Slice category, attempt 3
+- Exercise 10336: diagram chase for Groupoid, attempt 4
+- Exercise 10337: diagram chase for Monoid, attempt 1
+- Exercise 10338: diagram chase for Preorder, attempt 2
+- Exercise 10339: diagram chase for Abelian category, attempt 3
+- Exercise 10340: diagram chase for Additive category, attempt 4
+- Exercise 10341: diagram chase for Exact sequence, attempt 1
+- Exercise 10342: diagram chase for Derived functor, attempt 2
+- Exercise 10343: diagram chase for Enriched category, attempt 3
+- Exercise 10344: diagram chase for 2-category, attempt 4
+- Exercise 10345: diagram chase for Bicategory, attempt 1
+- Exercise 10346: diagram chase for Higher category theory, attempt 2
+- Exercise 10347: diagram chase for Simplicial set, attempt 3
+- Exercise 10348: diagram chase for Nerve of a category, attempt 4
+- Exercise 10349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10350: diagram chase for Site, attempt 2
+- Exercise 10351: diagram chase for Étale space, attempt 3
+- Exercise 10352: diagram chase for Stalk, attempt 4
+- Exercise 10353: diagram chase for Sheafification, attempt 1
+- Exercise 10354: diagram chase for Elementary topos, attempt 2
+- Exercise 10355: diagram chase for Geometric morphism, attempt 3
+- Exercise 10356: diagram chase for Internal logic, attempt 4
+- Exercise 10357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10359: diagram chase for Kleisli category, attempt 3
+- Exercise 10360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10361: diagram chase for Comonad, attempt 1
+- Exercise 10362: diagram chase for Distributive law, attempt 2
+- Exercise 10363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10366: diagram chase for Monoidal functor, attempt 2
+- Exercise 10367: diagram chase for String diagram, attempt 3
+- Exercise 10368: diagram chase for Coherence theorem, attempt 4
+- Exercise 10369: diagram chase for Ends and coends, attempt 1
+- Exercise 10370: diagram chase for Profunctor, attempt 2
+- Exercise 10371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10372: diagram chase for Density theorem, attempt 4
+- Exercise 10373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10374: diagram chase for Duality, attempt 2
+- Exercise 10375: diagram chase for Diagram, attempt 3
+- Exercise 10376: diagram chase for Commutative diagram, attempt 4
+- Exercise 10377: diagram chase for Cone, attempt 1
+- Exercise 10378: diagram chase for Filtered colimit, attempt 2
+- Exercise 10379: diagram chase for Complete category, attempt 3
+- Exercise 10380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10382: diagram chase for Unit and counit, attempt 2
+- Exercise 10383: diagram chase for Triangle identities, attempt 3
+- Exercise 10384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10385: diagram chase for Lawvere theory, attempt 1
+- Exercise 10386: diagram chase for Operad, attempt 2
+- Exercise 10387: diagram chase for Categorical logic, attempt 3
+- Exercise 10388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10389: diagram chase for Category of sets, attempt 1
+- Exercise 10390: diagram chase for Concrete category, attempt 2
+- Exercise 10391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10393: diagram chase for Small and large categories, attempt 1
+- Exercise 10394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10395: diagram chase for Whiskering, attempt 3
+- Exercise 10396: diagram chase for Horizontal composition, attempt 4
+- Exercise 10397: diagram chase for Vertical composition, attempt 1
+- Exercise 10398: diagram chase for Interchange law, attempt 2
+- Exercise 10399: diagram chase for Monad, attempt 3
+- Exercise 10400: diagram chase for Pullback, attempt 4
+- Exercise 10401: diagram chase for Category, attempt 1
+- Exercise 10402: diagram chase for Functor, attempt 2
+- Exercise 10403: diagram chase for Natural transformation, attempt 3
+- Exercise 10404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10405: diagram chase for Adjoint functors, attempt 1
+- Exercise 10406: diagram chase for Limit, attempt 2
+- Exercise 10407: diagram chase for Colimit, attempt 3
+- Exercise 10408: diagram chase for Topos, attempt 4
+- Exercise 10409: diagram chase for Sheaf, attempt 1
+- Exercise 10410: diagram chase for Monoidal category, attempt 2
+- Exercise 10411: diagram chase for Kan extension, attempt 3
+- Exercise 10412: diagram chase for Product, attempt 4
+- Exercise 10413: diagram chase for Coproduct, attempt 1
+- Exercise 10414: diagram chase for Equalizer, attempt 2
+- Exercise 10415: diagram chase for Coequalizer, attempt 3
+- Exercise 10416: diagram chase for Pushout, attempt 4
+- Exercise 10417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10418: diagram chase for Isomorphism, attempt 2
+- Exercise 10419: diagram chase for Monomorphism, attempt 3
+- Exercise 10420: diagram chase for Epimorphism, attempt 4
+- Exercise 10421: diagram chase for Opposite category, attempt 1
+- Exercise 10422: diagram chase for Functor category, attempt 2
+- Exercise 10423: diagram chase for Representable functor, attempt 3
+- Exercise 10424: diagram chase for Universal property, attempt 4
+- Exercise 10425: diagram chase for Hom functor, attempt 1
+- Exercise 10426: diagram chase for Presheaf, attempt 2
+- Exercise 10427: diagram chase for Subobject classifier, attempt 3
+- Exercise 10428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10429: diagram chase for Exponential object, attempt 1
+- Exercise 10430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10432: diagram chase for Forgetful functor, attempt 4
+- Exercise 10433: diagram chase for Free functor, attempt 1
+- Exercise 10434: diagram chase for Comma category, attempt 2
+- Exercise 10435: diagram chase for Slice category, attempt 3
+- Exercise 10436: diagram chase for Groupoid, attempt 4
+- Exercise 10437: diagram chase for Monoid, attempt 1
+- Exercise 10438: diagram chase for Preorder, attempt 2
+- Exercise 10439: diagram chase for Abelian category, attempt 3
+- Exercise 10440: diagram chase for Additive category, attempt 4
+- Exercise 10441: diagram chase for Exact sequence, attempt 1
+- Exercise 10442: diagram chase for Derived functor, attempt 2
+- Exercise 10443: diagram chase for Enriched category, attempt 3
+- Exercise 10444: diagram chase for 2-category, attempt 4
+- Exercise 10445: diagram chase for Bicategory, attempt 1
+- Exercise 10446: diagram chase for Higher category theory, attempt 2
+- Exercise 10447: diagram chase for Simplicial set, attempt 3
+- Exercise 10448: diagram chase for Nerve of a category, attempt 4
+- Exercise 10449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10450: diagram chase for Site, attempt 2
+- Exercise 10451: diagram chase for Étale space, attempt 3
+- Exercise 10452: diagram chase for Stalk, attempt 4
+- Exercise 10453: diagram chase for Sheafification, attempt 1
+- Exercise 10454: diagram chase for Elementary topos, attempt 2
+- Exercise 10455: diagram chase for Geometric morphism, attempt 3
+- Exercise 10456: diagram chase for Internal logic, attempt 4
+- Exercise 10457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10459: diagram chase for Kleisli category, attempt 3
+- Exercise 10460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10461: diagram chase for Comonad, attempt 1
+- Exercise 10462: diagram chase for Distributive law, attempt 2
+- Exercise 10463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10466: diagram chase for Monoidal functor, attempt 2
+- Exercise 10467: diagram chase for String diagram, attempt 3
+- Exercise 10468: diagram chase for Coherence theorem, attempt 4
+- Exercise 10469: diagram chase for Ends and coends, attempt 1
+- Exercise 10470: diagram chase for Profunctor, attempt 2
+- Exercise 10471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10472: diagram chase for Density theorem, attempt 4
+- Exercise 10473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10474: diagram chase for Duality, attempt 2
+- Exercise 10475: diagram chase for Diagram, attempt 3
+- Exercise 10476: diagram chase for Commutative diagram, attempt 4
+- Exercise 10477: diagram chase for Cone, attempt 1
+- Exercise 10478: diagram chase for Filtered colimit, attempt 2
+- Exercise 10479: diagram chase for Complete category, attempt 3
+- Exercise 10480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10482: diagram chase for Unit and counit, attempt 2
+- Exercise 10483: diagram chase for Triangle identities, attempt 3
+- Exercise 10484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10485: diagram chase for Lawvere theory, attempt 1
+- Exercise 10486: diagram chase for Operad, attempt 2
+- Exercise 10487: diagram chase for Categorical logic, attempt 3
+- Exercise 10488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10489: diagram chase for Category of sets, attempt 1
+- Exercise 10490: diagram chase for Concrete category, attempt 2
+- Exercise 10491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10493: diagram chase for Small and large categories, attempt 1
+- Exercise 10494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10495: diagram chase for Whiskering, attempt 3
+- Exercise 10496: diagram chase for Horizontal composition, attempt 4
+- Exercise 10497: diagram chase for Vertical composition, attempt 1
+- Exercise 10498: diagram chase for Interchange law, attempt 2
+- Exercise 10499: diagram chase for Monad, attempt 3
+- Exercise 10500: diagram chase for Pullback, attempt 4
+## Block 22
+
+- Exercise 10501: diagram chase for Category, attempt 1
+- Exercise 10502: diagram chase for Functor, attempt 2
+- Exercise 10503: diagram chase for Natural transformation, attempt 3
+- Exercise 10504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10505: diagram chase for Adjoint functors, attempt 1
+- Exercise 10506: diagram chase for Limit, attempt 2
+- Exercise 10507: diagram chase for Colimit, attempt 3
+- Exercise 10508: diagram chase for Topos, attempt 4
+- Exercise 10509: diagram chase for Sheaf, attempt 1
+- Exercise 10510: diagram chase for Monoidal category, attempt 2
+- Exercise 10511: diagram chase for Kan extension, attempt 3
+- Exercise 10512: diagram chase for Product, attempt 4
+- Exercise 10513: diagram chase for Coproduct, attempt 1
+- Exercise 10514: diagram chase for Equalizer, attempt 2
+- Exercise 10515: diagram chase for Coequalizer, attempt 3
+- Exercise 10516: diagram chase for Pushout, attempt 4
+- Exercise 10517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10518: diagram chase for Isomorphism, attempt 2
+- Exercise 10519: diagram chase for Monomorphism, attempt 3
+- Exercise 10520: diagram chase for Epimorphism, attempt 4
+- Exercise 10521: diagram chase for Opposite category, attempt 1
+- Exercise 10522: diagram chase for Functor category, attempt 2
+- Exercise 10523: diagram chase for Representable functor, attempt 3
+- Exercise 10524: diagram chase for Universal property, attempt 4
+- Exercise 10525: diagram chase for Hom functor, attempt 1
+- Exercise 10526: diagram chase for Presheaf, attempt 2
+- Exercise 10527: diagram chase for Subobject classifier, attempt 3
+- Exercise 10528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10529: diagram chase for Exponential object, attempt 1
+- Exercise 10530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10532: diagram chase for Forgetful functor, attempt 4
+- Exercise 10533: diagram chase for Free functor, attempt 1
+- Exercise 10534: diagram chase for Comma category, attempt 2
+- Exercise 10535: diagram chase for Slice category, attempt 3
+- Exercise 10536: diagram chase for Groupoid, attempt 4
+- Exercise 10537: diagram chase for Monoid, attempt 1
+- Exercise 10538: diagram chase for Preorder, attempt 2
+- Exercise 10539: diagram chase for Abelian category, attempt 3
+- Exercise 10540: diagram chase for Additive category, attempt 4
+- Exercise 10541: diagram chase for Exact sequence, attempt 1
+- Exercise 10542: diagram chase for Derived functor, attempt 2
+- Exercise 10543: diagram chase for Enriched category, attempt 3
+- Exercise 10544: diagram chase for 2-category, attempt 4
+- Exercise 10545: diagram chase for Bicategory, attempt 1
+- Exercise 10546: diagram chase for Higher category theory, attempt 2
+- Exercise 10547: diagram chase for Simplicial set, attempt 3
+- Exercise 10548: diagram chase for Nerve of a category, attempt 4
+- Exercise 10549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10550: diagram chase for Site, attempt 2
+- Exercise 10551: diagram chase for Étale space, attempt 3
+- Exercise 10552: diagram chase for Stalk, attempt 4
+- Exercise 10553: diagram chase for Sheafification, attempt 1
+- Exercise 10554: diagram chase for Elementary topos, attempt 2
+- Exercise 10555: diagram chase for Geometric morphism, attempt 3
+- Exercise 10556: diagram chase for Internal logic, attempt 4
+- Exercise 10557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10559: diagram chase for Kleisli category, attempt 3
+- Exercise 10560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10561: diagram chase for Comonad, attempt 1
+- Exercise 10562: diagram chase for Distributive law, attempt 2
+- Exercise 10563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10566: diagram chase for Monoidal functor, attempt 2
+- Exercise 10567: diagram chase for String diagram, attempt 3
+- Exercise 10568: diagram chase for Coherence theorem, attempt 4
+- Exercise 10569: diagram chase for Ends and coends, attempt 1
+- Exercise 10570: diagram chase for Profunctor, attempt 2
+- Exercise 10571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10572: diagram chase for Density theorem, attempt 4
+- Exercise 10573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10574: diagram chase for Duality, attempt 2
+- Exercise 10575: diagram chase for Diagram, attempt 3
+- Exercise 10576: diagram chase for Commutative diagram, attempt 4
+- Exercise 10577: diagram chase for Cone, attempt 1
+- Exercise 10578: diagram chase for Filtered colimit, attempt 2
+- Exercise 10579: diagram chase for Complete category, attempt 3
+- Exercise 10580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10582: diagram chase for Unit and counit, attempt 2
+- Exercise 10583: diagram chase for Triangle identities, attempt 3
+- Exercise 10584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10585: diagram chase for Lawvere theory, attempt 1
+- Exercise 10586: diagram chase for Operad, attempt 2
+- Exercise 10587: diagram chase for Categorical logic, attempt 3
+- Exercise 10588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10589: diagram chase for Category of sets, attempt 1
+- Exercise 10590: diagram chase for Concrete category, attempt 2
+- Exercise 10591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10593: diagram chase for Small and large categories, attempt 1
+- Exercise 10594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10595: diagram chase for Whiskering, attempt 3
+- Exercise 10596: diagram chase for Horizontal composition, attempt 4
+- Exercise 10597: diagram chase for Vertical composition, attempt 1
+- Exercise 10598: diagram chase for Interchange law, attempt 2
+- Exercise 10599: diagram chase for Monad, attempt 3
+- Exercise 10600: diagram chase for Pullback, attempt 4
+- Exercise 10601: diagram chase for Category, attempt 1
+- Exercise 10602: diagram chase for Functor, attempt 2
+- Exercise 10603: diagram chase for Natural transformation, attempt 3
+- Exercise 10604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10605: diagram chase for Adjoint functors, attempt 1
+- Exercise 10606: diagram chase for Limit, attempt 2
+- Exercise 10607: diagram chase for Colimit, attempt 3
+- Exercise 10608: diagram chase for Topos, attempt 4
+- Exercise 10609: diagram chase for Sheaf, attempt 1
+- Exercise 10610: diagram chase for Monoidal category, attempt 2
+- Exercise 10611: diagram chase for Kan extension, attempt 3
+- Exercise 10612: diagram chase for Product, attempt 4
+- Exercise 10613: diagram chase for Coproduct, attempt 1
+- Exercise 10614: diagram chase for Equalizer, attempt 2
+- Exercise 10615: diagram chase for Coequalizer, attempt 3
+- Exercise 10616: diagram chase for Pushout, attempt 4
+- Exercise 10617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10618: diagram chase for Isomorphism, attempt 2
+- Exercise 10619: diagram chase for Monomorphism, attempt 3
+- Exercise 10620: diagram chase for Epimorphism, attempt 4
+- Exercise 10621: diagram chase for Opposite category, attempt 1
+- Exercise 10622: diagram chase for Functor category, attempt 2
+- Exercise 10623: diagram chase for Representable functor, attempt 3
+- Exercise 10624: diagram chase for Universal property, attempt 4
+- Exercise 10625: diagram chase for Hom functor, attempt 1
+- Exercise 10626: diagram chase for Presheaf, attempt 2
+- Exercise 10627: diagram chase for Subobject classifier, attempt 3
+- Exercise 10628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10629: diagram chase for Exponential object, attempt 1
+- Exercise 10630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10632: diagram chase for Forgetful functor, attempt 4
+- Exercise 10633: diagram chase for Free functor, attempt 1
+- Exercise 10634: diagram chase for Comma category, attempt 2
+- Exercise 10635: diagram chase for Slice category, attempt 3
+- Exercise 10636: diagram chase for Groupoid, attempt 4
+- Exercise 10637: diagram chase for Monoid, attempt 1
+- Exercise 10638: diagram chase for Preorder, attempt 2
+- Exercise 10639: diagram chase for Abelian category, attempt 3
+- Exercise 10640: diagram chase for Additive category, attempt 4
+- Exercise 10641: diagram chase for Exact sequence, attempt 1
+- Exercise 10642: diagram chase for Derived functor, attempt 2
+- Exercise 10643: diagram chase for Enriched category, attempt 3
+- Exercise 10644: diagram chase for 2-category, attempt 4
+- Exercise 10645: diagram chase for Bicategory, attempt 1
+- Exercise 10646: diagram chase for Higher category theory, attempt 2
+- Exercise 10647: diagram chase for Simplicial set, attempt 3
+- Exercise 10648: diagram chase for Nerve of a category, attempt 4
+- Exercise 10649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10650: diagram chase for Site, attempt 2
+- Exercise 10651: diagram chase for Étale space, attempt 3
+- Exercise 10652: diagram chase for Stalk, attempt 4
+- Exercise 10653: diagram chase for Sheafification, attempt 1
+- Exercise 10654: diagram chase for Elementary topos, attempt 2
+- Exercise 10655: diagram chase for Geometric morphism, attempt 3
+- Exercise 10656: diagram chase for Internal logic, attempt 4
+- Exercise 10657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10659: diagram chase for Kleisli category, attempt 3
+- Exercise 10660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10661: diagram chase for Comonad, attempt 1
+- Exercise 10662: diagram chase for Distributive law, attempt 2
+- Exercise 10663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10666: diagram chase for Monoidal functor, attempt 2
+- Exercise 10667: diagram chase for String diagram, attempt 3
+- Exercise 10668: diagram chase for Coherence theorem, attempt 4
+- Exercise 10669: diagram chase for Ends and coends, attempt 1
+- Exercise 10670: diagram chase for Profunctor, attempt 2
+- Exercise 10671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10672: diagram chase for Density theorem, attempt 4
+- Exercise 10673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10674: diagram chase for Duality, attempt 2
+- Exercise 10675: diagram chase for Diagram, attempt 3
+- Exercise 10676: diagram chase for Commutative diagram, attempt 4
+- Exercise 10677: diagram chase for Cone, attempt 1
+- Exercise 10678: diagram chase for Filtered colimit, attempt 2
+- Exercise 10679: diagram chase for Complete category, attempt 3
+- Exercise 10680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10682: diagram chase for Unit and counit, attempt 2
+- Exercise 10683: diagram chase for Triangle identities, attempt 3
+- Exercise 10684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10685: diagram chase for Lawvere theory, attempt 1
+- Exercise 10686: diagram chase for Operad, attempt 2
+- Exercise 10687: diagram chase for Categorical logic, attempt 3
+- Exercise 10688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10689: diagram chase for Category of sets, attempt 1
+- Exercise 10690: diagram chase for Concrete category, attempt 2
+- Exercise 10691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10693: diagram chase for Small and large categories, attempt 1
+- Exercise 10694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10695: diagram chase for Whiskering, attempt 3
+- Exercise 10696: diagram chase for Horizontal composition, attempt 4
+- Exercise 10697: diagram chase for Vertical composition, attempt 1
+- Exercise 10698: diagram chase for Interchange law, attempt 2
+- Exercise 10699: diagram chase for Monad, attempt 3
+- Exercise 10700: diagram chase for Pullback, attempt 4
+- Exercise 10701: diagram chase for Category, attempt 1
+- Exercise 10702: diagram chase for Functor, attempt 2
+- Exercise 10703: diagram chase for Natural transformation, attempt 3
+- Exercise 10704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10705: diagram chase for Adjoint functors, attempt 1
+- Exercise 10706: diagram chase for Limit, attempt 2
+- Exercise 10707: diagram chase for Colimit, attempt 3
+- Exercise 10708: diagram chase for Topos, attempt 4
+- Exercise 10709: diagram chase for Sheaf, attempt 1
+- Exercise 10710: diagram chase for Monoidal category, attempt 2
+- Exercise 10711: diagram chase for Kan extension, attempt 3
+- Exercise 10712: diagram chase for Product, attempt 4
+- Exercise 10713: diagram chase for Coproduct, attempt 1
+- Exercise 10714: diagram chase for Equalizer, attempt 2
+- Exercise 10715: diagram chase for Coequalizer, attempt 3
+- Exercise 10716: diagram chase for Pushout, attempt 4
+- Exercise 10717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10718: diagram chase for Isomorphism, attempt 2
+- Exercise 10719: diagram chase for Monomorphism, attempt 3
+- Exercise 10720: diagram chase for Epimorphism, attempt 4
+- Exercise 10721: diagram chase for Opposite category, attempt 1
+- Exercise 10722: diagram chase for Functor category, attempt 2
+- Exercise 10723: diagram chase for Representable functor, attempt 3
+- Exercise 10724: diagram chase for Universal property, attempt 4
+- Exercise 10725: diagram chase for Hom functor, attempt 1
+- Exercise 10726: diagram chase for Presheaf, attempt 2
+- Exercise 10727: diagram chase for Subobject classifier, attempt 3
+- Exercise 10728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10729: diagram chase for Exponential object, attempt 1
+- Exercise 10730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10732: diagram chase for Forgetful functor, attempt 4
+- Exercise 10733: diagram chase for Free functor, attempt 1
+- Exercise 10734: diagram chase for Comma category, attempt 2
+- Exercise 10735: diagram chase for Slice category, attempt 3
+- Exercise 10736: diagram chase for Groupoid, attempt 4
+- Exercise 10737: diagram chase for Monoid, attempt 1
+- Exercise 10738: diagram chase for Preorder, attempt 2
+- Exercise 10739: diagram chase for Abelian category, attempt 3
+- Exercise 10740: diagram chase for Additive category, attempt 4
+- Exercise 10741: diagram chase for Exact sequence, attempt 1
+- Exercise 10742: diagram chase for Derived functor, attempt 2
+- Exercise 10743: diagram chase for Enriched category, attempt 3
+- Exercise 10744: diagram chase for 2-category, attempt 4
+- Exercise 10745: diagram chase for Bicategory, attempt 1
+- Exercise 10746: diagram chase for Higher category theory, attempt 2
+- Exercise 10747: diagram chase for Simplicial set, attempt 3
+- Exercise 10748: diagram chase for Nerve of a category, attempt 4
+- Exercise 10749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10750: diagram chase for Site, attempt 2
+- Exercise 10751: diagram chase for Étale space, attempt 3
+- Exercise 10752: diagram chase for Stalk, attempt 4
+- Exercise 10753: diagram chase for Sheafification, attempt 1
+- Exercise 10754: diagram chase for Elementary topos, attempt 2
+- Exercise 10755: diagram chase for Geometric morphism, attempt 3
+- Exercise 10756: diagram chase for Internal logic, attempt 4
+- Exercise 10757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10759: diagram chase for Kleisli category, attempt 3
+- Exercise 10760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10761: diagram chase for Comonad, attempt 1
+- Exercise 10762: diagram chase for Distributive law, attempt 2
+- Exercise 10763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10766: diagram chase for Monoidal functor, attempt 2
+- Exercise 10767: diagram chase for String diagram, attempt 3
+- Exercise 10768: diagram chase for Coherence theorem, attempt 4
+- Exercise 10769: diagram chase for Ends and coends, attempt 1
+- Exercise 10770: diagram chase for Profunctor, attempt 2
+- Exercise 10771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10772: diagram chase for Density theorem, attempt 4
+- Exercise 10773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10774: diagram chase for Duality, attempt 2
+- Exercise 10775: diagram chase for Diagram, attempt 3
+- Exercise 10776: diagram chase for Commutative diagram, attempt 4
+- Exercise 10777: diagram chase for Cone, attempt 1
+- Exercise 10778: diagram chase for Filtered colimit, attempt 2
+- Exercise 10779: diagram chase for Complete category, attempt 3
+- Exercise 10780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10782: diagram chase for Unit and counit, attempt 2
+- Exercise 10783: diagram chase for Triangle identities, attempt 3
+- Exercise 10784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10785: diagram chase for Lawvere theory, attempt 1
+- Exercise 10786: diagram chase for Operad, attempt 2
+- Exercise 10787: diagram chase for Categorical logic, attempt 3
+- Exercise 10788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10789: diagram chase for Category of sets, attempt 1
+- Exercise 10790: diagram chase for Concrete category, attempt 2
+- Exercise 10791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10793: diagram chase for Small and large categories, attempt 1
+- Exercise 10794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10795: diagram chase for Whiskering, attempt 3
+- Exercise 10796: diagram chase for Horizontal composition, attempt 4
+- Exercise 10797: diagram chase for Vertical composition, attempt 1
+- Exercise 10798: diagram chase for Interchange law, attempt 2
+- Exercise 10799: diagram chase for Monad, attempt 3
+- Exercise 10800: diagram chase for Pullback, attempt 4
+- Exercise 10801: diagram chase for Category, attempt 1
+- Exercise 10802: diagram chase for Functor, attempt 2
+- Exercise 10803: diagram chase for Natural transformation, attempt 3
+- Exercise 10804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10805: diagram chase for Adjoint functors, attempt 1
+- Exercise 10806: diagram chase for Limit, attempt 2
+- Exercise 10807: diagram chase for Colimit, attempt 3
+- Exercise 10808: diagram chase for Topos, attempt 4
+- Exercise 10809: diagram chase for Sheaf, attempt 1
+- Exercise 10810: diagram chase for Monoidal category, attempt 2
+- Exercise 10811: diagram chase for Kan extension, attempt 3
+- Exercise 10812: diagram chase for Product, attempt 4
+- Exercise 10813: diagram chase for Coproduct, attempt 1
+- Exercise 10814: diagram chase for Equalizer, attempt 2
+- Exercise 10815: diagram chase for Coequalizer, attempt 3
+- Exercise 10816: diagram chase for Pushout, attempt 4
+- Exercise 10817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10818: diagram chase for Isomorphism, attempt 2
+- Exercise 10819: diagram chase for Monomorphism, attempt 3
+- Exercise 10820: diagram chase for Epimorphism, attempt 4
+- Exercise 10821: diagram chase for Opposite category, attempt 1
+- Exercise 10822: diagram chase for Functor category, attempt 2
+- Exercise 10823: diagram chase for Representable functor, attempt 3
+- Exercise 10824: diagram chase for Universal property, attempt 4
+- Exercise 10825: diagram chase for Hom functor, attempt 1
+- Exercise 10826: diagram chase for Presheaf, attempt 2
+- Exercise 10827: diagram chase for Subobject classifier, attempt 3
+- Exercise 10828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10829: diagram chase for Exponential object, attempt 1
+- Exercise 10830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10832: diagram chase for Forgetful functor, attempt 4
+- Exercise 10833: diagram chase for Free functor, attempt 1
+- Exercise 10834: diagram chase for Comma category, attempt 2
+- Exercise 10835: diagram chase for Slice category, attempt 3
+- Exercise 10836: diagram chase for Groupoid, attempt 4
+- Exercise 10837: diagram chase for Monoid, attempt 1
+- Exercise 10838: diagram chase for Preorder, attempt 2
+- Exercise 10839: diagram chase for Abelian category, attempt 3
+- Exercise 10840: diagram chase for Additive category, attempt 4
+- Exercise 10841: diagram chase for Exact sequence, attempt 1
+- Exercise 10842: diagram chase for Derived functor, attempt 2
+- Exercise 10843: diagram chase for Enriched category, attempt 3
+- Exercise 10844: diagram chase for 2-category, attempt 4
+- Exercise 10845: diagram chase for Bicategory, attempt 1
+- Exercise 10846: diagram chase for Higher category theory, attempt 2
+- Exercise 10847: diagram chase for Simplicial set, attempt 3
+- Exercise 10848: diagram chase for Nerve of a category, attempt 4
+- Exercise 10849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10850: diagram chase for Site, attempt 2
+- Exercise 10851: diagram chase for Étale space, attempt 3
+- Exercise 10852: diagram chase for Stalk, attempt 4
+- Exercise 10853: diagram chase for Sheafification, attempt 1
+- Exercise 10854: diagram chase for Elementary topos, attempt 2
+- Exercise 10855: diagram chase for Geometric morphism, attempt 3
+- Exercise 10856: diagram chase for Internal logic, attempt 4
+- Exercise 10857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10859: diagram chase for Kleisli category, attempt 3
+- Exercise 10860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10861: diagram chase for Comonad, attempt 1
+- Exercise 10862: diagram chase for Distributive law, attempt 2
+- Exercise 10863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10866: diagram chase for Monoidal functor, attempt 2
+- Exercise 10867: diagram chase for String diagram, attempt 3
+- Exercise 10868: diagram chase for Coherence theorem, attempt 4
+- Exercise 10869: diagram chase for Ends and coends, attempt 1
+- Exercise 10870: diagram chase for Profunctor, attempt 2
+- Exercise 10871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10872: diagram chase for Density theorem, attempt 4
+- Exercise 10873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10874: diagram chase for Duality, attempt 2
+- Exercise 10875: diagram chase for Diagram, attempt 3
+- Exercise 10876: diagram chase for Commutative diagram, attempt 4
+- Exercise 10877: diagram chase for Cone, attempt 1
+- Exercise 10878: diagram chase for Filtered colimit, attempt 2
+- Exercise 10879: diagram chase for Complete category, attempt 3
+- Exercise 10880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10882: diagram chase for Unit and counit, attempt 2
+- Exercise 10883: diagram chase for Triangle identities, attempt 3
+- Exercise 10884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10885: diagram chase for Lawvere theory, attempt 1
+- Exercise 10886: diagram chase for Operad, attempt 2
+- Exercise 10887: diagram chase for Categorical logic, attempt 3
+- Exercise 10888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10889: diagram chase for Category of sets, attempt 1
+- Exercise 10890: diagram chase for Concrete category, attempt 2
+- Exercise 10891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10893: diagram chase for Small and large categories, attempt 1
+- Exercise 10894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10895: diagram chase for Whiskering, attempt 3
+- Exercise 10896: diagram chase for Horizontal composition, attempt 4
+- Exercise 10897: diagram chase for Vertical composition, attempt 1
+- Exercise 10898: diagram chase for Interchange law, attempt 2
+- Exercise 10899: diagram chase for Monad, attempt 3
+- Exercise 10900: diagram chase for Pullback, attempt 4
+- Exercise 10901: diagram chase for Category, attempt 1
+- Exercise 10902: diagram chase for Functor, attempt 2
+- Exercise 10903: diagram chase for Natural transformation, attempt 3
+- Exercise 10904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 10905: diagram chase for Adjoint functors, attempt 1
+- Exercise 10906: diagram chase for Limit, attempt 2
+- Exercise 10907: diagram chase for Colimit, attempt 3
+- Exercise 10908: diagram chase for Topos, attempt 4
+- Exercise 10909: diagram chase for Sheaf, attempt 1
+- Exercise 10910: diagram chase for Monoidal category, attempt 2
+- Exercise 10911: diagram chase for Kan extension, attempt 3
+- Exercise 10912: diagram chase for Product, attempt 4
+- Exercise 10913: diagram chase for Coproduct, attempt 1
+- Exercise 10914: diagram chase for Equalizer, attempt 2
+- Exercise 10915: diagram chase for Coequalizer, attempt 3
+- Exercise 10916: diagram chase for Pushout, attempt 4
+- Exercise 10917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 10918: diagram chase for Isomorphism, attempt 2
+- Exercise 10919: diagram chase for Monomorphism, attempt 3
+- Exercise 10920: diagram chase for Epimorphism, attempt 4
+- Exercise 10921: diagram chase for Opposite category, attempt 1
+- Exercise 10922: diagram chase for Functor category, attempt 2
+- Exercise 10923: diagram chase for Representable functor, attempt 3
+- Exercise 10924: diagram chase for Universal property, attempt 4
+- Exercise 10925: diagram chase for Hom functor, attempt 1
+- Exercise 10926: diagram chase for Presheaf, attempt 2
+- Exercise 10927: diagram chase for Subobject classifier, attempt 3
+- Exercise 10928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 10929: diagram chase for Exponential object, attempt 1
+- Exercise 10930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 10931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 10932: diagram chase for Forgetful functor, attempt 4
+- Exercise 10933: diagram chase for Free functor, attempt 1
+- Exercise 10934: diagram chase for Comma category, attempt 2
+- Exercise 10935: diagram chase for Slice category, attempt 3
+- Exercise 10936: diagram chase for Groupoid, attempt 4
+- Exercise 10937: diagram chase for Monoid, attempt 1
+- Exercise 10938: diagram chase for Preorder, attempt 2
+- Exercise 10939: diagram chase for Abelian category, attempt 3
+- Exercise 10940: diagram chase for Additive category, attempt 4
+- Exercise 10941: diagram chase for Exact sequence, attempt 1
+- Exercise 10942: diagram chase for Derived functor, attempt 2
+- Exercise 10943: diagram chase for Enriched category, attempt 3
+- Exercise 10944: diagram chase for 2-category, attempt 4
+- Exercise 10945: diagram chase for Bicategory, attempt 1
+- Exercise 10946: diagram chase for Higher category theory, attempt 2
+- Exercise 10947: diagram chase for Simplicial set, attempt 3
+- Exercise 10948: diagram chase for Nerve of a category, attempt 4
+- Exercise 10949: diagram chase for Grothendieck topology, attempt 1
+- Exercise 10950: diagram chase for Site, attempt 2
+- Exercise 10951: diagram chase for Étale space, attempt 3
+- Exercise 10952: diagram chase for Stalk, attempt 4
+- Exercise 10953: diagram chase for Sheafification, attempt 1
+- Exercise 10954: diagram chase for Elementary topos, attempt 2
+- Exercise 10955: diagram chase for Geometric morphism, attempt 3
+- Exercise 10956: diagram chase for Internal logic, attempt 4
+- Exercise 10957: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 10958: diagram chase for Algebra over a monad, attempt 2
+- Exercise 10959: diagram chase for Kleisli category, attempt 3
+- Exercise 10960: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 10961: diagram chase for Comonad, attempt 1
+- Exercise 10962: diagram chase for Distributive law, attempt 2
+- Exercise 10963: diagram chase for Braided monoidal category, attempt 3
+- Exercise 10964: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 10965: diagram chase for Closed monoidal category, attempt 1
+- Exercise 10966: diagram chase for Monoidal functor, attempt 2
+- Exercise 10967: diagram chase for String diagram, attempt 3
+- Exercise 10968: diagram chase for Coherence theorem, attempt 4
+- Exercise 10969: diagram chase for Ends and coends, attempt 1
+- Exercise 10970: diagram chase for Profunctor, attempt 2
+- Exercise 10971: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 10972: diagram chase for Density theorem, attempt 4
+- Exercise 10973: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 10974: diagram chase for Duality, attempt 2
+- Exercise 10975: diagram chase for Diagram, attempt 3
+- Exercise 10976: diagram chase for Commutative diagram, attempt 4
+- Exercise 10977: diagram chase for Cone, attempt 1
+- Exercise 10978: diagram chase for Filtered colimit, attempt 2
+- Exercise 10979: diagram chase for Complete category, attempt 3
+- Exercise 10980: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 10981: diagram chase for Reflective subcategory, attempt 1
+- Exercise 10982: diagram chase for Unit and counit, attempt 2
+- Exercise 10983: diagram chase for Triangle identities, attempt 3
+- Exercise 10984: diagram chase for Monadicity theorem, attempt 4
+- Exercise 10985: diagram chase for Lawvere theory, attempt 1
+- Exercise 10986: diagram chase for Operad, attempt 2
+- Exercise 10987: diagram chase for Categorical logic, attempt 3
+- Exercise 10988: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 10989: diagram chase for Category of sets, attempt 1
+- Exercise 10990: diagram chase for Concrete category, attempt 2
+- Exercise 10991: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 10992: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 10993: diagram chase for Small and large categories, attempt 1
+- Exercise 10994: diagram chase for Natural isomorphism, attempt 2
+- Exercise 10995: diagram chase for Whiskering, attempt 3
+- Exercise 10996: diagram chase for Horizontal composition, attempt 4
+- Exercise 10997: diagram chase for Vertical composition, attempt 1
+- Exercise 10998: diagram chase for Interchange law, attempt 2
+- Exercise 10999: diagram chase for Monad, attempt 3
+- Exercise 11000: diagram chase for Pullback, attempt 4
+## Block 23
+
+- Exercise 11001: diagram chase for Category, attempt 1
+- Exercise 11002: diagram chase for Functor, attempt 2
+- Exercise 11003: diagram chase for Natural transformation, attempt 3
+- Exercise 11004: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11005: diagram chase for Adjoint functors, attempt 1
+- Exercise 11006: diagram chase for Limit, attempt 2
+- Exercise 11007: diagram chase for Colimit, attempt 3
+- Exercise 11008: diagram chase for Topos, attempt 4
+- Exercise 11009: diagram chase for Sheaf, attempt 1
+- Exercise 11010: diagram chase for Monoidal category, attempt 2
+- Exercise 11011: diagram chase for Kan extension, attempt 3
+- Exercise 11012: diagram chase for Product, attempt 4
+- Exercise 11013: diagram chase for Coproduct, attempt 1
+- Exercise 11014: diagram chase for Equalizer, attempt 2
+- Exercise 11015: diagram chase for Coequalizer, attempt 3
+- Exercise 11016: diagram chase for Pushout, attempt 4
+- Exercise 11017: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11018: diagram chase for Isomorphism, attempt 2
+- Exercise 11019: diagram chase for Monomorphism, attempt 3
+- Exercise 11020: diagram chase for Epimorphism, attempt 4
+- Exercise 11021: diagram chase for Opposite category, attempt 1
+- Exercise 11022: diagram chase for Functor category, attempt 2
+- Exercise 11023: diagram chase for Representable functor, attempt 3
+- Exercise 11024: diagram chase for Universal property, attempt 4
+- Exercise 11025: diagram chase for Hom functor, attempt 1
+- Exercise 11026: diagram chase for Presheaf, attempt 2
+- Exercise 11027: diagram chase for Subobject classifier, attempt 3
+- Exercise 11028: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11029: diagram chase for Exponential object, attempt 1
+- Exercise 11030: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11031: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11032: diagram chase for Forgetful functor, attempt 4
+- Exercise 11033: diagram chase for Free functor, attempt 1
+- Exercise 11034: diagram chase for Comma category, attempt 2
+- Exercise 11035: diagram chase for Slice category, attempt 3
+- Exercise 11036: diagram chase for Groupoid, attempt 4
+- Exercise 11037: diagram chase for Monoid, attempt 1
+- Exercise 11038: diagram chase for Preorder, attempt 2
+- Exercise 11039: diagram chase for Abelian category, attempt 3
+- Exercise 11040: diagram chase for Additive category, attempt 4
+- Exercise 11041: diagram chase for Exact sequence, attempt 1
+- Exercise 11042: diagram chase for Derived functor, attempt 2
+- Exercise 11043: diagram chase for Enriched category, attempt 3
+- Exercise 11044: diagram chase for 2-category, attempt 4
+- Exercise 11045: diagram chase for Bicategory, attempt 1
+- Exercise 11046: diagram chase for Higher category theory, attempt 2
+- Exercise 11047: diagram chase for Simplicial set, attempt 3
+- Exercise 11048: diagram chase for Nerve of a category, attempt 4
+- Exercise 11049: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11050: diagram chase for Site, attempt 2
+- Exercise 11051: diagram chase for Étale space, attempt 3
+- Exercise 11052: diagram chase for Stalk, attempt 4
+- Exercise 11053: diagram chase for Sheafification, attempt 1
+- Exercise 11054: diagram chase for Elementary topos, attempt 2
+- Exercise 11055: diagram chase for Geometric morphism, attempt 3
+- Exercise 11056: diagram chase for Internal logic, attempt 4
+- Exercise 11057: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11058: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11059: diagram chase for Kleisli category, attempt 3
+- Exercise 11060: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11061: diagram chase for Comonad, attempt 1
+- Exercise 11062: diagram chase for Distributive law, attempt 2
+- Exercise 11063: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11064: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11065: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11066: diagram chase for Monoidal functor, attempt 2
+- Exercise 11067: diagram chase for String diagram, attempt 3
+- Exercise 11068: diagram chase for Coherence theorem, attempt 4
+- Exercise 11069: diagram chase for Ends and coends, attempt 1
+- Exercise 11070: diagram chase for Profunctor, attempt 2
+- Exercise 11071: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11072: diagram chase for Density theorem, attempt 4
+- Exercise 11073: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11074: diagram chase for Duality, attempt 2
+- Exercise 11075: diagram chase for Diagram, attempt 3
+- Exercise 11076: diagram chase for Commutative diagram, attempt 4
+- Exercise 11077: diagram chase for Cone, attempt 1
+- Exercise 11078: diagram chase for Filtered colimit, attempt 2
+- Exercise 11079: diagram chase for Complete category, attempt 3
+- Exercise 11080: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11081: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11082: diagram chase for Unit and counit, attempt 2
+- Exercise 11083: diagram chase for Triangle identities, attempt 3
+- Exercise 11084: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11085: diagram chase for Lawvere theory, attempt 1
+- Exercise 11086: diagram chase for Operad, attempt 2
+- Exercise 11087: diagram chase for Categorical logic, attempt 3
+- Exercise 11088: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11089: diagram chase for Category of sets, attempt 1
+- Exercise 11090: diagram chase for Concrete category, attempt 2
+- Exercise 11091: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11092: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11093: diagram chase for Small and large categories, attempt 1
+- Exercise 11094: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11095: diagram chase for Whiskering, attempt 3
+- Exercise 11096: diagram chase for Horizontal composition, attempt 4
+- Exercise 11097: diagram chase for Vertical composition, attempt 1
+- Exercise 11098: diagram chase for Interchange law, attempt 2
+- Exercise 11099: diagram chase for Monad, attempt 3
+- Exercise 11100: diagram chase for Pullback, attempt 4
+- Exercise 11101: diagram chase for Category, attempt 1
+- Exercise 11102: diagram chase for Functor, attempt 2
+- Exercise 11103: diagram chase for Natural transformation, attempt 3
+- Exercise 11104: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11105: diagram chase for Adjoint functors, attempt 1
+- Exercise 11106: diagram chase for Limit, attempt 2
+- Exercise 11107: diagram chase for Colimit, attempt 3
+- Exercise 11108: diagram chase for Topos, attempt 4
+- Exercise 11109: diagram chase for Sheaf, attempt 1
+- Exercise 11110: diagram chase for Monoidal category, attempt 2
+- Exercise 11111: diagram chase for Kan extension, attempt 3
+- Exercise 11112: diagram chase for Product, attempt 4
+- Exercise 11113: diagram chase for Coproduct, attempt 1
+- Exercise 11114: diagram chase for Equalizer, attempt 2
+- Exercise 11115: diagram chase for Coequalizer, attempt 3
+- Exercise 11116: diagram chase for Pushout, attempt 4
+- Exercise 11117: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11118: diagram chase for Isomorphism, attempt 2
+- Exercise 11119: diagram chase for Monomorphism, attempt 3
+- Exercise 11120: diagram chase for Epimorphism, attempt 4
+- Exercise 11121: diagram chase for Opposite category, attempt 1
+- Exercise 11122: diagram chase for Functor category, attempt 2
+- Exercise 11123: diagram chase for Representable functor, attempt 3
+- Exercise 11124: diagram chase for Universal property, attempt 4
+- Exercise 11125: diagram chase for Hom functor, attempt 1
+- Exercise 11126: diagram chase for Presheaf, attempt 2
+- Exercise 11127: diagram chase for Subobject classifier, attempt 3
+- Exercise 11128: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11129: diagram chase for Exponential object, attempt 1
+- Exercise 11130: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11131: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11132: diagram chase for Forgetful functor, attempt 4
+- Exercise 11133: diagram chase for Free functor, attempt 1
+- Exercise 11134: diagram chase for Comma category, attempt 2
+- Exercise 11135: diagram chase for Slice category, attempt 3
+- Exercise 11136: diagram chase for Groupoid, attempt 4
+- Exercise 11137: diagram chase for Monoid, attempt 1
+- Exercise 11138: diagram chase for Preorder, attempt 2
+- Exercise 11139: diagram chase for Abelian category, attempt 3
+- Exercise 11140: diagram chase for Additive category, attempt 4
+- Exercise 11141: diagram chase for Exact sequence, attempt 1
+- Exercise 11142: diagram chase for Derived functor, attempt 2
+- Exercise 11143: diagram chase for Enriched category, attempt 3
+- Exercise 11144: diagram chase for 2-category, attempt 4
+- Exercise 11145: diagram chase for Bicategory, attempt 1
+- Exercise 11146: diagram chase for Higher category theory, attempt 2
+- Exercise 11147: diagram chase for Simplicial set, attempt 3
+- Exercise 11148: diagram chase for Nerve of a category, attempt 4
+- Exercise 11149: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11150: diagram chase for Site, attempt 2
+- Exercise 11151: diagram chase for Étale space, attempt 3
+- Exercise 11152: diagram chase for Stalk, attempt 4
+- Exercise 11153: diagram chase for Sheafification, attempt 1
+- Exercise 11154: diagram chase for Elementary topos, attempt 2
+- Exercise 11155: diagram chase for Geometric morphism, attempt 3
+- Exercise 11156: diagram chase for Internal logic, attempt 4
+- Exercise 11157: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11158: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11159: diagram chase for Kleisli category, attempt 3
+- Exercise 11160: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11161: diagram chase for Comonad, attempt 1
+- Exercise 11162: diagram chase for Distributive law, attempt 2
+- Exercise 11163: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11164: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11165: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11166: diagram chase for Monoidal functor, attempt 2
+- Exercise 11167: diagram chase for String diagram, attempt 3
+- Exercise 11168: diagram chase for Coherence theorem, attempt 4
+- Exercise 11169: diagram chase for Ends and coends, attempt 1
+- Exercise 11170: diagram chase for Profunctor, attempt 2
+- Exercise 11171: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11172: diagram chase for Density theorem, attempt 4
+- Exercise 11173: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11174: diagram chase for Duality, attempt 2
+- Exercise 11175: diagram chase for Diagram, attempt 3
+- Exercise 11176: diagram chase for Commutative diagram, attempt 4
+- Exercise 11177: diagram chase for Cone, attempt 1
+- Exercise 11178: diagram chase for Filtered colimit, attempt 2
+- Exercise 11179: diagram chase for Complete category, attempt 3
+- Exercise 11180: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11181: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11182: diagram chase for Unit and counit, attempt 2
+- Exercise 11183: diagram chase for Triangle identities, attempt 3
+- Exercise 11184: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11185: diagram chase for Lawvere theory, attempt 1
+- Exercise 11186: diagram chase for Operad, attempt 2
+- Exercise 11187: diagram chase for Categorical logic, attempt 3
+- Exercise 11188: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11189: diagram chase for Category of sets, attempt 1
+- Exercise 11190: diagram chase for Concrete category, attempt 2
+- Exercise 11191: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11192: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11193: diagram chase for Small and large categories, attempt 1
+- Exercise 11194: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11195: diagram chase for Whiskering, attempt 3
+- Exercise 11196: diagram chase for Horizontal composition, attempt 4
+- Exercise 11197: diagram chase for Vertical composition, attempt 1
+- Exercise 11198: diagram chase for Interchange law, attempt 2
+- Exercise 11199: diagram chase for Monad, attempt 3
+- Exercise 11200: diagram chase for Pullback, attempt 4
+- Exercise 11201: diagram chase for Category, attempt 1
+- Exercise 11202: diagram chase for Functor, attempt 2
+- Exercise 11203: diagram chase for Natural transformation, attempt 3
+- Exercise 11204: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11205: diagram chase for Adjoint functors, attempt 1
+- Exercise 11206: diagram chase for Limit, attempt 2
+- Exercise 11207: diagram chase for Colimit, attempt 3
+- Exercise 11208: diagram chase for Topos, attempt 4
+- Exercise 11209: diagram chase for Sheaf, attempt 1
+- Exercise 11210: diagram chase for Monoidal category, attempt 2
+- Exercise 11211: diagram chase for Kan extension, attempt 3
+- Exercise 11212: diagram chase for Product, attempt 4
+- Exercise 11213: diagram chase for Coproduct, attempt 1
+- Exercise 11214: diagram chase for Equalizer, attempt 2
+- Exercise 11215: diagram chase for Coequalizer, attempt 3
+- Exercise 11216: diagram chase for Pushout, attempt 4
+- Exercise 11217: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11218: diagram chase for Isomorphism, attempt 2
+- Exercise 11219: diagram chase for Monomorphism, attempt 3
+- Exercise 11220: diagram chase for Epimorphism, attempt 4
+- Exercise 11221: diagram chase for Opposite category, attempt 1
+- Exercise 11222: diagram chase for Functor category, attempt 2
+- Exercise 11223: diagram chase for Representable functor, attempt 3
+- Exercise 11224: diagram chase for Universal property, attempt 4
+- Exercise 11225: diagram chase for Hom functor, attempt 1
+- Exercise 11226: diagram chase for Presheaf, attempt 2
+- Exercise 11227: diagram chase for Subobject classifier, attempt 3
+- Exercise 11228: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11229: diagram chase for Exponential object, attempt 1
+- Exercise 11230: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11231: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11232: diagram chase for Forgetful functor, attempt 4
+- Exercise 11233: diagram chase for Free functor, attempt 1
+- Exercise 11234: diagram chase for Comma category, attempt 2
+- Exercise 11235: diagram chase for Slice category, attempt 3
+- Exercise 11236: diagram chase for Groupoid, attempt 4
+- Exercise 11237: diagram chase for Monoid, attempt 1
+- Exercise 11238: diagram chase for Preorder, attempt 2
+- Exercise 11239: diagram chase for Abelian category, attempt 3
+- Exercise 11240: diagram chase for Additive category, attempt 4
+- Exercise 11241: diagram chase for Exact sequence, attempt 1
+- Exercise 11242: diagram chase for Derived functor, attempt 2
+- Exercise 11243: diagram chase for Enriched category, attempt 3
+- Exercise 11244: diagram chase for 2-category, attempt 4
+- Exercise 11245: diagram chase for Bicategory, attempt 1
+- Exercise 11246: diagram chase for Higher category theory, attempt 2
+- Exercise 11247: diagram chase for Simplicial set, attempt 3
+- Exercise 11248: diagram chase for Nerve of a category, attempt 4
+- Exercise 11249: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11250: diagram chase for Site, attempt 2
+- Exercise 11251: diagram chase for Étale space, attempt 3
+- Exercise 11252: diagram chase for Stalk, attempt 4
+- Exercise 11253: diagram chase for Sheafification, attempt 1
+- Exercise 11254: diagram chase for Elementary topos, attempt 2
+- Exercise 11255: diagram chase for Geometric morphism, attempt 3
+- Exercise 11256: diagram chase for Internal logic, attempt 4
+- Exercise 11257: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11258: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11259: diagram chase for Kleisli category, attempt 3
+- Exercise 11260: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11261: diagram chase for Comonad, attempt 1
+- Exercise 11262: diagram chase for Distributive law, attempt 2
+- Exercise 11263: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11264: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11265: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11266: diagram chase for Monoidal functor, attempt 2
+- Exercise 11267: diagram chase for String diagram, attempt 3
+- Exercise 11268: diagram chase for Coherence theorem, attempt 4
+- Exercise 11269: diagram chase for Ends and coends, attempt 1
+- Exercise 11270: diagram chase for Profunctor, attempt 2
+- Exercise 11271: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11272: diagram chase for Density theorem, attempt 4
+- Exercise 11273: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11274: diagram chase for Duality, attempt 2
+- Exercise 11275: diagram chase for Diagram, attempt 3
+- Exercise 11276: diagram chase for Commutative diagram, attempt 4
+- Exercise 11277: diagram chase for Cone, attempt 1
+- Exercise 11278: diagram chase for Filtered colimit, attempt 2
+- Exercise 11279: diagram chase for Complete category, attempt 3
+- Exercise 11280: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11281: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11282: diagram chase for Unit and counit, attempt 2
+- Exercise 11283: diagram chase for Triangle identities, attempt 3
+- Exercise 11284: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11285: diagram chase for Lawvere theory, attempt 1
+- Exercise 11286: diagram chase for Operad, attempt 2
+- Exercise 11287: diagram chase for Categorical logic, attempt 3
+- Exercise 11288: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11289: diagram chase for Category of sets, attempt 1
+- Exercise 11290: diagram chase for Concrete category, attempt 2
+- Exercise 11291: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11292: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11293: diagram chase for Small and large categories, attempt 1
+- Exercise 11294: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11295: diagram chase for Whiskering, attempt 3
+- Exercise 11296: diagram chase for Horizontal composition, attempt 4
+- Exercise 11297: diagram chase for Vertical composition, attempt 1
+- Exercise 11298: diagram chase for Interchange law, attempt 2
+- Exercise 11299: diagram chase for Monad, attempt 3
+- Exercise 11300: diagram chase for Pullback, attempt 4
+- Exercise 11301: diagram chase for Category, attempt 1
+- Exercise 11302: diagram chase for Functor, attempt 2
+- Exercise 11303: diagram chase for Natural transformation, attempt 3
+- Exercise 11304: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11305: diagram chase for Adjoint functors, attempt 1
+- Exercise 11306: diagram chase for Limit, attempt 2
+- Exercise 11307: diagram chase for Colimit, attempt 3
+- Exercise 11308: diagram chase for Topos, attempt 4
+- Exercise 11309: diagram chase for Sheaf, attempt 1
+- Exercise 11310: diagram chase for Monoidal category, attempt 2
+- Exercise 11311: diagram chase for Kan extension, attempt 3
+- Exercise 11312: diagram chase for Product, attempt 4
+- Exercise 11313: diagram chase for Coproduct, attempt 1
+- Exercise 11314: diagram chase for Equalizer, attempt 2
+- Exercise 11315: diagram chase for Coequalizer, attempt 3
+- Exercise 11316: diagram chase for Pushout, attempt 4
+- Exercise 11317: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11318: diagram chase for Isomorphism, attempt 2
+- Exercise 11319: diagram chase for Monomorphism, attempt 3
+- Exercise 11320: diagram chase for Epimorphism, attempt 4
+- Exercise 11321: diagram chase for Opposite category, attempt 1
+- Exercise 11322: diagram chase for Functor category, attempt 2
+- Exercise 11323: diagram chase for Representable functor, attempt 3
+- Exercise 11324: diagram chase for Universal property, attempt 4
+- Exercise 11325: diagram chase for Hom functor, attempt 1
+- Exercise 11326: diagram chase for Presheaf, attempt 2
+- Exercise 11327: diagram chase for Subobject classifier, attempt 3
+- Exercise 11328: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11329: diagram chase for Exponential object, attempt 1
+- Exercise 11330: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11331: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11332: diagram chase for Forgetful functor, attempt 4
+- Exercise 11333: diagram chase for Free functor, attempt 1
+- Exercise 11334: diagram chase for Comma category, attempt 2
+- Exercise 11335: diagram chase for Slice category, attempt 3
+- Exercise 11336: diagram chase for Groupoid, attempt 4
+- Exercise 11337: diagram chase for Monoid, attempt 1
+- Exercise 11338: diagram chase for Preorder, attempt 2
+- Exercise 11339: diagram chase for Abelian category, attempt 3
+- Exercise 11340: diagram chase for Additive category, attempt 4
+- Exercise 11341: diagram chase for Exact sequence, attempt 1
+- Exercise 11342: diagram chase for Derived functor, attempt 2
+- Exercise 11343: diagram chase for Enriched category, attempt 3
+- Exercise 11344: diagram chase for 2-category, attempt 4
+- Exercise 11345: diagram chase for Bicategory, attempt 1
+- Exercise 11346: diagram chase for Higher category theory, attempt 2
+- Exercise 11347: diagram chase for Simplicial set, attempt 3
+- Exercise 11348: diagram chase for Nerve of a category, attempt 4
+- Exercise 11349: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11350: diagram chase for Site, attempt 2
+- Exercise 11351: diagram chase for Étale space, attempt 3
+- Exercise 11352: diagram chase for Stalk, attempt 4
+- Exercise 11353: diagram chase for Sheafification, attempt 1
+- Exercise 11354: diagram chase for Elementary topos, attempt 2
+- Exercise 11355: diagram chase for Geometric morphism, attempt 3
+- Exercise 11356: diagram chase for Internal logic, attempt 4
+- Exercise 11357: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11358: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11359: diagram chase for Kleisli category, attempt 3
+- Exercise 11360: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11361: diagram chase for Comonad, attempt 1
+- Exercise 11362: diagram chase for Distributive law, attempt 2
+- Exercise 11363: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11364: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11365: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11366: diagram chase for Monoidal functor, attempt 2
+- Exercise 11367: diagram chase for String diagram, attempt 3
+- Exercise 11368: diagram chase for Coherence theorem, attempt 4
+- Exercise 11369: diagram chase for Ends and coends, attempt 1
+- Exercise 11370: diagram chase for Profunctor, attempt 2
+- Exercise 11371: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11372: diagram chase for Density theorem, attempt 4
+- Exercise 11373: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11374: diagram chase for Duality, attempt 2
+- Exercise 11375: diagram chase for Diagram, attempt 3
+- Exercise 11376: diagram chase for Commutative diagram, attempt 4
+- Exercise 11377: diagram chase for Cone, attempt 1
+- Exercise 11378: diagram chase for Filtered colimit, attempt 2
+- Exercise 11379: diagram chase for Complete category, attempt 3
+- Exercise 11380: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11381: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11382: diagram chase for Unit and counit, attempt 2
+- Exercise 11383: diagram chase for Triangle identities, attempt 3
+- Exercise 11384: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11385: diagram chase for Lawvere theory, attempt 1
+- Exercise 11386: diagram chase for Operad, attempt 2
+- Exercise 11387: diagram chase for Categorical logic, attempt 3
+- Exercise 11388: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11389: diagram chase for Category of sets, attempt 1
+- Exercise 11390: diagram chase for Concrete category, attempt 2
+- Exercise 11391: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11392: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11393: diagram chase for Small and large categories, attempt 1
+- Exercise 11394: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11395: diagram chase for Whiskering, attempt 3
+- Exercise 11396: diagram chase for Horizontal composition, attempt 4
+- Exercise 11397: diagram chase for Vertical composition, attempt 1
+- Exercise 11398: diagram chase for Interchange law, attempt 2
+- Exercise 11399: diagram chase for Monad, attempt 3
+- Exercise 11400: diagram chase for Pullback, attempt 4
+- Exercise 11401: diagram chase for Category, attempt 1
+- Exercise 11402: diagram chase for Functor, attempt 2
+- Exercise 11403: diagram chase for Natural transformation, attempt 3
+- Exercise 11404: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11405: diagram chase for Adjoint functors, attempt 1
+- Exercise 11406: diagram chase for Limit, attempt 2
+- Exercise 11407: diagram chase for Colimit, attempt 3
+- Exercise 11408: diagram chase for Topos, attempt 4
+- Exercise 11409: diagram chase for Sheaf, attempt 1
+- Exercise 11410: diagram chase for Monoidal category, attempt 2
+- Exercise 11411: diagram chase for Kan extension, attempt 3
+- Exercise 11412: diagram chase for Product, attempt 4
+- Exercise 11413: diagram chase for Coproduct, attempt 1
+- Exercise 11414: diagram chase for Equalizer, attempt 2
+- Exercise 11415: diagram chase for Coequalizer, attempt 3
+- Exercise 11416: diagram chase for Pushout, attempt 4
+- Exercise 11417: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11418: diagram chase for Isomorphism, attempt 2
+- Exercise 11419: diagram chase for Monomorphism, attempt 3
+- Exercise 11420: diagram chase for Epimorphism, attempt 4
+- Exercise 11421: diagram chase for Opposite category, attempt 1
+- Exercise 11422: diagram chase for Functor category, attempt 2
+- Exercise 11423: diagram chase for Representable functor, attempt 3
+- Exercise 11424: diagram chase for Universal property, attempt 4
+- Exercise 11425: diagram chase for Hom functor, attempt 1
+- Exercise 11426: diagram chase for Presheaf, attempt 2
+- Exercise 11427: diagram chase for Subobject classifier, attempt 3
+- Exercise 11428: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11429: diagram chase for Exponential object, attempt 1
+- Exercise 11430: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11431: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11432: diagram chase for Forgetful functor, attempt 4
+- Exercise 11433: diagram chase for Free functor, attempt 1
+- Exercise 11434: diagram chase for Comma category, attempt 2
+- Exercise 11435: diagram chase for Slice category, attempt 3
+- Exercise 11436: diagram chase for Groupoid, attempt 4
+- Exercise 11437: diagram chase for Monoid, attempt 1
+- Exercise 11438: diagram chase for Preorder, attempt 2
+- Exercise 11439: diagram chase for Abelian category, attempt 3
+- Exercise 11440: diagram chase for Additive category, attempt 4
+- Exercise 11441: diagram chase for Exact sequence, attempt 1
+- Exercise 11442: diagram chase for Derived functor, attempt 2
+- Exercise 11443: diagram chase for Enriched category, attempt 3
+- Exercise 11444: diagram chase for 2-category, attempt 4
+- Exercise 11445: diagram chase for Bicategory, attempt 1
+- Exercise 11446: diagram chase for Higher category theory, attempt 2
+- Exercise 11447: diagram chase for Simplicial set, attempt 3
+- Exercise 11448: diagram chase for Nerve of a category, attempt 4
+- Exercise 11449: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11450: diagram chase for Site, attempt 2
+- Exercise 11451: diagram chase for Étale space, attempt 3
+- Exercise 11452: diagram chase for Stalk, attempt 4
+- Exercise 11453: diagram chase for Sheafification, attempt 1
+- Exercise 11454: diagram chase for Elementary topos, attempt 2
+- Exercise 11455: diagram chase for Geometric morphism, attempt 3
+- Exercise 11456: diagram chase for Internal logic, attempt 4
+- Exercise 11457: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11458: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11459: diagram chase for Kleisli category, attempt 3
+- Exercise 11460: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11461: diagram chase for Comonad, attempt 1
+- Exercise 11462: diagram chase for Distributive law, attempt 2
+- Exercise 11463: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11464: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11465: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11466: diagram chase for Monoidal functor, attempt 2
+- Exercise 11467: diagram chase for String diagram, attempt 3
+- Exercise 11468: diagram chase for Coherence theorem, attempt 4
+- Exercise 11469: diagram chase for Ends and coends, attempt 1
+- Exercise 11470: diagram chase for Profunctor, attempt 2
+- Exercise 11471: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11472: diagram chase for Density theorem, attempt 4
+- Exercise 11473: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11474: diagram chase for Duality, attempt 2
+- Exercise 11475: diagram chase for Diagram, attempt 3
+- Exercise 11476: diagram chase for Commutative diagram, attempt 4
+- Exercise 11477: diagram chase for Cone, attempt 1
+- Exercise 11478: diagram chase for Filtered colimit, attempt 2
+- Exercise 11479: diagram chase for Complete category, attempt 3
+- Exercise 11480: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11481: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11482: diagram chase for Unit and counit, attempt 2
+- Exercise 11483: diagram chase for Triangle identities, attempt 3
+- Exercise 11484: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11485: diagram chase for Lawvere theory, attempt 1
+- Exercise 11486: diagram chase for Operad, attempt 2
+- Exercise 11487: diagram chase for Categorical logic, attempt 3
+- Exercise 11488: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11489: diagram chase for Category of sets, attempt 1
+- Exercise 11490: diagram chase for Concrete category, attempt 2
+- Exercise 11491: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11492: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11493: diagram chase for Small and large categories, attempt 1
+- Exercise 11494: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11495: diagram chase for Whiskering, attempt 3
+- Exercise 11496: diagram chase for Horizontal composition, attempt 4
+- Exercise 11497: diagram chase for Vertical composition, attempt 1
+- Exercise 11498: diagram chase for Interchange law, attempt 2
+- Exercise 11499: diagram chase for Monad, attempt 3
+- Exercise 11500: diagram chase for Pullback, attempt 4
+## Block 24
+
+- Exercise 11501: diagram chase for Category, attempt 1
+- Exercise 11502: diagram chase for Functor, attempt 2
+- Exercise 11503: diagram chase for Natural transformation, attempt 3
+- Exercise 11504: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11505: diagram chase for Adjoint functors, attempt 1
+- Exercise 11506: diagram chase for Limit, attempt 2
+- Exercise 11507: diagram chase for Colimit, attempt 3
+- Exercise 11508: diagram chase for Topos, attempt 4
+- Exercise 11509: diagram chase for Sheaf, attempt 1
+- Exercise 11510: diagram chase for Monoidal category, attempt 2
+- Exercise 11511: diagram chase for Kan extension, attempt 3
+- Exercise 11512: diagram chase for Product, attempt 4
+- Exercise 11513: diagram chase for Coproduct, attempt 1
+- Exercise 11514: diagram chase for Equalizer, attempt 2
+- Exercise 11515: diagram chase for Coequalizer, attempt 3
+- Exercise 11516: diagram chase for Pushout, attempt 4
+- Exercise 11517: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11518: diagram chase for Isomorphism, attempt 2
+- Exercise 11519: diagram chase for Monomorphism, attempt 3
+- Exercise 11520: diagram chase for Epimorphism, attempt 4
+- Exercise 11521: diagram chase for Opposite category, attempt 1
+- Exercise 11522: diagram chase for Functor category, attempt 2
+- Exercise 11523: diagram chase for Representable functor, attempt 3
+- Exercise 11524: diagram chase for Universal property, attempt 4
+- Exercise 11525: diagram chase for Hom functor, attempt 1
+- Exercise 11526: diagram chase for Presheaf, attempt 2
+- Exercise 11527: diagram chase for Subobject classifier, attempt 3
+- Exercise 11528: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11529: diagram chase for Exponential object, attempt 1
+- Exercise 11530: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11531: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11532: diagram chase for Forgetful functor, attempt 4
+- Exercise 11533: diagram chase for Free functor, attempt 1
+- Exercise 11534: diagram chase for Comma category, attempt 2
+- Exercise 11535: diagram chase for Slice category, attempt 3
+- Exercise 11536: diagram chase for Groupoid, attempt 4
+- Exercise 11537: diagram chase for Monoid, attempt 1
+- Exercise 11538: diagram chase for Preorder, attempt 2
+- Exercise 11539: diagram chase for Abelian category, attempt 3
+- Exercise 11540: diagram chase for Additive category, attempt 4
+- Exercise 11541: diagram chase for Exact sequence, attempt 1
+- Exercise 11542: diagram chase for Derived functor, attempt 2
+- Exercise 11543: diagram chase for Enriched category, attempt 3
+- Exercise 11544: diagram chase for 2-category, attempt 4
+- Exercise 11545: diagram chase for Bicategory, attempt 1
+- Exercise 11546: diagram chase for Higher category theory, attempt 2
+- Exercise 11547: diagram chase for Simplicial set, attempt 3
+- Exercise 11548: diagram chase for Nerve of a category, attempt 4
+- Exercise 11549: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11550: diagram chase for Site, attempt 2
+- Exercise 11551: diagram chase for Étale space, attempt 3
+- Exercise 11552: diagram chase for Stalk, attempt 4
+- Exercise 11553: diagram chase for Sheafification, attempt 1
+- Exercise 11554: diagram chase for Elementary topos, attempt 2
+- Exercise 11555: diagram chase for Geometric morphism, attempt 3
+- Exercise 11556: diagram chase for Internal logic, attempt 4
+- Exercise 11557: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11558: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11559: diagram chase for Kleisli category, attempt 3
+- Exercise 11560: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11561: diagram chase for Comonad, attempt 1
+- Exercise 11562: diagram chase for Distributive law, attempt 2
+- Exercise 11563: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11564: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11565: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11566: diagram chase for Monoidal functor, attempt 2
+- Exercise 11567: diagram chase for String diagram, attempt 3
+- Exercise 11568: diagram chase for Coherence theorem, attempt 4
+- Exercise 11569: diagram chase for Ends and coends, attempt 1
+- Exercise 11570: diagram chase for Profunctor, attempt 2
+- Exercise 11571: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11572: diagram chase for Density theorem, attempt 4
+- Exercise 11573: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11574: diagram chase for Duality, attempt 2
+- Exercise 11575: diagram chase for Diagram, attempt 3
+- Exercise 11576: diagram chase for Commutative diagram, attempt 4
+- Exercise 11577: diagram chase for Cone, attempt 1
+- Exercise 11578: diagram chase for Filtered colimit, attempt 2
+- Exercise 11579: diagram chase for Complete category, attempt 3
+- Exercise 11580: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11581: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11582: diagram chase for Unit and counit, attempt 2
+- Exercise 11583: diagram chase for Triangle identities, attempt 3
+- Exercise 11584: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11585: diagram chase for Lawvere theory, attempt 1
+- Exercise 11586: diagram chase for Operad, attempt 2
+- Exercise 11587: diagram chase for Categorical logic, attempt 3
+- Exercise 11588: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11589: diagram chase for Category of sets, attempt 1
+- Exercise 11590: diagram chase for Concrete category, attempt 2
+- Exercise 11591: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11592: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11593: diagram chase for Small and large categories, attempt 1
+- Exercise 11594: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11595: diagram chase for Whiskering, attempt 3
+- Exercise 11596: diagram chase for Horizontal composition, attempt 4
+- Exercise 11597: diagram chase for Vertical composition, attempt 1
+- Exercise 11598: diagram chase for Interchange law, attempt 2
+- Exercise 11599: diagram chase for Monad, attempt 3
+- Exercise 11600: diagram chase for Pullback, attempt 4
+- Exercise 11601: diagram chase for Category, attempt 1
+- Exercise 11602: diagram chase for Functor, attempt 2
+- Exercise 11603: diagram chase for Natural transformation, attempt 3
+- Exercise 11604: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11605: diagram chase for Adjoint functors, attempt 1
+- Exercise 11606: diagram chase for Limit, attempt 2
+- Exercise 11607: diagram chase for Colimit, attempt 3
+- Exercise 11608: diagram chase for Topos, attempt 4
+- Exercise 11609: diagram chase for Sheaf, attempt 1
+- Exercise 11610: diagram chase for Monoidal category, attempt 2
+- Exercise 11611: diagram chase for Kan extension, attempt 3
+- Exercise 11612: diagram chase for Product, attempt 4
+- Exercise 11613: diagram chase for Coproduct, attempt 1
+- Exercise 11614: diagram chase for Equalizer, attempt 2
+- Exercise 11615: diagram chase for Coequalizer, attempt 3
+- Exercise 11616: diagram chase for Pushout, attempt 4
+- Exercise 11617: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11618: diagram chase for Isomorphism, attempt 2
+- Exercise 11619: diagram chase for Monomorphism, attempt 3
+- Exercise 11620: diagram chase for Epimorphism, attempt 4
+- Exercise 11621: diagram chase for Opposite category, attempt 1
+- Exercise 11622: diagram chase for Functor category, attempt 2
+- Exercise 11623: diagram chase for Representable functor, attempt 3
+- Exercise 11624: diagram chase for Universal property, attempt 4
+- Exercise 11625: diagram chase for Hom functor, attempt 1
+- Exercise 11626: diagram chase for Presheaf, attempt 2
+- Exercise 11627: diagram chase for Subobject classifier, attempt 3
+- Exercise 11628: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11629: diagram chase for Exponential object, attempt 1
+- Exercise 11630: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11631: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11632: diagram chase for Forgetful functor, attempt 4
+- Exercise 11633: diagram chase for Free functor, attempt 1
+- Exercise 11634: diagram chase for Comma category, attempt 2
+- Exercise 11635: diagram chase for Slice category, attempt 3
+- Exercise 11636: diagram chase for Groupoid, attempt 4
+- Exercise 11637: diagram chase for Monoid, attempt 1
+- Exercise 11638: diagram chase for Preorder, attempt 2
+- Exercise 11639: diagram chase for Abelian category, attempt 3
+- Exercise 11640: diagram chase for Additive category, attempt 4
+- Exercise 11641: diagram chase for Exact sequence, attempt 1
+- Exercise 11642: diagram chase for Derived functor, attempt 2
+- Exercise 11643: diagram chase for Enriched category, attempt 3
+- Exercise 11644: diagram chase for 2-category, attempt 4
+- Exercise 11645: diagram chase for Bicategory, attempt 1
+- Exercise 11646: diagram chase for Higher category theory, attempt 2
+- Exercise 11647: diagram chase for Simplicial set, attempt 3
+- Exercise 11648: diagram chase for Nerve of a category, attempt 4
+- Exercise 11649: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11650: diagram chase for Site, attempt 2
+- Exercise 11651: diagram chase for Étale space, attempt 3
+- Exercise 11652: diagram chase for Stalk, attempt 4
+- Exercise 11653: diagram chase for Sheafification, attempt 1
+- Exercise 11654: diagram chase for Elementary topos, attempt 2
+- Exercise 11655: diagram chase for Geometric morphism, attempt 3
+- Exercise 11656: diagram chase for Internal logic, attempt 4
+- Exercise 11657: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11658: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11659: diagram chase for Kleisli category, attempt 3
+- Exercise 11660: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11661: diagram chase for Comonad, attempt 1
+- Exercise 11662: diagram chase for Distributive law, attempt 2
+- Exercise 11663: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11664: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11665: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11666: diagram chase for Monoidal functor, attempt 2
+- Exercise 11667: diagram chase for String diagram, attempt 3
+- Exercise 11668: diagram chase for Coherence theorem, attempt 4
+- Exercise 11669: diagram chase for Ends and coends, attempt 1
+- Exercise 11670: diagram chase for Profunctor, attempt 2
+- Exercise 11671: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11672: diagram chase for Density theorem, attempt 4
+- Exercise 11673: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11674: diagram chase for Duality, attempt 2
+- Exercise 11675: diagram chase for Diagram, attempt 3
+- Exercise 11676: diagram chase for Commutative diagram, attempt 4
+- Exercise 11677: diagram chase for Cone, attempt 1
+- Exercise 11678: diagram chase for Filtered colimit, attempt 2
+- Exercise 11679: diagram chase for Complete category, attempt 3
+- Exercise 11680: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11681: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11682: diagram chase for Unit and counit, attempt 2
+- Exercise 11683: diagram chase for Triangle identities, attempt 3
+- Exercise 11684: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11685: diagram chase for Lawvere theory, attempt 1
+- Exercise 11686: diagram chase for Operad, attempt 2
+- Exercise 11687: diagram chase for Categorical logic, attempt 3
+- Exercise 11688: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11689: diagram chase for Category of sets, attempt 1
+- Exercise 11690: diagram chase for Concrete category, attempt 2
+- Exercise 11691: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11692: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11693: diagram chase for Small and large categories, attempt 1
+- Exercise 11694: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11695: diagram chase for Whiskering, attempt 3
+- Exercise 11696: diagram chase for Horizontal composition, attempt 4
+- Exercise 11697: diagram chase for Vertical composition, attempt 1
+- Exercise 11698: diagram chase for Interchange law, attempt 2
+- Exercise 11699: diagram chase for Monad, attempt 3
+- Exercise 11700: diagram chase for Pullback, attempt 4
+- Exercise 11701: diagram chase for Category, attempt 1
+- Exercise 11702: diagram chase for Functor, attempt 2
+- Exercise 11703: diagram chase for Natural transformation, attempt 3
+- Exercise 11704: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11705: diagram chase for Adjoint functors, attempt 1
+- Exercise 11706: diagram chase for Limit, attempt 2
+- Exercise 11707: diagram chase for Colimit, attempt 3
+- Exercise 11708: diagram chase for Topos, attempt 4
+- Exercise 11709: diagram chase for Sheaf, attempt 1
+- Exercise 11710: diagram chase for Monoidal category, attempt 2
+- Exercise 11711: diagram chase for Kan extension, attempt 3
+- Exercise 11712: diagram chase for Product, attempt 4
+- Exercise 11713: diagram chase for Coproduct, attempt 1
+- Exercise 11714: diagram chase for Equalizer, attempt 2
+- Exercise 11715: diagram chase for Coequalizer, attempt 3
+- Exercise 11716: diagram chase for Pushout, attempt 4
+- Exercise 11717: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11718: diagram chase for Isomorphism, attempt 2
+- Exercise 11719: diagram chase for Monomorphism, attempt 3
+- Exercise 11720: diagram chase for Epimorphism, attempt 4
+- Exercise 11721: diagram chase for Opposite category, attempt 1
+- Exercise 11722: diagram chase for Functor category, attempt 2
+- Exercise 11723: diagram chase for Representable functor, attempt 3
+- Exercise 11724: diagram chase for Universal property, attempt 4
+- Exercise 11725: diagram chase for Hom functor, attempt 1
+- Exercise 11726: diagram chase for Presheaf, attempt 2
+- Exercise 11727: diagram chase for Subobject classifier, attempt 3
+- Exercise 11728: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11729: diagram chase for Exponential object, attempt 1
+- Exercise 11730: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11731: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11732: diagram chase for Forgetful functor, attempt 4
+- Exercise 11733: diagram chase for Free functor, attempt 1
+- Exercise 11734: diagram chase for Comma category, attempt 2
+- Exercise 11735: diagram chase for Slice category, attempt 3
+- Exercise 11736: diagram chase for Groupoid, attempt 4
+- Exercise 11737: diagram chase for Monoid, attempt 1
+- Exercise 11738: diagram chase for Preorder, attempt 2
+- Exercise 11739: diagram chase for Abelian category, attempt 3
+- Exercise 11740: diagram chase for Additive category, attempt 4
+- Exercise 11741: diagram chase for Exact sequence, attempt 1
+- Exercise 11742: diagram chase for Derived functor, attempt 2
+- Exercise 11743: diagram chase for Enriched category, attempt 3
+- Exercise 11744: diagram chase for 2-category, attempt 4
+- Exercise 11745: diagram chase for Bicategory, attempt 1
+- Exercise 11746: diagram chase for Higher category theory, attempt 2
+- Exercise 11747: diagram chase for Simplicial set, attempt 3
+- Exercise 11748: diagram chase for Nerve of a category, attempt 4
+- Exercise 11749: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11750: diagram chase for Site, attempt 2
+- Exercise 11751: diagram chase for Étale space, attempt 3
+- Exercise 11752: diagram chase for Stalk, attempt 4
+- Exercise 11753: diagram chase for Sheafification, attempt 1
+- Exercise 11754: diagram chase for Elementary topos, attempt 2
+- Exercise 11755: diagram chase for Geometric morphism, attempt 3
+- Exercise 11756: diagram chase for Internal logic, attempt 4
+- Exercise 11757: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11758: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11759: diagram chase for Kleisli category, attempt 3
+- Exercise 11760: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11761: diagram chase for Comonad, attempt 1
+- Exercise 11762: diagram chase for Distributive law, attempt 2
+- Exercise 11763: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11764: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11765: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11766: diagram chase for Monoidal functor, attempt 2
+- Exercise 11767: diagram chase for String diagram, attempt 3
+- Exercise 11768: diagram chase for Coherence theorem, attempt 4
+- Exercise 11769: diagram chase for Ends and coends, attempt 1
+- Exercise 11770: diagram chase for Profunctor, attempt 2
+- Exercise 11771: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11772: diagram chase for Density theorem, attempt 4
+- Exercise 11773: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11774: diagram chase for Duality, attempt 2
+- Exercise 11775: diagram chase for Diagram, attempt 3
+- Exercise 11776: diagram chase for Commutative diagram, attempt 4
+- Exercise 11777: diagram chase for Cone, attempt 1
+- Exercise 11778: diagram chase for Filtered colimit, attempt 2
+- Exercise 11779: diagram chase for Complete category, attempt 3
+- Exercise 11780: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11781: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11782: diagram chase for Unit and counit, attempt 2
+- Exercise 11783: diagram chase for Triangle identities, attempt 3
+- Exercise 11784: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11785: diagram chase for Lawvere theory, attempt 1
+- Exercise 11786: diagram chase for Operad, attempt 2
+- Exercise 11787: diagram chase for Categorical logic, attempt 3
+- Exercise 11788: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11789: diagram chase for Category of sets, attempt 1
+- Exercise 11790: diagram chase for Concrete category, attempt 2
+- Exercise 11791: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11792: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11793: diagram chase for Small and large categories, attempt 1
+- Exercise 11794: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11795: diagram chase for Whiskering, attempt 3
+- Exercise 11796: diagram chase for Horizontal composition, attempt 4
+- Exercise 11797: diagram chase for Vertical composition, attempt 1
+- Exercise 11798: diagram chase for Interchange law, attempt 2
+- Exercise 11799: diagram chase for Monad, attempt 3
+- Exercise 11800: diagram chase for Pullback, attempt 4
+- Exercise 11801: diagram chase for Category, attempt 1
+- Exercise 11802: diagram chase for Functor, attempt 2
+- Exercise 11803: diagram chase for Natural transformation, attempt 3
+- Exercise 11804: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11805: diagram chase for Adjoint functors, attempt 1
+- Exercise 11806: diagram chase for Limit, attempt 2
+- Exercise 11807: diagram chase for Colimit, attempt 3
+- Exercise 11808: diagram chase for Topos, attempt 4
+- Exercise 11809: diagram chase for Sheaf, attempt 1
+- Exercise 11810: diagram chase for Monoidal category, attempt 2
+- Exercise 11811: diagram chase for Kan extension, attempt 3
+- Exercise 11812: diagram chase for Product, attempt 4
+- Exercise 11813: diagram chase for Coproduct, attempt 1
+- Exercise 11814: diagram chase for Equalizer, attempt 2
+- Exercise 11815: diagram chase for Coequalizer, attempt 3
+- Exercise 11816: diagram chase for Pushout, attempt 4
+- Exercise 11817: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11818: diagram chase for Isomorphism, attempt 2
+- Exercise 11819: diagram chase for Monomorphism, attempt 3
+- Exercise 11820: diagram chase for Epimorphism, attempt 4
+- Exercise 11821: diagram chase for Opposite category, attempt 1
+- Exercise 11822: diagram chase for Functor category, attempt 2
+- Exercise 11823: diagram chase for Representable functor, attempt 3
+- Exercise 11824: diagram chase for Universal property, attempt 4
+- Exercise 11825: diagram chase for Hom functor, attempt 1
+- Exercise 11826: diagram chase for Presheaf, attempt 2
+- Exercise 11827: diagram chase for Subobject classifier, attempt 3
+- Exercise 11828: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11829: diagram chase for Exponential object, attempt 1
+- Exercise 11830: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11831: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11832: diagram chase for Forgetful functor, attempt 4
+- Exercise 11833: diagram chase for Free functor, attempt 1
+- Exercise 11834: diagram chase for Comma category, attempt 2
+- Exercise 11835: diagram chase for Slice category, attempt 3
+- Exercise 11836: diagram chase for Groupoid, attempt 4
+- Exercise 11837: diagram chase for Monoid, attempt 1
+- Exercise 11838: diagram chase for Preorder, attempt 2
+- Exercise 11839: diagram chase for Abelian category, attempt 3
+- Exercise 11840: diagram chase for Additive category, attempt 4
+- Exercise 11841: diagram chase for Exact sequence, attempt 1
+- Exercise 11842: diagram chase for Derived functor, attempt 2
+- Exercise 11843: diagram chase for Enriched category, attempt 3
+- Exercise 11844: diagram chase for 2-category, attempt 4
+- Exercise 11845: diagram chase for Bicategory, attempt 1
+- Exercise 11846: diagram chase for Higher category theory, attempt 2
+- Exercise 11847: diagram chase for Simplicial set, attempt 3
+- Exercise 11848: diagram chase for Nerve of a category, attempt 4
+- Exercise 11849: diagram chase for Grothendieck topology, attempt 1
+- Exercise 11850: diagram chase for Site, attempt 2
+- Exercise 11851: diagram chase for Étale space, attempt 3
+- Exercise 11852: diagram chase for Stalk, attempt 4
+- Exercise 11853: diagram chase for Sheafification, attempt 1
+- Exercise 11854: diagram chase for Elementary topos, attempt 2
+- Exercise 11855: diagram chase for Geometric morphism, attempt 3
+- Exercise 11856: diagram chase for Internal logic, attempt 4
+- Exercise 11857: diagram chase for Lawvere–Tierney topology, attempt 1
+- Exercise 11858: diagram chase for Algebra over a monad, attempt 2
+- Exercise 11859: diagram chase for Kleisli category, attempt 3
+- Exercise 11860: diagram chase for Eilenberg–Moore category, attempt 4
+- Exercise 11861: diagram chase for Comonad, attempt 1
+- Exercise 11862: diagram chase for Distributive law, attempt 2
+- Exercise 11863: diagram chase for Braided monoidal category, attempt 3
+- Exercise 11864: diagram chase for Symmetric monoidal category, attempt 4
+- Exercise 11865: diagram chase for Closed monoidal category, attempt 1
+- Exercise 11866: diagram chase for Monoidal functor, attempt 2
+- Exercise 11867: diagram chase for String diagram, attempt 3
+- Exercise 11868: diagram chase for Coherence theorem, attempt 4
+- Exercise 11869: diagram chase for Ends and coends, attempt 1
+- Exercise 11870: diagram chase for Profunctor, attempt 2
+- Exercise 11871: diagram chase for Pointwise Kan extension, attempt 3
+- Exercise 11872: diagram chase for Density theorem, attempt 4
+- Exercise 11873: diagram chase for Grothendieck fibration, attempt 1
+- Exercise 11874: diagram chase for Duality, attempt 2
+- Exercise 11875: diagram chase for Diagram, attempt 3
+- Exercise 11876: diagram chase for Commutative diagram, attempt 4
+- Exercise 11877: diagram chase for Cone, attempt 1
+- Exercise 11878: diagram chase for Filtered colimit, attempt 2
+- Exercise 11879: diagram chase for Complete category, attempt 3
+- Exercise 11880: diagram chase for Adjoint functor theorem, attempt 4
+- Exercise 11881: diagram chase for Reflective subcategory, attempt 1
+- Exercise 11882: diagram chase for Unit and counit, attempt 2
+- Exercise 11883: diagram chase for Triangle identities, attempt 3
+- Exercise 11884: diagram chase for Monadicity theorem, attempt 4
+- Exercise 11885: diagram chase for Lawvere theory, attempt 1
+- Exercise 11886: diagram chase for Operad, attempt 2
+- Exercise 11887: diagram chase for Categorical logic, attempt 3
+- Exercise 11888: diagram chase for Curry–Howard–Lambek correspondence, attempt 4
+- Exercise 11889: diagram chase for Category of sets, attempt 1
+- Exercise 11890: diagram chase for Concrete category, attempt 2
+- Exercise 11891: diagram chase for Mac Lane I.7 Foundations, attempt 3
+- Exercise 11892: diagram chase for Riehl 1.3 Exercises, attempt 4
+- Exercise 11893: diagram chase for Small and large categories, attempt 1
+- Exercise 11894: diagram chase for Natural isomorphism, attempt 2
+- Exercise 11895: diagram chase for Whiskering, attempt 3
+- Exercise 11896: diagram chase for Horizontal composition, attempt 4
+- Exercise 11897: diagram chase for Vertical composition, attempt 1
+- Exercise 11898: diagram chase for Interchange law, attempt 2
+- Exercise 11899: diagram chase for Monad, attempt 3
+- Exercise 11900: diagram chase for Pullback, attempt 4
+- Exercise 11901: diagram chase for Category, attempt 1
+- Exercise 11902: diagram chase for Functor, attempt 2
+- Exercise 11903: diagram chase for Natural transformation, attempt 3
+- Exercise 11904: diagram chase for Yoneda lemma, attempt 4
+- Exercise 11905: diagram chase for Adjoint functors, attempt 1
+- Exercise 11906: diagram chase for Limit, attempt 2
+- Exercise 11907: diagram chase for Colimit, attempt 3
+- Exercise 11908: diagram chase for Topos, attempt 4
+- Exercise 11909: diagram chase for Sheaf, attempt 1
+- Exercise 11910: diagram chase for Monoidal category, attempt 2
+- Exercise 11911: diagram chase for Kan extension, attempt 3
+- Exercise 11912: diagram chase for Product, attempt 4
+- Exercise 11913: diagram chase for Coproduct, attempt 1
+- Exercise 11914: diagram chase for Equalizer, attempt 2
+- Exercise 11915: diagram chase for Coequalizer, attempt 3
+- Exercise 11916: diagram chase for Pushout, attempt 4
+- Exercise 11917: diagram chase for Initial and terminal objects, attempt 1
+- Exercise 11918: diagram chase for Isomorphism, attempt 2
+- Exercise 11919: diagram chase for Monomorphism, attempt 3
+- Exercise 11920: diagram chase for Epimorphism, attempt 4
+- Exercise 11921: diagram chase for Opposite category, attempt 1
+- Exercise 11922: diagram chase for Functor category, attempt 2
+- Exercise 11923: diagram chase for Representable functor, attempt 3
+- Exercise 11924: diagram chase for Universal property, attempt 4
+- Exercise 11925: diagram chase for Hom functor, attempt 1
+- Exercise 11926: diagram chase for Presheaf, attempt 2
+- Exercise 11927: diagram chase for Subobject classifier, attempt 3
+- Exercise 11928: diagram chase for Cartesian closed category, attempt 4
+- Exercise 11929: diagram chase for Exponential object, attempt 1
+- Exercise 11930: diagram chase for Equivalence of categories, attempt 2
+- Exercise 11931: diagram chase for Full and faithful functors, attempt 3
+- Exercise 11932: diagram chase for Forgetful functor, attempt 4
+- Exercise 11933: diagram chase for Free functor, attempt 1
+- Exercise 11934: diagram chase for Comma category, attempt 2
+- Exercise 11935: diagram chase for Slice category, attempt 3
+- Exercise 11936: diagram chase for Groupoid, attempt 4
+- Exercise 11937: diagram chase for Monoid, attempt 1
+- Exercise 11938: diagram chase for Preorder, attempt 2
+- Exercise 11939: diagram chase for Abelian category, attempt 3
+- Exercise 11940: diagram chase for Additive category, attempt 4
+- Exercise 11941: diagram chase for Exact sequence, attempt 1
+- Exercise 11942: diagram chase for Derived functor, attempt 2
+- Exercise 11943: diagram chase for Enriched category, attempt 3
+- Exercise 11944: diagram chase for 2-category, attempt 4
+
+## Late entries
+
+- Final check of [[Kan extension]] after the 10k line mark ^latecheck
+- Also revisit [[Riehl 1.3 Exercises]] #exam-prep

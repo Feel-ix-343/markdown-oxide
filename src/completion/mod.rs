@@ -40,6 +40,12 @@ pub trait Completer<'a>: Sized {
     /// Completere like nvim-cmp are odd so manually define the filter text as a situational workaround
     fn completion_filter_text(&self, params: Self::FilterParams) -> String;
 
+    /// How many candidates to send; `None` sends all of them. Fuzzy-matched
+    /// vault lists are capped; fixed lists (callout types) are small.
+    fn max_completions(&self) -> Option<usize> {
+        Some(20)
+    }
+
     // fn compeltion_resolve(&self, vault: &Vault, resolve_item: CompletionItem) -> Option<CompletionItem>;
 }
 
@@ -316,7 +322,7 @@ fn run_completer<'a, T: Completer<'a>>(
 
     let completions = completions
         .into_iter()
-        .take(20)
+        .take(completer.max_completions().unwrap_or(usize::MAX))
         .flat_map(|completable| {
             completable
                 .completions(&completer)

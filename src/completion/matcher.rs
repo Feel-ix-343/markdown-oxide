@@ -72,8 +72,15 @@ pub fn fuzzy_match_completions<'a, 'b, C: Completer<'a>, T: Matchable + Completa
 
     normal_fuzzy_match
         .into_iter()
-        .map(|(item, score)| OrderedCompletion::new(item, score.to_string()))
+        .map(|(item, score)| OrderedCompletion::new(item, score_sort_text(score)))
         .collect::<Vec<_>>()
+}
+
+/// LSP clients sort `sortText` ascending and lexically, while nucleo scores are
+/// "higher is better". Invert and zero-pad the score so the best match sorts first
+/// (a raw `"88"` would otherwise sort after `"76"`, and `"100"` before `"88"`).
+fn score_sort_text(score: u32) -> String {
+    format!("{:010}", u32::MAX - score)
 }
 
 pub fn fuzzy_match<T: Matchable>(
@@ -95,8 +102,28 @@ pub fn fuzzy_match<T: Matchable>(
     )
     .match_list(items, &mut matcher);
 
-    matches
+    // Equal scores keep the input order, which comes from parallel iteration;
+    // break ties by match string so the list is the same on every request.
+    let mut matches: Vec<(T, u32)> = matches
         .into_iter()
         .map(|(item, score)| (item.0, score))
-        .collect()
+        .collect();
+    matches.sort_by(|(a, a_score), (b, b_score)| {
+        b_score
+            .cmp(a_score)
+            .then_with(|| a.match_string().cmp(b.match_string()))
+    });
+    matches
+}
+
+#[cfg(test)]
+mod tests {
+    use super::score_sort_text;
+
+    #[test]
+    fn higher_scores_sort_first() {
+        let mut scores = vec![76u32, 88, 100, 9, 124];
+        scores.sort_by_key(|s| score_sort_text(*s));
+        assert_eq!(scores, vec![124, 100, 88, 76, 9]);
+    }
 }

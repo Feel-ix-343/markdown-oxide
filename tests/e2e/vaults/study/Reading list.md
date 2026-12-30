@@ -1,0 +1,340 @@
+---
+tags: [reading-list]
+---
+
+# Reading list
+
+Everything I still want to read, in rough order. Long on purpose.
+
+## Queue
+
+- [x] 001. Re-read [[Category]] and write one example
+- [ ] 002. Re-read [[Functor]] and write one example
+- [ ] 003. Re-read [[Natural transformation]] and write one example
+- [x] 004. Re-read [[Yoneda lemma]] and write one example
+- [ ] 005. Re-read [[Adjoint functors]] and write one example
+- [ ] 006. Re-read [[Limit]] and write one example
+- [x] 007. Re-read [[Colimit]] and write one example
+- [ ] 008. Re-read [[Topos]] and write one example
+- [ ] 009. Re-read [[Sheaf]] and write one example
+- [x] 010. Re-read [[Monoidal category]] and write one example
+    - [ ] Follow-up: compare with [[Cartesian closed category#Related]]
+- [ ] 011. Re-read [[Kan extension]] and write one example
+- [ ] 012. Re-read [[Limits/Product]] and write one example
+- [x] 013. Re-read [[Limits/Coproduct]] and write one example
+- [ ] 014. Re-read [[Limits/Equalizer]] and write one example
+- [ ] 015. Re-read [[Limits/Coequalizer]] and write one example
+- [x] 016. Re-read [[Limits/Pushout]] and write one example
+- [ ] 017. Re-read [[Initial and terminal objects]] and write one example
+- [ ] 018. Re-read [[Isomorphism]] and write one example
+- [x] 019. Re-read [[Monomorphism]] and write one example
+- [ ] 020. Re-read [[Epimorphism]] and write one example
+    - [ ] Follow-up: compare with [[Algebra over a monad#Related]]
+- [ ] 021. Re-read [[Opposite category]] and write one example
+- [x] 022. Re-read [[Functor category]] and write one example
+- [ ] 023. Re-read [[Representable functor]] and write one example
+- [ ] 024. Re-read [[Universal property]] and write one example
+- [x] 025. Re-read [[Hom functor]] and write one example
+- [ ] 026. Re-read [[Presheaf]] and write one example
+- [ ] 027. Re-read [[Subobject classifier]] and write one example
+- [x] 028. Re-read [[Cartesian closed category]] and write one example
+- [ ] 029. Re-read [[Exponential object]] and write one example
+- [ ] 030. Re-read [[Equivalence of categories]] and write one example
+    - [ ] Follow-up: compare with [[Curry–Howard–Lambek correspondence#Related]]
+- [x] 031. Re-read [[Full and faithful functors]] and write one example
+- [ ] 032. Re-read [[Forgetful functor]] and write one example
+- [ ] 033. Re-read [[Free functor]] and write one example
+- [x] 034. Re-read [[Comma category]] and write one example
+- [ ] 035. Re-read [[Slice category]] and write one example
+- [ ] 036. Re-read [[Groupoid]] and write one example
+- [x] 037. Re-read [[Monoid]] and write one example
+- [ ] 038. Re-read [[Preorder]] and write one example
+- [ ] 039. Re-read [[Abelian category]] and write one example
+- [x] 040. Re-read [[Additive category]] and write one example
+    - [ ] Follow-up: compare with [[Isomorphism#Related]]
+- [ ] 041. Re-read [[Exact sequence]] and write one example
+- [ ] 042. Re-read [[Derived functor]] and write one example
+- [x] 043. Re-read [[Enriched category]] and write one example
+- [ ] 044. Re-read [[Higher/2-category]] and write one example
+- [ ] 045. Re-read [[Higher/Bicategory]] and write one example
+- [x] 046. Re-read [[Higher/Higher category theory]] and write one example
+- [ ] 047. Re-read [[Higher/Simplicial set]] and write one example
+- [ ] 048. Re-read [[Higher/Nerve of a category]] and write one example
+- [x] 049. Re-read [[Grothendieck topology]] and write one example
+- [ ] 050. Re-read [[Site]] and write one example
+    - [ ] Follow-up: compare with [[Higher/Nerve of a category#Related]]
+- [ ] 051. Re-read [[Étale space]] and write one example
+- [x] 052. Re-read [[Stalk]] and write one example
+- [ ] 053. Re-read [[Sheafification]] and write one example
+- [ ] 054. Re-read [[Elementary topos]] and write one example
+- [x] 055. Re-read [[Geometric morphism]] and write one example
+- [ ] 056. Re-read [[Internal logic]] and write one example
+- [ ] 057. Re-read [[Lawvere–Tierney topology]] and write one example
+- [x] 058. Re-read [[Algebra over a monad]] and write one example
+- [ ] 059. Re-read [[Kleisli category]] and write one example
+- [ ] 060. Re-read [[Eilenberg–Moore category]] and write one example
+    - [ ] Follow-up: compare with [[Filtered colimit#Related]]
+- [x] 061. Re-read [[Comonad]] and write one example
+- [ ] 062. Re-read [[Distributive law]] and write one example
+- [ ] 063. Re-read [[Braided monoidal category]] and write one example
+- [x] 064. Re-read [[Symmetric monoidal category]] and write one example
+- [ ] 065. Re-read [[Closed monoidal category]] and write one example
+- [ ] 066. Re-read [[Monoidal functor]] and write one example
+- [x] 067. Re-read [[String diagram]] and write one example
+- [ ] 068. Re-read [[Coherence theorem]] and write one example
+- [ ] 069. Re-read [[Ends and coends]] and write one example
+- [x] 070. Re-read [[Profunctor]] and write one example
+    - [ ] Follow-up: compare with [[Topos#Related]]
+- [ ] 071. Re-read [[Pointwise Kan extension]] and write one example
+- [ ] 072. Re-read [[Density theorem]] and write one example
+- [x] 073. Re-read [[Grothendieck fibration]] and write one example
+- [ ] 074. Re-read [[Duality]] and write one example
+- [ ] 075. Re-read [[Diagram]] and write one example
+- [x] 076. Re-read [[Commutative diagram]] and write one example
+- [ ] 077. Re-read [[Cone]] and write one example
+- [ ] 078. Re-read [[Filtered colimit]] and write one example
+- [x] 079. Re-read [[Complete category]] and write one example
+- [ ] 080. Re-read [[Adjoint functor theorem]] and write one example
+    - [ ] Follow-up: compare with [[Preorder#Related]]
+- [ ] 081. Re-read [[Reflective subcategory]] and write one example
+- [x] 082. Re-read [[Unit and counit]] and write one example
+- [ ] 083. Re-read [[Triangle identities]] and write one example
+- [ ] 084. Re-read [[Monadicity theorem]] and write one example
+- [x] 085. Re-read [[Lawvere theory]] and write one example
+- [ ] 086. Re-read [[Operad]] and write one example
+- [ ] 087. Re-read [[Categorical logic]] and write one example
+- [x] 088. Re-read [[Curry–Howard–Lambek correspondence]] and write one example
+- [ ] 089. Re-read [[Category of sets]] and write one example
+- [ ] 090. Re-read [[Concrete category]] and write one example
+    - [ ] Follow-up: compare with [[Coherence theorem#Related]]
+- [x] 091. Re-read [[Mac Lane I.7 Foundations]] and write one example
+- [ ] 092. Re-read [[Riehl 1.3 Exercises]] and write one example
+- [ ] 093. Re-read [[Small and large categories]] and write one example
+- [x] 094. Re-read [[Natural isomorphism]] and write one example
+- [ ] 095. Re-read [[Whiskering]] and write one example
+- [ ] 096. Re-read [[Horizontal composition]] and write one example
+- [x] 097. Re-read [[Vertical composition]] and write one example
+- [ ] 098. Re-read [[Interchange law]] and write one example
+- [ ] 099. Re-read [[Monad]] and write one example
+- [x] 100. Re-read [[Limits/Pullback]] and write one example
+    - [ ] Follow-up: compare with [[Interchange law#Related]]
+- [ ] 101. Re-read [[Category]] and write one example
+- [ ] 102. Re-read [[Functor]] and write one example
+- [x] 103. Re-read [[Natural transformation]] and write one example
+- [ ] 104. Re-read [[Yoneda lemma]] and write one example
+- [ ] 105. Re-read [[Adjoint functors]] and write one example
+- [x] 106. Re-read [[Limit]] and write one example
+- [ ] 107. Re-read [[Colimit]] and write one example
+- [ ] 108. Re-read [[Topos]] and write one example
+- [x] 109. Re-read [[Sheaf]] and write one example
+- [ ] 110. Re-read [[Monoidal category]] and write one example
+    - [ ] Follow-up: compare with [[Cartesian closed category#Related]]
+- [ ] 111. Re-read [[Kan extension]] and write one example
+- [x] 112. Re-read [[Limits/Product]] and write one example
+- [ ] 113. Re-read [[Limits/Coproduct]] and write one example
+- [ ] 114. Re-read [[Limits/Equalizer]] and write one example
+- [x] 115. Re-read [[Limits/Coequalizer]] and write one example
+- [ ] 116. Re-read [[Limits/Pushout]] and write one example
+- [ ] 117. Re-read [[Initial and terminal objects]] and write one example
+- [x] 118. Re-read [[Isomorphism]] and write one example
+- [ ] 119. Re-read [[Monomorphism]] and write one example
+- [ ] 120. Re-read [[Epimorphism]] and write one example
+    - [ ] Follow-up: compare with [[Algebra over a monad#Related]]
+- [x] 121. Re-read [[Opposite category]] and write one example
+- [ ] 122. Re-read [[Functor category]] and write one example
+- [ ] 123. Re-read [[Representable functor]] and write one example
+- [x] 124. Re-read [[Universal property]] and write one example
+- [ ] 125. Re-read [[Hom functor]] and write one example
+- [ ] 126. Re-read [[Presheaf]] and write one example
+- [x] 127. Re-read [[Subobject classifier]] and write one example
+- [ ] 128. Re-read [[Cartesian closed category]] and write one example
+- [ ] 129. Re-read [[Exponential object]] and write one example
+- [x] 130. Re-read [[Equivalence of categories]] and write one example
+    - [ ] Follow-up: compare with [[Curry–Howard–Lambek correspondence#Related]]
+- [ ] 131. Re-read [[Full and faithful functors]] and write one example
+- [ ] 132. Re-read [[Forgetful functor]] and write one example
+- [x] 133. Re-read [[Free functor]] and write one example
+- [ ] 134. Re-read [[Comma category]] and write one example
+- [ ] 135. Re-read [[Slice category]] and write one example
+- [x] 136. Re-read [[Groupoid]] and write one example
+- [ ] 137. Re-read [[Monoid]] and write one example
+- [ ] 138. Re-read [[Preorder]] and write one example
+- [x] 139. Re-read [[Abelian category]] and write one example
+- [ ] 140. Re-read [[Additive category]] and write one example
+    - [ ] Follow-up: compare with [[Isomorphism#Related]]
+- [ ] 141. Re-read [[Exact sequence]] and write one example
+- [x] 142. Re-read [[Derived functor]] and write one example
+- [ ] 143. Re-read [[Enriched category]] and write one example
+- [ ] 144. Re-read [[Higher/2-category]] and write one example
+- [x] 145. Re-read [[Higher/Bicategory]] and write one example
+- [ ] 146. Re-read [[Higher/Higher category theory]] and write one example
+- [ ] 147. Re-read [[Higher/Simplicial set]] and write one example
+- [x] 148. Re-read [[Higher/Nerve of a category]] and write one example
+- [ ] 149. Re-read [[Grothendieck topology]] and write one example
+- [ ] 150. Re-read [[Site]] and write one example
+    - [ ] Follow-up: compare with [[Higher/Nerve of a category#Related]]
+- [x] 151. Re-read [[Étale space]] and write one example
+- [ ] 152. Re-read [[Stalk]] and write one example
+- [ ] 153. Re-read [[Sheafification]] and write one example
+- [x] 154. Re-read [[Elementary topos]] and write one example
+- [ ] 155. Re-read [[Geometric morphism]] and write one example
+- [ ] 156. Re-read [[Internal logic]] and write one example
+- [x] 157. Re-read [[Lawvere–Tierney topology]] and write one example
+- [ ] 158. Re-read [[Algebra over a monad]] and write one example
+- [ ] 159. Re-read [[Kleisli category]] and write one example
+- [x] 160. Re-read [[Eilenberg–Moore category]] and write one example
+    - [ ] Follow-up: compare with [[Filtered colimit#Related]]
+- [ ] 161. Re-read [[Comonad]] and write one example
+- [ ] 162. Re-read [[Distributive law]] and write one example
+- [x] 163. Re-read [[Braided monoidal category]] and write one example
+- [ ] 164. Re-read [[Symmetric monoidal category]] and write one example
+- [ ] 165. Re-read [[Closed monoidal category]] and write one example
+- [x] 166. Re-read [[Monoidal functor]] and write one example
+- [ ] 167. Re-read [[String diagram]] and write one example
+- [ ] 168. Re-read [[Coherence theorem]] and write one example
+- [x] 169. Re-read [[Ends and coends]] and write one example
+- [ ] 170. Re-read [[Profunctor]] and write one example
+    - [ ] Follow-up: compare with [[Topos#Related]]
+- [ ] 171. Re-read [[Pointwise Kan extension]] and write one example
+- [x] 172. Re-read [[Density theorem]] and write one example
+- [ ] 173. Re-read [[Grothendieck fibration]] and write one example
+- [ ] 174. Re-read [[Duality]] and write one example
+- [x] 175. Re-read [[Diagram]] and write one example
+- [ ] 176. Re-read [[Commutative diagram]] and write one example
+- [ ] 177. Re-read [[Cone]] and write one example
+- [x] 178. Re-read [[Filtered colimit]] and write one example
+- [ ] 179. Re-read [[Complete category]] and write one example
+- [ ] 180. Re-read [[Adjoint functor theorem]] and write one example
+    - [ ] Follow-up: compare with [[Preorder#Related]]
+- [x] 181. Re-read [[Reflective subcategory]] and write one example
+- [ ] 182. Re-read [[Unit and counit]] and write one example
+- [ ] 183. Re-read [[Triangle identities]] and write one example
+- [x] 184. Re-read [[Monadicity theorem]] and write one example
+- [ ] 185. Re-read [[Lawvere theory]] and write one example
+- [ ] 186. Re-read [[Operad]] and write one example
+- [x] 187. Re-read [[Categorical logic]] and write one example
+- [ ] 188. Re-read [[Curry–Howard–Lambek correspondence]] and write one example
+- [ ] 189. Re-read [[Category of sets]] and write one example
+- [x] 190. Re-read [[Concrete category]] and write one example
+    - [ ] Follow-up: compare with [[Coherence theorem#Related]]
+- [ ] 191. Re-read [[Mac Lane I.7 Foundations]] and write one example
+- [ ] 192. Re-read [[Riehl 1.3 Exercises]] and write one example
+- [x] 193. Re-read [[Small and large categories]] and write one example
+- [ ] 194. Re-read [[Natural isomorphism]] and write one example
+- [ ] 195. Re-read [[Whiskering]] and write one example
+- [x] 196. Re-read [[Horizontal composition]] and write one example
+- [ ] 197. Re-read [[Vertical composition]] and write one example
+- [ ] 198. Re-read [[Interchange law]] and write one example
+- [x] 199. Re-read [[Monad]] and write one example
+- [ ] 200. Re-read [[Limits/Pullback]] and write one example
+    - [ ] Follow-up: compare with [[Interchange law#Related]]
+- [ ] 201. Re-read [[Category]] and write one example
+- [x] 202. Re-read [[Functor]] and write one example
+- [ ] 203. Re-read [[Natural transformation]] and write one example
+- [ ] 204. Re-read [[Yoneda lemma]] and write one example
+- [x] 205. Re-read [[Adjoint functors]] and write one example
+- [ ] 206. Re-read [[Limit]] and write one example
+- [ ] 207. Re-read [[Colimit]] and write one example
+- [x] 208. Re-read [[Topos]] and write one example
+- [ ] 209. Re-read [[Sheaf]] and write one example
+- [ ] 210. Re-read [[Monoidal category]] and write one example
+    - [ ] Follow-up: compare with [[Cartesian closed category#Related]]
+- [x] 211. Re-read [[Kan extension]] and write one example
+- [ ] 212. Re-read [[Limits/Product]] and write one example
+- [ ] 213. Re-read [[Limits/Coproduct]] and write one example
+- [x] 214. Re-read [[Limits/Equalizer]] and write one example
+- [ ] 215. Re-read [[Limits/Coequalizer]] and write one example
+- [ ] 216. Re-read [[Limits/Pushout]] and write one example
+- [x] 217. Re-read [[Initial and terminal objects]] and write one example
+- [ ] 218. Re-read [[Isomorphism]] and write one example
+- [ ] 219. Re-read [[Monomorphism]] and write one example
+- [x] 220. Re-read [[Epimorphism]] and write one example
+    - [ ] Follow-up: compare with [[Algebra over a monad#Related]]
+- [ ] 221. Re-read [[Opposite category]] and write one example
+- [ ] 222. Re-read [[Functor category]] and write one example
+- [x] 223. Re-read [[Representable functor]] and write one example
+- [ ] 224. Re-read [[Universal property]] and write one example
+- [ ] 225. Re-read [[Hom functor]] and write one example
+- [x] 226. Re-read [[Presheaf]] and write one example
+- [ ] 227. Re-read [[Subobject classifier]] and write one example
+- [ ] 228. Re-read [[Cartesian closed category]] and write one example
+- [x] 229. Re-read [[Exponential object]] and write one example
+- [ ] 230. Re-read [[Equivalence of categories]] and write one example
+    - [ ] Follow-up: compare with [[Curry–Howard–Lambek correspondence#Related]]
+- [ ] 231. Re-read [[Full and faithful functors]] and write one example
+- [x] 232. Re-read [[Forgetful functor]] and write one example
+- [ ] 233. Re-read [[Free functor]] and write one example
+- [ ] 234. Re-read [[Comma category]] and write one example
+- [x] 235. Re-read [[Slice category]] and write one example
+- [ ] 236. Re-read [[Groupoid]] and write one example
+- [ ] 237. Re-read [[Monoid]] and write one example
+- [x] 238. Re-read [[Preorder]] and write one example
+- [ ] 239. Re-read [[Abelian category]] and write one example
+- [ ] 240. Re-read [[Additive category]] and write one example
+    - [ ] Follow-up: compare with [[Isomorphism#Related]]
+- [x] 241. Re-read [[Exact sequence]] and write one example
+- [ ] 242. Re-read [[Derived functor]] and write one example
+- [ ] 243. Re-read [[Enriched category]] and write one example
+- [x] 244. Re-read [[Higher/2-category]] and write one example
+- [ ] 245. Re-read [[Higher/Bicategory]] and write one example
+- [ ] 246. Re-read [[Higher/Higher category theory]] and write one example
+- [x] 247. Re-read [[Higher/Simplicial set]] and write one example
+- [ ] 248. Re-read [[Higher/Nerve of a category]] and write one example
+- [ ] 249. Re-read [[Grothendieck topology]] and write one example
+- [x] 250. Re-read [[Site]] and write one example
+    - [ ] Follow-up: compare with [[Higher/Nerve of a category#Related]]
+- [ ] 251. Re-read [[Étale space]] and write one example
+- [ ] 252. Re-read [[Stalk]] and write one example
+- [x] 253. Re-read [[Sheafification]] and write one example
+- [ ] 254. Re-read [[Elementary topos]] and write one example
+- [ ] 255. Re-read [[Geometric morphism]] and write one example
+- [x] 256. Re-read [[Internal logic]] and write one example
+- [ ] 257. Re-read [[Lawvere–Tierney topology]] and write one example
+- [ ] 258. Re-read [[Algebra over a monad]] and write one example
+- [x] 259. Re-read [[Kleisli category]] and write one example
+- [ ] 260. Re-read [[Eilenberg–Moore category]] and write one example
+    - [ ] Follow-up: compare with [[Filtered colimit#Related]]
+- [ ] 261. Re-read [[Comonad]] and write one example
+- [x] 262. Re-read [[Distributive law]] and write one example
+- [ ] 263. Re-read [[Braided monoidal category]] and write one example
+- [ ] 264. Re-read [[Symmetric monoidal category]] and write one example
+- [x] 265. Re-read [[Closed monoidal category]] and write one example
+- [ ] 266. Re-read [[Monoidal functor]] and write one example
+- [ ] 267. Re-read [[String diagram]] and write one example
+- [x] 268. Re-read [[Coherence theorem]] and write one example
+- [ ] 269. Re-read [[Ends and coends]] and write one example
+- [ ] 270. Re-read [[Profunctor]] and write one example
+    - [ ] Follow-up: compare with [[Topos#Related]]
+- [x] 271. Re-read [[Pointwise Kan extension]] and write one example
+- [ ] 272. Re-read [[Density theorem]] and write one example
+- [ ] 273. Re-read [[Grothendieck fibration]] and write one example
+- [x] 274. Re-read [[Duality]] and write one example
+- [ ] 275. Re-read [[Diagram]] and write one example
+- [ ] 276. Re-read [[Commutative diagram]] and write one example
+- [x] 277. Re-read [[Cone]] and write one example
+- [ ] 278. Re-read [[Filtered colimit]] and write one example
+- [ ] 279. Re-read [[Complete category]] and write one example
+- [x] 280. Re-read [[Adjoint functor theorem]] and write one example
+    - [ ] Follow-up: compare with [[Preorder#Related]]
+- [ ] 281. Re-read [[Reflective subcategory]] and write one example
+- [ ] 282. Re-read [[Unit and counit]] and write one example
+- [x] 283. Re-read [[Triangle identities]] and write one example
+- [ ] 284. Re-read [[Monadicity theorem]] and write one example
+- [ ] 285. Re-read [[Lawvere theory]] and write one example
+- [x] 286. Re-read [[Operad]] and write one example
+- [ ] 287. Re-read [[Categorical logic]] and write one example
+- [ ] 288. Re-read [[Curry–Howard–Lambek correspondence]] and write one example
+- [x] 289. Re-read [[Category of sets]] and write one example
+- [ ] 290. Re-read [[Concrete category]] and write one example
+    - [ ] Follow-up: compare with [[Coherence theorem#Related]]
+- [ ] 291. Re-read [[Mac Lane I.7 Foundations]] and write one example
+- [x] 292. Re-read [[Riehl 1.3 Exercises]] and write one example
+- [ ] 293. Re-read [[Small and large categories]] and write one example
+- [ ] 294. Re-read [[Natural isomorphism]] and write one example
+- [x] 295. Re-read [[Whiskering]] and write one example
+- [ ] 296. Re-read [[Horizontal composition]] and write one example
+- [ ] 297. Re-read [[Vertical composition]] and write one example
+- [x] 298. Re-read [[Interchange law]] and write one example
+- [ ] 299. Re-read [[Monad]] and write one example
+- [ ] 300. Re-read [[Limits/Pullback]] and write one example
+    - [ ] Follow-up: compare with [[Interchange law#Related]]

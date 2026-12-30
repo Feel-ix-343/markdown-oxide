@@ -1,0 +1,3 @@
+# Home projects
+
+- [[Kitchen renovation]]
