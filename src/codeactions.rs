@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use pathdiff::diff_paths;
+use ropey::Rope;
 use tower_lsp::lsp_types::{
     CodeAction, CodeActionOrCommand, CodeActionParams, Command, CreateFile, CreateFileOptions,
     DocumentChangeOperation, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier,
@@ -107,6 +108,18 @@ fn note_creating_action(
     })
 }
 
+fn end_of_document_position(file: Option<&Rope>) -> Position {
+    let Some(file) = file else {
+        return Position::default();
+    };
+
+    let line = file.len_lines().saturating_sub(1);
+    Position {
+        line: line as u32,
+        character: file.line(line).len_chars() as u32,
+    }
+}
+
 pub fn code_actions(
     vault: &Vault,
     params: &CodeActionParams,
@@ -180,20 +193,7 @@ pub fn code_actions(
                         let creates_note = file.is_none() && !new_path_buf.exists();
 
                         // Insert at the very end of the file (an empty range).
-                        let end = match file {
-                            Some(rope) => {
-                                let line = rope.len_lines().saturating_sub(1);
-                                let character = rope.len_chars() - rope.line_to_char(line);
-                                Position {
-                                    line: line as u32,
-                                    character: character as u32,
-                                }
-                            }
-                            None => Position {
-                                line: 0,
-                                character: 0,
-                            },
-                        };
+                        let end = end_of_document_position(file);
 
                         let new_text = match file {
                             Some(..) => format!("\n\n# {}", heading),
@@ -249,10 +249,42 @@ pub fn code_actions(
 mod tests {
     use std::path::{Path, PathBuf};
 
-    use tower_lsp::lsp_types::ClientCapabilities;
+    use ropey::Rope;
+    use tower_lsp::lsp_types::{ClientCapabilities, Position};
 
-    use super::new_note_path;
+    use super::{end_of_document_position, new_note_path};
     use crate::config::Settings;
+
+    #[test]
+    fn append_position_for_a_new_file_is_the_origin() {
+        assert_eq!(end_of_document_position(None), Position::default());
+    }
+
+    #[test]
+    fn append_position_uses_the_final_character_of_the_last_line() {
+        let file = Rope::from_str("first\nsecond");
+
+        assert_eq!(
+            end_of_document_position(Some(&file)),
+            Position {
+                line: 1,
+                character: 6,
+            }
+        );
+    }
+
+    #[test]
+    fn append_position_handles_a_trailing_newline() {
+        let file = Rope::from_str("first\nsecond\n");
+
+        assert_eq!(
+            end_of_document_position(Some(&file)),
+            Position {
+                line: 2,
+                character: 0,
+            }
+        );
+    }
 
     fn settings() -> Settings {
         let mut settings = Settings::new(Path::new("."), &ClientCapabilities::default()).unwrap();
